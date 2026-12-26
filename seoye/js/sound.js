@@ -1,21 +1,40 @@
-// Real recordings (all CC0) played through Web Audio. Long ones loop with a crossfade so no seam is heard.
+// CC0 recordings, and a few sounds computed from scratch (thunder, leaves, chime, owl, crickets, stream), played through Web Audio. Long ones loop with a crossfade so no seam is heard.
 const Sound = (() => {
-  let ac, master, on = true, buf = {}, amb = null, grindN = null, hush = null, wantAmb = null;
+  let ac, master, on = true, buf = {}, beds = [null, null], grindN = null, hush = null, want = null, cur = '', timers = [];
   const load = n => buf[n] ||= fetch(`snd/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).catch(() => null);
   function start() {
     if (ac) { if (ac.state === 'suspended') ac.resume().catch(() => { }); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     ac = new C(); master = ac.createGain(); master.gain.value = on ? 1 : 0; master.connect(ac.destination);
-    ['grind', 'page1', 'page2', 'stamp', 'drip', 'cloth'].forEach(load); initGrind(); initHush(); if (wantAmb) ambience(...wantAmb);
+    ['grind', 'page1', 'page2', 'stamp', 'drip', 'cloth'].forEach(load); initGrind(); initHush(); if (want) mood(...want);
   }
-  async function ambience(name, vol = 1) {
-    wantAmb = [name, vol]; if (!ac) return; const b = await load(name); if (!b || wantAmb[0] !== name) return;
-    if (amb && amb.name === name) { amb.g.gain.linearRampToValueAtTime(vol, ac.currentTime + 1); return; }
-    if (amb) { const o = amb; o.stop = true; o.g.gain.cancelScheduledValues(ac.currentTime); o.g.gain.setTargetAtTime(0, ac.currentTime, .8); setTimeout(() => o.g.disconnect(), 5000); }
-    const me = amb = { name, g: ac.createGain(), stop: false }; me.g.gain.value = 0; me.g.gain.setTargetAtTime(vol, ac.currentTime, 1.4); me.g.connect(master);
-    const X = 3, turn = t => { if (me.stop) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.connect(g).connect(me.g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + X); g.gain.setValueAtTime(1, t + b.duration - X); g.gain.linearRampToValueAtTime(0, t + b.duration); s.start(t); s.stop(t + b.duration); const nx = t + b.duration - X; setTimeout(() => turn(Math.max(nx, ac.currentTime + .05)), Math.max(0, (nx - ac.currentTime - 1) * 1000)); };
+  // two looping beds (weather, and a softer one behind it) crossfade when the scene changes
+  async function ambience(k, name, vol) {
+    const old = beds[k]; if (old && old.name === name) { old.g.gain.setTargetAtTime(vol, ac.currentTime, .6); return; }
+    if (old) { old.stop = true; old.g.gain.cancelScheduledValues(ac.currentTime); old.g.gain.setTargetAtTime(0, ac.currentTime, .8); setTimeout(() => old.g.disconnect(), 5000); }
+    const o = beds[k] = { name, g: ac.createGain(), stop: false }; if (!name) return; const b = await load(name); if (!b || beds[k] !== o) return;
+    o.g.gain.value = 0; o.g.gain.setTargetAtTime(vol, ac.currentTime, 1.4); o.g.connect(master);
+    const X = 3, turn = t => { if (o.stop) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.connect(g).connect(o.g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + X); g.gain.setValueAtTime(1, t + b.duration - X); g.gain.linearRampToValueAtTime(0, t + b.duration); s.start(t); s.stop(t + b.duration); const nx = t + b.duration - X; setTimeout(() => turn(Math.max(nx, ac.currentTime + .05)), Math.max(0, (nx - ac.currentTime - 1) * 1000)); };
     turn(ac.currentTime + .05);
   }
+  // what is heard: weather, then the hour. now and then = [sounds, loudness, shortest and longest wait in seconds]
+  const hour = h => h >= 5 && h < 10 ? 'dawn' : h >= 19 || h < 5 ? 'night' : 'day';
+  function score(wx, roof, t) {
+    const owl = [['owl'], .2, 26, 60];
+    if (wx === 'rain') return { bed: [roof ? 'rain-roof' : 'rain', .8], back: t === 'night' ? ['crickets', .06] : t === 'dawn' ? ['birds', .14] : ['', 0], now: [[['drip'], .5, 1.5, 6], [['thunder'], .28, 45, 110]] };
+    if (wx === 'wind') return { bed: ['wind', .7], back: t === 'night' ? ['crickets', .10] : ['birds', t === 'dawn' ? .32 : .10], now: [[['leaves1', 'leaves2'], .42, 6, 15], [['chime1', 'chime2'], .13, 12, 32], ...(t === 'night' ? [owl] : [])] };
+    return t === 'night' ? { bed: ['crickets', .24], back: ['stream', .20], now: [owl] } : { bed: ['birds', t === 'dawn' ? 1 : .75], back: ['stream', .20], now: [] };
+  }
+  function mood(wx, roof) {
+    want = [wx, roof]; if (!ac) return; const t = hour(new Date().getHours()), key = [wx, roof, t].join(); if (key === cur) return; cur = key; const m = score(wx, roof, t);
+    ambience(0, ...m.bed); ambience(1, ...m.back); timers.forEach(clearTimeout); timers = [];
+    m.now.forEach(([L, v, a, b], i) => { L.forEach(load); const wait = () => { timers[i] = setTimeout(() => { if (ac.state === 'running' && on) far(L[Math.random() * L.length | 0], v); wait(); }, (a + Math.random() * (b - a)) * 1000); }; wait(); });
+  }
+  async function far(n, v) { // somewhere outside: never twice from the same spot
+    const b = await load(n); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = .93 + Math.random() * .14; g.gain.value = v * (.55 + Math.random() * .45);
+    if (ac.createStereoPanner) { const q = ac.createStereoPanner(); q.pan.value = Math.random() * 1.3 - .65; s.connect(g).connect(q).connect(master); } else s.connect(g).connect(master); s.start();
+  }
+  setInterval(() => { if (want) mood(...want); }, 60000);
   async function initGrind() {
     const b = await load('grind'); if (!b) return; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1500; f.Q.value = .3; const g = ac.createGain(); g.gain.value = 0; f.connect(g).connect(master); const srcs = [];
     for (const [r, o] of [[.92, 0], [.81, 2.7]]) { const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .2; s.loopEnd = b.duration - .2; s.playbackRate.value = r; s.connect(f); s.start(0, o); srcs.push([s, r]); }
@@ -26,7 +45,7 @@ const Sound = (() => {
     const s = ac.createBufferSource(); s.buffer = b; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .5; const g = ac.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(master); s.start(); hush = { f, g };
   }
   return {
-    start, ambience, get on() { return on; },
+    start, mood, score, hour, get on() { return on; },
     toggle() { on = !on; if (ac) master.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, .15); return on; },
     quiet(q) { if (ac) master.gain.setTargetAtTime(on ? (q ? .25 : 1) : 0, ac.currentTime, .6); },
     hide(h) { if (ac) h ? ac.suspend().catch(() => { }) : ac.resume().catch(() => { }); },

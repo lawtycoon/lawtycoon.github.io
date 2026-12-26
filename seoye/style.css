@@ -133,3 +133,9 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 .pot,#aid{flex:none}#aid[aria-expanded=true]{background:var(--ink);color:var(--han)}
 #room .day em{max-width:none;white-space:nowrap}.stack .wide{min-height:48px;justify-content:center}
 #tray .main{white-space:nowrap}@media(max-width:350px){#tray .sub{padding-inline:10px}#tray .main{padding-inline:8px}}
+
+/* the home page and the list of changes always fit one screen */
+#sheet[data-page="5"],#sheet[data-page="7"]{max-height:76%}#sheet[data-page="5"] h1{margin-top:15px}#sheet[data-page="5"] .talk,#sheet[data-page="7"] .talk{margin:10px 16px 6px}
+#sheet[data-page="5"] .stack{gap:8px;padding-bottom:8px}#sheet[data-page="5"] .big{min-height:60px;padding:6px 16px}#sheet[data-page="5"] .by{margin:0 18px 10px}#sheet[data-page="5"] .big em{font-size:25px}
+.list{gap:7px}.list .big{min-height:48px;padding:4px 14px}
+@media(max-height:660px){#sheet[data-page="5"],#sheet[data-page="7"]{max-height:84%}#sheet[data-page="5"] .big{min-height:52px;padding:4px 14px}#sheet[data-page="5"] h1{font-size:26px;margin-top:11px}#sheet[data-page="5"] .talk canvas,#sheet[data-page="7"] .talk canvas{width:48px;height:48px}.list .big{min-height:44px}}
