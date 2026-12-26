@@ -1,7 +1,7 @@
 // The writing master: portrait in ink and light colour, and how each one speaks to a lawyer.
 const Teacher = (() => {
   const { rnd } = Scene, TAU = Math.PI * 2;
-  const WHO = { yubi: ['유비', '어질고 다정한 스승'], gwanu: ['관우', '엄정하고 과묵한 스승'], jangbi: ['장비', '호탕하고 목소리 큰 스승'] };
+  const WHO = { yubi: ['유비', '어질고 다정한 스승'], gwanu: ['관우', '엄정하고 과묵한 스승'], jangbi: ['장비', '호탕하고 우렁찬 스승'] };
   // {me}: how the learner is called
   const SAY = {
     yubi: {
