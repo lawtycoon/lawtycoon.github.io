@@ -170,3 +170,5 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 .nmw select{flex:none;width:auto;max-width:46%;min-height:44px;padding:0 6px;font:inherit;font-size:16px;color:var(--ink);background:#fffaee;border:1px solid #bda77f;border-radius:6px}.nmw{gap:5px}.who2{grid-template-columns:1fr 1.7fr}
 #tray .line.fit .sub{flex:1;white-space:nowrap}#help .sub{border-color:#bda77f}@media(max-width:350px){.nmw select{font-size:14px;padding:0 2px}#sheet[data-page="0"] .go .sub{padding:0 9px;font-size:14.5px}#help .line .sub{padding:0 6px}}
 @media(max-width:350px){#sheet[data-page="0"] .go .main{font-size:17px;padding:0 6px;white-space:nowrap}}
+#goback,#tray:is(.open,.help) #dock .main:not(#goback){display:none}#tray:is(.open,.help) #goback{display:block}
+@media(max-width:374px){#drawer .seg button{padding-inline:8px;font-size:14.5px}#drawer .line{gap:6px;padding-inline:12px}}
