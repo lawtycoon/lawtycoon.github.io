@@ -1,4 +1,4 @@
-// CC0 recordings, and a few sounds computed from scratch (thunder, leaves, chime, owl, crickets, stream), played through Web Audio. Long ones loop with a crossfade so no seam is heard.
+// Real recordings (all CC0) played through Web Audio. Long ones loop with a crossfade so no seam is heard.
 const Sound = (() => {
   let ac, master, on = true, buf = {}, beds = [null, null], grindN = null, hush = null, want = null, cur = '', timers = [];
   const load = n => buf[n] ||= fetch(`snd/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).catch(() => null);
@@ -20,10 +20,10 @@ const Sound = (() => {
   // what is heard: weather, then the hour. now and then = [sounds, loudness, shortest and longest wait in seconds]
   const hour = h => h >= 5 && h < 10 ? 'dawn' : h >= 19 || h < 5 ? 'night' : 'day';
   function score(wx, roof, t) {
-    const owl = [['owl'], .2, 26, 60];
-    if (wx === 'rain') return { bed: [roof ? 'rain-roof' : 'rain', .8], back: t === 'night' ? ['crickets', .06] : t === 'dawn' ? ['birds', .14] : ['', 0], now: [[['drip'], .5, 1.5, 6], [['thunder'], .28, 45, 110]] };
-    if (wx === 'wind') return { bed: ['wind', .7], back: t === 'night' ? ['crickets', .10] : ['birds', t === 'dawn' ? .32 : .10], now: [[['leaves1', 'leaves2'], .42, 6, 15], [['chime1', 'chime2'], .13, 12, 32], ...(t === 'night' ? [owl] : [])] };
-    return t === 'night' ? { bed: ['crickets', .24], back: ['stream', .20], now: [owl] } : { bed: ['birds', t === 'dawn' ? 1 : .75], back: ['stream', .20], now: [] };
+    const owl = [['owl'], .07, 26, 60];
+    if (wx === 'rain') return { bed: [roof ? 'rain-roof' : 'rain', .8], back: t === 'night' ? ['crickets', .14] : t === 'dawn' ? ['birds', .14] : ['', 0], now: [[['drip'], .5, 1.5, 6], [['thunder'], .28, 45, 110]] };
+    if (wx === 'wind') return { bed: ['wind', .7], back: t === 'night' ? ['crickets', .22] : ['birds', t === 'dawn' ? .32 : .10], now: [[['leaves1', 'leaves2'], .42, 6, 15], [['chime1', 'chime2'], .13, 12, 32], ...(t === 'night' ? [owl] : [])] };
+    return t === 'night' ? { bed: ['crickets', .5], back: ['stream', .3], now: [owl] } : { bed: ['birds', t === 'dawn' ? 1 : .75], back: ['stream', .32], now: [] };
   }
   function mood(wx, roof) {
     want = [wx, roof]; if (!ac) return; const t = hour(new Date().getHours()), key = [wx, roof, t].join(); if (key === cur) return; cur = key; const m = score(wx, roof, t);
