@@ -121,7 +121,7 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 .big{width:auto;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:10px 16px;border-color:#cdbd9c}
 .big span{display:grid;gap:2px}.big b{font:400 20px 'Song Myung',serif;white-space:nowrap}.big small{font-size:14px}
 #room .big em{font-style:normal;font-size:26px;line-height:1.15;text-align:right;word-break:keep-all;overflow-wrap:anywhere;max-width:56%}
-#quick.big{background:#fffaf0;border-color:var(--seal)}
+#begin.big{background:#fffaf0;border-color:var(--seal)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;padding:4px 18px 14px}
 .work{width:auto;align-items:center;text-align:center}.work img{height:112px;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(40,22,8,.35))}
 #body .by{margin:2px 18px 18px;text-align:center;font-size:14px;color:var(--soft)}#room .by em{font:400 21px/1 'Yuji Boku','Song Myung',serif;color:var(--ink);margin:0 4px}
