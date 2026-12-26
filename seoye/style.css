@@ -149,7 +149,7 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 .duo{display:flex;gap:8px}.duo .card{flex:1;justify-content:center;text-align:center;width:auto}.duo .card:only-child{flex:1}
 #room #incense{position:absolute;top:62px;right:12px}#room:is([data-step=write],[data-step=seal]) #incense{display:none}
 #sheet[data-page="1"]{max-height:82%}@media(max-height:700px){#sheet[data-page="1"]{max-height:87%}}
-#sheet[data-page="1"] canvas[data-mini=temple]{object-position:50% 90%}
+#sheet[data-page="1"] canvas:is([data-mini=sea],[data-mini=temple]){object-position:50% 62%}
 #weather{margin-left:auto}#say{flex:0 1 auto;margin:0 auto;pointer-events:none}#say:not(:empty){background:rgba(250,243,223,.84);border-radius:14px;padding:4px 10px}
 #room:not([data-step=setup]) #say{position:absolute;top:60px;left:0;right:0;width:fit-content;max-width:calc(100% - 40px)}
 @media(max-width:350px){#room[data-step=setup] #say{font-size:13.5px;padding-inline:5px;white-space:nowrap}}

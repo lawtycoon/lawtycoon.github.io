@@ -83,7 +83,7 @@ const PAGES = [
   },
   () => { // 5: where a returning lawyer starts
     const pic = st.kind === 'art' ? Art.ITEMS[st.art][0] : st.kind === 'free' ? '마음대로' : text(), n = shelf().length, card = (id, a, b, c, hj) => `<button class="card big" id="${id}"><span><b>${a}</b><small>${b}</small></span><em${hj ? ` style='font-family:${face()}'` : ''}>${esc(c)}</em></button>`;
-    return `<h1>묵향 서예방</h1>${talk('home')}<div class="stack">${draft ? card('resume', '이어 쓰기', `${when(draft.at)} 쓰던 글`, draft.t, draft.st.kind === 'word') : ''}${card('quick', '바로 쓰기', '먹은 갈아 두었습니다', pic, st.kind === 'word')}${card('album', '작품첩', n ? '그동안 완성한 작품' : '완성하면 여기 모입니다', n ? n + '점' : '')}${card('change', '바꾸기', '글감과 방, 용품, 선생님', '')}</div><p class="by">글방 주인 <em>法大君</em><small>뜻은 사람이 세우고, 손은 AI에게 빌렸소.</small></p>`;
+    return `<h1>묵향 서예방</h1>${talk('home')}<div class="stack">${draft ? card('resume', '이어 쓰기', `${when(draft.at)} 쓰던 글`, draft.t, draft.st.kind === 'word') : ''}${card('quick', '바로 쓰기', '먹은 갈아 두었습니다', pic, st.kind === 'word')}${card('album', '작품첩', n ? '그동안 완성한 작품' : '완성하면 여기 모입니다', n ? n + '점' : '')}${card('change', '바꾸기', '글감과 방, 용품, 선생님', '')}</div><p class="by">글방 주인 <em>法大君</em><small>뜻은 사람이 세우고, 손은 AI에게 빌렸소</small></p>`;
   },
   () => { const L = shelf(); return `<h1>작품첩</h1>${talk('album', L.length ? '' : line('empty'))}<div class="grid">${L.map(w => `<button class="card work" data-work="${esc(w.id)}"><img src="${esc(w.th)}" alt=""><b>${esc(w.t)}</b><small>${day(w.at)}${w.hung ? ' · 벽' : ''}</small></button>`).join('')}</div>`; },
   () => { // 7: everything that can be changed, with what is chosen now
