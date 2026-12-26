@@ -42,7 +42,7 @@ let step = 'setup', page = st.met ? 1 : 0, greet = 'hello', level = 0, ink, tool
 const say = (t, ms) => { $('say').textContent = t; clearTimeout(sayT); if (ms) sayT = setTimeout(() => { $('say').textContent = ''; }, ms); };
 function air() { Scene.set(st.place, st.wx); Sound.ambience(st.wx === 'rain' ? (st.place === 'cottage' ? 'rain-roof' : 'rain') : st.wx, st.wx === 'rain' ? .8 : .75); $('weather').innerHTML = `<svg viewBox="0 0 24 24">${WX[st.wx][1]}</svg>`; $('weather').setAttribute('aria-label', `날씨 바꾸기, 지금은 ${WX[st.wx][0]}`); }
 const muteIcon = () => { $('mute').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/>${Sound.on ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 10l5 5M21 10l-5 5"/>'}</svg>`; };
-function go(s) { step = s; room.dataset.step = s; Scene.calm(s === 'write' || s === 'seal'); }
+function go(s) { step = s; if (s !== 'write') { $('tip').classList.remove('on'); $('tray').classList.remove('open'); } room.dataset.step = s; Scene.calm(s === 'write' || s === 'seal'); }
 
 /* ---------- choosing ---------- */
 const press = (on, attr, inner, cls = 'card') => `<button class="${cls}" ${attr} aria-pressed="${on}">${inner}</button>`;
@@ -99,17 +99,32 @@ function startGrind() {
 
 /* ---------- paper ---------- */
 function layout() {
-  const T = $('table'), tray = $('tray').offsetHeight; room.style.setProperty('--tray', tray + 'px'); const p = PAPERS[st.paper], A = p[2] / p[3], W = T.clientWidth, H = T.clientHeight, m = st.paper === 'yeopseo' ? .8 : 1; let h = Math.min(H - 26, (W - 24) / A) * m, w = h * A; view.w = w; view.h = h; view.z = 1; view.x = (W - w) / 2; view.y = (H - h) / 2 + 3; $('paper').style.width = w + 'px'; $('paper').style.height = h + 'px'; place();
+  const T = $('table'), tray = step === 'write' ? $('dock').offsetHeight + 14 : $('tray').offsetHeight; room.style.setProperty('--tray', tray + 'px'); const p = PAPERS[st.paper], A = p[2] / p[3], W = T.clientWidth, H = T.clientHeight, m = st.paper === 'yeopseo' ? .8 : 1; let h = Math.min(H - 26, (W - 24) / A) * m, w = h * A; view.w = w; view.h = h; view.z = 1; view.x = (W - w) / 2; view.y = (H - h) / 2 + 3; $('paper').style.width = w + 'px'; $('paper').style.height = h + 'px'; place(); if (step === 'write' && near) focus();
 }
-function place() { const T = $('table'), W = T.clientWidth, H = T.clientHeight, w = view.w * view.z, h = view.h * view.z; view.x = w < W ? (W - w) / 2 : Math.max(W - w - 30, Math.min(30, view.x)); view.y = h < H ? (H - h) / 2 + 3 : Math.max(H - h - 30, Math.min(30, view.y)); $('paper').style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`; }
+// the parts of the paper to work on, one at a time: a letter, the painting, or a stretch of a long sheet
+let near = true, spot = 0;
+const ZMAX = 7;
+function spots() {
+  const k = $('guide').width / ink.w; if (st.kind === 'word' && cells.length) return cells.map(([x, y, s]) => [x / k, y / k, s / k, s / k]);
+  if (st.kind === 'art') { const [s, x, y] = field(); return [[x, y, 1000 * s, 1250 * s]]; }
+  const T = $('table'), a = T.clientWidth / T.clientHeight, A = ink.w / ink.h, tall = A < a, long = tall ? ink.h : ink.w, win = tall ? ink.w / a : ink.h * a, n = long / win > 1.35 ? Math.ceil(long / win * 1.12) : 1;
+  return n < 2 ? [[0, 0, ink.w, ink.h]] : Array.from({ length: n }, (_, i) => { const o = (long - win) * i / (n - 1); return tall ? [0, o, ink.w, win] : [o, 0, win, ink.h]; });
+}
+function focus(glide) {
+  const T = $('table'), L = spots(); spot = Math.max(0, Math.min(L.length - 1, spot)); const [x, y, w, h] = L[spot], k = view.w / ink.w, W = T.clientWidth, H = T.clientHeight; near = true;
+  view.z = Math.max(1, Math.min(ZMAX, (W - 16) / (w * k), (H - 12) / (h * k))); view.x = W / 2 - (x + w / 2) * k * view.z; view.y = H / 2 - (y + h / 2) * k * view.z; slide(glide); place();
+}
+function whole() { near = false; view.z = 1; slide(true); place(); }
+function slide(on) { const p = $('paper'); p.style.transition = on ? 'transform .45s cubic-bezier(.3,.7,.2,1)' : 'none'; }
+function place() { const T = $('table'), W = T.clientWidth, H = T.clientHeight, w = view.w * view.z, h = view.h * view.z; view.x = w < W ? (W - w) / 2 : Math.max(W - w - 30, Math.min(30, view.x)); view.y = h < H ? (H - h) / 2 + 3 : Math.max(H - h - 30, Math.min(30, view.y)); $('paper').style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`; $('wt').style.transform = `translateX(-50%) scale(${Math.pow(view.z, -.75)})`; }
 const toPaper = e => { const r = $('table').getBoundingClientRect(); return [(e.clientX - r.left - view.x) / view.z / view.w * ink.w, (e.clientY - r.top - view.y) / view.z / view.h * ink.h]; };
 const text = () => st.own || (st.script === 'han' ? st.word : allWords.find(w => w[0] === st.word)?.[1] || st.word), face = (a, b) => `"${a || st.hfont}","Yuji Boku","${b || st.font}"`;
 async function startWrite() {
   if (!ink) { try { ink = Ink.make($('ink')); } catch (e) { console.error(e); } if (!ink) { say('이 기기에서는 먹 번짐을 그릴 수 없습니다. 브라우저를 최신으로 바꿔 주세요.'); return; } const im = new Image(); im.onload = () => ink.setPaper(im); im.src = 'img/hanji.jpg'; }
   Grind.auto(false); Grind.close(); sealed = false; sealAt = null; artStep = 0; tool = { ...tool, c: 'ink', k: 0, size: 1, wet: 1, firm: st.kind === 'word' ? isStrong() : true, guide: true }; go('write');
-  const p = PAPERS[st.paper]; ink.size(p[2] / p[3], TONES[st.tone][1]); for (const k of ['guide', 'seal']) { $(k).width = $('ink').width; $(k).height = $('ink').height; } tray(); layout(); const wt = $('wt'); wt.width = 440; wt.height = 80; Tools.weight(wt.getContext('2d'), 12, 14, 416, 38, st.tool.weight);
-  $('paper').classList.remove('lay'); void $('paper').offsetWidth; $('paper').classList.add('lay'); Sound.play('page1', .9); say('두 손가락으로 벌리면 종이가 커집니다', 4500);
-  if (st.kind === 'word') { try { await document.fonts.load(`100px ${face()}`, text()); } catch { } } guide();
+  const p = PAPERS[st.paper]; ink.size(p[2] / p[3], TONES[st.tone][1]); for (const k of ['guide', 'seal']) { $(k).width = $('ink').width; $(k).height = $('ink').height; } spot = 0; near = true; tray(); const wt = $('wt'); wt.width = 440; wt.height = 96; Tools.weight(wt.getContext('2d'), 12, 8, 416, 38, st.tool.weight);
+  $('paper').classList.remove('lay'); void $('paper').offsetWidth; $('paper').classList.add('lay'); Sound.play('page1', .9); say(innerWidth < 350 ? '' : '두 손가락으로 이동', 4500);
+  if (st.kind === 'word') { try { await document.fonts.load(`100px ${face()}`, text()); } catch { } } guide(); layout(); tray(); tip();
 }
 function guide() {
   const c = $('guide'), g = c.getContext('2d'), W = c.width, H = c.height, k = W / ink.w; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); cells = []; base = Math.min(ink.w, ink.h) * .03;
@@ -129,23 +144,33 @@ function flat(g, q, s, ox, oy, a) { const [r, G, b] = COL[q.c][1].map(v => v * 2
 function tray() {
   const S = st.kind === 'art' && Art.steps(st.art), rgb = c => `rgb(${COL[c][1].map(v => v * 255 | 0)})`, soft = tool.c === 'ink' ? [1, .5, .22] : [1, .6, .32];
   const pal = Object.entries(COL).map(([k, v]) => `<button class="ink" data-c="${k}" aria-pressed="${tool.c === k}" aria-label="${v[0]}" style="background:${k === 'water' ? '#dfeef0;color:#345' : rgb(k)}">${v[0]}</button>`).join('');
-  $('tray').innerHTML = `${S ? `<div class="line"><div style="flex:1"><h3 style="margin:0">${artStep + 1}. ${S[artStep][0]}</h3><p style="margin:0">${S[artStep][1]}</p></div></div><div class="line"><button class="sub" id="demo">시범 보기</button><button class="sub" id="ap" ${artStep ? '' : 'disabled'}>앞 단계</button><button class="sub" id="an" ${artStep < S.length - 1 ? '' : 'disabled'}>다음 단계</button></div>` : talk('write')}
+  const L = spots(), n = L.length, ch = st.kind === 'word' ? [...text().replace(/\s/g, '')] : [], open = $('tray').classList.contains('open'), step2 = (id, t, ok) => `<button class="sub" id="${id}" ${ok ? '' : 'disabled'}>${t}</button>`;
+  const head = S ? `<button id="hint" class="now" aria-label="설명 다시 보기">${artStep + 1}. ${S[artStep][0]}</button><button class="sub" id="demo">시범</button>${step2('ap', '이전', artStep)}${step2('an', '다음', artStep < S.length - 1)}`
+    : n > 1 ? `<button id="hint" class="now" aria-label="설명 다시 보기">${ch.length ? `<em style='font-family:${face()}'>${esc(ch[spot])}</em>` : '빈 한지'} <small>${spot + 1}/${n}</small></button>${step2('sp', ch.length ? '앞 글자' : '앞 칸', spot)}${step2('sn', ch.length ? '다음 글자' : '다음 칸', spot < n - 1)}` : '';
+  $('tray').innerHTML = `<div id="drawer">
   <div class="line">${pal}</div>
-  <div class="line"><div class="seg" role="group" aria-label="짙기">${['짙게', '중간', '옅게'].map((n, i) => `<button data-k="${i}" aria-pressed="${tool.k === i}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="붓놀림">${[['1', '강하게'], ['', '부드럽게']].map(([v, n]) => `<button data-firm="${v}" aria-pressed="${tool.firm === !!v}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="물기">${[['.5', '마른 붓'], ['1', '보통'], ['1.7', '촉촉']].map(([v, n]) => `<button data-wet="${v}" aria-pressed="${tool.wet == v}">${n}</button>`).join('')}</div></div>
-  <div class="line"><label class="sl" for="size">굵기<input type="range" id="size" min=".25" max="2.6" step=".05" value="${tool.size}"></label>${st.kind !== 'free' ? `<button class="sub" id="gd" aria-pressed="${tool.guide}">본</button>` : ''}<button class="sub" id="undo">되돌리기</button></div>
-  <div class="line"><button class="sub" id="fresh">새 종이</button><button class="main" id="done">낙관 찍기</button></div>`; faces($('tray')); hand();
+  <div class="line"><div class="seg" role="group" aria-label="짙기">${['짙게', '중간', '옅게'].map((n, i) => `<button data-k="${i}" aria-pressed="${tool.k === i}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="붓놀림">${[['1', '강하게'], ['', '부드럽게']].map(([v, n]) => `<button data-firm="${v}" aria-pressed="${tool.firm === !!v}">${n}</button>`).join('')}</div></div>
+  <div class="line"><div class="seg" role="group" aria-label="물기">${[['.5', '마른 붓'], ['1', '보통'], ['1.7', '촉촉']].map(([v, n]) => `<button data-wet="${v}" aria-pressed="${tool.wet == v}">${n}</button>`).join('')}</div><button class="sub" id="fresh">새 종이</button>${st.kind !== 'free' ? `<button class="sub" id="gd" aria-pressed="${tool.guide}">본</button>` : ''}</div>
+  <div class="line"><label class="sl" for="size">굵기<input type="range" id="size" min=".25" max="2.6" step=".05" value="${tool.size}"></label></div></div>
+  <div id="dock">${head ? `<div class="line">${head}</div>` : ''}
+  <div class="line"><button class="sub pot" id="pot" aria-expanded="${open}" aria-controls="drawer"><i style="background:${tool.c === 'water' ? '#dfeef0' : rgb(tool.c)};opacity:${tool.c === 'water' ? 1 : [1, .62, .36][tool.k]}"></i>붓·색</button><button class="sub" id="undo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button><button class="sub" id="all" aria-pressed="${!near}">전체</button><button class="main" id="done">낙관 찍기</button></div></div>`; faces($('tray')); hand();
 }
+// the drawer of colours and brushes slides over the paper and closes when the brush touches down
+function drawer(on) { $('tray').classList.toggle('open', on); $('pot')?.setAttribute('aria-expanded', on); if (on) $('tip').classList.remove('on'); }
+let tipT; function tip(k) { clearTimeout(tipT); const t = $('tip'); t.innerHTML = st.kind === 'art' && !k ? `<p><span class="line-t">${Art.steps(st.art)[artStep][1]}</span></p>` : talk(k || 'write'); faces(t); t.classList.add('on'); }
 $('tray').addEventListener('input', e => { if (e.target.id === 'size') { tool.size = +e.target.value; } });
 $('tray').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (step === 'write') {
-    if (d.c) { tool.c = d.c; Sound.play('drip', .25, 1.3); } if (d.k) tool.k = +d.k; if (d.firm !== undefined) tool.firm = !!d.firm; if (d.wet) tool.wet = +d.wet;
+    if (d.c) { tool.c = d.c; Sound.play('drip', .25, 1.3); } if (b.id === 'pot') { drawer(!$('tray').classList.contains('open')); return; } if (b.id === 'hint') { drawer(false); tip(); }
+    if (b.id === 'all') { near ? whole() : focus(true); b.setAttribute('aria-pressed', !near); } if (b.id === 'sn' || b.id === 'sp') { spot += b.id === 'sn' ? 1 : -1; focus(true); tray(); $('tip').classList.remove('on'); }
+    if (d.k) tool.k = +d.k; if (d.firm !== undefined) tool.firm = !!d.firm; if (d.wet) tool.wet = +d.wet;
     if (d.c || d.k || d.wet || d.firm !== undefined) { const L = [...$('tray').querySelectorAll('.line')].map(l => l.scrollLeft); tray(); $('tray').querySelectorAll('.line').forEach((l, i) => { l.scrollLeft = L[i] || 0; }); }
     if (b.id === 'gd') { tool.guide = !tool.guide; b.setAttribute('aria-pressed', tool.guide); $('guide').style.opacity = tool.guide ? 1 : 0; }
     if (b.id === 'undo') { demo = null; if (ink.canUndo) ink.undo(); else say('되돌릴 획이 없습니다', 1800); }
     if (b.id === 'fresh') { demo = null; ink.clear(); Sound.play('page1', 1); $('paper').classList.remove('lay'); void $('paper').offsetWidth; $('paper').classList.add('lay'); }
-    if (b.id === 'an' || b.id === 'ap') { if (demo) perform(1e4); artStep += b.id === 'an' ? 1 : -1; pick(); tray(); layout(); guide(); }
-    if (b.id === 'demo') play(); if (b.id === 'done') startSeal();
+    if (b.id === 'an' || b.id === 'ap') { if (demo) perform(1e4); artStep += b.id === 'an' ? 1 : -1; pick(); tray(); guide(); tip(); }
+    if (b.id === 'demo') { drawer(false); $('tip').classList.remove('on'); if (!near) { focus(true); $('all').setAttribute('aria-pressed', false); } play(); } if (b.id === 'done') startSeal();
   } else if (step === 'seal') { if (b.id === 'stamp') stamp(); if (b.id === 'hangit') startHang(); if (b.id === 'reseal') { $('seal').getContext('2d').clearRect(0, 0, 9999, 9999); sealed = false; sealTray(); ghost(); } }
   else if (step === 'hang' || step === 'look') { if (b.id === 'pin') pin(); if (b.id === 'shut') look(); if (b.id === 'down') { wall.splice(seen, 1); try { localStorage.setItem('seoye-wall', JSON.stringify(wall)); } catch { } showWall(); look(); } if (d.silk) { silk = +d.silk; $('tray').querySelectorAll('[data-silk]').forEach(x => x.setAttribute('aria-pressed', x === b)); compose(); } if (b.id === 'keep') keep(); if (b.id === 'again') { page = 4; sheet(); go('setup'); Sound.play('page1', .8); } }
 });
@@ -169,22 +194,22 @@ function lay(c, k) { const water = (c === 'water' ? 1 : c === 'ink' ? [.30, .5, 
 function end() { if (!S) return; const v = Math.hypot(S.tx - S.px, S.ty - S.py); if (S.v > .12 && !S.pen) { let x = S.x, y = S.y, r = S.r; const L = r * (tool.firm ? 2.6 : 3.4) * Math.min(1, S.v * 1.8), n = 14, ux = S.dx, uy = S.dy, tail = thirst(tool.firm && tool.c !== 'water' ? .3 + Math.min(.5, S.v * .4) : .1); x = S.tx * .5 + S.x * .5; y = S.ty * .5 + S.y * .5; for (let i = 1; i <= n; i++) { const t = i / n; emit(S, x + ux * L * t, y + uy * L * t, Math.max(.7, r * (1 - t) * (1 - t * .3)), tail); } } else emit(S, S.x + .1, S.y + .1, S.r, 0); lay(tool.c, (tool.c === 'ink' ? CONC.ink : CONC.etc)[tool.k]); S = null; Sound.brush(0); hand(false); }
 const T = $('table');
 T.addEventListener('pointerdown', e => {
-  if (step === 'seal') { if (!sealed) { sealAt = toPaper(e); ghost(); } return; } if (step !== 'write' || e.button > 0) return; T.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
-  if (ptr.size === 2) { if (S) { const short = S.s < S.B * 5; S = null; Sound.brush(0); hand(false); if (short) ink.undo(); } const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: view.z, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, x: view.x, y: view.y }; return; } if (ptr.size === 1) begin(e);
+  if (step === 'seal') { if (!sealed) { sealAt = toPaper(e); ghost(); } return; } if (step !== 'write' || e.button > 0) return; $('tip').classList.remove('on'); if ($('tray').classList.contains('open')) { drawer(false); return; } T.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptr.size === 2) { slide(false); if (S) { const short = S.s < S.B * 5; S = null; Sound.brush(0); hand(false); if (short) ink.undo(); } const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: view.z, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, x: view.x, y: view.y }; return; } if (ptr.size === 1) begin(e);
 });
 T.addEventListener('pointermove', e => {
   if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
-  if (pinch && ptr.size > 1) { const [a, b] = [...ptr.values()], r = T.getBoundingClientRect(), z = Math.max(1, Math.min(4, pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d)), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; view.x = mx - r.left - (pinch.mx - r.left - pinch.x) * z / pinch.z; view.y = my - r.top - (pinch.my - r.top - pinch.y) * z / pinch.z; view.z = z; place(); return; }
+  if (pinch && ptr.size > 1) { const [a, b] = [...ptr.values()], r = T.getBoundingClientRect(), z = Math.max(1, Math.min(ZMAX, pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d)), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; view.x = mx - r.left - (pinch.mx - r.left - pinch.x) * z / pinch.z; view.y = my - r.top - (pinch.my - r.top - pinch.y) * z / pinch.z; view.z = z; place(); return; }
   if (S && !pinch) { const L = e.getCoalescedEvents?.() || []; for (const q of L.length ? L : [e]) { const [x, y] = toPaper(q); S.px = S.tx; S.py = S.ty; S.tx = x; S.ty = y; if (L.length > 1) stroke(Math.max(.002, .012 / L.length)); } if (S.pen) S.pen = e.pressure || S.pen; S.cx = e.clientX; S.cy = e.clientY; }
 });
 for (const k of ['pointerup', 'pointercancel']) T.addEventListener(k, e => { ptr.delete(e.pointerId); if (pinch) { if (!ptr.size) pinch = null; } else end(); });
-T.addEventListener('wheel', e => { if (step !== 'write') return; e.preventDefault(); const r = T.getBoundingClientRect(), z = Math.max(1, Math.min(4, view.z * Math.exp(-e.deltaY * .0015))), x = e.clientX - r.left, y = e.clientY - r.top; view.x = x - (x - view.x) * z / view.z; view.y = y - (y - view.y) * z / view.z; view.z = z; place(); }, { passive: false });
+T.addEventListener('wheel', e => { if (step !== 'write') return; e.preventDefault(); const r = T.getBoundingClientRect(), z = Math.max(1, Math.min(ZMAX, view.z * Math.exp(-e.deltaY * .0015))), x = e.clientX - r.left, y = e.clientY - r.top; view.x = x - (x - view.x) * z / view.z; view.y = y - (y - view.y) * z / view.z; view.z = z; place(); }, { passive: false });
 let hv = { a: 0 };
 function hand(on) { const c = $('hand'); if (on === undefined) { c.width = 300; c.height = 520; const g = c.getContext('2d'); g.scale(2, 2); g.translate(20, 240); g.rotate(.5); const k = tool.c === 'ink' ? [1, .6, .35][tool.k] : [1, .75, .5][tool.k], C = COL[tool.c][1]; Tools.brush(g, st.tool.brush, 235, tool.c === 'water' ? 'rgba(190,215,220,.5)' : `rgba(${C.map(v => v * 255 | 0)},${k})`); } else c.style.opacity = on ? 1 : 0; }
 function moveHand() { const r = T.getBoundingClientRect(), v = Math.max(-.32, Math.min(.32, -(S.tx - S.x) / S.B * .13)); hv.a += (v - hv.a) * .2; const x = view.x + S.x / ink.w * view.w * view.z, y = view.y + S.y / ink.h * view.h * view.z; $('hand').style.transform = `translate(${x - 20}px,${y - 240}px) rotate(${hv.a}rad)`; }
 
 /* ---------- demonstration ---------- */
-function play() { const [s, ox, oy] = field(); ink.snap(); demo = { q: Art.steps(st.art)[artStep][2], i: 0, j: 0, s, ox, oy, o: null, fast: Art.steps(st.art)[artStep][2].length > 14 ? 2.4 : 1 }; say(line('demo'), 5000); }
+function play() { const [s, ox, oy] = field(); ink.snap(); demo = { q: Art.steps(st.art)[artStep][2], i: 0, j: 0, s, ox, oy, o: null, fast: Art.steps(st.art)[artStep][2].length > 14 ? 2.4 : 1 }; tip('demo'); clearTimeout(tipT); tipT = setTimeout(() => $('tip').classList.remove('on'), 3200); }
 function perform(dt) {
   let left = dt * 760 * demo.fast; while (demo && left > 0) {
     const q = demo.q[demo.i]; if (!q) { demo = null; Sound.brush(0); hand(false); return; } const P = p => [demo.ox + p[0] * demo.s, demo.oy + p[1] * demo.s, Math.max(.8, p[2] * demo.s)]; if (!demo.o) { const [x, y, r] = P(q.p[0]); demo.o = { x, y, r: r * .6, dx: .7, dy: .7, s: 0, B: r, tx: x, ty: y }; demo.j = 0; hand(true); }
@@ -206,7 +231,7 @@ function draw1(a) { const c = $('seal'), g = c.getContext('2d'), s = Math.round(
 const signed = () => st.sign && title() ? title() + ' 씀' : '';
 function signature(g, s, k) { const t = [...signed()]; if (!t.length) return; const z = Math.min(s * .46, (sealAt[1] * k - s * .75) / t.length / .86); if (z < 6) return; g.save(); g.font = `${z}px "Nanum Brush Script","Yuji Boku"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgb(30,26,26)'; let y = sealAt[1] * k - s * .66 - z * .4; for (const ch of t.reverse()) { if (ch === ' ') { y -= z * .4; continue; } g.fillText(ch, sealAt[0] * k, y); y -= z * .86; } g.restore(); }
 const ghost = () => draw1(.35);
-function startSeal() { demo = null; S = null; view.z = 1; go('seal'); $('guide').style.opacity = 0; hand(false); const s = sealSize() / $('seal').width * ink.w, col = ink.w / ink.h < .62; sealAt = col ? [ink.w * .2, ink.h - s * 1.1] : [s * .9, ink.h - s * .95]; if (st.kind === 'art') sealAt = [ink.w - s, ink.h - s * 1.0]; sealed = false; sealTray(); layout(); Promise.all([document.fonts.load('40px "Song Myung"', sealName() + '인'), document.fonts.load('40px "Nanum Brush Script"', title() + ' 씀')]).catch(() => { }).then(() => { if (!sealed) ghost(); }); say(''); }
+function startSeal() { drawer(false); $('tip').classList.remove('on'); slide(false); demo = null; S = null; view.z = 1; go('seal'); $('guide').style.opacity = 0; hand(false); const s = sealSize() / $('seal').width * ink.w, col = ink.w / ink.h < .62; sealAt = col ? [ink.w * .2, ink.h - s * 1.1] : [s * .9, ink.h - s * .95]; if (st.kind === 'art') sealAt = [ink.w - s, ink.h - s * 1.0]; sealed = false; sealTray(); layout(); Promise.all([document.fonts.load('40px "Song Myung"', sealName() + '인'), document.fonts.load('40px "Nanum Brush Script"', title() + ' 씀')]).catch(() => { }).then(() => { if (!sealed) ghost(); }); say(''); }
 function sealTray() { $('tray').innerHTML = sealed ? `${talk('done')}<p>${verdict()}</p><div class="line"><button class="sub" id="reseal">다시 찍기</button><button class="main" id="hangit">족자로 걸기</button></div>` : `${talk('seal')}<div class="field" style="padding:6px 16px"><label for="nm">낙관에 새길 이름 (네 글자까지)</label><input type="text" id="nm" maxlength="4" placeholder="${esc(sealName())}" value="${esc(st.name)}"></div><div class="line">${title() ? `<button class="sub" id="sg" aria-pressed="${st.sign}">서명도 쓰기</button>` : ''}<button class="main" id="stamp">낙관 찍기</button></div>`; faces($('tray')); const sg = $('sg'); if (sg) sg.onclick = () => { st.sign = !st.sign; save(); sg.setAttribute('aria-pressed', st.sign); ghost(); }; const n = $('nm'); if (n) n.oninput = () => { st.name = n.value.replace(/\s/g, ''); save(); if (!sealed) ghost(); }; }
 function stamp() { sealed = true; draw1(.96); Sound.play('stamp', .9); const c = $('seal'); if (c.animate) c.animate([{ transform: 'scale(1.02)', opacity: .3 }, { transform: 'scale(1)', opacity: 1 }], { duration: 160 }); sealTray(); layout(); say(''); }
 function verdict() {
@@ -261,5 +286,5 @@ $('mute').onclick = () => { Sound.toggle(); muteIcon(); };
 $('back').onclick = () => { Sound.play('page2', .7); demo = null; if (step === 'grind') { Grind.close(); go('setup'); } else if (step === 'write') { page = 4; sheet(); go('setup'); } else if (step === 'seal') { $('seal').getContext('2d').clearRect(0, 0, 9999, 9999); sealed = false; go('write'); tray(); layout(); $('guide').style.opacity = tool.guide ? 1 : 0; } else if (step === 'look' || (step === 'hang' && seen >= 0)) { seen = -1; page = 1; sheet(); go('setup'); } else if (step === 'hang') { go('seal'); sealTray(); layout(); } say(''); };
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (document.activeElement?.type === 'text') return; Scene.resize(); if (step === 'grind') Grind.size(); if (step === 'write' || step === 'seal') layout(); }, 150); });
 Scene.init($('scene')); Grind.init($('grind')); muteIcon(); air(); sheet(); if (wall.length) showWall(); requestAnimationFrame(loop);
-if (location.hostname === 'localhost') window.__t = { st, tool, get ink() { return ink; }, setLevel(v) { level = v; }, startWrite, play, go };
+if (location.hostname === 'localhost') window.__t = { st, tool, get ink() { return ink; }, setLevel(v) { level = v; }, get view() { return view; }, startWrite, play, go };
 }
