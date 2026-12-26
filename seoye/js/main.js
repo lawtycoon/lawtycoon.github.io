@@ -103,7 +103,15 @@ const TOUR = [['一', '글감을 고르오', '마음에 닿는 글귀나 사군�
 // put on the home screen: the browser's own prompt where there is one, otherwise the teacher tells the way
 let offer = null, how = false, anew = false; addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; }); addEventListener('appinstalled', () => { offer = null; say('홈 화면에 놓았습니다', 4000); if (step === 'setup' && page === 7) sheet(true); });
 const asApp = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-const HOW = () => `${window.claude ? '이 화면을 ' + (ios ? '사파리로' : '크롬으로') + ' 여신 뒤, ' : ''}${ios ? '공유 단추를 누르고, ‘홈 화면에 추가’를 고르시면 됩니다.' : '오른쪽 위 점 세 개를 누르고, ‘홈 화면에 추가’를 고르시면 됩니다.'}`;
+const HOW = () => { // Samsung's own browser keeps this under another name than Chrome does; KakaoTalk's window cannot do it at all
+  const A = navigator.userAgent, chat = /KAKAOTALK/i.test(A);
+  const t = ios ? `${window.claude || chat ? '이 화면을 사파리로 여신 뒤, ' : ''}공유 단추를 누르고, ‘홈 화면에 추가’를 고르시면 됩니다.`
+    : chat ? '카카오톡 안에서는 어렵습니다. 아래쪽 점 세 개를 누르고, ‘다른 브라우저로’ 여시지요.'
+    : /SamsungBrowser/i.test(A) ? '아래쪽 줄 세 개를 누르고, ‘현재 페이지 추가’를 고른 뒤, ‘홈 화면’을 누르시면 됩니다.'
+    : window.claude ? '이 화면을 인터넷 창으로 여시지요. 삼성 인터넷은 ‘현재 페이지 추가’, 크롬은 ‘홈 화면에 추가’입니다.'
+    : '오른쪽 위 점 세 개를 누르고, ‘홈 화면에 추가’를 고르시면 됩니다.';
+  return t.replace(/‘[^’]*’/g, q => q.replaceAll(' ', '\u00a0'));
+};
 const day = t => { const d = new Date(t); return `${d.getMonth() + 1}월\u00a0${d.getDate()}일`; }, when = t => new Date(t).toDateString() === new Date().toDateString() ? '오늘' : day(t) + '에';
 function sheet(keep) { drawnAt = performance.now(); if (page !== 7) anew = false; $('sheet').dataset.page = page;
   const old = $('body')?.scrollTop, rows = keep ? [...$('sheet').querySelectorAll('.row')].map(r => r.scrollLeft) : [];
