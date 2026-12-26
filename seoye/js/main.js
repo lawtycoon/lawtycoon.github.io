@@ -18,9 +18,11 @@ const HANJA = {
   soft: [['LXGW WenKai TC', '샤우 문해체', '맑고 가는 해서'], ['Iansui', '연수체', '고운 손글씨 결'], ['Zen Kurenaido', '젠 구레나이체', '가늘게 흐르는 붓']]
 };
 const WORDS = {
-  '아끼는 사자성어': [['대기만성', '大器晩成', '큰 그릇은 늦게 이루어진다'], ['상선약수', '上善若水', '가장 좋은 것은 물과 같다'], ['고진감래', '苦盡甘來', '쓴 것이 다하면 단 것이 온다'], ['역지사지', '易地思之', '처지를 바꾸어 생각한다'], ['초지일관', '初志一貫', '처음 뜻을 끝까지 지킨다'], ['우공이산', '愚公移山', '꾸준하면 산도 옮긴다'], ['온고지신', '溫故知新', '옛것을 익혀 새것을 안다'], ['유비무환', '有備無患', '준비하면 근심이 없다'], ['안분지족', '安分知足', '제 분수에 만족할 줄 안다'], ['새옹지마', '塞翁之馬', '길흉은 미리 알 수 없다']],
-  '새해 글귀': [['근하신년', '謹賀新年', '삼가 새해를 축하합니다'], ['송구영신', '送舊迎新', '묵은해를 보내고 새해를 맞는다'], ['만사형통', '萬事亨通', '모든 일이 뜻대로 풀린다'], ['소원성취', '所願成就', '바라는 바를 이룬다'], ['입춘대길', '立春大吉', '봄을 맞아 크게 길하다'], ['건양다경', '建陽多慶', '맑은 날에 경사가 많다'], ['무병장수', '無病長壽', '병 없이 오래 산다'], ['운수대통', '運數大通', '운이 크게 트인다']],
-  '변호사의 말': [['면기난부', '免飢難富', '굶주림은 면하지만 부자 되기는 어렵다']]
+  '사무실에 걸 글귀': [['신의성실', '信義誠實', '믿음과 성실이 먼저다'], ['공명정대', '公明正大', '떳떳하고 바르다'], ['선공후사', '先公後私', '공을 먼저, 사를 나중에'], ['시시비비', '是是非非', '옳고 그름을 분명히 가린다'], ['경천애인', '敬天愛人', '하늘을 공경하고 사람을 사랑한다'], ['무신불립', '無信不立', '믿음이 없으면 설 수 없다'], ['견리사의', '見利思義', '이익 앞에서 의를 생각한다'], ['불편부당', '不偏不黨', '어느 쪽에도 치우치지 않는다'], ['실사구시', '實事求是', '사실에서 옳음을 찾는다'], ['언행일치', '言行一致', '말과 행동이 같다'], ['면기난부', '免飢難富', '굶주림은 면하지만 부자 되기는 어렵다']],
+  '승소 기원': [['사필귀정', '事必歸正', '모든 일은 바르게 돌아간다'], ['파사현정', '破邪顯正', '그릇됨을 깨고 바름을 드러낸다'], ['승승장구', '乘勝長驅', '이긴 기세로 나아간다'], ['백전백승', '百戰百勝', '싸울 때마다 반드시 이긴다'], ['정정당당', '正正堂堂', '바르고 떳떳하다'], ['파죽지세', '破竹之勢', '대나무를 쪼개는 기세'], ['권토중래', '捲土重來', '힘을 길러 다시 일어선다'], ['기사회생', '起死回生', '다 진 판을 되살린다'], ['전화위복', '轉禍爲福', '화가 바뀌어 복이 된다']],
+  '개업 축하': [['개업대길', '開業大吉', '문을 열어 크게 길하다'], ['사업번창', '事業繁昌', '하는 일이 번성한다'], ['일취월장', '日就月將', '날로 달로 나아간다'], ['전도양양', '前途洋洋', '앞길이 넓고 밝다'], ['문전성시', '門前成市', '문 앞이 장터처럼 붐빈다'], ['만사여의', '萬事如意', '모든 일이 뜻과 같다'], ['금상첨화', '錦上添花', '비단 위에 꽃을 더한다']],
+  '아끼는 사자성어': [['대기만성', '大器晩成', '큰 그릇은 늦게 이루어진다'], ['상선약수', '上善若水', '가장 좋은 것은 물과 같다'], ['고진감래', '苦盡甘來', '쓴 것이 다하면 단 것이 온다'], ['역지사지', '易地思之', '처지를 바꾸어 생각한다'], ['초지일관', '初志一貫', '처음 뜻을 끝까지 지킨다'], ['우공이산', '愚公移山', '꾸준하면 산도 옮긴다'], ['온고지신', '溫故知新', '옛것을 익혀 새것을 안다'], ['유비무환', '有備無患', '준비하면 근심이 없다'], ['안분지족', '安分知足', '제 분수에 만족할 줄 안다'], ['새옹지마', '塞翁之馬', '길흉은 미리 알 수 없다'], ['마부작침', '磨斧作針', '도끼를 갈아 바늘을 만든다'], ['수적천석', '水滴穿石', '물방울이 바위를 뚫는다'], ['일이관지', '一以貫之', '하나로 꿰뚫는다'], ['화이부동', '和而不同', '어울리되 휩쓸리지 않는다'], ['거안사위', '居安思危', '편할 때 위태로움을 생각한다'], ['지행합일', '知行合一', '아는 대로 행한다'], ['극기복례', '克己復禮', '나를 이기고 예로 돌아간다'], ['심사숙고', '深思熟考', '깊이 생각하고 거듭 살핀다']],
+  '새해 글귀': [['근하신년', '謹賀新年', '삼가 새해를 축하합니다'], ['송구영신', '送舊迎新', '묵은해를 보내고 새해를 맞는다'], ['만사형통', '萬事亨通', '모든 일이 뜻대로 풀린다'], ['소원성취', '所願成就', '바라는 바를 이룬다'], ['입춘대길', '立春大吉', '봄을 맞아 크게 길하다'], ['건양다경', '建陽多慶', '맑은 날에 경사가 많다'], ['무병장수', '無病長壽', '병 없이 오래 산다'], ['운수대통', '運數大通', '운이 크게 트인다']]
 };
 const COL = { ink: ['먹', [.075, .068, .07], 1.02], red: ['연지', [.74, .10, .19], .95], yellow: ['등황', [.94, .66, .10], .95], green: ['녹', [.33, .50, .24], .95], blue: ['쪽', [.13, .30, .54], .9], brown: ['대자', [.60, .31, .17], .9], water: ['물', [1, 1, 1], 0] };
 const CONC = { ink: [1, .42, .16], etc: [1.05, .6, .3] };
@@ -37,13 +39,14 @@ const hanjaOn = () => st.own ? /[\u3400-\u9fff\uf900-\ufaff]/.test(st.own) : st.
 const isStrong = () => hanjaOn() ? HANJA.strong.some(f => f[0] === st.hfont) : FONTS.strong.some(f => f[0] === st.font);
 
 const title = () => [st.ho, st.nm && st.nm + ' 변호사'].filter(Boolean).join(' '), me = () => title() || Teacher.CALL[st.who], line = k => Teacher.line(st.who, k, me()), sealName = () => (st.name || st.ho || st.nm || '묵향').slice(0, 4);
-const talk = k => `<div class="talk"><canvas data-face="${st.who}" aria-hidden="true"></canvas><p><b>${Teacher.WHO[st.who][0]} 선생</b><span class="line-t">${esc(line(k))}</span></p></div>`, faces = el => el.querySelectorAll('[data-face]').forEach(c => Teacher.draw(c, c.dataset.face));
-let step = 'setup', page = st.met ? 1 : 0, greet = 'hello', level = 0, ink, tool = { c: 'ink', k: 0, size: 1, firm: true, wet: 1, guide: true }, artStep = 0, base = 20, cells = [], view = { x: 0, y: 0, z: 1, w: 0, h: 0 }, sealAt = null, sealed = false, silk = 0, demo = null, sayT;
+const talk = (k, t) => `<div class="talk"><canvas data-face="${st.who}" aria-hidden="true"></canvas><p><b>${Teacher.WHO[st.who][0]} 선생</b><span class="line-t">${esc(t || line(k))}</span></p></div>`, faces = el => el.querySelectorAll('[data-face]').forEach(c => Teacher.draw(c, c.dataset.face));
+let step = 'setup', page = st.met ? 5 : 0, entry = -1, greet = 'hello', level = 0, ink, tool = { c: 'ink', k: 0, size: 1, firm: true, wet: 1, guide: true }, artStep = 0, base = 20, cells = [], view = { x: 0, y: 0, z: 1, w: 0, h: 0 }, sealAt = null, sealed = false, silk = 0, demo = null, sayT;
 const say = (t, ms) => { $('say').textContent = t; clearTimeout(sayT); if (ms) sayT = setTimeout(() => { $('say').textContent = ''; }, ms); };
 function air() { Scene.set(st.place, st.wx); Sound.ambience(st.wx === 'rain' ? (st.place === 'cottage' ? 'rain-roof' : 'rain') : st.wx, st.wx === 'rain' ? .8 : .75); $('weather').innerHTML = `<svg viewBox="0 0 24 24">${WX[st.wx][1]}</svg>`; $('weather').setAttribute('aria-label', `날씨 바꾸기, 지금은 ${WX[st.wx][0]}`); }
 const muteIcon = () => { $('mute').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/>${Sound.on ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 10l5 5M21 10l-5 5"/>'}</svg>`; };
 function go(s) { step = s; if (s !== 'write') { $('tip').classList.remove('on'); $('tray').classList.remove('open'); } room.dataset.step = s; Scene.calm(s === 'write' || s === 'seal'); if (s !== 'hang') Scene.look(s === 'look'); mine(); }
 function mine() { $('mine').hidden = !(step === 'setup' && wall.length && Scene.wall); }
+function home() { page = 5; entry = -1; sheet(); go('setup'); }
 
 /* ---------- choosing ---------- */
 const press = (on, attr, inner, cls = 'card') => `<button class="${cls}" ${attr} aria-pressed="${on}">${inner}</button>`;
@@ -63,11 +66,17 @@ const PAGES = [
       const hj = hanjaOn(), sample = [...text().replace(/\s/g, '')].slice(0, 4).join(''); for (const [k, n] of [['strong', '강한 서체'], ['soft', '부드러운 서체']]) h += `<h2>${n}</h2><div class="row">${(hj ? HANJA : FONTS)[k].map(x => press((hj ? st.hfont : st.font) === x[0], `data-font="${x[0]}"`, `<em style='font-family:${hj ? face(x[0]) : face('', x[0])}'>${esc(sample)}</em><b>${x[1]}</b><small>${x[2]}</small>`, 'card fnt')).join('')}</div>`;
     } else if (st.kind === 'art') h += `<div class="row" style="padding-top:8px">${Object.entries(Art.ITEMS).map(([k, v]) => press(st.art === k, `data-set="art:${k}"`, `<canvas data-art="${k}" style="width:108px;height:135px"></canvas><b>${v[0]}</b><small>${v[1]}</small>`)).join('')}</div>`;
     return h;
-  }
+  },
+  () => { // 5: where a returning lawyer starts
+    const pic = st.kind === 'art' ? Art.ITEMS[st.art][0] : st.kind === 'free' ? '마음대로' : text(), n = shelf().length, card = (id, a, b, c, hj) => `<button class="card big" id="${id}"><span><b>${a}</b><small>${b}</small></span><em${hj ? ` style='font-family:${face()}'` : ''}>${esc(c)}</em></button>`;
+    return `<h1>묵향 서예방</h1>${talk('home')}<div class="stack">${draft ? card('resume', '이어 쓰기', `${when(draft.at)} 쓰던 글`, draft.t, draft.st.kind === 'word') : ''}${card('quick', '바로 쓰기', '먹은 갈아 두었습니다', pic, st.kind === 'word')}${card('album', '작품첩', n ? '그동안 완성한 작품' : '완성하면 여기 모입니다', n ? n + '점' : '')}</div><div class="line3"><button class="sub" data-page="4">글감 고르기</button><button class="sub" data-page="1">방과 용품</button><button class="sub" data-page="0">호와 선생님</button></div><p class="by">글방 주인 <em>法大君</em> 로타이쿤</p>`;
+  },
+  () => { const L = shelf(); return `<h1>작품첩</h1>${talk('album', L.length ? '' : line('empty'))}<div class="grid">${L.map(w => `<button class="card work" data-work="${esc(w.id)}"><img src="${esc(w.th)}" alt=""><b>${esc(w.t)}</b><small>${day(w.at)}${w.hung ? ' · 벽' : ''}</small></button>`).join('')}</div>`; }
 ];
+const day = t => { const d = new Date(t); return `${d.getMonth() + 1}월\u00a0${d.getDate()}일`; }, when = t => new Date(t).toDateString() === new Date().toDateString() ? '오늘' : day(t) + '에';
 function sheet(keep) { $('sheet').dataset.page = page;
   const old = $('body')?.scrollTop, rows = keep ? [...$('sheet').querySelectorAll('.row')].map(r => r.scrollLeft) : [];
-  $('sheet').innerHTML = `<div id="body">${PAGES[page]()}</div><div class="go">${page ? '<button class="sub" id="prev">이전</button>' : ''}<button class="main" id="next">${['가르침을 청합니다', '용품 고르기', '한지 고르기', '글감 고르기', '먹 갈러 가기'][page]}</button></div>`;
+  $('sheet').innerHTML = `<div id="body">${PAGES[page]()}</div>${page === 5 ? '' : `<div class="go">${page || entry === 0 ? `<button class="sub" id="prev">${page === 6 ? '돌아가기' : '이전'}</button>` : ''}${page === 4 && st.met ? '<button class="sub" id="quick">바로 쓰기</button>' : ''}${page === 6 ? '' : `<button class="main" id="next">${[entry ? '가르침을 청합니다' : '이대로 하겠습니다', '용품 고르기', '한지 고르기', '글감 고르기', '먹 갈기'][page]}</button>`}</div>`}`;
   if (keep) { $('body').scrollTop = old; $('sheet').querySelectorAll('.row').forEach((r, i) => { r.scrollLeft = rows[i] || 0; }); }
   $('sheet').querySelectorAll('[data-thumb]').forEach(c => { const [k, t] = c.dataset.thumb.split(':'); Tools.thumb(c, k, +t); });
   faces($('sheet')); $('sheet').querySelectorAll('[data-mini]').forEach(c => Scene.mini(c, c.dataset.mini));
@@ -75,10 +84,12 @@ function sheet(keep) { $('sheet').dataset.page = page;
 }
 $('sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (b.id === 'quick') { const o = $('own'); if (o) { st.own = o.value.trim(); save(); } level = .85; startWrite(); return; } if (b.id === 'resume') { resume(); return; } if (b.id === 'album') { page = 6; sheet(); Sound.play('page1', .7); return; }
+  if (d.page) { page = entry = +d.page; if (!page) greet = st.ho ? 'ho' : 'noho'; sheet(); Sound.play('page1', .7); return; } if (d.work) { const w = works.find(x => x.id === d.work); if (w) openWork(w, 'album'); return; }
   if (!page) grab(); if (b.id === 'noho') { st.ho = ''; greet = 'noho'; save(); sheet(true); return; } if (d.who) { st.who = d.who; greet = greet === 'noho' ? 'noho' : st.ho ? 'ho' : 'hello'; save(); sheet(true); return; }
   if (d.own) { st.own = d.own; save(); sheet(true); return; }
-  if (b.id === 'next') { Sound.play('page1', .7); if (!page) { if (!st.ho && greet !== 'noho') { greet = 'noho'; sheet(true); $('body').scrollTop = 0; return; } st.met = true; save(); } if (page < 4) { page++; sheet(); } else startGrind(); return; }
-  if (b.id === 'prev') { Sound.play('page2', .7); page--; sheet(); return; }
+  if (b.id === 'next') { Sound.play('page1', .7); if (!page) { if (!st.ho && greet !== 'noho') { greet = 'noho'; sheet(true); $('body').scrollTop = 0; return; } st.met = true; save(); if (entry === 0) { home(); return; } } if (page < 4) { page++; sheet(); } else startGrind(); return; }
+  if (b.id === 'prev') { Sound.play('page2', .7); if (page === entry || page === 6) { home(); return; } page--; sheet(); return; }
   if (d.set) { const [k, v] = d.set.split(':'); st[k] = v; if (k === 'place' || k === 'wx') air(); if (k === 'paper' || k === 'tone') Sound.play('page2', .8); }
   if (d.kit) Object.keys(st.tool).forEach(k => { st.tool[k] = +d.kit; }); if (d.tool) { const [k, v] = d.tool.split(':'); st.tool[k] = +v; } if (d.word) { st.word = d.word; st.own = ''; } if (d.font) st[hanjaOn() ? 'hfont' : 'font'] = d.font;
   if (d.set || d.kit || d.tool || d.word || d.font) { save(); sheet(true); }
@@ -120,10 +131,11 @@ function slide(on) { const p = $('paper'); p.style.transition = on ? 'transform 
 function place() { const T = $('table'), W = T.clientWidth, H = T.clientHeight, w = view.w * view.z, h = view.h * view.z; view.x = w < W ? (W - w) / 2 : Math.max(W - w - 30, Math.min(30, view.x)); view.y = h < H ? (H - h) / 2 + 3 : Math.max(H - h - 30, Math.min(30, view.y)); $('paper').style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`; $('wt').style.transform = `translateX(-50%) scale(${Math.pow(view.z, -.75)})`; }
 const toPaper = e => { const r = $('table').getBoundingClientRect(); return [(e.clientX - r.left - view.x) / view.z / view.w * ink.w, (e.clientY - r.top - view.y) / view.z / view.h * ink.h]; };
 const text = () => st.own || (st.script === 'han' ? st.word : allWords.find(w => w[0] === st.word)?.[1] || st.word), face = (a, b) => `"${a || st.hfont}","Yuji Boku","${b || st.font}"`;
-async function startWrite() {
+async function startWrite(from) {
+  const d = from?.px ? from : null;
   if (!ink) { try { ink = Ink.make($('ink')); } catch (e) { console.error(e); } if (!ink) { say('이 기기에서는 먹 번짐을 그릴 수 없습니다. 브라우저를 최신으로 바꿔 주세요.'); return; } const im = new Image(); im.onload = () => ink.setPaper(im); im.src = 'img/hanji.jpg'; }
   Grind.auto(false); Grind.close(); sealed = false; sealAt = null; artStep = 0; tool = { ...tool, c: 'ink', k: 0, size: 1, wet: 1, firm: st.kind === 'word' ? isStrong() : true, guide: true }; go('write');
-  const p = PAPERS[st.paper]; ink.size(p[2] / p[3], TONES[st.tone][1]); for (const k of ['guide', 'seal']) { $(k).width = $('ink').width; $(k).height = $('ink').height; } spot = 0; near = true; done = {}; past = []; painting() ? pick() : easyWord(); tray(); const wt = $('wt'); wt.width = 440; wt.height = 96; Tools.weight(wt.getContext('2d'), 12, 8, 416, 38, st.tool.weight);
+  const p = PAPERS[st.paper]; ink.size(p[2] / p[3], TONES[st.tone][1]); for (const k of ['guide', 'seal']) { $(k).width = $('ink').width; $(k).height = $('ink').height; } spot = 0; near = true; done = {}; past = []; inked = false; dirty = 0; cur = null; if (d && ink.unpack(d.px, d.w, d.h)) { for (const [k, v] of d.done) done[k] = new Set(v); artStep = d.artStep; spot = d.spot; inked = true; } painting() ? pick() : easyWord(); tray(); const wt = $('wt'); wt.width = 440; wt.height = 96; Tools.weight(wt.getContext('2d'), 12, 8, 416, 38, st.tool.weight);
   $('paper').classList.remove('lay'); void $('paper').offsetWidth; $('paper').classList.add('lay'); Sound.play('page1', .9); say(innerWidth < 350 ? '' : '두 손가락으로 이동', 4500);
   if (st.kind === 'word') { try { await document.fonts.load(`100px ${face()}`, text()); } catch { } } guide(); layout(); tray(); tip();
 }
@@ -176,19 +188,25 @@ $('tray').addEventListener('click', e => {
     if (d.c || d.k || d.wet || d.firm !== undefined) { const L = [...$('tray').querySelectorAll('.line')].map(l => l.scrollLeft); tray(); $('tray').querySelectorAll('.line').forEach((l, i) => { l.scrollLeft = L[i] || 0; }); }
     if (b.id === 'gd') { tool.guide = !tool.guide; b.setAttribute('aria-pressed', tool.guide); $('guide').style.opacity = tool.guide ? 1 : 0; }
     if (b.id === 'undo') { demo = null; hand(false); if (ink.canUndo) undo(); else say('되돌릴 획이 없습니다', 1800); }
-    if (b.id === 'fresh') { demo = null; done = {}; past = []; if (painting() && artStep) { artStep = 0; pick(); tray(); } ink.clear(); guide(); Sound.play('page1', 1); $('paper').classList.remove('lay'); void $('paper').offsetWidth; $('paper').classList.add('lay'); }
+    if (b.id === 'fresh') { demo = null; done = {}; past = []; inked = false; dirty = 0; dropDraft(); if (painting() && artStep) { artStep = 0; pick(); tray(); } ink.clear(); guide(); Sound.play('page1', 1); $('paper').classList.remove('lay'); void $('paper').offsetWidth; $('paper').classList.add('lay'); }
     if (b.id === 'an' || b.id === 'ap') { if (demo) finish(); turn(artStep + (b.id === 'an' ? 1 : -1)); }
     if (b.id === 'demo') { drawer(false); $('tip').classList.remove('on'); if (!near) { focus(true); $('all').setAttribute('aria-pressed', false); } play(); } if (b.id === 'done') startSeal();
   } else if (step === 'seal') { if (b.id === 'stamp') stamp(); if (b.id === 'hangit') startHang(); if (b.id === 'reseal') { $('seal').getContext('2d').clearRect(0, 0, 9999, 9999); sealed = false; sealTray(); ghost(); } }
-  else if (step === 'hang' || step === 'look') { if (b.id === 'pin') pin(); if (b.id === 'shut') look(); if (b.id === 'turn') look(b.textContent === '족자 보기'); if (b.id === 'down') { wall.splice(seen, 1); try { localStorage.setItem('seoye-wall', JSON.stringify(wall)); } catch { } showWall().then(() => look()); } if (d.silk) { silk = +d.silk; $('tray').querySelectorAll('[data-silk]').forEach(x => x.setAttribute('aria-pressed', x === b)); compose(); } if (b.id === 'keep') keep(); if (b.id === 'out') outTray(); if (b.id === 'outback') hangTray(); if (d.out) { const [k, v] = d.out.split(':'); out[k] = v; outTray(); } if (b.id === 'again') { page = 4; sheet(); go('setup'); Sound.play('page1', .8); } }
+  else if (step === 'hang' || step === 'look') { if (b.id === 'pin') pin(cur); if (b.id === 'up') pin(opened); if (b.id === 'shut') shut(); if (b.id === 'ask') openTray(true); if (b.id === 'spare') openTray(); if (b.id === 'erase') erase(); if (b.id === 'turn') look(b.textContent === '족자 보기'); if (b.id === 'down') { opened.hung = 0; keepWork(opened); showWall().then(shut); } if (d.silk) { silk = +d.silk; $('tray').querySelectorAll('[data-silk]').forEach(x => x.setAttribute('aria-pressed', x === b)); cur.silk = silk; cur.th = shrink(trim(compose(1, live)), 260, .8); keepWork(cur); } if (b.id === 'keep') keep(); if (b.id === 'out') outTray(); if (b.id === 'outback') opened ? openTray() : hangTray(); if (d.out) { const [k, v] = d.out.split(':'); out[k] = v; outTray(); } if (b.id === 'again') { page = entry = 4; opened = null; sheet(); go('setup'); Sound.play('page1', .8); } }
 });
 /* easy painting: the finger only has to come near a pale stroke and move along it; the brush keeps to the true path */
 let done = {}, past = [], nextT;
 const painting = () => st.kind === 'art', did = i => done[i] ||= new Set();
 function easyWord() { tool.size = st.easy ? 1.6 : 1; }
 function turn(i) { clearTimeout(nextT); artStep = i; pick(); tray(); guide(); tip(); }
-function mark() { ink.snap(); past.push({ s: artStep, n: [] }); if (past.length > 6) past.shift(); }
-function undo() { clearTimeout(nextT); ink.undo(); const p = past.pop(); if (!p || !painting()) return; p.n.forEach(n => did(p.s).delete(n)); if (p.s !== artStep) turn(p.s); else guide(); }
+function mark() { inked = true; dirty = performance.now() + 1200; ink.snap(); past.push({ s: artStep, n: [] }); if (past.length > 6) past.shift(); }
+function undo() { clearTimeout(nextT); ink.undo(); dirty = performance.now() + 1200; const p = past.pop(); if (!p || !painting()) return; p.n.forEach(n => did(p.s).delete(n)); if (p.s !== artStep) turn(p.s); else guide(); }
+// what is on the paper is kept a moment after each stroke, so a phone call never costs the work
+let inked = false, dirty = 0, cur = null, draft = null;
+function keepDraft() { dirty = 0; if (!ink || !inked) return; const { place: a, wx, met, ho, nm, name, sign, who, ...s } = st; draft = { at: Date.now(), t: subject(), px: ink.pack(), w: ink.w, h: ink.h, level, st: s, done: Object.entries(done).map(([k, v]) => [k, [...v]]), artStep, spot }; DB.put('draft', 'd', draft).catch(() => { }); }
+function dropDraft() { draft = null; DB.del('draft', 'd').catch(() => { }); }
+function resume() { const d = draft; if (!d) return; Object.assign(st, d.st); save(); level = d.level; startWrite(d); }
+const subject = () => st.kind === 'art' ? Art.ITEMS[st.art][0] : st.kind === 'free' ? '마음대로' : text();
 function finish() { if (!demo) return; demo.hold = false; demo.lim = 1e9; perform(1e4); }
 const inField = e => { const [x, y] = toPaper(e), [s, ox, oy] = field(); return [(x - ox) / s, (y - oy) / s]; };
 const closest = (p, x, y) => { let b = 1e9, n = 0; p.forEach((q, i) => { const d = Math.hypot(q[0] - x, q[1] - y) - Math.min(q[2], 30) * .5; if (d < b) { b = d; n = i; } }); return [b, n]; };
@@ -250,7 +268,7 @@ function perform(dt) {
 }
 function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(.05, (now - (tick || now)) / 1000 || .016); tick = now; if (!ink || !(step === 'write' || step === 'seal')) return; ft += (dt * 1000 - ft) * .05; steps = ft > 30 ? 2 : ft > 21 ? 4 : 6;
-  if (S) { stroke(dt); moveHand(); } if (demo) perform(dt); if (ink.step(steps)) ink.render();
+  if (S) { stroke(dt); moveHand(); } if (demo) perform(dt); if (dirty && now > dirty && !S && !demo && step === 'write') keepDraft(); if (ink.step(steps)) { ink.render(); if (!ink.wet && inked && step === 'write') dirty = now; }
 }
 
 /* ---------- seal ---------- */
@@ -264,10 +282,17 @@ const signed = () => st.sign && title() ? title() + ' 씀' : '';
 function signature(g, s, k) { const t = [...signed()]; if (!t.length) return; const z = Math.min(s * .46, (sealAt[1] * k - s * .75) / t.length / .86); if (z < 6) return; g.save(); g.font = `${z}px "Nanum Brush Script","Yuji Boku"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgb(30,26,26)'; let y = sealAt[1] * k - s * .66 - z * .4; for (const ch of t.reverse()) { if (ch === ' ') { y -= z * .4; continue; } g.fillText(ch, sealAt[0] * k, y); y -= z * .86; } g.restore(); }
 const ghost = () => draw1(.35);
 function startSeal() { finish(); clearTimeout(nextT); drawer(false); $('tip').classList.remove('on'); slide(false); demo = null; S = null; view.z = 1; go('seal'); $('guide').style.opacity = 0; hand(false); const s = sealSize() / $('seal').width * ink.w, col = ink.w / ink.h < .62; sealAt = col ? [ink.w * .2, ink.h - s * 1.1] : [s * .9, ink.h - s * .95]; if (st.kind === 'art') sealAt = [ink.w - s, ink.h - s * 1.0]; sealed = false; sealTray(); layout(); Promise.all([document.fonts.load('40px "Song Myung"', sealName() + '인'), document.fonts.load('40px "Nanum Brush Script"', title() + ' 씀')]).catch(() => { }).then(() => { if (!sealed) ghost(); }); say(''); }
-function sealTray() { $('tray').innerHTML = sealed ? `${talk('done')}<p>${verdict()}</p><div class="line"><button class="sub" id="reseal">다시 찍기</button><button class="main" id="hangit">족자로 걸기</button></div>` : `${talk('seal')}<div class="field" style="padding:6px 16px"><label for="nm">낙관에 새길 이름 (네 글자까지)</label><input type="text" id="nm" maxlength="4" placeholder="${esc(sealName())}" value="${esc(st.name)}"></div><div class="line">${title() ? `<button class="sub" id="sg" aria-pressed="${st.sign}">서명도 쓰기</button>` : ''}<button class="main" id="stamp">낙관 찍기</button></div>`; faces($('tray')); const sg = $('sg'); if (sg) sg.onclick = () => { st.sign = !st.sign; save(); sg.setAttribute('aria-pressed', st.sign); ghost(); }; const n = $('nm'); if (n) n.oninput = () => { st.name = n.value.replace(/\s/g, ''); save(); if (!sealed) ghost(); }; }
-function stamp() { sealed = true; draw1(.96); Sound.play('stamp', .9); const c = $('seal'); if (c.animate) c.animate([{ transform: 'scale(1.02)', opacity: .3 }, { transform: 'scale(1)', opacity: 1 }], { duration: 160 }); sealTray(); layout(); say(''); }
-function verdict() {
-  if (st.kind !== 'word') return '한 폭이 완성되었습니다.'; const w = 180, h = Math.round(w * ink.h / ink.w), a = cv(w, h), g = a.getContext('2d', { willReadFrequently: true }); ink.render(); g.drawImage($('ink'), 0, 0, w, h); const A = g.getImageData(0, 0, w, h).data, b = cv(w, h), q = b.getContext('2d', { willReadFrequently: true }); q.scale(w / $('ink').width, w / $('ink').width); [...text().replace(/\s/g, '')].forEach((ch, i) => cells[i] && glyph(q, ch, ...cells[i], '#000')); const B = q.getImageData(0, 0, w, h).data, tone = TONES[st.tone][1]; const N = w * h, I = new Uint8Array(N), M = new Uint8Array(N); for (let i = 0; i < N; i++) { I[i] = A[i * 4 + 3] > 200 && A[i * 4 + 1] < tone[1] * 255 * .72 ? 1 : 0; M[i] = B[i * 4 + 3] > 90 ? 1 : 0; } const R = Math.max(2, Math.round(w * .014)), near = (Z, i) => { const x = i % w, y = i / w | 0; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h && Z[X + Y * w]) return 1; } return 0; }; let m = 0, mh = 0, n = 0, nh = 0; for (let i = 0; i < N; i++) { if (M[i]) { m++; mh += near(I, i); } if (I[i]) { n++; nh += near(M, i); } } if (n < 20) return '빈 종이에 낙관만 남았습니다. 그것도 멋입니다.'; const p = Math.round(100 * Math.sqrt(mh / Math.max(1, m) * nh / n)); return `본과 ${p}% 닮았습니다. ${p > 85 ? '필력이 단단합니다.' : p > 60 ? '제 가락이 살아 있는 글씨입니다.' : '본을 벗어난 자유로운 붓놀림입니다.'}`;
+function sealTray() { $('tray').innerHTML = sealed ? `${talk('done', remark)}<div class="line"><button class="sub" id="reseal">다시 찍기</button><button class="main" id="hangit">족자로 걸기</button></div>` : `${talk('seal')}<div class="field" style="padding:6px 16px"><label for="nm">낙관에 새길 이름 (네 글자까지)</label><input type="text" id="nm" maxlength="4" placeholder="${esc(sealName())}" value="${esc(st.name)}"></div><div class="line">${title() ? `<button class="sub" id="sg" aria-pressed="${st.sign}">서명도 쓰기</button>` : ''}<button class="main" id="stamp">낙관 찍기</button></div>`; faces($('tray')); const sg = $('sg'); if (sg) sg.onclick = () => { st.sign = !st.sign; save(); sg.setAttribute('aria-pressed', st.sign); ghost(); }; const n = $('nm'); if (n) n.oninput = () => { st.name = n.value.replace(/\s/g, ''); save(); if (!sealed) ghost(); }; }
+let remark = '';
+function stamp() { sealed = true; remark = review(); draw1(.96); Sound.play('stamp', .9); const c = $('seal'); if (c.animate) c.animate([{ transform: 'scale(1.02)', opacity: .3 }, { transform: 'scale(1)', opacity: 1 }], { duration: 160 }); sealTray(); layout(); say(''); }
+function review() { // what the teacher sees: how full each letter is, how dark the ink, where the picture leans
+  const say2 = (a, b, c) => (line(a) + ' ' + line(b)).replace('{c}', c), w = 180, h = Math.round(w * ink.h / ink.w), a = cv(w, h), g = a.getContext('2d', { willReadFrequently: true }); ink.render(); g.drawImage($('ink'), 0, 0, w, h);
+  const A = g.getImageData(0, 0, w, h).data, tone = TONES[st.tone][1], N = w * h, I = new Uint8Array(N); let n = 0, dark = 0, mx = 0; for (let i = 0; i < N; i++) if (A[i * 4 + 3] > 200 && A[i * 4 + 1] < tone[1] * 255 * .72) { I[i] = 1; n++; dark += A[i * 4 + 1]; mx += i % w; } if (n < 20) return line('a_blank'); dark /= n; mx = mx / n / w;
+  if (st.kind === 'art') { const L = Art.steps(st.art), i = st.easy ? L.findIndex((q, i) => did(i).size < q[2].length) : -1; return i < 0 ? say2('p_art', 'a_none') : say2('p_art', 'a_more', L[i][0]); }
+  if (st.kind === 'free') return say2('p_free', Math.abs(mx - .5) > .17 ? 'a_side' : 'a_none');
+  const b = cv(w, h), q = b.getContext('2d', { willReadFrequently: true }), k = w / $('ink').width; q.scale(k, k); const T = [...text().replace(/\s/g, '')]; T.forEach((ch, i) => cells[i] && glyph(q, ch, ...cells[i], '#000')); const B = q.getImageData(0, 0, w, h).data, R = Math.max(1, Math.round(w * .008)), hit = (f, i) => { const x = i % w, y = i / w | 0; for (let Y = Math.max(0, y - R); Y <= Math.min(h - 1, y + R); Y++) for (let X = Math.max(0, x - R); X <= Math.min(w - 1, x + R); X++) if (f(X + Y * w)) return 1; return 0; }, M = i => B[i * 4 + 3] > 90;
+  const cov = cells.map(([X, Y, z]) => { let m = 0, c = 0; for (let y = Math.max(0, Y * k | 0); y < Math.min(h, (Y + z) * k); y++) for (let x = Math.max(0, X * k | 0); x < Math.min(w, (X + z) * k); x++) if (M(x + y * w)) { m++; c += hit(j => I[j], x + y * w); } return m ? c / m : 1; }); let out = 0; for (let i = 0; i < N; i++) if (I[i]) out += !hit(M, i); out /= n;
+  const low = cov.indexOf(Math.min(...cov)), all = cov.reduce((a, b) => a + b, 0) / cov.length; return say2(all > .9 ? 'p_full' : dark < 75 ? 'p_dark' : 'p_calm', cov[low] < .78 ? 'a_thin' : out > .3 ? 'a_out' : dark > 118 ? 'a_pale' : 'a_none', T[low]);
 }
 
 /* ---------- hanging scroll ---------- */
@@ -277,28 +302,70 @@ function sheetArt(z) { // the finished sheet with its seal, redrawn finely enoug
   I.width = Q.width = W; I.height = Q.height = H; ink.render(); g.drawImage(I, 0, 0); if (sealed) { draw1(.96); g.globalCompositeOperation = 'multiply'; g.drawImage(Q, 0, 0); g.globalCompositeOperation = 'source-over'; }
   I.width = Q.width = w0; I.height = Q.height = h0; ink.render(); if (sealed) draw1(.96); return c;
 }
-function compose(z = 1) {
-  const A = ink.w / ink.h, pw = A > 1.6 ? 1500 : A > .8 ? 1000 : A > .5 ? 860 : 520, ph = Math.round(pw / A), mx = Math.round(Math.max(60, pw * .09)), mt = Math.round(ph * .15 + 90), mb = Math.round(ph * .1 + 70), W = pw + mx * 2, B = ph + mt + mb, pad = 46, C = cv((W + pad * 2) * z, (B + 210) * z), g = C.getContext('2d'), [, c0, c1, gold] = SILK[silk], top = 120; g.scale(z, z); g.translate(pad, top);
+function compose(z = 1, sheet) { const r = scroll(sheet || sheetArt(z), ink.w / ink.h, z, silk); if (z > 1) return r.C; $('work').src = r.C.toDataURL('image/png'); return r; }
+function scroll(sheet, A, z, sk, crop = 0) {
+  const pw = A > 1.6 ? 1500 : A > .8 ? 1000 : A > .5 ? 860 : 520, ph = Math.round(pw / A), mx = Math.round(Math.max(60, pw * .09)), mt = Math.round(ph * .15 + 90), mb = Math.round(ph * .1 + 70), W = pw + mx * 2, B = ph + mt + mb, pad = 46, C = cv((W + pad * 2) * z, (B + 210) * z), g = C.getContext('2d'), [, c0, c1, gold] = SILK[sk] || SILK[0], top = 120; g.scale(z, z); g.translate(pad, top);
   g.strokeStyle = '#7c2b20'; g.lineWidth = 5; g.beginPath(); g.moveTo(W * .3, 0); g.lineTo(W / 2, -96); g.lineTo(W * .7, 0); g.stroke(); g.fillStyle = '#4a3a2a'; g.beginPath(); g.arc(W / 2, -98, 8, 0, TAU); g.fill();
   g.fillStyle = c0; g.fillRect(0, 0, W, B); g.save(); g.beginPath(); g.rect(0, 0, W, B); g.clip(); g.strokeStyle = c1; g.lineWidth = 2; const u = 54; for (let y = 0, j = 0; y < B + u; y += u * .5, j++) for (let x = (j % 2) * u / 2; x < W + u; x += u) { g.globalAlpha = .55; g.beginPath(); g.moveTo(x, y - u * .22); g.lineTo(x + u * .22, y); g.lineTo(x, y + u * .22); g.lineTo(x - u * .22, y); g.closePath(); g.moveTo(x + 5, y); g.arc(x, y, 5, 0, TAU); g.stroke(); } g.globalAlpha = 1; const r = rnd(2); for (let i = 0; i < B; i += 2) { g.fillStyle = `rgba(${r() < .5 ? 0 : 255},${r() < .5 ? 0 : 245},200,${r() * .05})`; g.fillRect(0, i, W, 1); } g.restore();
-  g.fillStyle = gold; g.fillRect(mx - 16, mt - 26, pw + 32, 14); g.fillRect(mx - 16, mt + ph + 12, pw + 32, 14); g.fillStyle = '#efe6cf'; g.fillRect(mx - 7, mt - 7, pw + 14, ph + 14); g.imageSmoothingQuality = 'high'; g.drawImage(sheetArt(z), mx, mt, pw, ph);
-  const bar = (y, h, ex) => { let q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, '#6d4a33'); q.addColorStop(.35, '#9a7050'); q.addColorStop(1, '#2f1c10'); g.fillStyle = q; g.fillRect(-ex, y, W + ex * 2, h); if (ex > 10) for (const x of [-ex - 16, W + ex - 6]) { q = g.createLinearGradient(0, y - 6, 0, y + h + 6); q.addColorStop(0, '#caa254'); q.addColorStop(.35, '#f4dea0'); q.addColorStop(1, '#6f5118'); g.fillStyle = q; g.beginPath(); g.roundRect(x, y - 6, 22, h + 12, 6); g.fill(); } }; bar(-8, 20, 4); bar(B - 6, 42, 22); if (z > 1) return C; $('work').src = C.toDataURL('image/png'); body = [pad, top - 8, W, B + 44]; return C;
+  g.fillStyle = gold; g.fillRect(mx - 16, mt - 26, pw + 32, 14); g.fillRect(mx - 16, mt + ph + 12, pw + 32, 14); g.fillStyle = '#efe6cf'; g.fillRect(mx - 7, mt - 7, pw + 14, ph + 14); g.imageSmoothingQuality = 'high'; { const w = sheet.width, h = sheet.height, e = crop * Math.min(w, h); g.drawImage(sheet, e, e, w - e * 2, h - e * 2, mx, mt, pw, ph); }
+  const bar = (y, h, ex) => { let q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, '#6d4a33'); q.addColorStop(.35, '#9a7050'); q.addColorStop(1, '#2f1c10'); g.fillStyle = q; g.fillRect(-ex, y, W + ex * 2, h); if (ex > 10) for (const x of [-ex - 16, W + ex - 6]) { q = g.createLinearGradient(0, y - 6, 0, y + h + 6); q.addColorStop(0, '#caa254'); q.addColorStop(.35, '#f4dea0'); q.addColorStop(1, '#6f5118'); g.fillStyle = q; g.beginPath(); g.roundRect(x, y - 6, 22, h + 12, 6); g.fill(); } }; bar(-8, 20, 4); bar(B - 6, 42, 22); return { C, body: [pad, top - 8, W, B + 44].map(v => v * z) };
 }
-let body = null, wall = []; try { wall = JSON.parse(localStorage.getItem('seoye-wall') || '[]').filter(x => typeof x === 'string' && x.startsWith('data:image/')).slice(0, 2); } catch { }
-const showWall = () => Promise.all(wall.map(u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; }))).then(L => { Scene.hang(L.filter(Boolean)); mine(); });
-function pin() { const C = compose(), [x, y, w, h] = body, k = Math.min(1, 860 / h, 860 / w), c = cv(w * k, h * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(C, x, y, w, h, 0, 0, c.width, c.height); wall = [c.toDataURL('image/jpeg', .85), ...wall].slice(0, 2); try { localStorage.setItem('seoye-wall', JSON.stringify(wall)); } catch { } Sound.play('stamp', .5, .8); showWall().then(() => look()); }
-function look(at = true) { if (!wall.length) { page = 0; sheet(); go('setup'); return; }
+/* ---------- the album: every finished work is kept ---------- */
+// Kept on this device, and in the reader's own private corner of the artifact's store when there is one,
+// so clearing the browser does not lose the work. A work: { id, at, mod, t, A, silk, hung, th, full, gone }.
+const DB = (() => {
+  let p; const open = () => p ||= new Promise((ok, no) => { const r = indexedDB.open('seoye', 1); r.onupgradeneeded = () => { for (const k of ['works', 'sheets', 'draft']) r.result.createObjectStore(k); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const run = async (s, mode, f) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction(s, mode), q = f(t.objectStore(s)); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); };
+  return { get: (s, k) => run(s, 'readonly', o => o.get(k)), all: s => run(s, 'readonly', o => o.getAll()), put: (s, k, v) => run(s, 'readwrite', o => o.put(v, k)), del: (s, k) => run(s, 'readwrite', o => o.delete(k)) };
+})();
+let works = [], wall = [], far = null, opened = null, origin = 'look', live = null, chain = Promise.resolve(); const held = new Map();
+const shelf = () => works.filter(w => !w.gone).sort((a, b) => b.at - a.at), picture = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+const shrink = (c, m, q = .85) => { const k = Math.min(1, m / Math.max(c.width, c.height)), o = cv(c.width * k, c.height * k), g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', q); };
+const trim = ({ C, body: [x, y, w, h] }) => { const o = cv(w, h); o.getContext('2d').drawImage(C, x, y, w, h, 0, 0, o.width, o.height); return o; };
+async function sheetOf(w) { let u = held.get(w.id); if (!u) { try { u = await DB.get('sheets', w.id); } catch { } } if (!u && far) { const d = await far.sheets.doc(w.id).get(); u = d.data()?.img; if (u) DB.put('sheets', w.id, u).catch(() => { }); } if (typeof u !== 'string' || !u.startsWith('data:image/')) throw Error('no picture'); held.set(w.id, u); return picture(u); }
+async function keepWork(w, img) {
+  w.mod = Date.now(); if (!works.includes(w)) works.push(w); let ok = true; if (img) held.set(w.id, img); try { if (img) await DB.put('sheets', w.id, img); await DB.put('works', w.id, w); } catch { ok = false; } send(w, !!img); return ok || !!far;
+}
+function send(w, img) { if (!far) return; const { ...m } = w; chain = chain.then(async () => { if (!far) return; if (m.gone) await far.sheets.doc(m.id).delete(); else if (img) { const i = await sheetOf(m); let u = ''; for (const [z, q] of [[1500, .82], [1300, .76], [1100, .7], [900, .64]]) { u = shrink(i, z, q); if (u.length < 235e3) break; } await far.sheets.doc(m.id).set({ img: u }); } await far.works.doc(m.id).set(m); }).catch(e => { if (e?.code === 'quota_exceeded') say('저장 공간이 찼습니다. 작품을 정리해 주세요', 6000); }); }
+async function sync() { // the newer record of each work wins, on either side
+  const r = await far.works.get(), there = new Map(r.docs.map(d => [d.id, d.data()])); let news = false;
+  for (const [id, d] of there) { const w = works.find(x => x.id === id); if (!d || typeof d.mod !== 'number' || (d.th && !String(d.th).startsWith('data:image/')) || (w && w.mod >= d.mod)) continue; const n = { ...d, id }; if (w) works[works.indexOf(w)] = n; else works.push(n); news = true; DB.put('works', id, n).catch(() => { }); if (n.gone) { held.delete(id); DB.del('sheets', id).catch(() => { }); } }
+  if (!r.metadata.fromCache) for (const w of [...works]) { const d = there.get(w.id); if (!d || d.mod < w.mod) { if (d || !w.gone) send(w, !d && !w.gone); } } if (news) await refresh();
+}
+async function load() {
+  try { works = (await DB.all('works')).filter(w => w?.id && !works.some(x => x.id === w.id)).concat(works); draft ||= await DB.get('draft', 'd') || null; } catch { }
+  try { // scrolls hung before there was an album
+    const L = JSON.parse(localStorage.getItem('seoye-wall') || '[]').filter(x => typeof x === 'string' && x.startsWith('data:image/')); let ok = true; for (const [i, u] of L.entries()) { const id = `old-${u.length}-${i}`; if (works.some(w => w.id === id)) continue; const im = await picture(u), t = Date.now() - i * 1000; ok = await keepWork({ id, at: t, t: '벽에 걸었던 글', A: im.width / im.height, silk: 0, hung: t, th: shrink(im, 260, .8), full: true }, u) && ok; } if (L.length && ok) localStorage.removeItem('seoye-wall');
+  } catch { }
+  await refresh();
+}
+async function refresh() { await showWall(); if (step === 'setup' && page > 4) sheet(true); }
+async function showWall() { const L = shelf().filter(w => w.hung).sort((a, b) => b.hung - a.hung).slice(0, 2), P = await Promise.all(L.map(w => sheetOf(w).then(i => w.full ? i : trim(scroll(i, w.A, .62, w.silk, .008))).catch(() => null))); wall = L.filter((_, i) => P[i]); Scene.hang(P.filter(Boolean)); mine(); }
+async function hangUp(w) { const up = shelf().filter(x => x.hung && x !== w).sort((a, b) => b.hung - a.hung); for (const x of up.slice(1)) { x.hung = 0; keepWork(x); } w.hung = Date.now(); keepWork(w); await showWall(); return up.length > 1; }
+async function pin(w) { Sound.play('stamp', .5, .8); const swapped = await hangUp(w); opened = null; look(); if (swapped) say('먼저 건 글은 작품첩에 있습니다', 5000); }
+function look(at = true) { if (!wall.length) { home(); return; }
   go('look'); Scene.look(at); $('tray').innerHTML = `${talk('look')}<div class="line">${Scene.wall ? `<button class="sub" id="turn">${at ? '창가 보기' : '족자 보기'}</button>` : ''}<button class="main" id="again">새 작품 쓰기</button></div>`; faces($('tray')); say(at ? '누르면 커집니다' : '', 4500); }
+async function openWork(w, from) {
+  let i; try { i = await sheetOf(w); } catch { say('작품을 불러오지 못했습니다', 4000); return; } opened = w; origin = from; $('work').src = w.full ? i.src : scroll(i, w.A, 1, w.silk, .008).C.toDataURL('image/png'); go('hang'); say(''); openTray(); Sound.play('page1', .7, .8);
+}
+function openTray(ask) {
+  const w = opened; $('tray').innerHTML = `<h3>${esc(w.t)}</h3>` + (ask ? '<p><span class="line-t">작품첩에서 아주 지웁니다. 되돌릴 수 없습니다.</span></p><div class="line"><button class="sub" id="erase">지우기</button><button class="main" id="spare">그만두기</button></div>' : `<p>${new Date(w.at).getFullYear()}년 ${day(w.at)}</p><div class="line"><button class="sub" id="${w.hung ? 'down' : 'up'}">${w.hung ? '벽에서 내리기' : '벽에 걸기'}</button><button class="sub" id="out">출력·저장</button><button class="sub" id="ask">지우기</button></div><div class="line"><button class="main" id="shut">닫기</button></div>`);
+}
+function shut() { opened = null; if (origin === 'album') { page = 6; sheet(); go('setup'); } else look(); }
+async function erase() { const w = opened; w.gone = true; w.hung = 0; w.th = ''; held.delete(w.id); DB.del('sheets', w.id).catch(() => { }); keepWork(w); await showWall(); shut(); }
 $('mine').onclick = () => { Sound.play('page1', .7); look(); };
-let seen = -1; $('scene').addEventListener('click', e => { if (step !== 'setup' && step !== 'look') return; const r = $('room').getBoundingClientRect(), i = Scene.hit(e.clientX - r.left, e.clientY - r.top); if (i < 0 || !wall[i]) return; seen = i; $('work').src = wall[i]; go('hang'); $('tray').innerHTML = `<h3>방에 걸어 둔 족자</h3><div class="line"><button class="sub" id="down">벽에서 내리기</button><button class="main" id="shut">닫기</button></div>`; });
+$('scene').addEventListener('click', e => { if (step !== 'setup' && step !== 'look') return; const r = $('room').getBoundingClientRect(), i = Scene.hit(e.clientX - r.left, e.clientY - r.top); if (i >= 0 && wall[i]) openWork(wall[i], 'look'); });
+async function reach() { if (!cl?.use) return; const [db, user] = await Promise.all([cl.use('db'), cl.use('user')]), id = db && await user?.id?.(); if (!id) return; far = { works: db.collection(`data/users/${id}/lists/works`), sheets: db.collection(`data/users/${id}/lists/sheets`) }; await sync(); }
 let dl = null; const cl = window.claude; if (cl?.use) cl.use('downloads').then(d => { dl = d; }).catch(() => { });
-function hangTray() { $('tray').innerHTML = `${talk('hang')}<div class="line"><div class="seg" role="group" aria-label="비단 빛깔">${SILK.map((s, i) => `<button data-silk="${i}" aria-pressed="${silk === i}">${s[0]}</button>`).join('')}</div></div><div class="line"><button class="sub" id="again">새 작품</button><button class="sub" id="out">출력·저장</button><button class="main" id="pin">방에 걸기</button></div>`; faces($('tray')); }
-function startHang() { go('hang'); hangTray(); seen = -1; compose(); Sound.play('page1', .8, .8); say(''); }
+function hangTray() { $('tray').innerHTML = `${talk('hang')}<div class="line"><div class="seg" role="group" aria-label="비단 빛깔">${SILK.map((s, i) => `<button data-silk="${i}" aria-pressed="${silk === i}">${s[0]}</button>`).join('')}</div></div><div class="line"><button class="sub" id="again">새 작품</button><button class="sub" id="out">출력·저장</button><button class="main" id="pin">벽에 걸기</button></div>`; faces($('tray')); }
+function startHang() { go('hang'); hangTray(); opened = null; const art = sheetArt(1.6), r = compose(1, art), now = Date.now(); Sound.play('page1', .8, .8); say('');
+  cur ||= { id: `w${now}-${Math.random().toString(36).slice(2, 7)}`, at: now, hung: 0 }; Object.assign(cur, { t: subject(), A: ink.w / ink.h, silk, th: shrink(trim(r), 260, .8) }); live = art; keepWork(cur, shrink(art, 2600, .88)).then(ok => { if (ok) dropDraft(); say(ok ? '작품첩에 담았습니다' : '이 기기에는 담지 못했습니다. 출력·저장을 눌러 주세요', ok ? 3500 : 9000); });
+}
 /* ---------- printing and saving ---------- */
 const PAGE = { a4: ['A4 출력', 210, 297], a3: ['A3 출력', 297, 420], png: ['그림 파일'] }; let out = { look: 'art', to: 'a4' };
 function outTray() {
   const seg = (k, L, n) => `<div class="seg" role="group" aria-label="${n}">${L.map(([v, t]) => `<button data-out="${k}:${v}" aria-pressed="${out[k] === v}">${t}</button>`).join('')}</div>`;
-  $('tray').innerHTML = `<h3>출력·저장</h3><p><span class="line-t">${out.to === 'png' ? '사진처럼 보내거나 간직하는 파일입니다.' : 'PDF로 내보냅니다. 파일을 열어 인쇄를 누르세요.'}</span></p><div class="line">${seg('look', [['art', '작품만'], ['scroll', '족자째로']], '모양')}</div><div class="line">${seg('to', Object.entries(PAGE).map(([k, v]) => [k, v[0]]), '용지')}</div><div class="line"><button class="sub" id="outback">뒤로</button><button class="main" id="keep">내보내기</button></div>`;
+  $('tray').innerHTML = `<h3>출력·저장</h3><p><span class="line-t">${out.to === 'png' ? '사진처럼 보내거나 간직하는 파일입니다.' : 'PDF로 내보냅니다. 파일을 열어 인쇄를 누르세요.'}</span></p>${opened?.full ? '' : `<div class="line">${seg('look', [['art', '작품만'], ['scroll', '족자째로']], '모양')}</div>`}<div class="line">${seg('to', Object.entries(PAGE).map(([k, v]) => [k, v[0]]), '용지')}</div><div class="line"><button class="sub" id="outback">뒤로</button><button class="main" id="keep">내보내기</button></div>`;
 }
 // one page holding one picture, turned to suit its shape and centred within a printer's margin
 async function pdf(c, w, h) {
@@ -308,7 +375,7 @@ async function pdf(c, w, h) {
 }
 async function keep() {
   const b = $('keep'); b.disabled = true; try {
-    const png = out.to === 'png', z = png ? 1.6 : 2.4; let c = out.look === 'art' ? sheetArt(z) : compose(png ? 1.5 : 2); if (!png) { const q = cv(c.width, c.height), g = q.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, q.width, q.height); g.drawImage(c, 0, 0); c = q; }
+    const png = out.to === 'png', z = png ? 1.6 : 2.4; const w = opened; let c; if (w) { const i = await sheetOf(w); if (!w.full && out.look === 'scroll') c = scroll(i, w.A, png ? 1.5 : 2, w.silk, .008).C; else { c = cv(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0); } } else c = out.look === 'art' ? sheetArt(z) : compose(png ? 1.5 : 2); if (!png) { const q = cv(c.width, c.height), g = q.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, q.width, q.height); g.drawImage(c, 0, 0); c = q; }
     const blob = png ? await new Promise(r => c.toBlob(r, 'image/png')) : await pdf(c, ...PAGE[out.to].slice(1)), d = new Date(), name = `묵향서예방-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, 0)}${String(d.getDate()).padStart(2, 0)}.${png ? 'png' : 'pdf'}`;
     if (dl) { try { await dl.save({ filename: name, data: blob }); say('내보냈습니다', 3000); } catch (e) { say(e?.code === 'host_unavailable' ? '이 앱에서는 안 됩니다. 브라우저로 열어 주세요' : e?.code === 'declined' ? '저장을 그만두었습니다' : '저장하지 못했습니다. 다시 눌러 주세요', 6000); } return; }
     if (window.claude) { say('여기서는 저장이 안 됩니다. 그림을 길게 눌러 주세요', 7000); return; } const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 9000); say('내보냈습니다', 3000);
@@ -334,12 +401,12 @@ $('away').onclick = () => { away(false); say(line('back'), 5000); }; $('leave').
 for (const k of ['pointerdown', 'pointermove', 'keydown']) addEventListener(k, () => { idle = Date.now(); }, true);
 addEventListener('pointerdown', () => Sound.start(), true); addEventListener('click', () => Sound.start(), true);
 setInterval(() => { if (Grind.isAuto && step === 'grind' && level < 1) idle = Date.now(); if (Date.now() - idle > AWAY && !demo) away(true); }, 2000);
-document.addEventListener('visibilitychange', () => { Sound.hide(document.hidden); Scene.pause(document.hidden); if (document.hidden) away(true); });
+document.addEventListener('visibilitychange', () => { Sound.hide(document.hidden); Scene.pause(document.hidden); if (document.hidden) { if (dirty) keepDraft(); away(true); } });
 
 $('weather').onclick = () => { const k = Object.keys(WX); st.wx = k[(k.indexOf(st.wx) + 1) % 3]; save(); air(); say(WX[st.wx][0], 2200); if (step === 'setup' && page === 1) sheet(true); };
 $('mute').onclick = () => { Sound.toggle(); muteIcon(); };
-$('back').onclick = () => { Sound.play('page2', .7); demo = null; if (step === 'grind') { Grind.close(); go('setup'); } else if (step === 'write') { page = 4; sheet(); go('setup'); } else if (step === 'seal') { $('seal').getContext('2d').clearRect(0, 0, 9999, 9999); sealed = false; go('write'); tray(); layout(); $('guide').style.opacity = tool.guide ? 1 : 0; } else if (step === 'look' || (step === 'hang' && seen >= 0)) { seen = -1; page = 1; sheet(); go('setup'); } else if (step === 'hang') { go('seal'); sealTray(); layout(); } say(''); };
+$('back').onclick = () => { Sound.play('page2', .7); if (step !== 'write') demo = null; if (step === 'grind') { Grind.close(); go('setup'); } else if (step === 'write') { finish(); clearTimeout(nextT); if (dirty) keepDraft(); home(); } else if (step === 'seal') { $('seal').getContext('2d').clearRect(0, 0, 9999, 9999); sealed = false; go('write'); tray(); layout(); $('guide').style.opacity = tool.guide ? 1 : 0; } else if (step === 'look') home(); else if (step === 'hang' && opened) shut(); else if (step === 'hang') { go('seal'); sealTray(); layout(); } say(''); };
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (document.activeElement?.type === 'text') return; Scene.resize(); if (step === 'grind') Grind.size(); if (step === 'write' || step === 'seal') layout(); }, 150); });
-Scene.init($('scene')); Grind.init($('grind')); muteIcon(); air(); sheet(); if (wall.length) showWall(); requestAnimationFrame(loop);
-if (location.hostname === 'localhost') window.__t = { st, tool, get ink() { return ink; }, setLevel(v) { level = v; }, get view() { return view; }, startWrite, play, go };
+Scene.init($('scene')); Grind.init($('grind')); muteIcon(); air(); sheet(); load().then(reach).catch(() => { far = null; }); requestAnimationFrame(loop);
+if (location.hostname === 'localhost') window.__t = { st, tool, get ink() { return ink; }, setLevel(v) { level = v; }, get view() { return view; }, startWrite, play, go, get works() { return works; }, get draft() { return draft; }, set far(f) { far = f; }, sync, review, home };
 }

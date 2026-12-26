@@ -55,13 +55,17 @@ const Ink = (() => {
     a*=1.+(pap.b-.5)*.22; a=3.3*(1.-exp(-a/3.3));
     vec3 c=paper*exp(-a)*(1.-.05*smoothstep(0.,.5,w.a)*(1.-bare)); o=vec4(c*al,al);
   }`;
+  // the pigment on the sheet, wet and dry together, as plain bytes and back
+  const PACK = `#version 300 es
+  precision highp float; in vec2 uv; uniform sampler2D W,D; uniform float back; out vec4 o;
+  void main(){ if(back>.5){ vec3 c=texture(D,uv).rgb; o=vec4(c*c*6.,1.); } else o=vec4(sqrt(clamp((texture(W,uv).rgb+texture(D,uv).rgb)/6.,0.,1.)),1.); }`;
   function make(canvas) {
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
     if (!gl) return null;
     if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return null;
     gl.getExtension('OES_texture_float_linear');
     const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.bindAttribLocation(p, 0, 'q'); gl.linkProgram(p); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
-    const step = prog(VS, STEP), dab = prog(DABV, DABF), show = prog(VS, SHOW);
+    const step = prog(VS, STEP), dab = prog(DABV, DABF), show = prog(VS, SHOW), packer = prog(VS, PACK);
     const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const vq = gl.createVertexArray(); gl.bindVertexArray(vq); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const vd = gl.createVertexArray(); gl.bindVertexArray(vd); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -89,6 +93,8 @@ const Ink = (() => {
       clear() { pool.push(...hist); hist = []; wipe(A); wipe(B); box = null; live = 0; dabs = []; E.render(); },
       snap() { const s = pool.pop() || (hist.length >= 6 ? hist.shift() : surf()); copy(A, s); hist.push(s); },
       undo() { const s = hist.pop(); if (!s) return; copy(s, A); copy(s, B); pool.push(s); live = 500; box = [0, 0, w, h]; E.render(); },
+      pack() { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); const f = fbo(t), px = new Uint8Array(w * h * 4); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); gl.useProgram(packer.p); gl.bindVertexArray(vq); bind(packer.u.W, A.W, 0); bind(packer.u.D, A.D, 1); gl.uniform1f(packer.u.back, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.deleteFramebuffer(f); gl.deleteTexture(t); return px; },
+      unpack(px, W, H) { if (W !== w || H !== h || px.length !== w * h * 4) return false; const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, A.fd); gl.viewport(0, 0, w, h); gl.useProgram(packer.p); gl.bindVertexArray(vq); bind(packer.u.W, B.W, 1); bind(packer.u.D, t, 0); gl.uniform1f(packer.u.back, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.deleteTexture(t); copy(A, B); E.render(); return true; },
       // one touch of the brush: position, radius, heading, dryness 0..1, distance travelled
       dab(x, y, r, dx, dy, dry, s) { dabs.push(x, y, Math.max(r, .7), dx, dy, dry, s); },
       flush(col, water, firm) {
