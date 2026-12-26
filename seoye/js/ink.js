@@ -26,10 +26,10 @@ const Ink = (() => {
     vec3 dep=s.rgb*r; oW=vec4(s.rgb-dep,s.a); vec4 o=texture(D,uv); oD=vec4(o.rgb+dep,1);
   }`;
   const DABV = `#version 300 es
-  in vec2 q; in vec4 a; in vec4 b; uniform vec2 size; out vec2 l; out vec2 pos; flat out vec4 vb; flat out float R;
+  in vec2 q; in vec4 a; in vec4 b; uniform highp vec2 size; out vec2 l; out vec2 pos; flat out vec4 vb; flat out float R;
   void main(){ R=a.z; vec2 p=a.xy+q*(a.z*1.25+2.); pos=p; l=p-a.xy; vb=b; gl_Position=vec4(p/size*2.-1.,0,1); }`;
   const DABF = `#version 300 es
-  precision highp float; in vec2 l; in vec2 pos; flat in vec4 vb; flat in float R; uniform vec3 col; uniform float water,firm; uniform sampler2D P; out vec4 o;
+  precision highp float; in vec2 l; in vec2 pos; flat in vec4 vb; flat in float R; uniform vec3 col; uniform float water,firm,um; uniform vec2 size; uniform sampler2D P,M; out vec4 o;
   float h(float n){ return fract(sin(n*127.1)*43758.5453); }
   float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); float a=h(i.x+i.y*57.),b=h(i.x+1.+i.y*57.),c=h(i.x+i.y*57.+57.),d=h(i.x+i.y*57.+58.); return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
   void main(){
@@ -38,7 +38,7 @@ const Ink = (() => {
     vec2 k=vec2(.8192,.5736); vec2 r=vec2(dot(l,k),dot(l,vec2(-k.y,k.x))); r.x/=mix(1.,.80,firm); r.y/=mix(1.,1.12,firm);
     vec3 pap=texture(P,pos/1024.).rgb;
     float wob=(n2(vec2(pe/R*3.+9.,(s+al)/R*.7))-.5)*.07+(pap.b-.5)*1.2/R;
-    float d=length(r)/R+wob; float edge=1.-smoothstep(1.-1.6/R,1.+.6/R,d); if(edge<=0.) discard;
+    float d=length(r)/R+wob; float edge=1.-smoothstep(1.-1.6/R,1.+.6/R,d); if(um>.5) edge*=smoothstep(.25,.75,texture(M,pos/size).r+(pap.b-.5)*.5); if(edge<=0.) discard;
     float br=n2(vec2(pe/R*11.+31.,(s+al)/R*.16)); float br2=n2(vec2(pe/R*26.+7.,(s+al)/R*.3));
     float m=.42*br+.2*br2+.55*pap.b;
     float keep=smoothstep(dry-.07,dry+.07,m+.1*(1.-abs(pe)/R)); if(keep<.03) discard;
@@ -68,7 +68,7 @@ const Ink = (() => {
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ib);
     ['a', 'b'].forEach((n, i) => { const L = gl.getAttribLocation(dab.p, n); gl.enableVertexAttribArray(L); gl.vertexAttribPointer(L, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(L, 1); });
     const paper = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, paper); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
-    let w = 0, h = 0, A, B, hist = [], pool = [], box = null, live = 0, tone = [.965, .945, .895], dabs = [];
+    let w = 0, h = 0, A, B, hist = [], pool = [], box = null, live = 0, tone = [.965, .945, .895], dabs = [], mask = null;
     const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
     const fbo = (...t) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); t.forEach((x, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, x, 0)); gl.drawBuffers(t.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return f; };
     const surf = () => { const W = tex(), D = tex(); return { W, D, f: fbo(W, D), fw: fbo(W), fd: fbo(D) }; };
@@ -79,6 +79,8 @@ const Ink = (() => {
     const E = {
       get w() { return w; }, get h() { return h; }, get wet() { return live > 0; }, get canUndo() { return hist.length > 0; },
       setPaper(img) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, paper); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); E.render(); },
+      // easy lettering: ink only takes where this picture is white
+      setMask(c) { if (!c) { if (mask) gl.deleteTexture(mask); mask = null; return; } mask ||= gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mask); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); },
       size(asp, t) {
         if (t) tone = t; let nw = Math.sqrt(720000 * asp), nh = nw / asp; const m = Math.max(nw, nh); if (m > 1400) { nw *= 1400 / m; nh *= 1400 / m; } nw = Math.round(nw); nh = Math.round(nh);
         if (nw !== w || nh !== h) { [A, B, ...hist, ...pool].forEach(kill); hist = []; pool = []; w = nw; h = nh; A = surf(); B = surf(); canvas.width = Math.round(w * 1.4); canvas.height = Math.round(h * 1.4); }
@@ -92,7 +94,7 @@ const Ink = (() => {
       flush(col, water, firm) {
         if (!dabs.length) return; const n = dabs.length / 7, f = new Float32Array(n * 8); if (!box) box = [w, h, 0, 0];
         for (let i = 0; i < n; i++) { const o = i * 7, p = i * 8; f[p] = dabs[o]; f[p + 1] = dabs[o + 1]; f[p + 2] = dabs[o + 2]; f[p + 4] = dabs[o + 3]; f[p + 5] = dabs[o + 4]; f[p + 6] = dabs[o + 5]; f[p + 7] = dabs[o + 6]; const m = dabs[o + 2] + 90; box[0] = Math.min(box[0], f[p] - m); box[1] = Math.min(box[1], f[p + 1] - m); box[2] = Math.max(box[2], f[p] + m); box[3] = Math.max(box[3], f[p + 1] + m); }
-        dabs = []; gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, A.fw); gl.viewport(0, 0, w, h); gl.useProgram(dab.p); bind(dab.u.P, paper, 0);
+        dabs = []; gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, A.fw); gl.viewport(0, 0, w, h); gl.useProgram(dab.p); bind(dab.u.P, paper, 0); bind(dab.u.M, mask || paper, 1); gl.uniform1f(dab.u.um, mask ? 1 : 0);
         gl.uniform2f(dab.u.size, w, h); gl.uniform3fv(dab.u.col, col); gl.uniform1f(dab.u.water, water); gl.uniform1f(dab.u.firm, firm);
         gl.bindVertexArray(vd); gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, f, gl.DYNAMIC_DRAW);
         gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.disable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD);
