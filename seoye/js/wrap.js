@@ -4,7 +4,7 @@
   const fix = n => {
     if (n.nodeType === 3) {
       const p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName) || !/\S/.test(n.data)) return;
-      if (p.classList.contains('line-t')) { const L = n.data.trim().match(/[^.?!]+[.?!]*/g) || []; p.replaceChildren(...L.flatMap((t, i) => { const e = document.createElement('span'); e.className = 'sen'; e.textContent = bind(t.trim()); return i ? [' ', e] : [e]; })); return; }
+      if (p.classList.contains('line-t')) { const L = n.data.trim().match(/[^.?!]+[.?!]*/g) || []; p.replaceChildren(...L.flatMap((t, i) => { const e = document.createElement('span'); e.className = 'sen'; t.trim().split(/(?<=,) /).forEach((q, j) => { const f = document.createElement('span'); f.className = 'sen'; f.textContent = bind(q); if (j) e.append(' '); e.append(f); }); return i ? [' ', e] : [e]; })); return; }
       const t = bind(n.data); if (t !== n.data) n.data = t; return;
     }
     if (n.nodeType === 1 && !(n.classList.contains('line-t') && n.querySelector('.sen'))) [...n.childNodes].forEach(fix);
