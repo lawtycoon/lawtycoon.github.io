@@ -167,3 +167,6 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 @media(max-width:350px){.duo .card b{font-size:15px;white-space:nowrap}.duo .card:first-child:not(:only-child){flex:1.6}}
 @media(max-width:380px){.tour li{gap:8px}.tour em{width:26px}}@media(max-height:660px){#sheet[data-page="8"]{max-height:94%}}
 #tray .child img{flex:none;width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 1.5px #8d7657}@media(max-height:700px){#tray .child img{width:70px;height:70px}}
+.nmw select{flex:none;width:auto;max-width:46%;min-height:44px;padding:0 6px;font:inherit;font-size:16px;color:var(--ink);background:#fffaee;border:1px solid #bda77f;border-radius:6px}.nmw{gap:5px}.who2{grid-template-columns:1fr 1.7fr}
+#tray .line.fit .sub{flex:1;white-space:nowrap}#help .sub{border-color:#bda77f}@media(max-width:350px){.nmw select{font-size:14px;padding:0 2px}#sheet[data-page="0"] .go .sub{padding:0 9px;font-size:14.5px}#help .line .sub{padding:0 6px}}
+@media(max-width:350px){#sheet[data-page="0"] .go .main{font-size:17px;padding:0 6px;white-space:nowrap}}
