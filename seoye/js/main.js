@@ -1,0 +1,265 @@
+{
+const $ = i => document.getElementById(i), room = $('room'), { cv, rnd } = Scene, TAU = Math.PI * 2;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const PLACES = { cottage: ['산속 오두막집', '종이문 너머 소나무와 대숲'], office: ['변호사 사무실', '법서 가득한 서가와 큰 창'] };
+const WX = {
+  rain: ['비 오는 날', '<path d="M7 14a4 4 0 0 1 .5-8 5 5 0 0 1 9.5 1.5A3.3 3.3 0 0 1 17 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3"/>'],
+  wind: ['바람 부는 날', '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/>'],
+  birds: ['새 우는 날', '<path d="M3 13c4 0 5-2 7-5 1.500-2.500 6-3 7 0l4 1-3.500 1.500C17 16 13 18 9 17l-4 3 1-4z"/><path d="M14.500 8.500v.1"/>']
+};
+const PAPERS = { dubang: ['두방', '정사각, 한 손 크기', 27, 24], banjeol: ['반절', '세로로 길게 35×135', 35, 118], jeonji: ['국전지', '넉넉한 세로 70×100', 70, 100], hoeng: ['횡액', '가로로 펼친 현판', 110, 40], yeopseo: ['엽서', '작은 선물용', 10, 15] };
+const TONES = { white: ['맑은 흰빛', [.972, .962, .935]], cream: ['우린 미색', [.958, .926, .855]], old: ['묵은 누런빛', [.905, .838, .715]] };
+const FONTS = {
+  strong: [['East Sea Dokdo', '동해독도체', '거친 붓결이 살아 있음'], ['Dokdo', '독도체', '굵고 꿋꿋함'], ['Yeon Sung', '연성체', '또박또박 눌러 쓴 붓']],
+  soft: [['Nanum Brush Script', '나눔손글씨 붓', '흐르듯 이어짐'], ['Song Myung', '송명체', '단정하고 고움']]
+};
+const HANJA = {
+  strong: [['Yuji Boku', '유지 먹글씨체', '붓끝이 살아 있는 해서'], ['Zen Antique', '젠 앤티크체', '굵고 예스러운 획']],
+  soft: [['LXGW WenKai TC', '샤우 문해체', '맑고 가는 해서'], ['Iansui', '연수체', '고운 손글씨 결'], ['Zen Kurenaido', '젠 구레나이체', '가늘게 흐르는 붓']]
+};
+const WORDS = {
+  '아끼는 사자성어': [['대기만성', '大器晩成', '큰 그릇은 늦게 이루어진다'], ['상선약수', '上善若水', '가장 좋은 것은 물과 같다'], ['고진감래', '苦盡甘來', '쓴 것이 다하면 단 것이 온다'], ['역지사지', '易地思之', '처지를 바꾸어 생각한다'], ['초지일관', '初志一貫', '처음 뜻을 끝까지 지킨다'], ['우공이산', '愚公移山', '꾸준하면 산도 옮긴다'], ['온고지신', '溫故知新', '옛것을 익혀 새것을 안다'], ['유비무환', '有備無患', '준비하면 근심이 없다'], ['안분지족', '安分知足', '제 분수에 만족할 줄 안다'], ['새옹지마', '塞翁之馬', '길흉은 미리 알 수 없다']],
+  '새해 글귀': [['근하신년', '謹賀新年', '삼가 새해를 축하합니다'], ['송구영신', '送舊迎新', '묵은해를 보내고 새해를 맞는다'], ['만사형통', '萬事亨通', '모든 일이 뜻대로 풀린다'], ['소원성취', '所願成就', '바라는 바를 이룬다'], ['입춘대길', '立春大吉', '봄을 맞아 크게 길하다'], ['건양다경', '建陽多慶', '맑은 날에 경사가 많다'], ['무병장수', '無病長壽', '병 없이 오래 산다'], ['운수대통', '運數大通', '운이 크게 트인다']],
+  '변호사의 말': [['면기난부', '免飢難富', '굶주림은 면하지만 부자 되기는 어렵다']]
+};
+const COL = { ink: ['먹', [.075, .068, .07], 1.02], red: ['연지', [.74, .10, .19], .95], yellow: ['등황', [.94, .66, .10], .95], green: ['녹', [.33, .50, .24], .95], blue: ['쪽', [.13, .30, .54], .9], brown: ['대자', [.60, .31, .17], .9], water: ['물', [1, 1, 1], 0] };
+const CONC = { ink: [1, .42, .16], etc: [1.05, .6, .3] };
+
+const def = { place: 'cottage', wx: 'rain', tool: { stone: 1, stick: 1, brush: 1, weight: 1 }, paper: 'dubang', tone: 'white', kind: 'word', word: '대기만성', own: '', art: 'plum', script: 'hanja', font: 'East Sea Dokdo', hfont: 'Yuji Boku', v: 2, name: '', ho: '', nm: '', who: 'yubi', met: false, sign: true };
+let st = { ...def }; try { const s = JSON.parse(localStorage.getItem('seoye') || '{}'); if (s.v !== 2) delete s.script; st = { ...def, ...s, v: 2, tool: { ...def.tool, ...s.tool } }; } catch { }
+if (!PAPERS[st.paper]) st.paper = 'dubang'; if (!TONES[st.tone]) st.tone = 'white'; if (!Art.ITEMS[st.art]) st.art = 'plum'; if (!PLACES[st.place]) st.place = 'cottage'; if (!WX[st.wx]) st.wx = 'rain';
+const save = () => { try { localStorage.setItem('seoye', JSON.stringify(st)); } catch { } };
+const allFonts = [...FONTS.strong, ...FONTS.soft], allWords = Object.values(WORDS).flat();
+if (!Teacher.WHO[st.who]) st.who = 'yubi';
+if (!allFonts.some(f => f[0] === st.font)) st.font = def.font;
+if (![...HANJA.strong, ...HANJA.soft].some(f => f[0] === st.hfont)) st.hfont = def.hfont;
+const hanjaOn = () => st.own ? /[\u3400-\u9fff\uf900-\ufaff]/.test(st.own) : st.script === 'hanja';
+const isStrong = () => hanjaOn() ? HANJA.strong.some(f => f[0] === st.hfont) : FONTS.strong.some(f => f[0] === st.font);
+
+const title = () => [st.ho, st.nm && st.nm + ' 변호사'].filter(Boolean).join(' '), me = () => title() || Teacher.CALL[st.who], line = k => Teacher.line(st.who, k, me()), sealName = () => (st.name || st.ho || st.nm || '묵향').slice(0, 4);
+const talk = k => `<div class="talk"><canvas data-face="${st.who}" aria-hidden="true"></canvas><p><b>${Teacher.WHO[st.who][0]} 선생</b><span class="line-t">${esc(line(k))}</span></p></div>`, faces = el => el.querySelectorAll('[data-face]').forEach(c => Teacher.draw(c, c.dataset.face));
+let step = 'setup', page = st.met ? 1 : 0, greet = 'hello', level = 0, ink, tool = { c: 'ink', k: 0, size: 1, firm: true, wet: 1, guide: true }, artStep = 0, base = 20, cells = [], view = { x: 0, y: 0, z: 1, w: 0, h: 0 }, sealAt = null, sealed = false, silk = 0, demo = null, sayT;
+const say = (t, ms) => { $('say').textContent = t; clearTimeout(sayT); if (ms) sayT = setTimeout(() => { $('say').textContent = ''; }, ms); };
+function air() { Scene.set(st.place, st.wx); Sound.ambience(st.wx === 'rain' ? (st.place === 'cottage' ? 'rain-roof' : 'rain') : st.wx, st.wx === 'rain' ? .8 : .75); $('weather').innerHTML = `<svg viewBox="0 0 24 24">${WX[st.wx][1]}</svg>`; $('weather').setAttribute('aria-label', `날씨 바꾸기, 지금은 ${WX[st.wx][0]}`); }
+const muteIcon = () => { $('mute').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/>${Sound.on ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 10l5 5M21 10l-5 5"/>'}</svg>`; };
+function go(s) { step = s; room.dataset.step = s; Scene.calm(s === 'write' || s === 'seal'); }
+
+/* ---------- choosing ---------- */
+const press = (on, attr, inner, cls = 'card') => `<button class="${cls}" ${attr} aria-pressed="${on}">${inner}</button>`;
+const PAGES = [
+  () => `<h1>먹 향기 서예방</h1><p>변호사를 위한 고요한 글방</p>${talk(greet)}<div class="field"><label for="ho">호</label><div style="display:flex;gap:8px"><input type="text" id="ho" maxlength="4" autocomplete="off" placeholder="예: 묵향" value="${esc(st.ho)}"><button class="sub" id="noho">아직 없습니다</button></div></div><div class="field"><label for="nmv">성함</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="nmv" maxlength="5" autocomplete="off" placeholder="홍길동" value="${esc(st.nm)}"><b style="flex:none;font-size:17px">변호사</b></div></div><h2>모실 서예 선생님</h2><div class="pair three">${Object.entries(Teacher.WHO).map(([k, v]) => press(st.who === k, `data-who="${k}"`, `<canvas data-face="${k}"></canvas><b>${v[0]}</b><small>${v[1]}</small>`)).join('')}</div>`,
+  () => `${talk('room')}<h2>어디에 앉을까요</h2><div class="pair">${Object.entries(PLACES).map(([k, v]) => press(st.place === k, `data-set="place:${k}"`, `<canvas class="mini" data-mini="${k}"></canvas><b>${v[0]}</b>`)).join('')}</div><h2>바깥 날씨</h2><div class="pair">${Object.entries(WX).map(([k, v]) => press(st.wx === k, `data-set="wx:${k}"`, `<canvas class="mini" data-mini="${k}"></canvas><b>${v[0]}</b>`)).join('')}</div>
+  <details><summary>소리와 서체의 출처</summary><ul><li>소리는 모두 CC0(저작권 포기) 녹음입니다. 빗소리 kijjaz, 지붕 빗소리 timothyd4y, 산바람 kyles, 숲새 pborel, 돌 가는 소리 j1987, 물방울 paespedro(이상 Freesound), 종이 넘기는 소리와 낙관 소리 Kenney.</li><li>서체는 모두 SIL 오픈폰트 라이선스로, 상업적 이용이 가능한 무료 서체입니다. 동해독도체(윤디자인), 독도체(폰트릭스), 연성체(배달의민족), 나눔손글씨 붓(네이버), 송명체, 고운바탕, 한자는 Yuji Boku(기누타 폰트), Zen Antique·Zen Kurenaido(와타나베 요시미치), LXGW WenKai TC, Iansui(버트슨).</li></ul></details>`,
+  () => `${talk('tools')}<h2>서예 용품 한 벌</h2><div class="row">${Tools.SETS.map((s, i) => press(Object.values(st.tool).every(v => v === i), `data-kit="${i}"`, `<b>${s}</b><small>${['가장 단출한 한 벌', '손때 묻은 살림', '공들여 만든 한 벌', '더없이 귀한 한 벌'][i]}</small>`)).join('')}</div>${Object.entries(Tools.INFO).map(([k, v]) => `<h2>${v.name}</h2><div class="row">${v.items.map((t, i) => press(st.tool[k] === i, `data-tool="${k}:${i}"`, `<canvas data-thumb="${k}:${i}"></canvas><b>${t[0]}</b><small>${t[1]}</small>`)).join('')}</div>`).join('')}`,
+  () => `${talk('paper')}<h2>한지 크기</h2><div class="row">${Object.entries(PAPERS).map(([k, v]) => { const m = 84 / Math.max(v[2], v[3]) * (k === 'yeopseo' ? .6 : k === 'dubang' ? .75 : 1); return press(st.paper === k, `data-set="paper:${k}"`, `<span class="sz"><i style="width:${v[2] * m}px;height:${v[3] * m}px;background:rgb(${TONES[st.tone][1].map(c => c * 255 | 0)})"></i></span><b>${v[0]}</b><small>${v[1]}</small>`); }).join('')}</div><h2>종이 빛깔</h2><div class="pair">${Object.entries(TONES).map(([k, v]) => press(st.tone === k, `data-set="tone:${k}"`, `<span style="height:34px;border-radius:3px;background:rgb(${v[1].map(c => c * 255 | 0)});box-shadow:inset 0 0 0 1px #cdbd9c"></span><b>${v[0]}</b>`)).join('')}</div>`,
+  () => {
+    const K = [['word', '글씨 쓰기'], ['art', '난치기·사군자'], ['free', '마음대로']]; let h = `${talk({ word: 'word', art: 'draw', free: 'free' }[st.kind])}<h2>무엇을 담을까요</h2><div class="pair">${K.map(([k, n]) => press(st.kind === k, `data-set="kind:${k}"`, `<b>${n}</b>`)).join('')}</div>`;
+    if (st.kind === 'word') {
+      h += `<div class="go" style="padding-block:4px"><div class="seg">${[['hanja', '한자'], ['han', '한글']].map(([k, n]) => `<button data-set="script:${k}" aria-pressed="${st.script === k}">${n}</button>`).join('')}</div></div>`;
+      for (const [g, L] of Object.entries(WORDS)) h += `<h2>${g}</h2><div class="row">${L.map(w => press(st.word === w[0] && !st.own, `data-word="${w[0]}"`, `<em style='font-family:${face()}'>${st.script === 'han' ? w[0] : w[1]}</em><b>${st.script === 'han' ? w[1] : w[0]}</b><small>${w[2]}</small>`, 'card word')).join('')}</div>`;
+      const mine = st.nm ? st.nm + ' 변호사' : st.ho; if (mine) h += `<h2>나의 이름</h2><div class="row">${[mine, ...(st.ho && st.nm ? [st.ho, title()] : [])].map(w => press(st.own === w, `data-own="${esc(w)}"`, `<em style='font-family:${face()};font-size:22px'>${esc(w)}</em><small>${esc(w)}</small>`, 'card word wide')).join('')}</div>`;
+      h += `<div class="field"><label for="own">직접 쓰고 싶은 말 (한자·한글 12자까지)</label><input type="text" id="own" maxlength="13" placeholder="예: 平安, 봄이 온다" value="${esc(st.own)}"></div>`;
+      const hj = hanjaOn(), sample = [...text().replace(/\s/g, '')].slice(0, 4).join(''); for (const [k, n] of [['strong', '강한 서체'], ['soft', '부드러운 서체']]) h += `<h2>${n}</h2><div class="row">${(hj ? HANJA : FONTS)[k].map(x => press((hj ? st.hfont : st.font) === x[0], `data-font="${x[0]}"`, `<em style='font-family:${hj ? face(x[0]) : face('', x[0])}'>${esc(sample)}</em><b>${x[1]}</b><small>${x[2]}</small>`, 'card fnt')).join('')}</div>`;
+    } else if (st.kind === 'art') h += `<div class="row" style="padding-top:8px">${Object.entries(Art.ITEMS).map(([k, v]) => press(st.art === k, `data-set="art:${k}"`, `<canvas data-art="${k}" style="width:108px;height:135px"></canvas><b>${v[0]}</b><small>${v[1]}</small>`)).join('')}</div>`;
+    return h;
+  }
+];
+function sheet(keep) {
+  const old = $('body')?.scrollTop, rows = keep ? [...$('sheet').querySelectorAll('.row')].map(r => r.scrollLeft) : [];
+  $('sheet').innerHTML = `<div id="body">${PAGES[page]()}</div><div class="go">${page ? '<button class="sub" id="prev">이전</button>' : ''}<button class="main" id="next">${['가르침을 청합니다', '용품 고르기', '한지 고르기', '글감 고르기', '먹 갈러 가기'][page]}</button></div>`;
+  if (keep) { $('body').scrollTop = old; $('sheet').querySelectorAll('.row').forEach((r, i) => { r.scrollLeft = rows[i] || 0; }); }
+  $('sheet').querySelectorAll('[data-thumb]').forEach(c => { const [k, t] = c.dataset.thumb.split(':'); Tools.thumb(c, k, +t); });
+  faces($('sheet')); $('sheet').querySelectorAll('[data-mini]').forEach(c => Scene.mini(c, c.dataset.mini));
+  $('sheet').querySelectorAll('[data-art]').forEach(c => { c.width = 216; c.height = 270; const g = c.getContext('2d'); g.fillStyle = '#fdf9ee'; g.fillRect(0, 0, 216, 270); Art.steps(c.dataset.art).forEach(s => s[2].forEach(q => flat(g, q, .216, 0, 0, 1))); });
+}
+$('sheet').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (!page) grab(); if (b.id === 'noho') { st.ho = ''; greet = 'noho'; save(); sheet(true); return; } if (d.who) { st.who = d.who; greet = greet === 'noho' ? 'noho' : st.ho ? 'ho' : 'hello'; save(); sheet(true); return; }
+  if (d.own) { st.own = d.own; save(); sheet(true); return; }
+  if (b.id === 'next') { Sound.play('page1', .7); if (!page) { if (!st.ho && greet !== 'noho') { greet = 'noho'; sheet(true); $('body').scrollTop = 0; return; } st.met = true; save(); } if (page < 4) { page++; sheet(); } else startGrind(); return; }
+  if (b.id === 'prev') { Sound.play('page2', .7); page--; sheet(); return; }
+  if (d.set) { const [k, v] = d.set.split(':'); st[k] = v; if (k === 'place' || k === 'wx') air(); if (k === 'paper' || k === 'tone') Sound.play('page2', .8); }
+  if (d.kit) Object.keys(st.tool).forEach(k => { st.tool[k] = +d.kit; }); if (d.tool) { const [k, v] = d.tool.split(':'); st.tool[k] = +v; } if (d.word) { st.word = d.word; st.own = ''; } if (d.font) st[hanjaOn() ? 'hfont' : 'font'] = d.font;
+  if (d.set || d.kit || d.tool || d.word || d.font) { save(); sheet(true); }
+});
+const grab = () => { if (!$('ho')) return; st.ho = $('ho').value.replace(/\s/g, ''); st.nm = $('nmv').value.replace(/\s/g, '').replace(/변호사$/, ''); };
+$('sheet').addEventListener('change', e => { if (e.target.id === 'ho' || e.target.id === 'nmv') { grab(); greet = st.ho ? 'ho' : greet === 'noho' ? 'noho' : 'hello'; save(); const t = $('sheet').querySelector('.line-t'); if (t) t.textContent = line(greet); } if (e.target.id === 'own') { st.own = e.target.value.trim(); save(); sheet(true); } });
+
+/* ---------- grinding ---------- */
+function startGrind() {
+  const o = $('own'); if (o) { st.own = o.value.trim(); save(); } go('grind'); say('');
+  $('tray').innerHTML = `${talk('pour')}<h3 id="gt">물 붓는 중</h3><div class="bar" role="progressbar" aria-label="먹빛"><i id="gb"></i></div><div class="line"><button class="sub" id="gauto" aria-pressed="false">저절로 갈기</button><button class="main" id="gdone" disabled>종이 펴기</button></div>`;
+  faces($('tray')); $('gauto').onclick = () => { $('gauto').setAttribute('aria-pressed', Grind.auto()); }; $('gdone').onclick = startWrite; let txt = '';
+  requestAnimationFrame(() => Grind.open(st.tool, (l, fast, pour) => {
+    level = l; $('gb').style.width = l * 100 + '%'; $('gauto').setAttribute('aria-pressed', Grind.isAuto); $('gdone').disabled = l < .18; $('gdone').style.opacity = l < .18 ? .45 : 1;
+    const t = pour < 1 ? ['pour', '물 붓는 중'] : fast ? ['fast', '너무 빠름'] : l < .02 ? ['g0', '맑은 물'] : l < .18 ? ['g1', '흐린 물'] : l < .5 ? ['g2', '옅은 먹'] : l < .85 ? ['g3', '알맞은 먹'] : ['g4', '짙은 먹'];
+    if (txt !== t[0]) { txt = t[0]; $('gt').textContent = t[1]; $('tray').querySelector('.line-t').textContent = line(t[0]); }
+  }));
+}
+
+/* ---------- paper ---------- */
+function layout() {
+  const T = $('table'), tray = $('tray').offsetHeight; room.style.setProperty('--tray', tray + 'px'); const p = PAPERS[st.paper], A = p[2] / p[3], W = T.clientWidth, H = T.clientHeight, m = st.paper === 'yeopseo' ? .8 : 1; let h = Math.min(H - 26, (W - 24) / A) * m, w = h * A; view.w = w; view.h = h; view.z = 1; view.x = (W - w) / 2; view.y = (H - h) / 2 + 3; $('paper').style.width = w + 'px'; $('paper').style.height = h + 'px'; place();
+}
+function place() { const T = $('table'), W = T.clientWidth, H = T.clientHeight, w = view.w * view.z, h = view.h * view.z; view.x = w < W ? (W - w) / 2 : Math.max(W - w - 30, Math.min(30, view.x)); view.y = h < H ? (H - h) / 2 + 3 : Math.max(H - h - 30, Math.min(30, view.y)); $('paper').style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`; }
+const toPaper = e => { const r = $('table').getBoundingClientRect(); return [(e.clientX - r.left - view.x) / view.z / view.w * ink.w, (e.clientY - r.top - view.y) / view.z / view.h * ink.h]; };
+const text = () => st.own || (st.script === 'han' ? st.word : allWords.find(w => w[0] === st.word)?.[1] || st.word), face = (a, b) => `"${a || st.hfont}","Yuji Boku","${b || st.font}"`;
+async function startWrite() {
+  if (!ink) { try { ink = Ink.make($('ink')); } catch (e) { console.error(e); } if (!ink) { say('이 기기에서는 먹 번짐을 그릴 수 없습니다. 브라우저를 최신으로 바꿔 주세요.'); return; } const im = new Image(); im.onload = () => ink.setPaper(im); im.src = 'img/hanji.jpg'; }
+  Grind.auto(false); Grind.close(); sealed = false; sealAt = null; artStep = 0; tool = { ...tool, c: 'ink', k: 0, size: 1, wet: 1, firm: st.kind === 'word' ? isStrong() : true, guide: true }; go('write');
+  const p = PAPERS[st.paper]; ink.size(p[2] / p[3], TONES[st.tone][1]); for (const k of ['guide', 'seal']) { $(k).width = $('ink').width; $(k).height = $('ink').height; } tray(); layout(); const wt = $('wt'); wt.width = 440; wt.height = 80; Tools.weight(wt.getContext('2d'), 12, 14, 416, 38, st.tool.weight);
+  $('paper').classList.remove('lay'); void $('paper').offsetWidth; $('paper').classList.add('lay'); Sound.play('page1', .9); say('두 손가락으로 벌리면 종이가 커집니다', 4500);
+  if (st.kind === 'word') { try { await document.fonts.load(`100px ${face()}`, text()); } catch { } } guide();
+}
+function guide() {
+  const c = $('guide'), g = c.getContext('2d'), W = c.width, H = c.height, k = W / ink.w; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); cells = []; base = Math.min(ink.w, ink.h) * .03;
+  if (st.kind === 'word') {
+    const s = [...text().replace(/\s/g, '')], n = s.length || 1, A = W / H; let cols = A < .62 ? 1 : A > 1.6 ? n : n <= 2 ? 1 : Math.ceil(n / Math.ceil(Math.sqrt(n) - .01)), rows = Math.ceil(n / cols); if (A < .62 && n > 5) { cols = 2; rows = Math.ceil(n / 2); }
+    const pad = Math.min(W, H) * .07, foot = A < .62 ? H * .07 : 0, side = A > 1.6 ? W * .05 : A >= .62 ? W * .06 : 0, size = Math.min((W - pad * 2 - side) / cols, (H - pad * 2 - foot) / rows), sx = (W - side - size * cols) / 2 + side, gap = A < .62 && cols === 1 ? Math.min(size * .12, (H - pad * 2 - foot - size * rows) / Math.max(1, rows - 1)) : 0, sy = (H - foot - size * rows - gap * (rows - 1)) / 2; base = size / k * (hanjaOn() ? .036 : .048);
+    s.forEach((ch, i) => { const x = sx + (i % cols) * size, y = sy + (i / cols | 0) * (size + gap); cells.push([x, y, size]); g.strokeStyle = 'rgba(163,39,29,.16)'; g.lineWidth = 1.5; g.strokeRect(x + 4, y + 4, size - 8, size - 8); g.setLineDash([7, 8]); g.beginPath(); g.moveTo(x + size / 2, y + 6); g.lineTo(x + size / 2, y + size - 6); g.moveTo(x + 6, y + size / 2); g.lineTo(x + size - 6, y + size / 2); g.stroke(); g.setLineDash([]); glyph(g, ch, x, y, size, 'rgba(163,60,40,.26)'); });
+  }
+  if (st.kind === 'art') { const [s, ox, oy] = field(), S = Art.steps(st.art); S.forEach((q, i) => { if (i === artStep) q[2].forEach(z => flat(g, z, s * k, ox * k, oy * k, .30)); else if (i > artStep) q[2].forEach(z => flat(g, z, s * k, ox * k, oy * k, .07)); }); }
+  c.style.opacity = tool.guide ? 1 : 0;
+}
+function glyph(g, ch, x, y, size, col) { g.font = `200px ${face()}`; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; const m = g.measureText(ch), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, k = Math.min(size * .8 / w, size * .8 / h, size * .8 / 130); g.font = `${200 * k}px ${face()}`; g.fillStyle = col; g.fillText(ch, x + size / 2 - (w / 2 - m.actualBoundingBoxLeft) * k, y + size / 2 + (h / 2 - m.actualBoundingBoxDescent) * k); }
+const field = () => { const s = Math.min(ink.w / 1000, ink.h / 1250) * .95; return [s, (ink.w - 1000 * s) / 2, (ink.h - 1250 * s) / 2]; };
+function flat(g, q, s, ox, oy, a) { const [r, G, b] = COL[q.c][1].map(v => v * 255 | 0), k = q.c === 'ink' ? .25 + .75 * q.k : .35 + .6 * q.k; g.strokeStyle = `rgba(${r},${G},${b},${a >= 1 ? k : a * (.55 + .45 * k)})`; g.fillStyle = g.strokeStyle; if (q.p.length < 3) { g.beginPath(); g.arc(ox + q.p[0][0] * s, oy + q.p[0][1] * s, q.p[0][2] * s, 0, TAU); g.fill(); return; } g.beginPath(); const L = [], R = []; for (let i = 0; i < q.p.length; i++) { const p = q.p[i], A = q.p[Math.max(0, i - 1)], B = q.p[Math.min(q.p.length - 1, i + 1)], d = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / d * p[2], ny = (B[0] - A[0]) / d * p[2]; L.push([p[0] + nx, p[1] + ny]); R.unshift([p[0] - nx, p[1] - ny]); } [...L, ...R].forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](ox + p[0] * s, oy + p[1] * s)); g.fill(); }
+
+/* ---------- tray while writing ---------- */
+function tray() {
+  const S = st.kind === 'art' && Art.steps(st.art), rgb = c => `rgb(${COL[c][1].map(v => v * 255 | 0)})`, soft = tool.c === 'ink' ? [1, .5, .22] : [1, .6, .32];
+  const pal = Object.entries(COL).map(([k, v]) => `<button class="ink" data-c="${k}" aria-pressed="${tool.c === k}" aria-label="${v[0]}" style="background:${k === 'water' ? '#dfeef0;color:#345' : rgb(k)}">${v[0]}</button>`).join('');
+  $('tray').innerHTML = `${S ? `<div class="line"><div style="flex:1"><h3 style="margin:0">${artStep + 1}. ${S[artStep][0]}</h3><p style="margin:0">${S[artStep][1]}</p></div></div><div class="line"><button class="sub" id="demo">시범 보기</button><button class="sub" id="ap" ${artStep ? '' : 'disabled'}>앞 단계</button><button class="sub" id="an" ${artStep < S.length - 1 ? '' : 'disabled'}>다음 단계</button></div>` : talk('write')}
+  <div class="line">${pal}</div>
+  <div class="line"><div class="seg" role="group" aria-label="짙기">${['짙게', '중간', '옅게'].map((n, i) => `<button data-k="${i}" aria-pressed="${tool.k === i}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="붓놀림">${[['1', '강하게'], ['', '부드럽게']].map(([v, n]) => `<button data-firm="${v}" aria-pressed="${tool.firm === !!v}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="물기">${[['.5', '마른 붓'], ['1', '보통'], ['1.7', '촉촉']].map(([v, n]) => `<button data-wet="${v}" aria-pressed="${tool.wet == v}">${n}</button>`).join('')}</div></div>
+  <div class="line"><label class="sl" for="size">굵기<input type="range" id="size" min=".25" max="2.6" step=".05" value="${tool.size}"></label>${st.kind !== 'free' ? `<button class="sub" id="gd" aria-pressed="${tool.guide}">본</button>` : ''}<button class="sub" id="undo">되돌리기</button></div>
+  <div class="line"><button class="sub" id="fresh">새 종이</button><button class="main" id="done">낙관 찍기</button></div>`; faces($('tray')); hand();
+}
+$('tray').addEventListener('input', e => { if (e.target.id === 'size') { tool.size = +e.target.value; } });
+$('tray').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (step === 'write') {
+    if (d.c) { tool.c = d.c; Sound.play('drip', .25, 1.3); } if (d.k) tool.k = +d.k; if (d.firm !== undefined) tool.firm = !!d.firm; if (d.wet) tool.wet = +d.wet;
+    if (d.c || d.k || d.wet || d.firm !== undefined) { const L = [...$('tray').querySelectorAll('.line')].map(l => l.scrollLeft); tray(); $('tray').querySelectorAll('.line').forEach((l, i) => { l.scrollLeft = L[i] || 0; }); }
+    if (b.id === 'gd') { tool.guide = !tool.guide; b.setAttribute('aria-pressed', tool.guide); $('guide').style.opacity = tool.guide ? 1 : 0; }
+    if (b.id === 'undo') { demo = null; if (ink.canUndo) ink.undo(); else say('되돌릴 획이 없습니다', 1800); }
+    if (b.id === 'fresh') { demo = null; ink.clear(); Sound.play('page1', 1); $('paper').classList.remove('lay'); void $('paper').offsetWidth; $('paper').classList.add('lay'); }
+    if (b.id === 'an' || b.id === 'ap') { if (demo) perform(1e4); artStep += b.id === 'an' ? 1 : -1; pick(); tray(); layout(); guide(); }
+    if (b.id === 'demo') play(); if (b.id === 'done') startSeal();
+  } else if (step === 'seal') { if (b.id === 'stamp') stamp(); if (b.id === 'hangit') startHang(); if (b.id === 'reseal') { $('seal').getContext('2d').clearRect(0, 0, 9999, 9999); sealed = false; sealTray(); ghost(); } }
+  else if (step === 'hang' || step === 'look') { if (b.id === 'pin') pin(); if (b.id === 'shut') look(); if (b.id === 'down') { wall.splice(seen, 1); try { localStorage.setItem('seoye-wall', JSON.stringify(wall)); } catch { } showWall(); look(); } if (d.silk) { silk = +d.silk; $('tray').querySelectorAll('[data-silk]').forEach(x => x.setAttribute('aria-pressed', x === b)); compose(); } if (b.id === 'keep') keep(); if (b.id === 'again') { page = 4; sheet(); go('setup'); Sound.play('page1', .8); } }
+});
+function pick() { const q = Art.steps(st.art)[artStep][2], m = q[0], [s] = field(), w = q.map(z => Math.max(...z.p.map(p => p[2]))).sort((a, b) => a - b)[q.length >> 1]; tool.c = m.c; tool.k = m.c === 'ink' ? (m.k > .6 ? 0 : m.k > .3 ? 1 : 2) : m.k > .8 ? 0 : m.k > .45 ? 1 : 2; tool.wet = m.water > .65 ? 1.7 : m.dry > .25 ? .5 : 1; tool.size = Math.max(.25, Math.min(2.6, w * s / base)); }
+
+/* ---------- the brush ---------- */
+const HAIR = [{ cap: 60, w: 1, d: .12, soak: .9 }, { cap: 150, w: 1.1, d: 0, soak: 1.25 }, { cap: 105, w: .95, d: .03, soak: .9 }, { cap: 170, w: 1, d: 0, soak: 1.05 }];
+let S = null, ptr = new Map(), pinch = null, tick, ft = 16, steps = 3;
+function mix(c, k, wet, firm) { const C = COL[c], strength = c === 'ink' ? k * (.34 + .66 * Math.min(1, level * 1.1)) : k; return [Ink.absorb(C[1], C[2] * strength), wet, firm]; }
+function emit(o, x, y, r, dry) { // walk from the last touch to this one, laying overlapping dabs
+  const dx = x - o.x, dy = y - o.y, L = Math.hypot(dx, dy); if (L > .01) { const a = Math.min(1, L / (r * .6)); o.dx += (dx / L - o.dx) * a; o.dy += (dy / L - o.dy) * a; const q = Math.hypot(o.dx, o.dy) || 1; o.dx /= q; o.dy /= q; } const gap = Math.max(.6, r * .085), n = Math.max(1, Math.ceil(L / gap)); for (let i = 1; i <= n; i++) { const t = i / n; ink.dab(o.x + dx * t, o.y + dy * t, o.r + (r - o.r) * t, o.dx, o.dy, dry, o.s + L * t); } o.s += L; o.x = x; o.y = y; o.r = r;
+}
+const thirst = d => d < .02 ? 0 : .3 + .42 * Math.min(1, d);
+function begin(e) { if (demo) { demo = null; } const [x, y] = toPaper(e); if (x < -20 || y < -20 || x > ink.w + 20 || y > ink.h + 20) return; ink.snap(); const B = base * tool.size * HAIR[st.tool.brush].w; S = { x, y, r: B * .3, dx: .7, dy: .7, s: 0, tx: x, ty: y, px: x, py: y, B, v: 0, t: 0, still: 0, pen: e.pointerType === 'pen' && e.pressure ? e.pressure : 0, cx: e.clientX, cy: e.clientY }; hand(true); }
+function stroke(dt) {
+  const h = HAIR[st.tool.brush], f = tool.firm; const a = 1 - Math.exp(-dt * (f ? 34 : 24)); let nx = S.x + (S.tx - S.x) * a, ny = S.y + (S.ty - S.y) * a; const v = Math.hypot(nx - S.x, ny - S.y) / dt / (S.B * 60); S.v += (v - S.v) * Math.min(1, dt * 14); S.t += dt;
+  let w = S.pen ? .3 + 1.15 * S.pen : (f ? 1.22 - .62 * Math.min(1, S.v * 1.05) : 1.04 - .34 * Math.min(1, S.v * .9)); if (!S.pen && S.v < .06 && S.t > .25) { S.still = Math.min(1, S.still + dt * .5); } else S.still *= .97; w += S.still * .3; const goal = S.B * w; const r = S.r + (goal - S.r) * Math.min(1, dt * (f ? 15 : 10));
+  let d = h.d + Math.max(0, S.s / S.B / (h.cap * tool.wet) - .45) + Math.max(0, S.v - .75) * (f ? .75 : .35) + (tool.wet < 1 ? .28 : 0); if (tool.c === 'water') d = 0; emit(S, nx, ny, r, thirst(Math.min(.92, d))); lay(tool.c, (tool.c === 'ink' ? CONC.ink : CONC.etc)[tool.k]); Sound.brush(S.v * 1.2);
+}
+function lay(c, k) { const water = (c === 'water' ? 1 : c === 'ink' ? [.30, .5, .72][tool.k] : [.95, 1.15, 1.3][tool.k]) * tool.wet * HAIR[st.tool.brush].soak * (tool.firm ? .9 : 1.2); const m = mix(c, c === 'water' ? 0 : k, Math.min(c === "ink" ? 1.3 : 2.6, water), tool.firm ? 1 : .15); ink.flush(...m); }
+function end() { if (!S) return; const v = Math.hypot(S.tx - S.px, S.ty - S.py); if (S.v > .12 && !S.pen) { let x = S.x, y = S.y, r = S.r; const L = r * (tool.firm ? 2.6 : 3.4) * Math.min(1, S.v * 1.8), n = 14, ux = S.dx, uy = S.dy, tail = thirst(tool.firm && tool.c !== 'water' ? .3 + Math.min(.5, S.v * .4) : .1); x = S.tx * .5 + S.x * .5; y = S.ty * .5 + S.y * .5; for (let i = 1; i <= n; i++) { const t = i / n; emit(S, x + ux * L * t, y + uy * L * t, Math.max(.7, r * (1 - t) * (1 - t * .3)), tail); } } else emit(S, S.x + .1, S.y + .1, S.r, 0); lay(tool.c, (tool.c === 'ink' ? CONC.ink : CONC.etc)[tool.k]); S = null; Sound.brush(0); hand(false); }
+const T = $('table');
+T.addEventListener('pointerdown', e => {
+  if (step === 'seal') { if (!sealed) { sealAt = toPaper(e); ghost(); } return; } if (step !== 'write' || e.button > 0) return; T.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptr.size === 2) { if (S) { const short = S.s < S.B * 5; S = null; Sound.brush(0); hand(false); if (short) ink.undo(); } const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: view.z, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, x: view.x, y: view.y }; return; } if (ptr.size === 1) begin(e);
+});
+T.addEventListener('pointermove', e => {
+  if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && ptr.size > 1) { const [a, b] = [...ptr.values()], r = T.getBoundingClientRect(), z = Math.max(1, Math.min(4, pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d)), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; view.x = mx - r.left - (pinch.mx - r.left - pinch.x) * z / pinch.z; view.y = my - r.top - (pinch.my - r.top - pinch.y) * z / pinch.z; view.z = z; place(); return; }
+  if (S && !pinch) { const L = e.getCoalescedEvents?.() || []; for (const q of L.length ? L : [e]) { const [x, y] = toPaper(q); S.px = S.tx; S.py = S.ty; S.tx = x; S.ty = y; if (L.length > 1) stroke(Math.max(.002, .012 / L.length)); } if (S.pen) S.pen = e.pressure || S.pen; S.cx = e.clientX; S.cy = e.clientY; }
+});
+for (const k of ['pointerup', 'pointercancel']) T.addEventListener(k, e => { ptr.delete(e.pointerId); if (pinch) { if (!ptr.size) pinch = null; } else end(); });
+T.addEventListener('wheel', e => { if (step !== 'write') return; e.preventDefault(); const r = T.getBoundingClientRect(), z = Math.max(1, Math.min(4, view.z * Math.exp(-e.deltaY * .0015))), x = e.clientX - r.left, y = e.clientY - r.top; view.x = x - (x - view.x) * z / view.z; view.y = y - (y - view.y) * z / view.z; view.z = z; place(); }, { passive: false });
+let hv = { a: 0 };
+function hand(on) { const c = $('hand'); if (on === undefined) { c.width = 300; c.height = 520; const g = c.getContext('2d'); g.scale(2, 2); g.translate(20, 240); g.rotate(.5); const k = tool.c === 'ink' ? [1, .6, .35][tool.k] : [1, .75, .5][tool.k], C = COL[tool.c][1]; Tools.brush(g, st.tool.brush, 235, tool.c === 'water' ? 'rgba(190,215,220,.5)' : `rgba(${C.map(v => v * 255 | 0)},${k})`); } else c.style.opacity = on ? 1 : 0; }
+function moveHand() { const r = T.getBoundingClientRect(), v = Math.max(-.32, Math.min(.32, -(S.tx - S.x) / S.B * .13)); hv.a += (v - hv.a) * .2; const x = view.x + S.x / ink.w * view.w * view.z, y = view.y + S.y / ink.h * view.h * view.z; $('hand').style.transform = `translate(${x - 20}px,${y - 240}px) rotate(${hv.a}rad)`; }
+
+/* ---------- demonstration ---------- */
+function play() { const [s, ox, oy] = field(); ink.snap(); demo = { q: Art.steps(st.art)[artStep][2], i: 0, j: 0, s, ox, oy, o: null, fast: Art.steps(st.art)[artStep][2].length > 14 ? 2.4 : 1 }; say(line('demo'), 5000); }
+function perform(dt) {
+  let left = dt * 760 * demo.fast; while (demo && left > 0) {
+    const q = demo.q[demo.i]; if (!q) { demo = null; Sound.brush(0); hand(false); return; } const P = p => [demo.ox + p[0] * demo.s, demo.oy + p[1] * demo.s, Math.max(.8, p[2] * demo.s)]; if (!demo.o) { const [x, y, r] = P(q.p[0]); demo.o = { x, y, r: r * .6, dx: .7, dy: .7, s: 0, B: r, tx: x, ty: y }; demo.j = 0; hand(true); }
+    demo.j++; const p = q.p[demo.j]; if (!p) { demo.i++; demo.o = null; left -= 110; continue; } const [x, y, r] = P(p); left -= Math.hypot(x - demo.o.x, y - demo.o.y) / demo.s + (q.p.length < 3 ? 60 : 2); emit(demo.o, x, y, r, thirst(q.dry + (q.dry > .2 ? .25 * Math.sin(demo.j * .8) * q.dry + demo.j / q.p.length * .15 : 0))); const m = mix(q.c, q.k, q.c === 'ink' ? q.water : q.water * 1.7, .4); ink.flush(...m); Sound.brush(.4);
+  } if (demo?.o) { const keep = S; S = demo.o; S.tx = S.x; moveHand(); S = keep; }
+}
+function loop(now) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, (now - (tick || now)) / 1000 || .016); tick = now; if (!ink || !(step === 'write' || step === 'seal')) return; ft += (dt * 1000 - ft) * .05; steps = ft > 30 ? 2 : ft > 21 ? 4 : 6;
+  if (S) { stroke(dt); moveHand(); } if (demo) perform(dt); if (ink.step(steps)) ink.render();
+}
+
+/* ---------- seal ---------- */
+function sealArt(size) {
+  const nm = [...sealName()], t = nm.length === 1 ? [...nm, '인'] : nm.length === 3 ? [...nm, '인'] : nm, c = cv(size, size), g = c.getContext('2d'), m = size * .06, two = t.length > 2; g.fillStyle = '#b0281c'; g.beginPath(); g.roundRect(m, m, size - 2 * m, size - 2 * m, size * .07); g.fill(); g.globalCompositeOperation = 'destination-out'; g.textAlign = 'center'; g.textBaseline = 'middle'; const cw = (size - 2 * m) * .88 / (two ? 2 : 1), ch = (size - 2 * m) * .88 / 2, x0 = size / 2 + (two ? cw / 2 : 0), y0 = size / 2 - ch / 2;
+  t.forEach((s, i) => { const x = x0 - (i / 2 | 0) * cw, y = y0 + (i % 2) * ch; g.save(); g.translate(x, y + ch * .04); g.scale(cw / ch * (two ? 1 : .92), 1); g.font = `${ch * .98}px "Song Myung",serif`; g.fillText(s, 0, 0); g.lineWidth = size * .012; g.strokeText(s, 0, 0); g.restore(); }); const r = rnd(size + 5); for (let i = 0; i < 340; i++) { g.globalAlpha = r() * .75; g.beginPath(); g.arc(r() * size, r() * size, r() * size * .010, 0, TAU); g.fill(); } for (let i = 0; i < 46; i++) { const e = r() * size, q = r() < .5 ? m : size - m; g.globalAlpha = .9; g.beginPath(); r() < .5 ? g.arc(e, q, r() * size * .022, 0, TAU) : g.arc(q, e, r() * size * .022, 0, TAU); g.fill(); } return c;
+}
+const sealSize = () => Math.min($('seal').width, $('seal').height) * (Math.abs(Math.log(ink.w / ink.h)) > .6 ? .2 : .13);
+function draw1(a) { const c = $('seal'), g = c.getContext('2d'), s = Math.round(sealSize()), k = c.width / ink.w; g.clearRect(0, 0, c.width, c.height); g.globalAlpha = a; signature(g, s, k, a); g.drawImage(sealArt(s), sealAt[0] * k - s / 2, sealAt[1] * k - s / 2); g.globalAlpha = 1; }
+const signed = () => st.sign && title() ? title() + ' 씀' : '';
+function signature(g, s, k) { const t = [...signed()]; if (!t.length) return; const z = Math.min(s * .46, (sealAt[1] * k - s * .75) / t.length / .86); if (z < 6) return; g.save(); g.font = `${z}px "Nanum Brush Script","Yuji Boku"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgb(30,26,26)'; let y = sealAt[1] * k - s * .66 - z * .4; for (const ch of t.reverse()) { if (ch === ' ') { y -= z * .4; continue; } g.fillText(ch, sealAt[0] * k, y); y -= z * .86; } g.restore(); }
+const ghost = () => draw1(.35);
+function startSeal() { demo = null; S = null; view.z = 1; go('seal'); $('guide').style.opacity = 0; hand(false); const s = sealSize() / $('seal').width * ink.w, col = ink.w / ink.h < .62; sealAt = col ? [ink.w * .2, ink.h - s * 1.1] : [s * .9, ink.h - s * .95]; if (st.kind === 'art') sealAt = [ink.w - s, ink.h - s * 1.0]; sealed = false; sealTray(); layout(); Promise.all([document.fonts.load('40px "Song Myung"', sealName() + '인'), document.fonts.load('40px "Nanum Brush Script"', title() + ' 씀')]).catch(() => { }).then(() => { if (!sealed) ghost(); }); say(''); }
+function sealTray() { $('tray').innerHTML = sealed ? `${talk('done')}<p>${verdict()}</p><div class="line"><button class="sub" id="reseal">다시 찍기</button><button class="main" id="hangit">족자로 걸기</button></div>` : `${talk('seal')}<div class="field" style="padding:6px 16px"><label for="nm">낙관에 새길 이름 (네 글자까지)</label><input type="text" id="nm" maxlength="4" placeholder="${esc(sealName())}" value="${esc(st.name)}"></div><div class="line">${title() ? `<button class="sub" id="sg" aria-pressed="${st.sign}">서명도 쓰기</button>` : ''}<button class="main" id="stamp">낙관 찍기</button></div>`; faces($('tray')); const sg = $('sg'); if (sg) sg.onclick = () => { st.sign = !st.sign; save(); sg.setAttribute('aria-pressed', st.sign); ghost(); }; const n = $('nm'); if (n) n.oninput = () => { st.name = n.value.replace(/\s/g, ''); save(); if (!sealed) ghost(); }; }
+function stamp() { sealed = true; draw1(.96); Sound.play('stamp', .9); const c = $('seal'); if (c.animate) c.animate([{ transform: 'scale(1.02)', opacity: .3 }, { transform: 'scale(1)', opacity: 1 }], { duration: 160 }); sealTray(); layout(); say(''); }
+function verdict() {
+  if (st.kind !== 'word') return '한 폭이 완성되었습니다.'; const w = 180, h = Math.round(w * ink.h / ink.w), a = cv(w, h), g = a.getContext('2d', { willReadFrequently: true }); ink.render(); g.drawImage($('ink'), 0, 0, w, h); const A = g.getImageData(0, 0, w, h).data, b = cv(w, h), q = b.getContext('2d', { willReadFrequently: true }); q.scale(w / $('ink').width, w / $('ink').width); [...text().replace(/\s/g, '')].forEach((ch, i) => cells[i] && glyph(q, ch, ...cells[i], '#000')); const B = q.getImageData(0, 0, w, h).data, tone = TONES[st.tone][1]; const N = w * h, I = new Uint8Array(N), M = new Uint8Array(N); for (let i = 0; i < N; i++) { I[i] = A[i * 4 + 3] > 200 && A[i * 4 + 1] < tone[1] * 255 * .72 ? 1 : 0; M[i] = B[i * 4 + 3] > 90 ? 1 : 0; } const R = Math.max(2, Math.round(w * .014)), near = (Z, i) => { const x = i % w, y = i / w | 0; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h && Z[X + Y * w]) return 1; } return 0; }; let m = 0, mh = 0, n = 0, nh = 0; for (let i = 0; i < N; i++) { if (M[i]) { m++; mh += near(I, i); } if (I[i]) { n++; nh += near(M, i); } } if (n < 20) return '빈 종이에 낙관만 남았습니다. 그것도 멋입니다.'; const p = Math.round(100 * Math.sqrt(mh / Math.max(1, m) * nh / n)); return `본과 ${p}% 닮았습니다. ${p > 85 ? '필력이 단단합니다.' : p > 60 ? '제 가락이 살아 있는 글씨입니다.' : '본을 벗어난 자유로운 붓놀림입니다.'}`;
+}
+
+/* ---------- hanging scroll ---------- */
+const SILK = [['쪽빛 비단', '#33475a', '#50677b', '#c9b27a'], ['옥빛 비단', '#7d9385', '#9bb0a1', '#e6dcb8'], ['밤빛 비단', '#6a4030', '#865846', '#d9bd84']];
+function compose() {
+  const A = ink.w / ink.h, pw = A > 1.6 ? 1500 : A > .8 ? 1000 : A > .5 ? 860 : 520, ph = Math.round(pw / A), mx = Math.round(Math.max(60, pw * .09)), mt = Math.round(ph * .15 + 90), mb = Math.round(ph * .1 + 70), W = pw + mx * 2, B = ph + mt + mb, pad = 46, C = cv(W + pad * 2, B + 210), g = C.getContext('2d'), [, c0, c1, gold] = SILK[silk], top = 120; g.translate(pad, top);
+  g.strokeStyle = '#7c2b20'; g.lineWidth = 5; g.beginPath(); g.moveTo(W * .3, 0); g.lineTo(W / 2, -96); g.lineTo(W * .7, 0); g.stroke(); g.fillStyle = '#4a3a2a'; g.beginPath(); g.arc(W / 2, -98, 8, 0, TAU); g.fill();
+  g.fillStyle = c0; g.fillRect(0, 0, W, B); g.save(); g.beginPath(); g.rect(0, 0, W, B); g.clip(); g.strokeStyle = c1; g.lineWidth = 2; const u = 54; for (let y = 0, j = 0; y < B + u; y += u * .5, j++) for (let x = (j % 2) * u / 2; x < W + u; x += u) { g.globalAlpha = .55; g.beginPath(); g.moveTo(x, y - u * .22); g.lineTo(x + u * .22, y); g.lineTo(x, y + u * .22); g.lineTo(x - u * .22, y); g.closePath(); g.moveTo(x + 5, y); g.arc(x, y, 5, 0, TAU); g.stroke(); } g.globalAlpha = 1; const r = rnd(2); for (let i = 0; i < B; i += 2) { g.fillStyle = `rgba(${r() < .5 ? 0 : 255},${r() < .5 ? 0 : 245},200,${r() * .05})`; g.fillRect(0, i, W, 1); } g.restore();
+  g.fillStyle = gold; g.fillRect(mx - 16, mt - 26, pw + 32, 14); g.fillRect(mx - 16, mt + ph + 12, pw + 32, 14); g.fillStyle = '#efe6cf'; g.fillRect(mx - 7, mt - 7, pw + 14, ph + 14); ink.render(); g.imageSmoothingQuality = 'high'; g.drawImage($('ink'), mx, mt, pw, ph); if (sealed) { g.globalCompositeOperation = 'multiply'; g.drawImage($('seal'), mx, mt, pw, ph); g.globalCompositeOperation = 'source-over'; }
+  const bar = (y, h, ex) => { let q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, '#6d4a33'); q.addColorStop(.35, '#9a7050'); q.addColorStop(1, '#2f1c10'); g.fillStyle = q; g.fillRect(-ex, y, W + ex * 2, h); if (ex > 10) for (const x of [-ex - 16, W + ex - 6]) { q = g.createLinearGradient(0, y - 6, 0, y + h + 6); q.addColorStop(0, '#caa254'); q.addColorStop(.35, '#f4dea0'); q.addColorStop(1, '#6f5118'); g.fillStyle = q; g.beginPath(); g.roundRect(x, y - 6, 22, h + 12, 6); g.fill(); } }; bar(-8, 20, 4); bar(B - 6, 42, 22); $('work').src = C.toDataURL('image/png'); body = [pad, top - 8, W, B + 44]; return C;
+}
+let body = null, wall = []; try { wall = JSON.parse(localStorage.getItem('seoye-wall') || '[]').filter(x => typeof x === 'string' && x.startsWith('data:image/')).slice(0, 2); } catch { }
+const showWall = () => Promise.all(wall.map(u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; }))).then(L => Scene.hang(L.filter(Boolean)));
+function pin() { const C = compose(), [x, y, w, h] = body, k = Math.min(1, 640 / h, 640 / w), c = cv(w * k, h * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(C, x, y, w, h, 0, 0, c.width, c.height); wall = [c.toDataURL('image/jpeg', .85), ...wall].slice(0, 2); try { localStorage.setItem('seoye-wall', JSON.stringify(wall)); } catch { } showWall(); Sound.play('stamp', .5, .8); look(); }
+function look() { go('look'); $('tray').innerHTML = `${talk('look')}<div class="line"><button class="main" id="again">새 작품 쓰기</button></div>`; faces($('tray')); say(wall.length ? '족자를 누르면 크게 볼 수 있습니다' : '', 4500); }
+let seen = -1; $('scene').addEventListener('click', e => { if (step !== 'setup' && step !== 'look') return; const r = $('room').getBoundingClientRect(), i = Scene.hit(e.clientX - r.left, e.clientY - r.top); if (i < 0 || !wall[i]) return; seen = i; $('work').src = wall[i]; go('hang'); $('tray').innerHTML = `<h3>방에 걸어 둔 족자</h3><div class="line"><button class="sub" id="down">벽에서 내리기</button><button class="main" id="shut">닫기</button></div>`; });
+let dl = null; const cl = window.claude; if (cl?.use) cl.use('downloads').then(d => { dl = d; }).catch(() => { });
+function startHang() { go('hang'); $('tray').innerHTML = `${talk('hang')}<div class="line"><div class="seg" role="group" aria-label="비단 빛깔">${SILK.map((s, i) => `<button data-silk="${i}" aria-pressed="${silk === i}">${s[0]}</button>`).join('')}</div></div><div class="line"><button class="sub" id="again">새 작품</button><button class="sub" id="keep">그림 저장</button><button class="main" id="pin">방에 걸기</button></div>`; faces($('tray')); seen = -1; compose(); Sound.play('page1', .8, .8); say(''); }
+async function keep() {
+  const blob = await (await new Promise(r => compose().toBlob(r, 'image/png'))), d = new Date(), name = `족자-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, 0)}${String(d.getDate()).padStart(2, 0)}.png`;
+  if (dl) { try { await dl.save({ filename: name, data: blob }); say('저장했습니다', 3000); return; } catch { say('저장이 취소되었습니다. 족자를 길게 눌러 저장할 수도 있어요', 6000); return; } }
+  if (window.claude) { say('족자 그림을 길게 눌러 저장해 주세요', 7000); return; } const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 9000); say('저장했습니다', 3000);
+}
+
+/* ---------- stepping away ---------- */
+let idle = Date.now(), awayRaf; const AWAY = 90000;
+function teacup() { // one bowl, a few brush lines, celadon and tea washes
+  const c = cv(560, 560), g = c.getContext('2d'), r = rnd(9); g.scale(2, 2); g.lineCap = 'round'; const blot = (X, Y, R, sq, col, a) => { for (let i = 0; i < 6; i++) { g.save(); g.translate(X + (r() - .5) * R * .7, Y + (r() - .5) * R * sq * .5); g.scale(1, sq); const R2 = R * (.7 + r() * .5), q = g.createRadialGradient(0, 0, R2 * .1, 0, 0, R2); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(.8, `rgba(${col},${a * .55})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(-R2, -R2, R2 * 2, R2 * 2); g.restore(); } };
+  const brush = (P, w, a = .9) => { const N = 44, B = t => { const m = 1 - t; return [0, 1].map(i => m * m * m * P[0][i] + 3 * m * m * t * P[1][i] + 3 * m * t * t * P[2][i] + t * t * t * P[3][i]); }; for (let i = 0; i < N; i++) { const t = i / N; g.strokeStyle = `rgba(38,32,30,${a * (.72 + r() * .28)})`; g.lineWidth = w * (.38 + .62 * Math.pow(Math.sin(Math.PI * (t * .86 + .1)), .7)) + r() * .35; g.beginPath(); g.moveTo(...B(t)); g.lineTo(...B(t + 1.2 / N)); g.stroke(); } };
+  blot(150, 226, 86, .16, '92,88,82', .13); const bowl = () => { g.beginPath(); g.moveTo(78, 140); g.bezierCurveTo(80, 186, 104, 208, 120, 212); g.lineTo(160, 212); g.bezierCurveTo(176, 208, 200, 186, 202, 140); g.closePath(); }; g.save(); bowl(); g.clip(); blot(110, 176, 60, .9, '128,164,148', .16); blot(182, 180, 44, 1.1, '86,122,110', .20); g.restore(); g.save(); g.beginPath(); g.ellipse(140, 140, 56, 13, 0, 0, TAU); g.clip(); blot(140, 146, 60, .3, '186,142,66', .26); g.restore();
+  brush([[78, 139], [92, 121], [186, 120], [203, 140]], 2.6); brush([[202, 140], [186, 158], [96, 158], [78, 140]], 3); brush([[77, 142], [80, 186], [102, 206], [122, 212]], 5); brush([[203, 142], [201, 184], [180, 206], [159, 212]], 3.6); brush([[118, 213], [118, 224], [160, 225], [163, 212]], 3.8); brush([[128, 200], [122, 184], [128, 172], [108, 164]], 2.6, .55); brush([[129, 200], [134, 180], [146, 170], [170, 172]], 3, .55); brush([[128, 200], [130, 188], [136, 176], [140, 166]], 2, .5);
+  for (const [X, Y] of [[222, 222], [70, 228]]) for (let i = 0; i < 3; i++) { g.fillStyle = `rgba(196,70,90,${.35 + r() * .25})`; g.beginPath(); g.ellipse(X + Math.cos(i * 2.1) * 4, Y + Math.sin(i * 2.1) * 2.4, 4, 2.6, i, 0, TAU); g.fill(); } return c;
+}
+function away(on) {
+  const A = $('away'); if (on === A.classList.contains('on')) return; A.classList.toggle('on', on); Grind.pause(on); Sound.quiet(on); idle = Date.now(); cancelAnimationFrame(awayRaf); if (!on) return; if (S) { S = null; Sound.brush(0); hand(false); } ptr.clear(); pinch = null;
+  const c = $('tea'), g = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches; c.width = c.height = 560; const cup = teacup(), sl = cv(110, 110), q = sl.getContext('2d'); q.drawImage(sealArt(110), 0, 0); let l = 0;
+  const wisp = (x0, T, p, len, a) => { const N = 34, P = []; for (let i = 0; i <= N; i++) { const t = i / N; P.push([x0 + Math.sin(t * 5.2 - T * .75 + p) * (3 + 19 * t) + Math.sin(t * 2.1 - T * .3 + p * 2) * 11 * t, 128 - t * len]); } for (let k = 0; k < 3; k++) for (let i = 0; i < N; i++) { const t = i / N, f = Math.sin(Math.PI * Math.min(1, t * 1.02)) * (.75 + .25 * Math.sin(t * 7 - T + p)); g.strokeStyle = `rgba(84,82,80,${a * f * [.10, .16, .5][k]})`; g.lineWidth = [15, 8, 2][k] * (.35 + t * .9) * (.6 + f * .5); g.beginPath(); g.moveTo(...P[i]); g.lineTo(...P[i + 1]); g.stroke(); } };
+  const f = n => { awayRaf = requestAnimationFrame(f); if (n - l < 40) return; l = n; const T = still ? 1 : n / 1000; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 560, 560); g.drawImage(cup, 0, 0); g.setTransform(2, 0, 0, 2, 0, 0); g.lineCap = 'round'; wisp(126, T, 0, 112, .8); wisp(150, T, 2.1, 94, .6); wisp(138, T, 4.3, 122, .35); g.drawImage(sl, 226, 196, 34, 34); }; awayRaf = requestAnimationFrame(f);
+}
+$('away').onclick = () => { away(false); say(line('back'), 5000); }; $('leave').onclick = () => away(true);
+for (const k of ['pointerdown', 'pointermove', 'keydown']) addEventListener(k, () => { idle = Date.now(); }, true);
+addEventListener('pointerdown', () => Sound.start(), true); addEventListener('click', () => Sound.start(), true);
+setInterval(() => { if (Grind.isAuto && step === 'grind' && level < 1) idle = Date.now(); if (Date.now() - idle > AWAY && !demo) away(true); }, 2000);
+document.addEventListener('visibilitychange', () => { Sound.hide(document.hidden); Scene.pause(document.hidden); if (document.hidden) away(true); });
+
+$('weather').onclick = () => { const k = Object.keys(WX); st.wx = k[(k.indexOf(st.wx) + 1) % 3]; save(); air(); say(WX[st.wx][0], 2200); if (step === 'setup' && page === 1) sheet(true); };
+$('mute').onclick = () => { Sound.toggle(); muteIcon(); };
+$('back').onclick = () => { Sound.play('page2', .7); demo = null; if (step === 'grind') { Grind.close(); go('setup'); } else if (step === 'write') { page = 4; sheet(); go('setup'); } else if (step === 'seal') { $('seal').getContext('2d').clearRect(0, 0, 9999, 9999); sealed = false; go('write'); tray(); layout(); $('guide').style.opacity = tool.guide ? 1 : 0; } else if (step === 'look' || (step === 'hang' && seen >= 0)) { seen = -1; page = 1; sheet(); go('setup'); } else if (step === 'hang') { go('seal'); sealTray(); layout(); } say(''); };
+let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (document.activeElement?.type === 'text') return; Scene.resize(); if (step === 'grind') Grind.size(); if (step === 'write' || step === 'seal') layout(); }, 150); });
+Scene.init($('scene')); Grind.init($('grind')); muteIcon(); air(); sheet(); if (wall.length) showWall(); requestAnimationFrame(loop);
+if (location.hostname === 'localhost') window.__t = { st, tool, get ink() { return ink; }, setLevel(v) { level = v; }, startWrite, play, go };
+}

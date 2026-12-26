@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>먹 향기 서예방</title>
+<meta name="claude:search" content="변호사를 위한 조용한 서예 게임. 유비, 관우, 장비 중 한 분을 서예 선생님으로 모시고, 변호사 사무실이나 오두막집에서 비, 바람, 새소리를 들으며 먹을 갈고 한지에 한자 사자성어, 새해 글귀, 난치기, 매난국죽 사군자를 쓰고 그린다. 먹과 물감이 종이에 스며들듯 번지고, 낙관을 찍어 족자로 저장한다. Korean calligraphy and ink painting game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dokdo&family=East+Sea+Dokdo&family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&family=Song+Myung&family=Yeon+Sung&family=Yuji+Boku&family=Zen+Antique&family=LXGW+WenKai+TC&family=Iansui&family=Zen+Kurenaido&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="room" data-step="setup">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <canvas id="grind" aria-label="벼루. 손가락으로 먹을 둥글게 갈아 주세요"></canvas>
+  <div id="table"><div id="paper"><canvas id="ink"></canvas><canvas id="guide"></canvas><canvas id="seal"></canvas><canvas id="wt" class="wt"></canvas></div><canvas id="hand"></canvas></div>
+  <section id="hang" aria-label="완성한 족자"><img id="work" alt="완성한 족자"></section>
+  <header id="top"><button id="back" class="round" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p id="say" role="status"></p><button id="weather" class="round" aria-label="날씨 바꾸기"></button><button id="leave" class="round" aria-label="잠시 자리 비우기"><svg viewBox="0 0 24 24"><path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h2a2 2 0 0 1 0 5h-2M8 7c0-2 2-2 2-4M12 7c0-2 2-2 2-4"/></svg></button><button id="mute" class="round" aria-label="소리 켜고 끄기"></button></header>
+  <section id="sheet"></section>
+  <section id="tray"></section>
+  <button id="away" aria-label="돌아왔습니다"><canvas id="tea"></canvas><b>차가 식기 전에 돌아오겠소</b><span>돌아오셨으면 화면을 톡 두드리세요</span></button>
+</main>
+<script src="js/scene.js"></script><script src="js/tools.js"></script><script src="js/teacher.js"></script><script src="js/sound.js"></script><script src="js/ink.js"></script><script src="js/grind.js"></script><script src="js/art.js"></script><script src="js/main.js"></script>
+</body>
+</html>
