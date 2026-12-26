@@ -32,7 +32,7 @@ const Teacher = (() => {
       a_thin: '{c} 자가 배고프다 하오! 먹 좀 더 먹이쇼!', a_out: '삐져나온 건 기운이 넘쳐서요!', a_pale: '먹이 싱겁소! 팔팔 갈아서 다시!', a_more: '{c} 대목 빼먹었소! 다음엔 다 그립시다!', a_side: '한쪽으로 쏠렸소! 술 마셨소?', a_none: '흠잡을 데가 없소!', a_blank: '도장만 찍었네! 백지 위임장이오?'
     }
   };
-  const call = (who, job = '변호사') => job === '님' ? { yubi: '벗님', gwanu: '벗', jangbi: '벗님' }[who] : job + { yubi: '님', gwanu: '', jangbi: ' 양반' }[who];
+  const call = (who, job = '변호사') => job + { yubi: '님', gwanu: '', jangbi: ' 양반' }[who];
   // Family name in brush on a soft wash; shown only until the portrait has loaded.
   const NAME = { yubi: ['劉', '196,164,84'], gwanu: ['關', '92,136,98'], jangbi: ['張', '176,84,66'] };
   const PIC = {}, SRC = {

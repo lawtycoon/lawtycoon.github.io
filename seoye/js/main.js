@@ -41,8 +41,9 @@ const hanjaOn = () => st.own ? /[\u3400-\u9fff\uf900-\ufaff]/.test(st.own) : st.
 const typeName = () => { const hj = hanjaOn(), L = hj ? HANJA : FONTS; return ([...L.strong, ...L.soft].find(f => f[0] === (hj ? st.hfont : st.font)) || L.strong[0])[1]; };
 const isStrong = () => hanjaOn() ? HANJA.strong.some(f => f[0] === st.hfont) : FONTS.strong.some(f => f[0] === st.font);
 
-const JOBS = ['변호사', '판사', '검사', '법무관', '재판연구원', '교수', '법학도', '님'], named = () => st.nm && `${st.nm} ${st.job}`;
-const byName = () => st.job === '님' ? [st.ho, st.nm].filter(Boolean).join(' ') : title(); // nobody signs with an honorific
+if (!['변호사', '판사', '검사'].includes(st.job)) st.job = '선생';
+const JOBS = ['변호사', '판사', '검사', '선생'], named = () => st.nm && `${st.nm} ${st.job}`;
+const byName = () => st.job === '선생' ? [st.ho, st.nm].filter(Boolean).join(' ') : title(); // nobody signs with an honorific
 const title = () => [st.ho, named()].filter(Boolean).join(' '), me = () => title() || Teacher.call(st.who, st.job), line = k => Teacher.line(st.who, k, me(), st.job), sealName = () => (st.name || st.ho || st.nm || '묵향').slice(0, 4);
 const talk = (k, t) => `<div class="talk"><canvas data-face="${st.who}" aria-hidden="true"></canvas><p><b>${Teacher.WHO[st.who][0]} 선생</b><span class="line-t">${esc(t || line(k))}</span></p></div>`, faces = el => el.querySelectorAll('[data-face]').forEach(c => Teacher.draw(c, c.dataset.face));
 let step = 'setup', page = st.met ? 5 : 0, from = 5, fresh = !st.met, group, greet = 'hello', level = 0, ink, tool = { c: 'ink', k: 0, size: 1, firm: true, wet: 1, guide: true }, artStep = 0, base = 20, cells = [], view = { x: 0, y: 0, z: 1, w: 0, h: 0 }, sealAt = null, sealed = false, silk = 0, wood = 0, demo = null, sayT;
@@ -65,7 +66,7 @@ const daily = () => { // six for the day, one from each mood; new year's greetin
   const n = dawn(), d = new Date(), ny = d.getMonth() === 0 || (d.getMonth() === 11 && d.getDate() > 19), K = Object.keys(WORDS).filter(k => k !== '축하할 제' && (ny || k !== '해 바뀔 제')), L = K.map((k, i) => WORDS[k][(n * 5 + i * 3) % WORDS[k].length]), r = n % L.length; return [...L.slice(r), ...L.slice(0, r)];
 };
 const today = () => daily()[0];
-const names = () => [byName(), st.job === '님' ? st.nm : named(), st.ho].filter((v, i, L) => v && L.indexOf(v) === i);
+const names = () => [byName(), st.job === '선생' ? st.nm : named(), st.ho].filter((v, i, L) => v && L.indexOf(v) === i);
 const kin = () => st.own ? (names().includes(st.own) ? '내 이름' : '직접 쓰기') : daily().some(w => w[0] === st.word) ? MOODS[0] : Object.keys(WORDS).find(k => WORDS[k].some(w => w[0] === st.word)) || MOODS[0];
 const PAGES = [
   () => `<h1>묵향 서예방</h1><p>법조인을 위한 고요한 글방</p>${talk(greet)}<div class="who2"><div><label for="ho">호</label><button id="noho">아직 없습니다</button><input type="text" id="ho" maxlength="4" autocomplete="off" placeholder="예: 묵향" value="${esc(st.ho)}"></div><div><label for="nmv">성함</label><span class="nmw"><input type="text" id="nmv" maxlength="5" autocomplete="off" placeholder="홍길동" value="${esc(st.nm)}"><select id="job" aria-label="직함">${JOBS.map(j => `<option${j === st.job ? ' selected' : ''}>${j}</option>`).join('')}</select></span></div></div><h2>모실 서예 선생님</h2><div class="pair three">${Object.entries(Teacher.WHO).map(([k, v]) => press(st.who === k, `data-who="${k}"`, `<canvas data-face="${k}"></canvas><b>${v[0]}</b><small>${v[1]}</small>`)).join('')}</div>`,
