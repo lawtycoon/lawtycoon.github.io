@@ -19,16 +19,23 @@ const Sound = (() => {
   }
   // what is heard: weather, then the hour. now and then = [sounds, loudness, shortest and longest wait in seconds]
   const hour = h => h >= 5 && h < 10 ? 'dawn' : h >= 19 || h < 5 ? 'night' : 'day';
-  function score(wx, roof, t) {
-    const owl = [['owl'], .07, 26, 60];
-    if (wx === 'rain') return { bed: [roof ? 'rain-roof' : 'rain', .8], back: t === 'night' ? ['crickets', .14] : t === 'dawn' ? ['birds', .14] : ['', 0], now: [[['drip'], .5, 1.5, 6], [['thunder'], .28, 45, 110]] };
-    if (wx === 'wind') return { bed: ['wind', .7], back: t === 'night' ? ['crickets', .22] : ['birds', t === 'dawn' ? .32 : .10], now: [[['leaves1', 'leaves2'], .42, 6, 15], [['chime1', 'chime2'], .13, 12, 32], ...(t === 'night' ? [owl] : [])] };
-    return t === 'night' ? { bed: ['crickets', .5], back: ['stream', .3], now: [owl] } : { bed: ['birds', t === 'dawn' ? 1 : .75], back: ['stream', .32], now: [] };
+  function score(wx, place, t) {
+    const owl = [['owl'], .07, 26, 60], roof = place !== 'office', sea = place === 'sea', temple = place === 'temple', night = t === 'night', gulls = night ? [] : [[['gull1', 'gull2'], .16, 16, 45]], own = temple ? [['moktak', .16, 18, 40]] : [];
+    if (sea) return wx === 'rain' ? { bed: ['waves', .6], back: ['rain-roof', .5], now: [[['thunder'], .24, 50, 120]] } : wx === 'wind' ? { bed: ['waves', .85], back: ['wind', .42], now: gulls } : { bed: ['waves', .7], back: night ? ['crickets', .16] : ['', 0], now: gulls };
+    if (wx === 'rain') return { bed: [roof ? 'rain-roof' : 'rain', .8], back: night ? ['crickets', .14] : t === 'dawn' ? ['birds', .14] : ['', 0], now: [[['drip'], .5, 1.5, 6], temple ? [['chime1', 'chime2'], .10, 18, 45] : [['thunder'], .28, 45, 110], ...own] };
+    if (wx === 'wind') return { bed: ['wind', .7], back: night ? ['crickets', .22] : ['birds', t === 'dawn' ? .32 : .10], now: [[['leaves1', 'leaves2'], .42, 6, 15], [['chime1', 'chime2'], temple ? .2 : .13, temple ? 8 : 12, temple ? 22 : 32], ...(night ? [owl] : []), ...own] };
+    return { ...(night ? { bed: ['crickets', .5], back: ['stream', .3] } : { bed: ['birds', t === 'dawn' ? 1 : .75], back: ['stream', .32] }), now: [...(night ? [owl] : []), ...(temple ? [[['chime1', 'chime2'], .10, 20, 50]] : []), ...own] };
   }
-  function mood(wx, roof) {
-    want = [wx, roof]; if (!ac) return; const t = hour(new Date().getHours()), key = [wx, roof, t].join(); if (key === cur) return; cur = key; const m = score(wx, roof, t);
-    ambience(0, ...m.bed); ambience(1, ...m.back); timers.forEach(clearTimeout); timers = [];
-    m.now.forEach(([L, v, a, b], i) => { L.forEach(load); const wait = () => { timers[i] = setTimeout(() => { if (ac.state === 'running' && on) far(L[Math.random() * L.length | 0], v); wait(); }, (a + Math.random() * (b - a)) * 1000); }; wait(); });
+  function mood(wx, place) {
+    want = [wx, place]; if (!ac) return; const t = hour(new Date().getHours()), key = [wx, place, t].join(); if (key === cur) return; cur = key; const m = score(wx, place, t);
+    ambience(0, ...m.bed); ambience(1, ...m.back); timers.forEach(clearTimeout); timers = []; hush2();
+    m.now.forEach(([L, v, a, b], i) => { [].concat(L).forEach(load); let first = L === 'moktak'; const wait = () => { timers[i] = setTimeout(() => { if (ac.state === 'running' && on) L === 'moktak' ? chant(v) : far(L[Math.random() * L.length | 0], v); wait(); }, first ? 3500 : (a + Math.random() * (b - a) + (L === 'moktak' ? 14 : 0)) * 1000); first = false; }; wait(); });
+  }
+  // a monk's wooden bell from the main hall: even strokes, then a roll that quickens and fades
+  let strokes = []; const hush2 = () => { strokes.forEach(s => { try { s.stop(); } catch { } }); strokes = []; };
+  async function chant(v) {
+    const b = await load('moktak'); if (!b || want?.[1] !== 'temple') return; const o = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2600; o.gain.value = v; f.connect(o).connect(master); let t = ac.currentTime + .1; strokes = []; const hit = (k, r) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = r; g.gain.value = k; s.connect(g).connect(f); s.start(t); strokes.push(s); };
+    for (let i = 0; i < 14; i++) { hit((i % 4 ? .72 : 1) * (.92 + Math.random() * .16), .72 + Math.random() * .012); t += .72 + Math.random() * .025; } let d = .5; for (let i = 0; i < 15; i++) { hit(.85 * (1 - i / 16), .72 + Math.random() * .012); t += d; d = Math.max(.085, d * .83); }
   }
   async function far(n, v) { // somewhere outside: never twice from the same spot
     const b = await load(n); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = .93 + Math.random() * .14; g.gain.value = v * (.55 + Math.random() * .45);
