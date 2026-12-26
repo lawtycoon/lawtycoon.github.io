@@ -120,7 +120,7 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 .stack{display:grid;gap:10px;padding:4px 18px 10px}
 .big{width:auto;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:10px 16px;border-color:#cdbd9c}
 .big span{display:grid;gap:2px}.big b{font:400 20px 'Song Myung',serif;white-space:nowrap}.big small{font-size:14px}
-#room .big em{font-style:normal;font-size:26px;line-height:1.15;text-align:right;word-break:break-all;max-width:46%}
+#room .big em{font-style:normal;font-size:26px;line-height:1.15;text-align:right;word-break:keep-all;overflow-wrap:anywhere;max-width:56%}
 #quick.big{background:#fffaf0;border-color:var(--seal)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;padding:4px 18px 14px}
 .work{width:auto;align-items:center;text-align:center}.work img{height:112px;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(40,22,8,.35))}
@@ -172,3 +172,4 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 @media(max-width:350px){#sheet[data-page="0"] .go .main{font-size:17px;padding:0 6px;white-space:nowrap}}
 #goback,#tray:is(.open,.help) #dock .main:not(#goback){display:none}#tray:is(.open,.help) #goback{display:block}
 @media(max-width:374px){#drawer .seg button{padding-inline:8px;font-size:14.5px}#drawer .line{gap:6px;padding-inline:12px}}
+.arts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 18px 12px}.arts .card{width:auto;min-width:0;padding:6px 5px 8px;align-items:center;text-align:center}.arts .card canvas{width:100%;height:auto;max-width:108px;aspect-ratio:4/5}

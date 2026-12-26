@@ -53,7 +53,7 @@ const sea = () => st.place === 'sea', temple = () => st.place === 'temple'; let 
 function seat() { if (sea() && !st.pb) { st.pb = st.paper; if (st.kind === 'word') st.paper = 'hoeng'; save(); } else if (!sea() && st.pb) { if (st.paper === 'hoeng') st.paper = st.pb; st.pb = ''; save(); } }
 function air() { room.classList.toggle('board', sea()); if (was && was !== st.place) { wall = []; Scene.hang([]); showWall(); } was = st.place; Scene.set(st.place, st.wx); Sound.mood(st.wx, st.place); $('incense').hidden = st.place !== 'temple'; if (st.place !== 'temple') Scene.light(false); smell(); $('weather').innerHTML = `<svg viewBox="0 0 24 24">${WX[st.wx][1]}</svg>`; $('weather').setAttribute('aria-label', `날씨 바꾸기, 지금은 ${WX[st.wx][0]}`); }
 const muteIcon = () => { $('mute').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/>${Sound.on ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 10l5 5M21 10l-5 5"/>'}</svg>`; };
-function go(s) { step = s; if (s !== 'write') { $('tip').classList.remove('on'); $('tray').classList.remove('open', 'help'); } room.dataset.step = s; Scene.calm(s === 'write' || s === 'seal'); if (s !== 'hang') Scene.look(s === 'look'); mine(); }
+function go(s) { if (s === 'setup' && step !== 'setup') say(''); step = s; if (s !== 'write') { $('tip').classList.remove('on'); $('tray').classList.remove('open', 'help'); } room.dataset.step = s; Scene.calm(s === 'write' || s === 'seal'); if (s !== 'hang') Scene.look(s === 'look'); mine(); }
 function mine() { $('mine').hidden = !(step === 'setup' && wall.length && (Scene.wall || sea())); $('mine').textContent = sea() ? '내 현판' : '내 족자'; }
 function home() { page = 5; fresh = false; sheet(); go('setup'); }
 
@@ -84,7 +84,7 @@ const PAGES = [
       if (g === '내 이름') h += `<div class="stack">${names().map(w => press(st.own === w, `data-own="${esc(w)}"`, `<em style='font-family:${face()};font-size:22px'>${esc(w)}</em>`, 'card word wide')).join('')}</div>`;
       if (g === '직접 쓰기') h += `<div class="field"><label for="own">한자·한글 12자까지</label><input type="text" id="own" maxlength="13" placeholder="예: 平安, 봄이 온다" value="${esc(st.own)}"></div>`;
       if (g === '서체') { const hj = hanjaOn(), sample = [...text().replace(/\s/g, '')].slice(0, 4).join(''); h += `<div class="go" style="padding-block:4px"><div class="seg">${[['hanja', '한자'], ['han', '한글']].map(([k, n]) => `<button data-set="script:${k}" aria-pressed="${st.script === k}">${n}</button>`).join('')}</div></div>`; for (const [k, n] of [['strong', '강한 서체'], ['soft', '부드러운 서체']]) h += `<h2>${n}</h2><div class="words fonts">${(hj ? HANJA : FONTS)[k].map(x => press((hj ? st.hfont : st.font) === x[0], `data-font="${x[0]}"`, `<em style='font-family:${hj ? face(x[0]) : face('', x[0])}'>${esc(sample)}</em><b>${x[1]}</b>`, 'card fnt')).join('')}</div>`; }
-    } else if (st.kind === 'art') h += `<div class="row" style="padding-top:8px">${Object.entries(Art.ITEMS).map(([k, v]) => press(st.art === k, `data-set="art:${k}"`, `<canvas data-art="${k}" style="width:108px;height:135px"></canvas><b>${v[0]}</b><small>${v[1]}</small>`)).join('')}</div>`;
+    } else if (st.kind === 'art') h += `<div class="arts">${Object.entries(Art.ITEMS).map(([k, v]) => press(st.art === k, `data-set="art:${k}"`, `<canvas data-art="${k}"></canvas><b>${v[0]}</b><small>${v[1]}</small>`)).join('')}</div>`;
     return h;
   },
   () => { // 5: where a returning lawyer starts
@@ -224,7 +224,7 @@ function tray() { asking = false;
   <div class="line fit">${S ? step2('ap', '이전 획', artStep) + step2('an', '다음 획', artStep < S.length - 1) : n > 1 && spot ? step2('sp', ch.length ? '이전 글자' : '이전 칸', 1) : ''}<button class="sub" id="all" aria-pressed="${!near}">${S ? '' : '종이 '}전체 보기</button></div>
   ${S || ch.length ? `<div class="line fit"><button class="sub" id="gd" aria-pressed="${tool.guide}">흐린 본 보기</button><button class="sub" id="easy" aria-pressed="${!!st.easy}">${S ? '본 따라 그리기' : '본 안에만 쓰기'}</button></div>` : ''}<div class="line fit"><button class="sub" id="fresh">새 종이</button><button class="sub" id="quit">그만 쓰기</button>${last ? '' : seal('sub')}</div></div>
   <div id="dock">
-  <div class="line"><button class="sub pot" id="pot" aria-expanded="${open}" aria-controls="drawer"><i style="background:${tool.c === 'water' ? '#dfeef0' : rgb(tool.c)};opacity:${tool.c === 'water' ? 1 : [1, .62, .36][tool.k]}"></i>${st.kind === 'word' ? '붓' : '붓·색'}</button><button class="sub" id="undo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button><button class="sub" id="aid" aria-expanded="${$('tray').classList.contains('help')}" aria-controls="help">도움</button>${last ? seal('main') : `<button class="main" data-go="${nx}">${what}</button>`}<button class="main" id="goback">${S ? '그리러 가기' : '글 쓰러 가기'}</button></div></div>`; faces($('tray')); hand();
+  <div class="line"><button class="sub pot" id="pot" aria-expanded="${open}" aria-controls="drawer"><i style="background:${tool.c === 'water' ? '#dfeef0' : rgb(tool.c)};opacity:${tool.c === 'water' ? 1 : [1, .62, .36][tool.k]}"></i>${st.kind === 'word' ? '붓' : '붓·색'}</button><button class="sub" id="undo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button><button class="sub" id="aid" aria-expanded="${$('tray').classList.contains('help')}" aria-controls="help">도움</button>${last ? seal('main') : `<button class="main" data-go="${nx}">${what}</button>`}<button class="main" id="goback">${S ? '그리러 가기' : ch.length ? '글 쓰러 가기' : '종이로 가기'}</button></div></div>`; faces($('tray')); hand();
 }
 // before the seal, or on leaving: go on, keep it for later, or let it go
 let asking = false;
@@ -233,7 +233,7 @@ function askTray(k) {
 }
 // the drawer of colours and brushes slides over the paper and closes when the brush touches down
 function drawer(on, k = 'open') { for (const [c, id] of [['open', 'pot'], ['help', 'aid']]) { const v = !!on && c === k; $('tray').classList.toggle(c, v); $(id)?.setAttribute('aria-expanded', v); } if (on) $('tip').classList.remove('on'); }
-const move = () => spot ? '' : '<small>두 손가락으로 종이를 옮길 수 있소.</small>';
+const move = () => spot || !matchMedia('(pointer:coarse)').matches ? '' : '<small>두 손가락으로 종이를 옮길 수 있소.</small>';
 let tipT; function tip(k) { clearTimeout(tipT); const t = $('tip'); t.innerHTML = st.kind === 'art' && !k ? `<p><span class="line-t">${Art.steps(st.art)[artStep][1]}</span>${st.easy ? `<small>${Art.steps(st.art)[artStep][2].length > 8 ? '흐린 자리를 문지르면 하나씩 그려지오.' : '붉은 점에서 흐린 획을 따라가시오.'}</small>` : ''}</p>` : st.easy && st.kind === 'word' && !k ? '<p><span class="line-t">흐린 글자 위에 천천히 먹을 입히시오. 본을 벗어난 먹은 묻지 않소.</span>' + move() + '</p>' : talk(k || 'write').replace('</p></div>', (k ? '' : move()) + '</p></div>'); faces(t); t.classList.add('on'); }
 $('tray').addEventListener('input', e => { if (e.target.id === 'size') { tool.size = +e.target.value; tool.mine = true; } });
 $('tray').addEventListener('click', e => {
