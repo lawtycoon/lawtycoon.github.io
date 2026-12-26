@@ -22,8 +22,8 @@ const Sound = (() => {
   const hour = h => h >= 5 && h < 10 ? 'dawn' : h >= 19 || h < 5 ? 'night' : 'day';
   function score(wx, place, t) {
     const owl = [['owl'], .07, 26, 60], roof = place !== 'office', sea = place === 'sea', temple = place === 'temple', night = t === 'night', gulls = night ? [] : [[['gull1', 'gull2'], .16, 16, 45]], own = temple ? [['moktak', .16, 18, 40]] : [];
-    if (sea) return wx === 'rain' ? { bed: ['waves', .6], back: ['rain', .55], now: [[['thunder'], .24, 50, 120]] } : wx === 'wind' ? { bed: ['waves', .85], back: ['wind', .42], now: gulls } : { bed: ['waves', .7], back: night ? ['crickets', .16] : ['', 0], now: gulls };
-    if (wx === 'rain') return { bed: ['rain', roof ? .85 : .6], back: night ? ['crickets', .14] : t === 'dawn' ? ['birds', .14] : ['', 0], now: [temple ? [['chime1', 'chime2'], .10, 18, 45] : [['thunder'], .28, 45, 110], ...own] };
+    if (sea) return wx === 'rain' ? { bed: ['waves', .6], back: ['rain', .3], now: [[['thunder'], .11, 90, 200]] } : wx === 'wind' ? { bed: ['waves', .85], back: ['wind', .42], now: gulls } : { bed: ['waves', .7], back: night ? ['crickets', .16] : ['', 0], now: gulls };
+    if (wx === 'rain') return { bed: ['rain', roof ? .48 : .34], back: night ? ['crickets', .14] : t === 'dawn' ? ['birds', .14] : ['', 0], now: [temple ? [['chime1', 'chime2'], .10, 18, 45] : [['thunder'], .12, 90, 200], ...own] };
     if (wx === 'wind') return { bed: ['wind', .7], back: night ? ['crickets', .22] : ['birds', t === 'dawn' ? .32 : .10], now: [[['leaves1', 'leaves2'], .42, 6, 15], [['chime1', 'chime2'], temple ? .2 : .13, temple ? 8 : 12, temple ? 22 : 32], ...(night ? [owl] : []), ...own] };
     return { ...(night ? { bed: ['crickets', .5], back: ['stream', .3] } : { bed: ['birds', t === 'dawn' ? 1 : .75], back: ['stream', .32] }), now: [...(night ? [owl] : []), ...(temple ? [[['chime1', 'chime2'], .10, 20, 50]] : []), ...own] };
   }
