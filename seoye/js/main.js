@@ -38,6 +38,7 @@ if (!Teacher.WHO[st.who]) st.who = 'yubi';
 if (!allFonts.some(f => f[0] === st.font)) st.font = def.font;
 if (![...HANJA.strong, ...HANJA.soft].some(f => f[0] === st.hfont)) st.hfont = def.hfont;
 const hanjaOn = () => st.own ? /[\u3400-\u9fff\uf900-\ufaff]/.test(st.own) : st.script === 'hanja';
+const typeName = () => { const hj = hanjaOn(), L = hj ? HANJA : FONTS; return ([...L.strong, ...L.soft].find(f => f[0] === (hj ? st.hfont : st.font)) || L.strong[0])[1]; };
 const isStrong = () => hanjaOn() ? HANJA.strong.some(f => f[0] === st.hfont) : FONTS.strong.some(f => f[0] === st.font);
 
 const title = () => [st.ho, st.nm && st.nm + ' 변호사'].filter(Boolean).join(' '), me = () => title() || Teacher.CALL[st.who], line = k => Teacher.line(st.who, k, me()), sealName = () => (st.name || st.ho || st.nm || '묵향').slice(0, 4);
@@ -56,7 +57,7 @@ function home() { page = 5; fresh = false; sheet(); go('setup'); }
 /* ---------- choosing ---------- */
 const press = (on, attr, inner, cls = 'card') => `<button class="${cls}" ${attr} aria-pressed="${on}">${inner}</button>`;
 // one phrase is offered each day; the rest wait behind the name of their group
-const MOODS = ['오늘의 글', ...Object.keys(WORDS)], ASIDE = ['직접 쓰기', '내 이름', '서체'];
+const MOODS = ['오늘의 글', ...Object.keys(WORDS)], ASIDE = ['서체', '직접 쓰기', '내 이름'];
 const dawn = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const daily = () => { // six for the day, one from each mood; new year's greetings only around the new year
   const n = dawn(), d = new Date(), ny = d.getMonth() === 0 || (d.getMonth() === 11 && d.getDate() > 19), K = Object.keys(WORDS).filter(k => k !== '축하할 제' && (ny || k !== '해 바뀔 제')), L = K.map((k, i) => WORDS[k][(n * 5 + i * 3) % WORDS[k].length]), r = n % L.length; return [...L.slice(r), ...L.slice(0, r)];
@@ -75,11 +76,11 @@ const PAGES = [
     if (st.kind === 'word') {
       const han = st.script === 'han', g = group || kin(), card = w => press(st.word === w[0] && !st.own, `data-word="${w[0]}"`, `<em style='font-family:${face()}'>${han ? w[0] : w[1]}</em><b>${han ? w[1] : w[0]}</b><small>${w[2]}</small>`, 'card word');
       h += `<div class="moods">${MOODS.map(k => `<button data-group="${k}" aria-pressed="${k === g}">${k}</button>`).join('')}</div>`;
-      h += `<div class="aside">${ASIDE.filter(k => k !== '내 이름' || names().length).map(k => `<button data-group="${k}" aria-pressed="${k === g}">${k}</button>`).join('')}</div>`;
+      h += `<div class="aside">${ASIDE.filter(k => k !== '내 이름' || names().length).map(k => `<button data-group="${k}" aria-pressed="${k === g}"${k === '서체' ? ` class="face"><b>서체</b><span>${typeName()}</span>` : `>${k}`}</button>`).join('')}</div>`;
       const L = g === MOODS[0] ? daily() : WORDS[g]; if (L) h += `<div class="words">${L.map(card).join('')}</div>`;
       if (g === '내 이름') h += `<div class="stack">${names().map(w => press(st.own === w, `data-own="${esc(w)}"`, `<em style='font-family:${face()};font-size:22px'>${esc(w)}</em>`, 'card word wide')).join('')}</div>`;
       if (g === '직접 쓰기') h += `<div class="field"><label for="own">한자·한글 12자까지</label><input type="text" id="own" maxlength="13" placeholder="예: 平安, 봄이 온다" value="${esc(st.own)}"></div>`;
-      if (g === '서체') { const hj = hanjaOn(), sample = [...text().replace(/\s/g, '')].slice(0, 4).join(''); h += `<div class="go" style="padding-block:4px"><div class="seg">${[['hanja', '한자'], ['han', '한글']].map(([k, n]) => `<button data-set="script:${k}" aria-pressed="${st.script === k}">${n}</button>`).join('')}</div></div>`; for (const [k, n] of [['strong', '강한 서체'], ['soft', '부드러운 서체']]) h += `<h2>${n}</h2><div class="row">${(hj ? HANJA : FONTS)[k].map(x => press((hj ? st.hfont : st.font) === x[0], `data-font="${x[0]}"`, `<em style='font-family:${hj ? face(x[0]) : face('', x[0])}'>${esc(sample)}</em><b>${x[1]}</b><small>${x[2]}</small>`, 'card fnt')).join('')}</div>`; }
+      if (g === '서체') { const hj = hanjaOn(), sample = [...text().replace(/\s/g, '')].slice(0, 4).join(''); h += `<div class="go" style="padding-block:4px"><div class="seg">${[['hanja', '한자'], ['han', '한글']].map(([k, n]) => `<button data-set="script:${k}" aria-pressed="${st.script === k}">${n}</button>`).join('')}</div></div>`; for (const [k, n] of [['strong', '강한 서체'], ['soft', '부드러운 서체']]) h += `<h2>${n}</h2><div class="words fonts">${(hj ? HANJA : FONTS)[k].map(x => press((hj ? st.hfont : st.font) === x[0], `data-font="${x[0]}"`, `<em style='font-family:${hj ? face(x[0]) : face('', x[0])}'>${esc(sample)}</em><b>${x[1]}</b>`, 'card fnt')).join('')}</div>`; }
     } else if (st.kind === 'art') h += `<div class="row" style="padding-top:8px">${Object.entries(Art.ITEMS).map(([k, v]) => press(st.art === k, `data-set="art:${k}"`, `<canvas data-art="${k}" style="width:108px;height:135px"></canvas><b>${v[0]}</b><small>${v[1]}</small>`)).join('')}</div>`;
     return h;
   },
@@ -113,7 +114,7 @@ $('sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (b.id === 'quick') { const o = $('own'); if (o) { st.own = o.value.trim(); save(); } level = .85; startWrite(); return; } if (b.id === 'resume') { resume(); return; } if (b.id === 'album') { page = 6; sheet(); Sound.play('page1', .7); return; }
   if (b.id === 'toHome') { if (offer) { const o = offer; offer = null; o.prompt(); o.userChoice?.catch(() => { }); } else { how = true; sheet(true); $('body').scrollTop = 0; how = false; } return; }
-  if (b.id === 'change') { page = 7; sheet(); Sound.play('page1', .7); return; } if (d.group) { const o = $('own'); if (o) { st.own = o.value.trim(); save(); } group = d.group; Sound.play('page2', .4, 1.2); sheet(true); $('body').scrollTop = 0; return; }
+  if (b.id === 'change') { page = 7; sheet(); Sound.play('page1', .7); return; } if (d.group) { const o = $('own'); if (o) { st.own = o.value.trim(); save(); } group = d.group; Sound.play('page2', .4, 1.2); sheet(true); const B = $('body'), at = group === '서체' && $('sheet').querySelector('.aside'); B.scrollTop = 0; if (at) B.scrollTop = at.getBoundingClientRect().top - B.getBoundingClientRect().top - 4; return; }
   if (b.id === 'reset' || b.id === 'keepall') { anew = b.id === 'reset'; Sound.play('page2', .6); sheet(); return; }
   if (b.id === 'renew') { for (const k in st) delete st[k]; Object.assign(st, structuredClone(def)); save(); air(); greet = 'hello'; page = 0; from = 5; fresh = true; group = undefined; Sound.play('page1', .8); sheet(); return; }
   if (d.page) { page = +d.page; from = 7; group = undefined; if (!page) greet = st.ho ? 'ho' : 'noho'; sheet(); Sound.play('page1', .7); return; } if (d.work) { const w = works.find(x => x.id === d.work); if (w) openWork(w, 'album'); return; }
