@@ -113,3 +113,6 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 @media(max-width:350px){#dock .sub{padding:0 9px}#undo{width:40px;padding:0!important}#dock .line{gap:5px;padding-inline:10px}.now{font-size:16px}}
 .card canvas.pic{width:108px;height:72px}
 #tip small{display:block;margin-top:3px;font-size:14.5px;color:var(--seal)}#easy[aria-pressed=true]::before{content:'✓ '}
+
+#top #mine{position:absolute;opacity:1;font-weight:700;left:12px;top:7px;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(39,24,15,.72);color:#fffaf0;font-size:16px;white-space:nowrap}
+#top #mine[hidden]{display:none}
