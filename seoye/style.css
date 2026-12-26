@@ -76,3 +76,14 @@ label.sl{flex:1;min-width:120px;display:flex;align-items:center;gap:8px;font-siz
 .three .card{align-items:center;text-align:center}.pair .card canvas[data-face]{border-radius:50%}
 #room[data-step=look] #scene{transform:none}
 .field .sub{flex:none}@media(max-height:700px){#tray .talk p{font-size:14px}#tray .talk canvas{width:36px;height:36px}#tray .line{padding-block:2px}#tray{padding:6px 0 8px}.main{min-height:44px}}
+
+/* first page: everything on one phone screen */
+#sheet[data-page="0"]{max-height:92%}
+.who2{display:grid;grid-template-columns:1fr 1.25fr;gap:12px;padding:0 18px}.who2>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 6px;min-width:0}
+.who2 label{font-size:15px;min-height:44px;display:flex;align-items:center}.who2 #noho{justify-self:end;min-height:44px;padding:0;font-size:14px;color:var(--seal);text-decoration:underline;text-underline-offset:3px}
+.who2 input{width:100%;min-width:0;box-sizing:border-box;padding-inline:10px}.who2 #ho,.who2 .nmw{grid-column:1/-1}.nmw{display:flex;align-items:center;gap:7px}.nmw input{flex:1}.nmw b{flex:none;font-size:16px}
+#sheet[data-page="0"] h1{font-size:27px;margin-top:14px}#sheet[data-page="0"] h2{margin:12px 18px 6px;font-size:19px}
+#sheet[data-page="0"] .talk{margin:6px 16px 0;min-height:66px}#sheet[data-page="0"] .talk canvas{width:50px;height:50px}#sheet[data-page="0"] #body>p{margin-bottom:0}
+#sheet[data-page="0"] .three{grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:2px}#sheet[data-page="0"] .three .card{padding:6px 4px;min-width:0}
+#sheet[data-page="0"] .three canvas{width:58px;height:58px}#sheet[data-page="0"] .three small{word-break:keep-all;line-height:1.3}
+@media(max-height:600px){#sheet[data-page="0"] #body>p{display:none}#sheet[data-page="0"] .three canvas{width:44px;height:44px}}
