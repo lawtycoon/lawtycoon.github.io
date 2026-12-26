@@ -164,3 +164,4 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 @media(max-height:660px){#sheet[data-page="8"] h1{font-size:25px;margin-top:10px}#sheet[data-page="8"] .talk{margin:4px 16px}#sheet[data-page="8"] .talk canvas{width:44px;height:44px}.tour li{padding:4px 2px}.tour b{font-size:16.5px}.tour span{font-size:13.5px;line-height:1.4}.tour em{font-size:21px}}
 @media(max-height:600px){#sheet[data-page="8"]{max-height:94%}#sheet[data-page="8"] .talk{display:none}.tour li{padding:3px 2px}}
 @media(max-width:350px){.duo .card b{font-size:15px;white-space:nowrap}.duo .card:first-child:not(:only-child){flex:1.6}}
+@media(max-width:380px){.tour li{gap:8px}.tour em{width:26px}}@media(max-height:660px){#sheet[data-page="8"]{max-height:94%}}

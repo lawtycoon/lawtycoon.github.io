@@ -1,5 +1,6 @@
 // Real recordings (all CC0) played through Web Audio. Long ones loop with a crossfade so no seam is heard.
 const Sound = (() => {
+  const FADE = Float32Array.from({ length: 33 }, (_, i) => Math.sin(i / 32 * Math.PI / 2)), EDAF = FADE.slice().reverse(); // equal power, so the seam neither dips nor swells
   let ac, master, on = true, buf = {}, beds = [null, null], grindN = null, hush = null, want = null, cur = '', timers = [];
   const load = n => buf[n] ||= fetch(`snd/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).catch(() => null);
   function start() {
@@ -14,15 +15,15 @@ const Sound = (() => {
     if (old) { old.stop = true; old.g.gain.cancelScheduledValues(ac.currentTime); old.g.gain.setTargetAtTime(0, ac.currentTime, .8); setTimeout(() => old.g.disconnect(), 5000); }
     const o = beds[k] = { name, g: ac.createGain(), stop: false }; if (!name) return; const b = await load(name); if (!b || beds[k] !== o) return;
     o.g.gain.value = 0; o.g.gain.setTargetAtTime(vol, ac.currentTime, 1.4); o.g.connect(master);
-    const X = 3, turn = t => { if (o.stop) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.connect(g).connect(o.g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + X); g.gain.setValueAtTime(1, t + b.duration - X); g.gain.linearRampToValueAtTime(0, t + b.duration); s.start(t); s.stop(t + b.duration); const nx = t + b.duration - X; setTimeout(() => turn(Math.max(nx, ac.currentTime + .05)), Math.max(0, (nx - ac.currentTime - 1) * 1000)); };
+    const X = 3, turn = t => { if (o.stop) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.connect(g).connect(o.g); g.gain.setValueCurveAtTime(FADE, t, X); g.gain.setValueCurveAtTime(EDAF, t + b.duration - X, X); s.start(t); s.stop(t + b.duration); const nx = t + b.duration - X; setTimeout(() => turn(Math.max(nx, ac.currentTime + .05)), Math.max(0, (nx - ac.currentTime - 1) * 1000)); };
     turn(ac.currentTime + .05);
   }
   // what is heard: weather, then the hour. now and then = [sounds, loudness, shortest and longest wait in seconds]
   const hour = h => h >= 5 && h < 10 ? 'dawn' : h >= 19 || h < 5 ? 'night' : 'day';
   function score(wx, place, t) {
     const owl = [['owl'], .07, 26, 60], roof = place !== 'office', sea = place === 'sea', temple = place === 'temple', night = t === 'night', gulls = night ? [] : [[['gull1', 'gull2'], .16, 16, 45]], own = temple ? [['moktak', .16, 18, 40]] : [];
-    if (sea) return wx === 'rain' ? { bed: ['waves', .6], back: ['rain-roof', .5], now: [[['thunder'], .24, 50, 120]] } : wx === 'wind' ? { bed: ['waves', .85], back: ['wind', .42], now: gulls } : { bed: ['waves', .7], back: night ? ['crickets', .16] : ['', 0], now: gulls };
-    if (wx === 'rain') return { bed: [roof ? 'rain-roof' : 'rain', .8], back: night ? ['crickets', .14] : t === 'dawn' ? ['birds', .14] : ['', 0], now: [[['drip'], .5, 1.5, 6], temple ? [['chime1', 'chime2'], .10, 18, 45] : [['thunder'], .28, 45, 110], ...own] };
+    if (sea) return wx === 'rain' ? { bed: ['waves', .6], back: ['rain', .55], now: [[['thunder'], .24, 50, 120]] } : wx === 'wind' ? { bed: ['waves', .85], back: ['wind', .42], now: gulls } : { bed: ['waves', .7], back: night ? ['crickets', .16] : ['', 0], now: gulls };
+    if (wx === 'rain') return { bed: ['rain', roof ? .85 : .6], back: night ? ['crickets', .14] : t === 'dawn' ? ['birds', .14] : ['', 0], now: [temple ? [['chime1', 'chime2'], .10, 18, 45] : [['thunder'], .28, 45, 110], ...own] };
     if (wx === 'wind') return { bed: ['wind', .7], back: night ? ['crickets', .22] : ['birds', t === 'dawn' ? .32 : .10], now: [[['leaves1', 'leaves2'], .42, 6, 15], [['chime1', 'chime2'], temple ? .2 : .13, temple ? 8 : 12, temple ? 22 : 32], ...(night ? [owl] : []), ...own] };
     return { ...(night ? { bed: ['crickets', .5], back: ['stream', .3] } : { bed: ['birds', t === 'dawn' ? 1 : .75], back: ['stream', .32] }), now: [...(night ? [owl] : []), ...(temple ? [[['chime1', 'chime2'], .10, 20, 50]] : []), ...own] };
   }
