@@ -147,7 +147,7 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 @media(max-height:700px){#sheet[data-page="1"]{max-height:86%}#sheet[data-page="1"] h2{margin-block:6px 4px;font-size:17px}#sheet[data-page="1"] h2:first-of-type + .pair canvas{aspect-ratio:300/84}#sheet[data-page="1"] .card{padding:5px}}
 @media(max-width:350px){#sheet[data-page="1"] .card b{font-size:14.5px}}
 .duo{display:flex;gap:8px}.duo .card{flex:1;justify-content:center;text-align:center;width:auto}.duo .card:only-child{flex:1}
-#room #incense{position:absolute;top:62px;right:12px}#room:is([data-step=write],[data-step=seal]) #incense{display:none}
+#room #incense{position:absolute;top:62px;right:12px}#room:is([data-step=write],[data-step=seal],[data-step=grind]) #incense{display:none}
 #sheet[data-page="1"]{max-height:82%}@media(max-height:700px){#sheet[data-page="1"]{max-height:87%}}
 #sheet[data-page="1"] canvas:is([data-mini=sea],[data-mini=temple]){object-position:50% 62%}
 #weather{margin-left:auto}#say{flex:0 1 auto;margin:0 auto;pointer-events:none}#say:not(:empty){background:rgba(250,243,223,.84);border-radius:14px;padding:4px 10px}
@@ -165,3 +165,4 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 @media(max-height:600px){#sheet[data-page="8"]{max-height:94%}#sheet[data-page="8"] .talk{display:none}.tour li{padding:3px 2px}}
 @media(max-width:350px){.duo .card b{font-size:15px;white-space:nowrap}.duo .card:first-child:not(:only-child){flex:1.6}}
 @media(max-width:380px){.tour li{gap:8px}.tour em{width:26px}}@media(max-height:660px){#sheet[data-page="8"]{max-height:94%}}
+#tray .child img{flex:none;width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 1.5px #8d7657}@media(max-height:700px){#tray .child img{width:70px;height:70px}}

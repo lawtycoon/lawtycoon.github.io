@@ -4,9 +4,9 @@ const Grind = (() => {
   const N = 72, M = 104, S = N * M, at = (i, j) => i + j * N, F = () => new Float32Array(S);
   function cvs(w, h) { const k = document.createElement('canvas'); k.width = w; k.height = h; return k; }
   let c, g, W, H, dpr, geo, stoneImg, u, v, d, p, dv, h, hv, th, t0, t1, pool, pack = new Float32Array(S * 4);
-  let level = 0, auto = false, run = false, raf, last, tier = { stone: 0, stick: 0 }, S0, aim = null, sp = 0, cb, pour = 0, drops = [], T = 0, fast = 0, ph = 0, gl, glc = cvs(8, 8), U, tex = [];
+  let level = 0, auto = false, run = false, raf, last, tier = { stone: 0, stick: 0 }, S0, aim = null, sp = 0, cb, pour = 0, wetted = false, drops = [], T = 0, fast = 0, ph = 0, gl, glc = cvs(8, 8), U, tex = [];
   const clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-  function reset() { u = F(); v = F(); d = F(); p = F(); dv = F(); h = F(); hv = F(); th = F(); t0 = F(); t1 = F(); level = 0; pour = 0; drops = []; aim = null; auto = false; ph = -.6; sp = 0; fast = 0; S0 = { x: 0, y: 0, vx: 0, vy: 0, lx: 0, ly: 0, yaw: -.12 }; }
+  function reset() { u = F(); v = F(); d = F(); p = F(); dv = F(); h = F(); hv = F(); th = F(); t0 = F(); t1 = F(); level = 0; pour = 0; wetted = false; drops = []; aim = null; auto = false; ph = -.6; sp = 0; fast = 0; S0 = { x: 0, y: 0, vx: 0, vy: 0, lx: 0, ly: 0, yaw: -.12 }; }
   // where water lies if left alone: level, so its shore follows the carved floor
   function lay() { pool = F(); for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) pool[at(i, j)] = Math.min(1.3, Math.max(0, geo.depth((i + .5) / N, (j + .5) / M) - .031) * 12); }
   function adv(q, o, k) { for (let j = 1; j < M - 1; j++) for (let i = 1; i < N - 1; i++) { const n = at(i, j), x = clamp(i - u[n] * k, .5, N - 1.5), y = clamp(j - v[n] * k, .5, M - 1.5), a = x | 0, b = y | 0, fx = x - a, fy = y - b, m = at(a, b); o[n] = (q[m] * (1 - fx) + q[m + 1] * fx) * (1 - fy) + (q[m + N] * (1 - fx) + q[m + N + 1] * fx) * fy; } }
@@ -58,7 +58,7 @@ void main(){
 
   function frame(now) {
     if (!run) return; raf = requestAnimationFrame(frame); const dt = Math.min(.033, (now - (last || now)) / 1000 || .016); last = now; T += dt; const [bx, by, bw, bh] = geo.b, s = geo.s;
-    if (pour < 1) { pour = Math.min(1, pour + dt / 2.8); if (Math.random() < dt * 4.6 && pour < .85) drops.push({ x: bx + bw * (.42 + Math.random() * .16), y: by - 40, z: by + bh * (.28 + Math.random() * .24), v: 0 }); }
+    if (pour < 1) { pour = Math.min(1, pour + dt / 3.4); if (pour < .62) for (let i = Math.random() < dt * 34 ? 1 : 0; i--;) drops.push({ x: bx + bw * (.5 + Math.sin(T * 3) * .006 + (Math.random() - .5) * .008), y: by - 40, z: by + bh * (.36 + Math.random() * .03), v: 90 }); } // a thin thread of water from the dropper
     let tx, ty; const m = s * .16;
     if (auto) { // an unhurried hand: pulls a little quicker towards the body, wanders, and now and then slows for a breath
       const breath = .72 + .28 * Math.min(1, 1.35 + Math.sin(T * .52)); ph += dt * (2.75 + .55 * Math.sin(ph + .5) + .22 * Math.sin(T * 1.3)) * breath; const r = 1 + .13 * Math.sin(T * .37) + .06 * Math.sin(T * .91 + 2);
@@ -87,7 +87,7 @@ void main(){
     if (a > 0) { // soft shade gathered at the foot, longer away from the window
       for (const [ox, oy, rx, ry, k] of [[-.05, .05, .30, .17, .30], [0, .012, .17, .085, .5]]) { g.save(); g.translate(S0.x + ox * s, S0.y + oy * s); g.rotate(S0.yaw); g.scale(rx * s, ry * s); const q = g.createRadialGradient(0, 0, .2, 0, 0, 1); q.addColorStop(0, `rgba(0,0,0,${k * a})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore(); }
     } g.restore();
-    for (const q of drops) { q.v += 1000 * dt; q.y += q.v * dt; if (q.y > q.z) { q.done = 1; poke((q.x - bx) / bw * N, (q.z - by) / bh * M, 5, (n, w) => { hv[n] -= w * .11; th[n] += w * .10; }); Sound.play('drip', .5, .9); } else { g.fillStyle = 'rgba(225,238,242,.85)'; g.beginPath(); g.ellipse(q.x, q.y, 2.4, 4.6, 0, 0, 7); g.fill(); } } drops = drops.filter(q => !q.done);
+    for (const q of drops) { q.v += 1000 * dt; q.y += q.v * dt; if (q.y > q.z) { q.done = 1; poke((q.x - bx) / bw * N, (q.z - by) / bh * M, 5, (n, w) => { hv[n] -= w * .022; th[n] += w * .017; }); if (!wetted) { wetted = true; Sound.play('pour', .42); } } else { g.fillStyle = `rgba(222,235,239,${.62 * Math.min(1, Math.max(0, (q.y - by + 34) / (bh * .16)))})`; g.beginPath(); g.ellipse(q.x, q.y, 1.5, 5 + q.v * .011, 0, 0, 7); g.fill(); } } drops = drops.filter(q => !q.done);
     if (a > 0) { g.save(); g.globalAlpha = a; g.translate(S0.x, S0.y - up); Tools.held(g, tier.stick, s, { yaw: S0.yaw, tx: .045 + S0.lx, ty: S0.ly, len: 1 - level * .07, wet: a * Math.min(1, .35 + level * 3) }); g.restore(); }
   }
   return {

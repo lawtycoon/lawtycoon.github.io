@@ -7,7 +7,7 @@ const Sound = (() => {
     if (ac) { if (ac.state === 'suspended') ac.resume().catch(() => { }); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     ac = new C(); master = ac.createGain(); master.gain.value = on ? 1 : 0; master.connect(ac.destination);
-    ['grind', 'page1', 'page2', 'stamp', 'drip', 'cloth'].forEach(load); initGrind(); initHush(); if (want) mood(...want);
+    ['grind', 'page1', 'page2', 'stamp', 'pour', 'cloth'].forEach(load); initGrind(); initHush(); if (want) mood(...want);
   }
   // two looping beds (weather, and a softer one behind it) crossfade when the scene changes
   async function ambience(k, name, vol) {
