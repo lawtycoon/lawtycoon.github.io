@@ -99,7 +99,7 @@ body.on.vs .shop{display:block}.on .bench{opacity:1}
 .pick button{display:grid;grid-template-columns:58% 1fr;grid-template-rows:1fr 1fr;align-items:center;gap:0 12px;padding:6px;border-width:5px;border-radius:16px;font-size:22px;text-align:left}
 .pick i{grid-row:1/3;aspect-ratio:auto;height:100%;min-height:84px;margin:0;background-size:cover;border-radius:10px}.pick button>span{align-self:end}.pick small{font-size:16px;line-height:1.3;color:#4b5a8a;align-self:start}
 /* 2 부품 */
-.shop{display:flex;flex-direction:column;gap:8px;padding:8px}.shop #bench{background:linear-gradient(#e8f2f9 78%,#bee2f7 78%);border-radius:10px;image-rendering:pixelated}.shop #bench image{image-rendering:auto}
+.shop{display:flex;flex-direction:column;gap:8px;padding:8px}.shop #bench{background:linear-gradient(#e8f2f9 81%,#bee2f7 81%);border-radius:10px;image-rendering:pixelated}.shop #bench image{image-rendering:auto}
 [data-view=fix][data-step="2"] .shop{flex:1}
 .tray{flex:1;grid-template-columns:repeat(6,1fr);gap:8px;max-height:330px}.part{grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;padding:6px 4px;border-radius:14px}.part.extra{grid-column:span 3}
 .part svg{width:min(88%,116px);margin:0 0 4px}.part.extra svg{width:min(62%,116px)}
@@ -129,7 +129,7 @@ body.on.vs .shop{display:block}.on .bench{opacity:1}
 .wide:not(.on) :is(.pick,.board,details){grid-column:1/-1}
 .wide .pick{grid-template-columns:repeat(3,1fr);grid-auto-rows:auto;align-self:start;max-height:none}.wide .pick button{display:block;text-align:center}.wide .pick i{height:auto;aspect-ratio:8/4.6;margin-bottom:6px}.wide .pick small{display:block;margin-top:2px}
 .wide[data-step="2"][data-view=fix]:not(.on) .shop{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:center}.wide[data-step="2"] #bench{grid-row:1/3;align-self:start}.wide .tray{max-height:none}
-.wide[data-view=fix][data-step="2"] #nick{right:calc(50% + 14px)}
+.wide[data-view=fix][data-step="2"] #nick{right:calc(50% + 19px)}
 .wide:not(.big) .part svg{width:64px;margin-bottom:0}.wide:not(.big) .part{font-size:15px;padding:4px}.wide:not(.big) #duty button{min-height:48px}
 .wide[data-step="3"]:not(.on) .go{grid-column:2;margin:0;align-self:center}
 .wide:not(.big)[data-step="3"]:not(.on) :is(#gauge,#bench){width:88%;margin:auto}.wide:not(.big)[data-step="3"] #tip{display:none}
@@ -204,7 +204,7 @@ body:not(.big) dialog{padding:18px 16px 16px}body:not(.big) dialog h2{margin:0 0
 .on #back,body:not([data-view=fix]) #back,[data-step="2"] #back,[data-step="3"] #back{display:flex}
 body:not(.quest)[data-step="2"] #learn,body:not(.quest)[data-step="3"] #learn,.on #learn,body:not([data-view=fix]) #learn{display:none}#tip{text-align:center;word-break:keep-all}#fix{background:var(--sun);color:var(--ink)}#again{background:var(--ink)}
 /* ---- 차 이름 ---- */
-.shop{position:relative}#nick{position:absolute;right:8px;top:6px;z-index:2;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--ink);color:var(--sun);font-size:18px;white-space:nowrap}#nick svg{width:18px;color:#fff}
+.shop{position:relative}#nick{position:absolute;right:13px;top:13px;z-index:2;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border:5px solid transparent;border-radius:22px;background:#fff padding-box;color:var(--ink);font-size:16px;white-space:nowrap}#nick svg{width:15px;color:var(--blue,#1f62d0)}.big #nick{right:18px;top:18px;font-size:21px;min-height:54px;border-radius:27px;padding:0 18px}
 #nin{width:100%;min-height:60px;border:4px solid var(--ink);border-radius:14px;padding:0 14px;font:inherit;font-size:28px;text-align:center;color:var(--ink);background:#fff}
 #nlist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#nlist button{min-height:50px;border-radius:12px;background:#e4f1fc;font-size:19px}#nlist [aria-pressed=true]{background:var(--sun)}
 /* ---- 부품 도감 ---- */
@@ -224,6 +224,8 @@ dialog svg text:not([fill]){fill:var(--ink)}
 details li b{display:table;background:linear-gradient(transparent 52%,#ffe169 52% 94%,transparent 94%);margin-bottom:2px}details li+li{margin-top:12px}
 .on.racing .go{grid-template-columns:repeat(3,1fr)}
 #cams svg{width:50px;height:32px}.big #cams svg{width:62px;height:40px}
+#bench{aspect-ratio:728/324}[data-view=fix][data-step="3"] #bench{aspect-ratio:728/286}@media(max-height:640px){[data-step="2"] #bench{aspect-ratio:728/314}}
+.go :is(#yes,#no,#vsgo){box-shadow:none}
 /* 트랙 여섯 개, 부품 네 가지 */
 .pick .lk{display:none;position:absolute;left:50%;top:50%;width:38px;transform:translate(-50%,-50%)}.pick .lock .lk{display:block}.pick .lock em{display:none}.pick .lock i{background-blend-mode:luminosity;background-color:#e4f1fc;opacity:.75;filter:saturate(.25)}.pick .lock .lk{filter:saturate(4)}.pick .lock{background:#eef7fe;color:#4b5a8a;border-color:#eef7fe}.pick .fresh{animation:nudge .7s infinite alternate}.big .pick .lk{width:60px}[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.pick .fresh{animation:none!important;box-shadow:0 0 0 5px #ffd23c}}
@@ -256,7 +258,7 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
 </div>
 <div class="col">
  <section class="bench shop" aria-label="자동차 정비대"><button id="nick"></button>
-  <svg id="bench" viewBox="-44 14 728 288"></svg>
+  <svg id="bench" viewBox="-44 -22 728 324" preserveAspectRatio="xMidYMax slice"></svg>
   <div id="gauge"></div><p id="tip"></p><div class="tray" id="tray"></div><div id="duty"><button id="bookgo">부품 도감</button><button id="ready">다 끼웠어!</button></div>
  </section>
  <div class="go"><p id="ask">이 차는 어떻게 될까?</p><button id="yes">끝까지 간다!</button><button id="no">튕겨 나간다!</button><button id="vsgo">친구 차와 경주하기</button><div id="cams" role="radiogroup" aria-label="카메라 고르기"></div><button id="whygo">왜 그럴까?</button><button id="fix">고치러 가기</button><button id="again">한 번 더</button></div>
@@ -576,7 +578,7 @@ Promise.all(['side','top','front','wheel'].map(async k=>{const A=ART[k],[a,b]=aw
   const x=c.getContext('2d',{willReadFrequently:true}),get=i=>{x.clearRect(0,0,A.w,A.h);x.drawImage(i,0,0);return x.getImageData(0,0,A.w,A.h).data};
   const src=get(a),m=get(b),area=new Uint8Array(A.w*A.h);for(let i=0;i<area.length;i++)area[i]=Math.round(m[i*4]/50);SHOP[k]={c,x,src,area}})).then(()=>{spray();document.body.dataset.ready=1});
 /* 옆모습에서 누른 곳이 어느 부분인지: 가까운 무늬를 먼저 찾는다 */
-function areaAt(e){const r=$('#bench').getBoundingClientRect(),S=SHOP.side;if(!S)return;const W=S.c.width,q=W/640,x=e.at?e.at[0]*q:((e.clientX-r.left)*728/r.width-44)*q,y=e.at?(e.at[1]-56.8)*q:((e.clientY-r.top)*728/r.width+14-56.8)*q;let best;
+function areaAt(e){const r=$('#bench').getBoundingClientRect(),S=SHOP.side;if(!S)return;const W=S.c.width,q=W/640,x=e.at?e.at[0]*q:((e.clientX-r.left)*728/r.width-44)*q,y=e.at?(e.at[1]-56.8)*q:(302-(r.bottom-e.clientY)*728/r.width-56.8)*q;let best;
   for(let d=0;d<10;d+=3)for(let a=0;a<6.3;a+=.5){const v=S.area[(y+d*Math.sin(a)|0)*W+(x+d*Math.cos(a)|0)];if(v===3)return'wing';if(v===2)return'stripe';if(v===1&&!best)best='body';if(!d)break}return best}
 function color(){
   spray();
