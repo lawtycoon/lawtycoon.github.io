@@ -190,11 +190,11 @@ h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:bloc
  <details><summary>숫자로 계산해 보기</summary><div id="calc"></div></details>
  <details><summary>부모님께: 무게와 속도의 원리</summary>
   <ul><li><b>빠를수록 훨씬 크게 휘청입니다.</b> 코너에서 쏠리는 정도와 점프해서 날아가는 거리는 속도의 제곱에 비례합니다. 속도가 2배면 약 4배입니다.</li>
-  <li><b>댐퍼는 위아래로 움직이는 추입니다(매스 댐퍼).</b> 차가 착지할 때 추가 늦게 내려와 차를 눌러서 덜 튀게 합니다. 낮게 달린 무게라 코너에서도 조금 도움이 됩니다.</li>
+  <li><b>댐퍼는 위아래로 움직이는 추입니다(매스 댐퍼).</b> 차가 착지할 때 추가 늦게 내려와 차를 눌러서 덜 튀게 합니다. 코너에서도 무게가 낮아져 조금 도움이 되지만, 앱에서는 이 효과를 실제보다 크게 나타냈습니다. 실제 미니카가 코너를 잘 돌게 하는 핵심 부품은 벽에 닿아 구르는 롤러입니다.</li>
   <li><b>무게는 공짜가 아닙니다.</b> 댐퍼를 달면 출발이 느려지고, 오르막을 오르기 힘들어집니다.</li>
   <li><b>빠른 모터가 늘 좋은 것은 아닙니다.</b> 전기를 비슷하게 쓰면 빨리 도는 모터일수록 미는 힘(토크)이 약합니다. 다만 실제 고급 모터 중에는 전기를 훨씬 많이 써서 빠르면서 힘도 센 것이 있습니다. 앱에서는 차이가 보이도록 단순하게 나눴습니다. 그래서 오르막에서는 힘센 모터가 이깁니다.</li>
   <li><b>이렇게 놀아 주세요.</b> 먼저 결과를 맞혀 보게 하고, 한 번에 부품 하나만 바꾸게 해 주세요. 틀리면 “왜 그랬을까?” 하고 같이 이야기해 보세요.</li>
-  <li><b>실제 장난감과는 다릅니다.</b> 계산은 실제 물리 공식으로 하지만, 모터 성능은 차이가 잘 보이도록 정한 값이고 특정 제품의 성능이 아닙니다. 무게(차 130 g, 댐퍼 20 g)는 건전지와 모터를 넣은 실제 미니카를 어림한 값입니다. 실제 차는 롤러, 타이어, 앞뒤 무게 균형의 영향도 받습니다. 작은 부품과 건전지는 삼킬 위험이 있으니 어른이 함께해 주세요.</li></ul>
+  <li><b>실제 장난감과는 다릅니다.</b> 계산은 실제 물리 공식으로 하지만, 모터 성능은 차이가 잘 보이도록 정한 값이고 특정 제품의 성능이 아닙니다. 눈으로 따라갈 수 있게 실제보다 느리게 달립니다. 무게(차 130 g, 댐퍼 20 g)는 건전지와 모터를 넣은 실제 미니카를 어림한 값입니다. 실제 차는 롤러, 타이어, 앞뒤 무게 균형의 영향도 받습니다. 작은 부품과 건전지는 삼킬 위험이 있으니 어른이 함께해 주세요.</li></ul>
   <p>자동차, 모터, 아이들 그림: Gemini로 생성. 트랙 그림: Pixelcore(MIT)로 제작. 글꼴: 주아(OFL).</p>
  </details>
 </div>
@@ -287,7 +287,7 @@ const CROWN_SVG='<svg viewBox="0 0 120 92" role="img" aria-label="왕관"><g str
 document.querySelectorAll('.crown').forEach(e=>e.innerHTML=CROWN_SVG);
 $('#hero').innerHTML=`<path d="M-10 274H650" stroke="#17302c" stroke-width="8"/>${carArt}${wheel(154.8)}${wheel(478.2)}`;
 $('.fans').innerHTML=[0,2,4,6,7].map(i=>`<i style="background-position-x:${i/7*100}%"></i>`).join('');
-const BANG='<svg viewBox="0 0 40 40" role="img" aria-label="튕겨 나감"><path d="M20 2l4 9 9-5-3 10 9 4-9 4 3 10-9-5-4 9-4-9-9 5 3-10-9-4 9-4-3-10 9 5z" fill="#e0322a"/><path d="M15 15l10 10M25 15L15 25" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+const BANG='<svg viewBox="0 0 40 40" role="img" aria-label="끝까지 못 감"><path d="M20 2l4 9 9-5-3 10 9 4-9 4 3 10-9-5-4 9-4-9-9 5 3-10-9-4 9-4-3-10 9 5z" fill="#e0322a"/><path d="M15 15l10 10M25 15L15 25" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
 function draw(){
   document.body.classList.toggle('fitted',!!motor);
   document.querySelectorAll('.slot').forEach(s=>{const k=s.dataset.slot,p=k==='motor'?motor:damp[k]?'w':null;s.classList.toggle('full',!!p);s.querySelector('.in').innerHTML=p?art(p):''});
@@ -298,7 +298,7 @@ function draw(){
   document.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-checked',b.dataset.cam===cam));gauge();
   $('#grid').innerHTML=Object.keys(M).map(m=>`<tr><th scope="row" style="color:${M[m].c}">${M[m].n}</th>${[0,1,2].map(n=>{const r=log[key(m,n)];return `<td class="${m===motor&&n===count()?'now':''}">${r===1?STAR:r===0?BANG:''}</td>`}).join('')}</tr>`).join('');
 }
-/* ---- 계기판: 무게와 힘은 같은 칸(30 g)으로 그려서 길이로 비교한다 ---- */
+/* ---- 계기판: 무게와 힘은 같은 칸(10 g)으로 그려서 길이로 비교한다 ---- */
 const f1=(v,k=1)=>v.toFixed(k);
 function gauge(){
   const b=body(),m=M[motor],X=104,hill=track==='hill',row=(y,t,on)=>`<rect x="0" y="${y}" width="640" height="54" rx="12" fill="${on?'#fff0b8':'#eef3f2'}"/><text x="12" y="${y+35}" font-size="27">${t}</text>`;
@@ -587,7 +587,7 @@ function demo(dt){show.t+=dt;if(show.t<.5)dt=0;
     figs[i].querySelector('.drop').setAttribute('transform',`translate(0 ${-c.y})`);figs[i].querySelectorAll('.bob').forEach(g=>g.setAttribute('transform',`translate(0 ${c.b})`))});
   if(show.t>9)show=null}
 /* ---- 모터 설명: 달리기와 같은 식으로 세 모터를 나란히 달리게 한다 ---- */
-const MTALK={speed:'누가 먼저 도착할까? 빠른 모터는 바퀴를 제일 빨리 돌려! 평평한 길에서는 1등이야.',force:'똑같은 13칸짜리 차로 언덕을 올라가! 힘센 모터는 영차영차 잘 밀어. 힘이 13칸보다 약하면 못 올라가.',why:'건전지의 기운은 비슷해! 빨리 도는 데 많이 쓰면, 미는 힘은 조금만 남아. 자전거 기어랑 같아!'};
+const MTALK={speed:'평평한 길이야! 바퀴를 빨리 돌리는 모터가 먼저 도착해. 누가 1등 할까?',force:'똑같은 13칸짜리 차로 언덕을 올라가! 힘센 모터는 영차영차 잘 밀어. 힘이 13칸보다 약하면 못 올라가.',why:'건전지의 기운은 비슷해! 빨리 도는 데 많이 쓰면, 미는 힘은 조금만 남아. 자전거 기어랑 같아!'};
 let duel=null,mtab='speed';const ROW=112,GO=5;
 const miniCar=`<g transform="scale(.17) translate(-600 -271)">${carArt}${wheel(154.8)}${wheel(478.2)}</g>`;
 function arena(t){
