@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꼬마 정비소</title>
+<meta name="description" content="모터를 갈아 끼우고 추를 옮겨 달며 속도와 무게를 배우는 놀이">
+<style>
+@font-face{font-family:Jua;src:url(jua.woff2) format("woff2");font-display:swap}
+:root{--mat:#1d6b5f;--line:#2c7d70;--ink:#17302c;--paper:#fff;--slow:#2f7de1;--mid:#8a4fd0;--fast:#e0322a;--steel:#5b6670;--sun:#ffd23c}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+ background:var(--mat) linear-gradient(var(--line) 2px,transparent 2px) 0 0/40px 40px;
+ background-image:linear-gradient(var(--line) 2px,transparent 2px),linear-gradient(90deg,var(--line) 2px,transparent 2px);background-size:40px 40px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.app{max-width:1180px;margin:auto;padding:10px 14px 28px;display:grid;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;color:#fff}
+h1{font-size:28px;font-weight:400;margin:0}
+#sound{background:#fff;color:var(--ink);border-radius:24px;min-height:44px;padding:0 16px;font-size:17px}
+#say{min-height:58px;margin:0;padding:8px 16px;background:var(--sun);border-radius:6px 22px 22px 22px;font-size:20px;line-height:1.3;display:flex;align-items:center;word-break:keep-all}
+.bench{background:var(--paper);border-radius:14px;padding:6px 10px 12px}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.part{background:#e3ebe9;border-radius:10px;padding:8px 6px 6px;font-size:16px;line-height:1.2;touch-action:none}
+.part svg{pointer-events:none}
+.part.out svg{opacity:.13}
+.part.held{box-shadow:0 0 0 4px var(--sun)}
+.slot{touch-action:none;cursor:grab}
+.slot .hole{fill:rgba(255,255,255,.12);stroke:#9db0ac;stroke-width:3;stroke-dasharray:9 7}
+.slot.full .hole{opacity:0}
+.slot.want .hole{opacity:1;fill:var(--sun);stroke:var(--ink);animation:want .7s infinite alternate}
+@keyframes want{to{fill:#fff3bd}}
+#ghost{position:fixed;left:0;top:0;width:120px;z-index:9;pointer-events:none;display:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go p{grid-column:1/-1;margin:0;color:#fff;font-size:22px;text-align:center}
+.go button{min-height:68px;border-radius:14px;font-size:22px;color:#fff;word-break:keep-all}
+#yes{background:#0d4a8f}#no{background:#b3241d}#stop{background:var(--ink);grid-column:1/-1}
+.racing #yes,.racing #no,.racing #ask,body:not(.racing) #stop{display:none}
+.racing .bench{opacity:.55;pointer-events:none}
+.board{background:var(--paper);border-radius:14px;padding:12px}
+.board h2{font-size:21px;font-weight:400;margin:0 0 6px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px}
+th{font-weight:400;padding:4px}
+td{border:3px solid #e3ebe9;height:56px;text-align:center;padding:2px}
+td svg{width:42px;margin:auto}
+td.now{box-shadow:inset 0 0 0 4px var(--ink)}
+thead td{height:auto}
+#wipe{background:none;text-decoration:underline;min-height:44px;padding:0 4px;font-size:16px}
+details{background:var(--paper);border-radius:14px;padding:4px 16px;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.65;font-size:16px;word-break:keep-all}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+details li{margin:4px 0}
+@media(min-width:900px){.app{grid-template-columns:1.1fr 1fr;align-items:start}header,#say{grid-column:1/-1}.col{display:grid;gap:12px}}
+@media(max-width:899px){.col{display:contents}.track{order:1}.shop{order:2}.go{order:3}.board{order:4}details{order:5}}
+@media(prefers-reduced-motion:reduce){.slot.want .hole{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>꼬마 정비소</h1><button id="sound" aria-pressed="true">소리 켜짐</button></header>
+<p id="say" role="status">모터를 끌어서 자동차에 끼워 봐!</p>
+<div class="col">
+ <div class="track">
+ <svg id="track" viewBox="0 0 1000 480" role="img" aria-label="경주 트랙과 뒤에서 본 자동차">
+  <path d="M240 70H760A170 170 0 0 1 760 410H240A170 170 0 0 1 240 70Z" fill="none" stroke="#9fb0b5" stroke-width="92"/>
+  <path d="M240 70H760A170 170 0 0 1 760 410H240A170 170 0 0 1 240 70Z" fill="none" stroke="#f3f6f7" stroke-width="76"/>
+  <path d="M240 70H760A170 170 0 0 1 760 410H240A170 170 0 0 1 240 70Z" fill="none" stroke="#c9d4d8" stroke-width="3" stroke-dasharray="22 18"/>
+  <g id="line"></g>
+  <g id="rear"></g>
+  <g id="car"></g>
+  <g id="fx"></g>
+ </svg></div>
+ <section class="board"><h2>실험 스티커</h2>
+  <table><thead><tr><td style="border:0"></td><th scope="col">추 없음</th><th scope="col">추가 지붕에</th><th scope="col">추가 바닥에</th></tr></thead><tbody id="grid"></tbody></table>
+  <button id="wipe">스티커 모두 떼기</button></section>
+</div>
+<div class="col">
+ <section class="bench shop" aria-label="자동차 정비대">
+  <svg id="bench" viewBox="0 0 640 290"></svg>
+  <div class="tray" id="tray"></div>
+ </section>
+ <div class="go"><p id="ask">이 차는 어떻게 될까?</p><button id="yes">끝까지 간다!</button><button id="no">튕겨 나간다!</button><button id="stop">멈추기</button></div>
+ <details><summary>부모님께: 무게와 속도의 원리</summary>
+  <ul><li><b>빠를수록 훨씬 크게 휘청입니다.</b> 코너에서 바깥으로 쏠리는 정도는 속도의 제곱에 비례합니다. 속도가 2배면 4배입니다.</li>
+  <li><b>무겁다고 덜 넘어지는 것은 아닙니다.</b> 쏠리는 힘과 버티는 힘이 함께 커지기 때문입니다. 중요한 것은 무게의 높이입니다. 낮을수록 잘 버팁니다.</li>
+  <li><b>추를 달면 출발이 느려집니다.</b> 화면에서도 같은 모터에 추를 달면 천천히 빨라집니다.</li>
+  <li><b>이렇게 놀아 주세요.</b> 먼저 결과를 맞혀 보게 하고, 한 번에 부품 하나만 바꾸게 해 주세요. 틀려도 “왜 그랬을까?”라고 물어봐 주시면 됩니다.</li>
+  <li><b>실제 장난감과는 다릅니다.</b> 원리를 보여 주려고 단순하게 만든 놀이입니다. 실제 차는 롤러, 타이어, 트랙 모양의 영향도 받습니다. 작은 부품과 건전지는 삼킬 위험이 있으니 어른이 함께해 주세요.</li></ul>
+ </details>
+</div>
+</div>
+<div id="ghost"></div>
+<script>
+const $=s=>document.querySelector(s), INK='#17302c';
+const M={m1:{n:'느린 모터',c:'#2f7de1',k:1,v:.6},m2:{n:'보통 모터',c:'#8a4fd0',k:2,v:.9},m3:{n:'빠른 모터',c:'#e0322a',k:3,v:1.12}};
+/* ---- 물리: 넘어짐은 속도²×무게중심 높이에 비례. 질량 자체는 상쇄된다 ---- */
+const CAR=150,CARH=22,W=60,WH={top:60,low:2};
+function physics(m,w){
+  const mass=CAR+(w?W:0), h=(CAR*CARH+(w?W*WH[w]:0))/mass;
+  return {v:M[m].v*550, a:650*CAR/mass, lean:M[m].v**2*h/CARH};   // lean>1 이면 넘어진다
+}
+/* ---- 그림 ---- */
+const motorArt=m=>{let ch='';for(let i=0;i<M[m].k;i++)ch+=`<path d="M${59-(M[m].k*7)+i*15} 17l10 11-10 11" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<rect x="0" y="24" width="14" height="8" fill="#8b979c"/><rect x="12" y="4" width="78" height="48" rx="9" fill="${M[m].c}"/><rect x="12" y="4" width="13" height="48" rx="5" fill="#c4ced1"/><rect x="88" y="14" width="10" height="28" rx="3" fill="#e8c98a"/>${ch}`};
+const weightArt=`<rect x="4" y="12" width="92" height="32" rx="6" fill="#5b6670"/><rect x="4" y="12" width="92" height="9" rx="4" fill="#8996a0"/><circle cx="20" cy="33" r="5" fill="#2f383e"/><circle cx="80" cy="33" r="5" fill="#2f383e"/>`;
+const art=p=>p==='w'?weightArt:motorArt(p);
+const wheel=(x,id)=>`<g transform="translate(${x} 212)"><circle r="56" fill="#22302e"/><g class="spin"><circle r="33" fill="#fff"/><path d="M0-31V31M-27-15L27 15M-27 15L27-15" stroke="${INK}" stroke-width="7"/><circle r="9" fill="#ffd23c"/></g></g>`;
+let teeth='';for(let i=0;i<10;i++)teeth+=`<rect x="-5" y="-29" width="10" height="12" transform="rotate(${i*36})"/>`;
+const slot=(id,x,y,label)=>`<g class="slot" data-slot="${id}" tabindex="0" role="button" aria-label="${label}" transform="translate(${x} ${y})"><rect x="-6" y="-6" width="112" height="68" fill="transparent"/><rect class="hole" x="0" y="${id==='motor'?2:10}" width="100" height="${id==='motor'?52:36}" rx="8"/><g class="in"></g></g>`;
+$('#bench').innerHTML=`
+ <path d="M0 270H640" stroke="#d5dfdc" stroke-width="6"/>
+ <path d="M34 82h74v14H34zM66 96h14v40H66z" fill="${INK}"/>
+ <path d="M52 200L62 138Q110 122 186 120L250 74Q310 62 386 74L446 126Q548 136 600 184V204H52Z" fill="#ff7f1f"/>
+ <path d="M262 82Q310 74 374 82L420 122H212Z" fill="#bfe6f5"/>
+ <rect x="190" y="130" width="282" height="82" rx="10" fill="#28403c"/>
+ <rect x="186" y="206" width="290" height="16" rx="4" fill="#48615c"/>
+ <g><rect x="334" y="146" width="112" height="44" rx="8" fill="#3fae5a"/><rect x="446" y="158" width="9" height="20" fill="#c4ced1"/><path d="M356 168h22M367 157v22" stroke="#fff" stroke-width="6"/></g>
+ ${wheel(118)}${wheel(520)}
+ <g transform="translate(196 170)"><g class="spin" fill="#ffd23c">${teeth}<circle r="21"/><circle r="7" fill="${INK}"/></g></g>
+ ${slot('motor',216,142,'모터 자리')}${slot('top',268,16,'지붕 추 자리')}${slot('low',268,212,'바닥 추 자리')}`;
+$('#tray').innerHTML=['m1','m2','m3','w'].map(p=>`<button class="part" data-part="${p}"><svg viewBox="0 0 100 56">${art(p)}</svg>${p==='w'?'무거운 추':M[p].n}</button>`).join('');
+$('#line').innerHTML=[0,1,2,3,4,5].map(i=>[0,1].map(j=>`<rect x="${300+j*10}" y="${374+i*12}" width="10" height="12" fill="${(i+j)%2?'#fff':INK}"/>`).join('')).join('');
+$('#car').innerHTML=`<g id="up"><g fill="#22302e"><rect x="-30" y="-25" width="20" height="50" rx="4"/><rect x="12" y="-25" width="20" height="50" rx="4"/></g><path d="M-36-13H22L40-6V6L22 13H-36Z" fill="#ff7f1f"/><rect x="-12" y="-9" width="22" height="18" rx="5" fill="#bfe6f5"/><rect x="-42" y="-17" width="9" height="34" rx="2" fill="${INK}"/><rect id="tw" x="-9" y="-8" width="16" height="16" rx="3" fill="#5b6670"/></g>
+ <g id="down" display="none"><rect x="-36" y="-13" width="74" height="26" rx="5" fill="#48615c"/><g fill="#22302e"><rect x="-30" y="-25" width="20" height="50" rx="4"/><rect x="12" y="-25" width="20" height="50" rx="4"/></g></g>`;
+$('#rear').innerHTML=`<path d="M370 332H630" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><g id="tilt">
+ <rect x="420" y="282" width="160" height="14" fill="#48615c"/><rect x="406" y="262" width="34" height="68" rx="8" fill="#22302e"/><rect x="560" y="262" width="34" height="68" rx="8" fill="#22302e"/>
+ <path d="M444 288L452 236L474 200H526L548 236L556 288Z" fill="#ff7f1f"/><path d="M480 208H520L533 234H467Z" fill="#bfe6f5"/><rect x="432" y="180" width="136" height="12" rx="3" fill="${INK}"/><rect x="452" y="190" width="8" height="48" fill="${INK}"/><rect x="540" y="190" width="8" height="48" fill="${INK}"/>
+ <rect id="rt" x="465" y="154" width="70" height="26" rx="5" fill="#8996a0" stroke="${INK}" stroke-width="3"/><rect id="rl" x="465" y="298" width="70" height="24" rx="5" fill="#8996a0" stroke="${INK}" stroke-width="3"/></g>`;
+/* ---- 상태 ---- */
+let motor='m1',weight=null,race=null,snd=true,held=null,log={};
+try{log=JSON.parse(localStorage.getItem('minicar'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('minicar',JSON.stringify(log))}catch(e){}};
+const STAR='<svg viewBox="0 0 40 40" role="img" aria-label="끝까지 감"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23c" stroke="#17302c" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+const BANG='<svg viewBox="0 0 40 40" role="img" aria-label="튕겨 나감"><path d="M20 2l4 9 9-5-3 10 9 4-9 4 3 10-9-5-4 9-4-9-9 5 3-10-9-4 9-4-3-10 9 5z" fill="#e0322a"/><path d="M15 15l10 10M25 15L15 25" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+function draw(){
+  const put={motor,top:weight==='top'?'w':null,low:weight==='low'?'w':null};
+  document.querySelectorAll('.slot').forEach(s=>{const p=put[s.dataset.slot];s.classList.toggle('full',!!p);s.querySelector('.in').innerHTML=p?art(p):''});
+  document.querySelectorAll('.part').forEach(b=>{const p=b.dataset.part;b.classList.toggle('out',p===motor||(p==='w'&&!!weight));b.classList.toggle('held',held===p)});
+  $('#rt').style.display=$('#tw').style.display=weight==='top'?'':'none';$('#rl').style.display=weight==='low'?'':'none';
+  $('#grid').innerHTML=Object.keys(M).map(m=>`<tr><th scope="row" style="color:${M[m].c}">${M[m].n}</th>${['','top','low'].map(w=>{const r=log[m+w];return `<td class="${m===motor&&w===(weight||'')?'now':''}">${r===1?STAR:r===0?BANG:''}</td>`}).join('')}</tr>`).join('');
+}
+function want(p){document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('want',!!p&&(p==='w')===(s.dataset.slot!=='motor')))}
+/* ---- 소리 ---- */
+let ac,hum;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(f,d=.1,t=0,type='triangle',g=.15){if(!snd||!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g,n);a.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+d)}
+function humOn(){if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=60;g.gain.value=.025;o.connect(g).connect(ac.destination);o.start();hum=o}
+function humOff(){if(hum){hum.stop();hum=null}}
+function say(t){$('#say').textContent=t;if(snd&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;speechSynthesis.speak(u)}}
+/* ---- 끼우기 ---- */
+let spinV=0,spinT=0,ang=0;
+function install(p,s){
+  held=null;want(null);
+  if(p==='w'){weight=s;say(s==='top'?'추를 지붕에 달았어!':'추를 바닥에 달았어!')}
+  else{motor=p;spinV=M[p].v;spinT=1.4;say('딸깍! '+M[p].n+'를 끼웠어!')}
+  beep(520,.05);beep(780,.08,.06);resetCar();draw();
+}
+function remove(p){held=null;want(null);if(p==='w')weight=null;else motor=null;beep(300,.08);resetCar();draw();say(p==='w'?'추를 뗐어!':'모터를 뺐어! 다른 모터를 끼워 봐.')}
+function tapPart(p){
+  if(p!=='w')return install(p,'motor');
+  if(held){held=null;want(null)}else{held='w';want('w');say('추를 어디에 달까? 지붕? 바닥?')}draw();
+}
+function tapSlot(s){
+  if(held==='w'&&s!=='motor')return install('w',s);
+  if(s===weight)return remove('w');
+  if(s==='motor')say(motor?'모터를 잡고 밖으로 끌어 봐!':'여기에 모터를 끼워 줘!');
+  else say('여기에 추를 달 수 있어!');
+}
+const ghost=$('#ghost');let drag=null;
+document.addEventListener('pointerdown',e=>{
+  if(race||drag||e.button)return;audio();
+  const b=e.target.closest('.part'),s=e.target.closest('.slot');if(!b&&!s)return;
+  const id=s&&s.dataset.slot,p=b?b.dataset.part:id==='motor'?motor:id===weight?'w':null;
+  drag={id:e.pointerId,p,x:e.clientX,y:e.clientY,b,s:id,on:false,inCar:!b||p===motor||(p==='w'&&!!weight)};
+  if(p)e.preventDefault();
+});
+window.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id||!drag.p)return;
+  if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){drag.on=true;held=null;
+    ghost.innerHTML=`<svg viewBox="0 0 100 56">${art(drag.p)}</svg>`;ghost.style.display='block';want(drag.p);
+    if(!drag.b)document.querySelector(`[data-slot="${drag.s}"] .in`).innerHTML='';}
+  if(drag.on)ghost.style.transform=`translate(${e.clientX-60}px,${e.clientY-44}px)`;
+});
+function dropAt(p,x,y){let best=null,bd=1e9;document.querySelectorAll('.slot').forEach(s=>{if((p==='w')!==(s.dataset.slot!=='motor'))return;
+  const r=s.querySelector('.hole').getBoundingClientRect(),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(d<bd){bd=d;best=s.dataset.slot}});return bd<40?best:null}
+window.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;ghost.style.display='none';want(null);
+  if(!d.on)return d.b?tapPart(d.p):tapSlot(d.s);
+  const s=dropAt(d.p,e.clientX,e.clientY-16);
+  if(s)install(d.p,s);else if(!d.b)remove(d.p);else{beep(220,.1);draw();say('자동차의 노란 자리에 놓아 줘!')}
+});
+window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){drag=null;ghost.style.display='none';want(null);draw()}});
+document.addEventListener('click',e=>{const b=e.target.closest('.part');if(b&&e.detail===0&&!race)tapPart(b.dataset.part)});
+document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s&&!race&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapSlot(s.dataset.slot)}});
+/* ---- 달리기 ---- */
+const L=520,R=170,LAP=2*L+2*Math.PI*R,START=40,LAPS=2,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function at(s){s%=LAP;const q=Math.PI*R;let f;
+  if(s<L)return{x:240+s,y:410,h:0};s-=L;
+  if(s<q){f=s/R;return{x:760+R*Math.sin(f),y:240+R*Math.cos(f),h:-f,turn:1}}s-=q;
+  if(s<L)return{x:760-s,y:70,h:-Math.PI};s-=L;f=s/R;
+  return{x:240-R*Math.sin(f),y:240-R*Math.cos(f),h:-Math.PI-f,turn:1}}
+function place(x,y,h,z=1){$('#car').setAttribute('transform',`translate(${x} ${y}) rotate(${h*180/Math.PI}) scale(${1.15*z})`)}
+function tilt(d){$('#tilt').setAttribute('transform',`rotate(${d} 594 330)`)}
+function resetCar(){const p=at(START);place(p.x,p.y,p.h);tilt(0);$('#up').removeAttribute('display');$('#down').setAttribute('display','none');$('#fx').innerHTML=''}
+function start(guess){
+  audio();if(!motor){want('m1');setTimeout(()=>want(null),2500);return say('모터가 없어! 모터를 끼워 줘.')}
+  held=null;want(null);resetCar();draw();
+  race={...physics(motor,weight),s:START,sp:0,l:0,guess,t:0};document.body.classList.add('racing');say('출발!');humOn();
+  if(innerWidth<900)$('#say').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+}
+function stop(){race=null;humOff();document.body.classList.remove('racing');draw()}
+function finish(ok){
+  const hit=race.guess===ok;log[motor+(weight||'')]=ok?1:0;save();
+  let t;
+  if(!ok)t=weight==='top'?'지붕이 무거워서 휘청, 튕겨 나갔어! 추를 바닥으로 옮겨 볼까?':'너무 빨라서 튕겨 나갔어! 추를 바닥에 달아 볼까?';
+  else if(motor==='m3')t='성공! 무게가 바닥에 있어서 빨라도 버텼어!';
+  else if(motor==='m2')t=weight?'바닥이 무거워서 잘 버텼어! 빠른 모터도 끼워 볼까?':'조금 휘청했지만 버텼어! 빠른 모터도 끼워 볼까?';
+  else t=weight==='top'?'천천히 가니까 지붕이 무거워도 버텼어! 보통 모터는 어떨까?':'천천히 도니까 안 넘어졌어! 더 빠른 모터를 끼워 볼까?';
+  stop();say((hit?'맞혔어! ':'')+t);
+  if(ok){[523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));
+    if(motor==='m3'&&!calm){let c='';for(let i=0;i<36;i++)c+=`<rect x="${(i*83)%1000}" y="-20" width="14" height="20" fill="${['#ffd23c','#e0322a','#2f7de1','#fff'][i%4]}"><animateTransform attributeName="transform" type="translate" from="0 0" to="${(i%5-2)*30} 540" dur="${1.4+i%7*.2}s" begin="indefinite" fill="freeze"/></rect>`;$('#fx').innerHTML=c;$('#fx').querySelectorAll('animateTransform').forEach(a=>a.beginElement())}}
+}
+function step(dt){
+  if(spinT>0||race){const v=race&&!race.fly?race.sp/550:spinT>0?spinV:0;spinT-=dt;ang=(ang+v*900*dt)%360;document.querySelectorAll('.spin').forEach(g=>g.setAttribute('transform',`rotate(${ang})`))}
+  const r=race;if(!r)return;r.t+=dt;
+  if(r.fly){const f=r.fly;f.t+=dt;const k=Math.min(f.t/.9,1),e=1-(1-k)**2;
+    place(Math.max(45,Math.min(955,f.x+Math.cos(f.h)*190*e)),Math.max(40,Math.min(440,f.y+Math.sin(f.h)*190*e)),f.h+(calm?1:7)*e,1+Math.sin(k*Math.PI)*.7);
+    tilt(9+(171-9)*e*.55);
+    if(k>.55){$('#up').setAttribute('display','none');$('#down').removeAttribute('display')}
+    if(k===1&&!f.thud){f.thud=1;beep(90,.3,0,'square',.2)}
+    if(f.t>1.3)finish(false);return}
+  r.sp=Math.min(r.v,r.sp+r.a*dt);r.s+=r.sp*dt;const p=at(r.s);
+  const goal=p.turn?r.lean*(r.sp/r.v)**2:0;r.l+=(goal-r.l)*Math.min(1,dt*9);
+  if(hum)hum.frequency.value=60+r.sp*.35;
+  const wob=r.l>.7&&!calm?Math.sin(r.t*45)*1.6:0;
+  place(p.x,p.y,p.h+wob*.03);tilt(r.l*9+wob);
+  if(r.l>1){r.fly={t:0,x:p.x,y:p.y,h:p.h};humOff();beep(700,.35,0,'sine',.15);return}
+  if(r.s>=LAP*LAPS+START){tilt(0);finish(true)}
+}
+let last=0;function loop(t){let dt=Math.min(.1,(t-last)/1000);last=t;while(dt>0){step(Math.min(dt,.016));dt-=.016}requestAnimationFrame(loop)}
+$('#yes').onclick=()=>start(true);$('#no').onclick=()=>start(false);
+$('#stop').onclick=()=>{stop();resetCar();say('멈췄어! 부품을 바꿔 볼까?')};
+$('#wipe').onclick=()=>{log={};save();draw();say('스티커를 모두 뗐어!')};
+$('#sound').onclick=e=>{snd=!snd;e.target.textContent=snd?'소리 켜짐':'소리 꺼짐';e.target.setAttribute('aria-pressed',snd);if(!snd){humOff();if('speechSynthesis'in window)speechSynthesis.cancel()}};
+resetCar();draw();requestAnimationFrame(t=>{last=t;loop(t)});
+</script>
+</body>
+</html>
