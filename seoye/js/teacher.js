@@ -33,8 +33,6 @@ const Teacher = (() => {
     }
   };
   const call = (who, job = '변호사') => job + { yubi: '님', gwanu: '', jangbi: ' 양반' }[who];
-  // Family name in brush on a soft wash; shown only until the portrait has loaded.
-  const NAME = { yubi: ['劉', '196,164,84'], gwanu: ['關', '92,136,98'], jangbi: ['張', '176,84,66'] };
   const PIC = {}, SRC = {
     yubi: 'img/face-yubi.jpg',
     gwanu: 'img/face-gwanu.jpg',
@@ -45,11 +43,7 @@ const Teacher = (() => {
     const p = PIC[k], pic = () => { c.width = c.height = 320; c.getContext('2d').drawImage(p, 0, 0); };
     if (p.complete && p.naturalWidth) return pic();
     p.addEventListener('load', pic, { once: true });
-    const s = 160, g = c.getContext('2d'), [ch, col] = NAME[k]; c.width = c.height = s;
-    const paint = () => { const r = rnd(k.length * 3 + 2); g.fillStyle = '#f6eedb'; g.fillRect(0, 0, s, s);
-      for (let i = 0; i < 16; i++) { const X = 80 + (r() - .5) * 84, Y = 84 + (r() - .5) * 74, R = 26 + r() * 34, q = g.createRadialGradient(X, Y, 0, X, Y, R); q.addColorStop(0, `rgba(${col},.15)`); q.addColorStop(.8, `rgba(${col},.09)`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(0, 0, s, s); }
-      g.font = '98px "Yuji Boku",serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const m = g.measureText(ch); g.fillStyle = 'rgba(32,27,26,.93)'; g.fillText(ch, 80, 80 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); };
-    paint(); facesIn('98px "Yuji Boku"', ch).then(() => p.naturalWidth || paint()).catch(() => { });
+    c.width = c.height = 160; const g = c.getContext('2d'); g.fillStyle = '#f6eedb'; g.fillRect(0, 0, 160, 160);
   }
   return { WHO, call, draw, line: (who, key, me, job = '변호사') => { const t = (SAY[who]?.[key] || '').replaceAll('{me}', me); return job === '변호사' ? t : t.replaceAll('의뢰인', '벗'); } }; // only a lawyer has clients
 })();

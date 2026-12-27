@@ -519,6 +519,6 @@ $('incense').onclick = () => { const on = !Scene.lit; Scene.light(on); smell(); 
 $('mute').onclick = () => { Sound.toggle(); muteIcon(); };
 $('back').onclick = () => { Sound.play('page2', .7); if (step !== 'write') demo = null; if (step === 'grind') { Grind.close(); go('setup'); } else if (step === 'write') { finish(); clearTimeout(nextT); if (dirty) keepDraft(); home(); } else if (step === 'seal') unseal(); else if (step === 'look') home(); else if (step === 'hang' && opened) shut(); else if (step === 'hang') { reopen(); go('seal'); sealTray(); layout(); } say(''); };
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (document.activeElement?.type === 'text') return; Scene.resize(); if (step === 'grind') Grind.size(); if (step === 'write' || step === 'seal') layout(); }, 150); });
-seat(); Scene.init($('scene')); Grind.init($('grind')); muteIcon(); air(); sheet(); load().then(reach).catch(() => { far = null; }); requestAnimationFrame(loop);
+seat(); Scene.tell = mine; Scene.init($('scene')); Grind.init($('grind')); muteIcon(); air(); sheet(); load().then(reach).catch(() => { far = null; }); requestAnimationFrame(loop);
 if (location.hostname === 'localhost') window.__t = { st, tool, get ink() { return ink; }, setLevel(v) { level = v; }, get view() { return view; }, startWrite, play, go, get works() { return works; }, get draft() { return draft; }, set far(f) { far = f; }, sync, review, home, cv, shrink, keepWork, showWall, openWork, album() { page = 6; sheet(); } };
 }

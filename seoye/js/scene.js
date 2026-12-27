@@ -68,9 +68,18 @@ const Scene = (() => {
   // two open rooms painted whole: a pavilion by the sea, and a mountain temple
   // paintings are files of their own: the place one sits in comes first, the others once it has arrived
   const bring = i => { if (i.later) { const u = i.later; i.later = ''; i.src = u; } return i; };
-  function supply() {
-    const now = [(HALL[place] || ROOM[place]).img, ...(place === 'temple' ? [STATUE] : [])].map(bring), rest = () => [...Object.values(CARD), ...Object.values(ROOM).map(v => v.img), ...Object.values(HALL).map(v => v.img), STATUE, CHILD].forEach(bring);
-    Promise.race([Promise.all(now.map(i => i.complete && i.naturalWidth || new Promise(ok => { i.addEventListener('load', ok, { once: true }); i.addEventListener('error', ok, { once: true }); }))), new Promise(ok => setTimeout(ok, 6000))]).then(rest);
+  // a room is shown only when its own painting is here; until then the last room stays, or bare paper at the very start
+  let shown = false, due = 0, waiting = false, hold = null, tell = null;
+  const got = (i, n = 0) => i.complete && i.naturalWidth ? Promise.resolve() : new Promise(ok => {
+    i.addEventListener('load', ok, { once: true });
+    i.addEventListener('error', () => { if (n < 4) setTimeout(() => { i.src = i.src.split('?')[0] + '?' + (n + 1); got(i, n + 1).then(ok); }, 1500 * (n + 1)); }, { once: true });
+  });
+  function move(p, w) {
+    const my = ++due, now = [(HALL[p] || ROOM[p]).img, ...(p === 'temple' ? [STATUE] : [])].map(bring);
+    const enter = () => { if (my !== due) return; const same = shown && p === place && w === wx; place = p; wx = w; waiting = false; shown = true; if (hold) { wall = hold; hold = null; } else if (same) return; if (c) { c.parentNode.classList.remove('bare'); build(); } };
+    if (now.every(i => i.complete && i.naturalWidth)) enter(); else { waiting = true; Promise.all(now.map(i => got(i))).then(enter); }
+    const rest = () => [...Object.values(CARD), ...Object.values(ROOM).map(v => v.img), ...Object.values(HALL).map(v => v.img), STATUE, CHILD].forEach(bring);
+    Promise.race([Promise.all(now.map(i => got(i))), new Promise(ok => setTimeout(ok, 6000))]).then(rest);
   }
   const HALL = {
     // painted whole, in units of its own, 2000 wide and h high: the opening, the land before the water, the horizon, the sun
@@ -79,7 +88,7 @@ const Scene = (() => {
     temple: { img: new Image(), box: [0, 0, 1000, 1000], culms: [], desk: '#a28465', line: '#4d3b2c', h: 893, right: 1558, sun: [1165, 300], sky: 470, statue: 1462, sill: 882,
       hole: [[443, 208], [1558, 208], [1558, 858], [443, 858]] }
   };
-  const room = () => HALL[place] || ROOM[place], painted = () => ROOM[place]?.img.naturalWidth > 0;
+  const room = () => HALL[place] || ROOM[place];
   for (const k in ROOM) ROOM[k].img.onload = () => { if (c && (place === k || wall.length)) build(); };
   for (const k in HALL) HALL[k].img.onload = () => { if (c && place === k) build(); };
   HALL.sea.img.later = 'img/room-sea.webp';
@@ -193,7 +202,7 @@ const Scene = (() => {
   function bell(T) {
     if (place !== 'temple') return; const X = posts[0] + (posts[1] - posts[0]) * .16, Y = Math.max(8, Y_(206)), a = still ? 0 : windAt(X, T) * .32 * Math.sin(T * 2.3) + Math.sin(T * 1.1) * .03, k = Math.max(9, desk * .034); x.save(); x.translate(X, Y); x.rotate(a); x.strokeStyle = 'rgba(48,38,30,.9)'; x.lineWidth = 1.1; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, k); x.stroke(); const q = x.createLinearGradient(-k, 0, k, 0); q.addColorStop(0, '#9c9468'); q.addColorStop(.4, '#c9bd8a'); q.addColorStop(1, '#6d6644'); x.fillStyle = q; x.beginPath(); x.moveTo(-k * .3, k); x.quadraticCurveTo(-k * .62, k * 1.2, -k * .74, k * 2.3); x.quadraticCurveTo(0, k * 2.05, k * .74, k * 2.3); x.quadraticCurveTo(k * .62, k * 1.2, k * .3, k); x.closePath(); x.fill(); x.stroke(); x.translate(0, k * 2.1); x.rotate(a * 1.6); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, k * 1.3); x.stroke(); x.translate(0, k * 1.3); x.scale(Math.cos(T * .9 + a * 6) * .35 + .65, 1); x.fillStyle = '#a99c6c'; x.beginPath(); x.moveTo(-k * .9, k * .4); x.quadraticCurveTo(-k * .1, -k * .25, k * .55, k * .4); x.lineTo(k, k * .02); x.lineTo(k * .95, k * .8); x.lineTo(k * .55, k * .4); x.quadraticCurveTo(-k * .1, k * 1.05, -k * .9, k * .4); x.fill(); x.stroke(); x.restore();
   }
-  function build() {
+  function build() { if (!shown) return;
     grove = null; const S = SKY[wx], hh = desk + 10; back = cv(W * dpr, hh * dpr); let g = back.getContext('2d'); g.scale(dpr, dpr); let q = g.createLinearGradient(0, 0, 0, hh); q.addColorStop(0, S[0]); q.addColorStop(.75, S[1]); g.fillStyle = q; g.fillRect(0, 0, W, hh);
     if (wx === 'birds') { q = g.createRadialGradient(W * .68, hh * .25, 4, W * .68, hh * .25, hh * .6); q.addColorStop(0, 'rgba(255,248,220,.95)'); q.addColorStop(.12, 'rgba(255,240,200,.5)'); q.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = q; g.fillRect(0, 0, W, hh); }
     const mist = wx === 'rain' ? 'rgba(200,208,205,.95)' : 'rgba(240,230,205,.9)', far = { rain: ['#94a3a6', '#7b8d8f', '#61767a'], wind: ['#a9b8b2', '#8ba096', '#728a7c'], birds: ['#a3bfb8', '#7fa598', '#5f8a7a'] }[wx];
@@ -207,10 +216,9 @@ const Scene = (() => {
       for (let i = 0; i < 26; i++) { const X = W * (.35 + r() * .3) + (r() - .5) * i * 4, Y = hh * (.81 + i / 26 * .19); g.fillStyle = `rgba(${150 + r() * 40 | 0},${146 + r() * 34 | 0},${130 + r() * 24 | 0},.95)`; g.beginPath(); g.ellipse(X, Y, 6 + i * .5, 2 + i * .16, 0, 0, TAU); g.fill(); }
       add(pine(hh * .78, 9), W * .61, hh * .99, hh * .84, .012, .7); for (let i = 0; i < 3; i++) add(bamboo(hh * .92, 40 + i, i % 2), W * (.41 - i * .06), hh * (1.02 - i * .03), hh * (.95 - i * .12), .045, 1 + r() * .4);
     }
-    if (HALL[place]) paintInside(); else if (painted()) paintRoom(); else {
-    wash(back, { sharp: .35, gray: .3, lift: .55, line: .02, th: 10 }); { const seen = new Set(); for (const q of sprites) if (!seen.has(q.s)) { seen.add(q.s); wash(q.s, { sharp: .8, gray: .3, lift: .6, line: 0, th: 9 }); } }
-    front = cv(W * dpr, H * dpr); g = front.getContext('2d'); g.scale(dpr, dpr); (place === 'office' ? office : cottage)(g); wash(front, { sharp: .3, gray: .25, lift: .45, line: .035, th: 7, deskY: (desk - 5) * dpr }); }
+    if (HALL[place]) paintInside(); else paintRoom();
     paintWall(); parts = []; const n = wx === 'rain' ? Math.round(Math.max(60, Math.min(120, W * .18))) : wx === 'wind' ? 26 : 0; for (let i = 0; i < n; i++) parts.push(seedPart({}, true)); drops = []; birds = []; if (wx === 'birds') for (let i = 0; i < 5; i++) birds.push({ x: Math.random() * W, y: desk * (.12 + Math.random() * .3), v: 22 + Math.random() * 20, p: Math.random() * 6, s: 3.4 + Math.random() * 3, w: Math.random() * 9 });
+    if (tell) tell();
   }
   let drops = [], wall = [], spots = [], gallery = null, floor = 0, nail = 0, pan = 0, from = 0, to = 0, began = 0, now = 0;
   // On a narrow screen there is no bare wall beside the window, so the head turns to the wall next to it.
@@ -279,7 +287,7 @@ const Scene = (() => {
     deskTop(g, '#875c39', 6, '#51341e');
   }
   function frame(t) {
-    raf = requestAnimationFrame(frame); if (t - last < (calm ? 48 : 30)) return; const dt = Math.min(.08, (t - last) / 1000); last = t; const T = still ? 0 : t / 1000; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(back, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    raf = requestAnimationFrame(frame); if (!shown || !back) return; if (t - last < (calm ? 48 : 30)) return; const dt = Math.min(.08, (t - last) / 1000); last = t; const T = still ? 0 : t / 1000; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(back, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0);
     const gust = wx === 'wind' ? 1.2 + Math.sin(T * .5) * .7 + Math.sin(T * 1.3) * .4 : wx === 'rain' ? .5 : .32;
     for (const s of sprites) { const k = s.amp * gust * (Math.sin(T * s.sp * (wx === 'wind' ? 2 : 1.1) + s.p) + (wx === 'wind' ? 1.1 : 0) + .3 * Math.sin(T * 3.1 + s.p * 3)); x.save(); x.translate(s.x, s.y); x.transform(1, 0, -k, 1, 0, 0); x.drawImage(s.s, -s.w / 2, -s.h, s.w, s.h); x.restore(); }
     if (HALL[place]) stir(T); if (grove) drawGrove(T, dt);
@@ -313,26 +321,16 @@ const Scene = (() => {
   })) (CARD[k] = new Image()).later = src;
   CARD.sea = new Image(); CARD.sea.later = 'img/card-sea.webp'; CARD.temple = new Image(); CARD.temple.later = 'img/card-temple.webp';
   function mini(k, key) {
-    const w = 300, h = 170, g = k.getContext('2d'), r = rnd(key.length * 7 + 3); k.width = w * 2; k.height = h * 2; g.scale(2, 2); g.fillStyle = '#f7f0df'; g.fillRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round';
-    const blot = (X, Y, R, c, a, sq = .5) => { for (let i = 0; i < 5; i++) { const q = R * (.6 + r() * .5), px = X + (r() - .5) * R, py = Y + (r() - .5) * R * sq; g.save(); g.translate(px, py); g.scale(1, sq); const u = g.createRadialGradient(0, 0, q * .1, 0, 0, q); u.addColorStop(0, `rgba(${c},${a})`); u.addColorStop(.75, `rgba(${c},${a * .6})`); u.addColorStop(1, `rgba(${c},0)`); g.fillStyle = u; g.fillRect(-q, -q, q * 2, q * 2); g.restore(); } };
-    const br = (P, lw, c) => { g.strokeStyle = c; for (let i = 0; i < P.length - 1; i++) { g.lineWidth = lw * (1 - i / P.length * .7); g.beginPath(); g.moveTo(...P[i]); g.lineTo(...P[i + 1]); g.stroke(); } };
-    const hills = (y, a) => { g.save(); mountain(g, w, y, 46, `rgba(88,104,104,${a})`, 31 + y, 'rgba(247,240,223,0)'); g.restore(); };
-    if (key === 'rain') { hills(108, .55); hills(140, .4); blot(80, 24, 62, '70,82,86', .34); blot(200, 18, 74, '60,72,78', .38); for (let i = 0; i < 9; i++) { const X = 250 + i * 6, l = 50 + r() * 60; g.strokeStyle = 'rgba(66,92,70,.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X, 0); g.quadraticCurveTo(X - 8, l * .5, X - 14, l); g.stroke(); for (let j = 1; j < 9; j++) leaf(g, X - 14 * (j / 9) * (j / 9), l * j / 9, 1.6 + r() * .7, 11, 2, 'rgba(74,104,76,.75)'); } g.strokeStyle = 'rgba(60,72,76,.5)'; g.lineWidth = 1; for (let i = 0; i < 46; i++) { const X = r() * w, Y = 26 + r() * 130, l = 9 + r() * 15; g.beginPath(); g.moveTo(X, Y); g.lineTo(X - l * .28, Y + l); g.stroke(); } }
-    if (key === 'wind') { hills(128, .35); for (const [X, a, d] of [[40, .95, 0], [74, .5, 18], [16, .32, 30]]) { const P = []; for (let i = 0; i <= 8; i++) { const t = i / 8; P.push([X + 92 * t * t, 176 - (160 - d) * t]); } br(P, 6.5, `rgba(48,58,50,${a})`); for (let i = 3; i < 9; i++) for (let j = 0; j < 4; j++) leaf(g, P[i][0] + 6 + j * 5, P[i][1] + r() * 5, -.12 + j * .16 + r() * .2, 34 + r() * 22, 4.6, `rgba(${46 + r() * 24 | 0},${64 + r() * 26 | 0},52,${a * (.65 + r() * .35)})`); } for (const [y, a] of [[44, .3], [86, .22], [122, .18]]) { g.strokeStyle = `rgba(70,76,74,${a})`; g.lineWidth = 2.6; g.beginPath(); g.moveTo(150, y); g.bezierCurveTo(200, y - 16, 226, y + 14, 262, y - 4); g.bezierCurveTo(288, y - 18, 270, y - 30, 258, y - 20); g.stroke(); } for (let i = 0; i < 7; i++) leaf(g, 170 + r() * 110, 26 + r() * 110, -.4 + r() * .9, 13, 3, 'rgba(150,104,62,.8)'); }
-    if (key === 'birds') { blot(236, 38, 30, '214,120,84', .30, 1); hills(140, .3); br([[-6, 140], [50, 112], [96, 116], [150, 88], [205, 84], [262, 56]], 11, 'rgba(56,46,42,.88)'); br([[96, 116], [120, 78], [112, 40]], 5, 'rgba(56,46,42,.85)'); br([[205, 84], [240, 104], [282, 100]], 4, 'rgba(56,46,42,.8)'); for (const [X, Y] of [[112, 42], [122, 74], [60, 104], [262, 56], [282, 100], [238, 102]]) { for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(196,62,84,${.42 + r() * .25})`; g.beginPath(); g.arc(X + Math.cos(i * 1.257) * 6, Y + Math.sin(i * 1.257) * 6, 5, 0, TAU); g.fill(); } g.fillStyle = 'rgba(90,30,30,.8)'; g.beginPath(); g.arc(X, Y, 1.5, 0, TAU); g.fill(); } g.fillStyle = 'rgba(52,56,60,.92)'; g.beginPath(); g.moveTo(190, 52); g.bezierCurveTo(182, 40, 166, 42, 163, 54); g.bezierCurveTo(158, 74, 146, 82, 126, 100); g.lineTo(134, 102); g.bezierCurveTo(158, 90, 186, 92, 190, 64); g.closePath(); g.fill(); g.fillStyle = 'rgba(247,238,218,.95)'; g.beginPath(); g.ellipse(181, 72, 8, 14, .35, 0, TAU); g.fill(); g.fillStyle = '#2a2623'; g.beginPath(); g.moveTo(189, 52); g.lineTo(199, 55); g.lineTo(189, 58); g.fill(); g.fillStyle = '#f7f0df'; g.beginPath(); g.arc(181, 51, 2, 0, TAU); g.fill(); g.strokeStyle = '#4a3a30'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(172, 86); g.lineTo(170, 94); g.moveTo(180, 86); g.lineTo(180, 92); g.stroke(); }
-    if (key === 'cottage') { hills(82, .5); hills(118, .35); blot(150, 158, 90, '128,138,96', .26, .2); g.fillStyle = 'rgba(214,188,142,.9)'; g.fillRect(104, 98, 96, 46); for (let i = 0; i < 260; i++) { const t = r(), u = r(), X = 152 + (t - .5) * (66 + u * 74), Y = 62 + u * 38 + Math.pow(Math.abs(t - .5) * 2, 2) * 6; g.strokeStyle = `rgba(${120 + r() * 50 | 0},${92 + r() * 34 | 0},56,.6)`; g.lineWidth = 1.3; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + (t - .5) * 14, Y + 11); g.stroke(); } g.strokeStyle = 'rgba(48,38,32,.9)'; g.lineWidth = 2; g.strokeRect(104, 104, 96, 40); g.strokeRect(134, 110, 18, 34); g.strokeRect(152, 110, 18, 34); g.lineWidth = .8; for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(134, 110 + i * 7); g.lineTo(170, 110 + i * 7); g.stroke(); } br([[238, 160], [232, 118], [244, 84], [234, 50]], 7, 'rgba(64,50,42,.85)'); for (const [X, Y] of [[222, 58], [252, 48], [262, 82], [214, 90]]) for (let i = 0; i < 34; i++) { const a = -Math.PI / 2 + (r() - .5) * 2.4; g.strokeStyle = 'rgba(56,84,66,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X + (r() - .5) * 26, Y); g.lineTo(X + (r() - .5) * 20 + Math.cos(a) * 15, Y + Math.sin(a) * 11); g.stroke(); } }
-    const C = CARD[key]; if (C) { bring(C); const put = () => g.drawImage(C, 0, 0, w, h); if (C.naturalWidth) { put(); return; } C.addEventListener('load', put, { once: true }); }
-    if (key === 'office' && !bring(ROOM.office.img).naturalWidth) ROOM.office.img.addEventListener('load', () => mini(k, key), { once: true });
-    if (key === 'office' && ROOM.office.img.naturalWidth) { const S = ROOM.office.img, sh = S.width * h / w; g.drawImage(S, 0, S.height - sh, S.width, sh, 0, 0, w, h); return; }
-    if (key === 'office') { g.strokeStyle = 'rgba(62,46,38,.85)'; g.lineWidth = 3; g.fillStyle = 'rgba(158,122,90,.22)'; g.fillRect(8, 8, 284, 154); g.strokeRect(8, 8, 284, 154); g.beginPath(); g.moveTo(8, 88); g.lineTo(292, 88); g.moveTo(104, 8); g.lineTo(104, 88); g.moveTo(196, 88); g.lineTo(196, 162); g.moveTo(206, 8); g.lineTo(206, 88); g.stroke(); const col = ['142,72,62', '74,98,118', '98,118,90', '176,140,82']; const stack = (X, B, n, bw) => { for (let i = 0; i < n; i++) { const y = B - (i + 1) * 11, o = (r() - .5) * 8; g.fillStyle = `rgba(${col[(i + n) % 4]},.62)`; g.fillRect(X + o, y, bw, 9.5); g.fillStyle = 'rgba(250,244,228,.9)'; g.fillRect(X + o + bw * .8, y + 1.5, bw * .2, 6.5); g.strokeStyle = 'rgba(52,40,34,.75)'; g.lineWidth = 1; g.strokeRect(X + o, y, bw, 9.5); } }; stack(20, 86, 5, 70); stack(212, 86, 4, 68); stack(24, 160, 4, 74); stack(108, 160, 3, 74); scale(g, 155, 84, 78); g.fillStyle = 'rgba(92,122,128,.7)'; g.beginPath(); g.roundRect(222, 122, 34, 38, 4); g.fill(); g.strokeStyle = 'rgba(52,40,34,.8)'; g.stroke(); for (const [a, l] of [[-1.9, 34], [-1.6, 42], [-1.25, 36]]) br([[239, 122], [239 + Math.cos(a) * l, 122 + Math.sin(a) * l]], 3.4, 'rgba(110,78,48,.9)'); }
-    for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${r() < .5 ? '110,86,50' : '255,252,240'},${r() * .10})`; g.fillRect(r() * w, r() * h, 1.5, 1.5); }
+    const C = bring(CARD[key] || ROOM[key].img), w = k.width = 600, h = k.height = 340, g = k.getContext('2d'); g.fillStyle = '#f7f0df'; g.fillRect(0, 0, w, h);
+    if (!C.naturalWidth) { got(C).then(() => mini(k, key)); return; }
+    if (CARD[key]) g.drawImage(C, 0, 0, w, h); else { const sh = C.width * h / w; g.drawImage(C, 0, C.height - sh, C.width, sh, 0, 0, w, h); }
   }
   return {
     rnd, cv, leaf, wood, mini, FACE, gift() { walk = 1; }, get lit() { return lit > 0 && Date.now() - lit < BURN; }, light(on) { lit = on ? Date.now() : 0; },
-    init(canvas) { c = canvas; x = c.getContext('2d'); this.resize(); raf = requestAnimationFrame(frame); },
+    init(canvas) { c = canvas; c.parentNode.classList.toggle('bare', !shown); x = c.getContext('2d'); this.resize(); raf = requestAnimationFrame(frame); },
     resize() { const vw = c.parentNode.clientWidth, vh = c.parentNode.clientHeight; if (!vw || !vh) return; W = vw; H = Math.round(vh * 1.36); desk = Math.round(vh * .46); dpr = Math.min(1.5, devicePixelRatio || 1); c.width = W * dpr; c.height = H * dpr; c.style.height = H + 'px'; build(); },
-    set(p, w) { const same = p === place && w === wx; place = p; wx = w; supply(); if (!same) build(); },
-    hang(list) { wall = list; if (c) build(); }, hit(px, py) { return spots.findIndex(s => px > s[0] && px < s[0] + s[2] && py > s[1] && py < s[1] + s[3]); },
+    set(p, w) { move(p, w); }, set tell(f) { tell = f; },
+    hang(list) { if (waiting || !shown) { hold = list; return; } wall = list; if (c) build(); }, hit(px, py) { return spots.findIndex(s => px > s[0] && px < s[0] + s[2] && py > s[1] && py < s[1] + s[3]); },
     look(v) { v = v ? 1 : 0; if (v === to) return; from = pan; to = v; began = still ? -1e4 : now; }, get wall() { return !!gallery; },
     calm(v) { calm = v; }, pause(v) { cancelAnimationFrame(raf); if (!v) raf = requestAnimationFrame(frame); }
   };
