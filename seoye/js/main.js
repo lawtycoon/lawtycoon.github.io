@@ -31,6 +31,7 @@ const CONC = { ink: [1, .42, .16], etc: [1.05, .6, .3] };
 
 const def = { place: 'cottage', wx: 'rain', tool: { stone: 1, stick: 1, brush: 1, weight: 1 }, paper: 'dubang', tone: 'white', kind: 'word', word: '대기만성', own: '', art: 'plum', script: 'hanja', font: 'East Sea Dokdo', hfont: 'Yuji Boku', v: 2, name: '', ho: '', nm: '', job: '변호사', who: 'yubi', met: false, sign: true, easy: true };
 let st = { ...def }; try { const s = JSON.parse(localStorage.getItem('seoye') || '{}'); if (s.v !== 2) delete s.script; st = { ...def, ...s, v: 2, tool: { ...def.tool, ...s.tool } }; } catch { }
+for (const k in def) if (typeof st[k] !== typeof def[k]) st[k] = def[k]; if (!['word', 'art', 'free'].includes(st.kind)) st.kind = 'word';
 if (!PAPERS[st.paper]) st.paper = 'dubang'; if (!TONES[st.tone]) st.tone = 'white'; if (!Art.ITEMS[st.art]) st.art = 'plum'; if (!PLACES[st.place]) st.place = 'cottage'; if (!WX[st.wx]) st.wx = 'rain';
 const save = () => { try { localStorage.setItem('seoye', JSON.stringify(st)); } catch { } };
 const allFonts = [...FONTS.strong, ...FONTS.soft], allWords = Object.values(WORDS).flat(); if (!allWords.some(w => w[0] === st.word)) st.word = def.word;
@@ -62,8 +63,8 @@ const press = (on, attr, inner, cls = 'card') => `<button class="${cls}" ${attr}
 // one phrase is offered each day; the rest wait behind the name of their group
 const MOODS = ['오늘의 글', ...Object.keys(WORDS)], ASIDE = ['서체', '직접 쓰기', '내 이름'];
 const dawn = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
-const daily = () => { // six for the day, one from each mood; new year's greetings only around the new year
-  const n = dawn(), d = new Date(), ny = d.getMonth() === 0 || (d.getMonth() === 11 && d.getDate() > 19), K = Object.keys(WORDS).filter(k => k !== '축하할 제' && (ny || k !== '해 바뀔 제')), L = K.map((k, i) => WORDS[k][(n * 5 + i * 3) % WORDS[k].length]), r = n % L.length; return [...L.slice(r), ...L.slice(0, r)];
+const daily = () => { // six for the day, one from each mood (13 shares no factor with any list, so each phrase gets its day); new year's greetings only around the new year
+  const n = dawn(), d = new Date(), ny = d.getMonth() === 0 || (d.getMonth() === 11 && d.getDate() > 19), K = Object.keys(WORDS).filter(k => k !== '축하할 제' && (ny || k !== '해 바뀔 제')), L = K.map((k, i) => WORDS[k][(n * 13 + i * 3) % WORDS[k].length]), r = n % L.length; return [...L.slice(r), ...L.slice(0, r)];
 };
 const today = () => daily()[0];
 const names = () => [byName(), st.job === '선생' ? st.nm : named(), st.ho].filter((v, i, L) => v && L.indexOf(v) === i);
@@ -187,7 +188,7 @@ async function startWrite(from) {
   Grind.auto(false); Grind.close(); sealed = false; sealAt = null; artStep = 0; tool = { ...tool, c: 'ink', k: 0, size: 1, wet: 1, firm: st.kind === 'word' ? isStrong() : true, guide: true }; go('write');
   const p = PAPERS[st.paper]; ink.size(p[2] / p[3], TONES[st.tone][1]); for (const k of ['guide', 'seal']) { $(k).width = $('ink').width; $(k).height = $('ink').height; } spot = 0; near = true; wrote = new Set(); done = {}; past = []; inked = false; dirty = 0; cur = null; if (d && ink.unpack(d.px, d.w, d.h)) { for (const [k, v] of d.done) done[k] = new Set(v); artStep = d.artStep; spot = d.spot; inked = true; } painting() ? pick() : easyWord(); tray(); const wt = $('wt'); wt.width = 440; wt.height = 96; Tools.weight(wt.getContext('2d'), 12, 8, 416, 38, st.tool.weight);
   $('paper').classList.remove('lay'); void $('paper').offsetWidth; $('paper').classList.add('lay'); Sound.play('page1', .9); say('');
-  if (st.kind === 'word') { try { await document.fonts.load(`100px ${face()}`, text()); } catch { } } guide(); layout(); tray(); tip();
+  if (st.kind === 'word') { const f = `100px ${face()}`, t = text(); let late = true; facesIn(f, t).then(() => { if (late || step !== 'write' || inked || text() !== t) return; guide(); }).catch(() => { }); try { await typed(f, t); } catch { } late = false; } guide(); layout(); tray(); tip();
 }
 function guide() {
   const c = $('guide'), g = c.getContext('2d'), W = c.width, H = c.height, k = W / ink.w; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); cells = []; base = Math.min(ink.w, ink.h) * .03;
@@ -344,7 +345,7 @@ function draw1(a) { const c = $('seal'), g = c.getContext('2d'), s = Math.round(
 const signed = () => st.sign && byName() ? byName() + ' 씀' : '';
 function signature(g, s, k) { const t = [...signed()]; if (!t.length) return; const z = Math.min(s * .46, (sealAt[1] * k - s * .75) / t.length / .86); if (z < 6) return; g.save(); g.font = `${z}px "Nanum Brush Script","Yuji Boku"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgb(30,26,26)'; let y = sealAt[1] * k - s * .66 - z * .4; for (const ch of t.reverse()) { if (ch === ' ') { y -= z * .4; continue; } g.fillText(ch, sealAt[0] * k, y); y -= z * .86; } g.restore(); }
 const ghost = () => draw1(.35);
-function startSeal() { finish(); clearTimeout(nextT); drawer(false); $('tip').classList.remove('on'); slide(false); demo = null; S = null; view.z = 1; go('seal'); $('guide').style.opacity = 0; hand(false); const s = sealSize() / $('seal').width * ink.w, col = ink.w / ink.h < .62; sealAt = col ? [ink.w * .2, ink.h - s * 1.1] : [s * .9, ink.h - s * .95]; if (st.kind === 'art') sealAt = [ink.w - s, ink.h - s * 1.0]; sealed = false; sealTray(); layout(); Promise.all([document.fonts.load('40px "Song Myung"', sealName() + '인'), document.fonts.load('40px "Nanum Brush Script"', byName() + ' 씀')]).catch(() => { }).then(() => { if (!sealed) ghost(); }); say(''); }
+function startSeal() { finish(); clearTimeout(nextT); drawer(false); $('tip').classList.remove('on'); slide(false); demo = null; S = null; view.z = 1; go('seal'); $('guide').style.opacity = 0; hand(false); const s = sealSize() / $('seal').width * ink.w, col = ink.w / ink.h < .62; sealAt = col ? [ink.w * .2, ink.h - s * 1.1] : [s * .9, ink.h - s * .95]; if (st.kind === 'art') sealAt = [ink.w - s, ink.h - s * 1.0]; sealed = false; sealTray(); layout(); Promise.all([typed('40px "Song Myung"', sealName() + '인'), typed('40px "Nanum Brush Script"', byName() + ' 씀')]).catch(() => { }).then(() => { if (!sealed) ghost(); }); say(''); }
 function sealTray() { $('tray').innerHTML = sealed ? `${talk('done', remark)}<div class="line"><button class="sub" id="more2">${more()}</button><button class="sub" id="reseal">다시 찍기</button><button class="main" id="hangit">${sea() ? '현판으로' : '족자로'} ${temple() ? '꾸미기' : '걸기'}</button></div>` : `${talk('seal')}<div class="field" style="padding:6px 16px"><label for="nm">낙관에 새길 이름 (네 글자까지)</label><input type="text" id="nm" maxlength="4" placeholder="${esc(sealName())}" value="${esc(st.name)}"></div><div class="line">${title() ? `<button class="sub" id="sg" aria-pressed="${st.sign}">서명도 쓰기</button>` : ''}<button class="sub" id="more2">${more()}</button><button class="main" id="stamp">낙관 찍기</button></div>`; faces($('tray')); const sg = $('sg'); if (sg) sg.onclick = () => { st.sign = !st.sign; save(); sg.setAttribute('aria-pressed', st.sign); ghost(); }; const n = $('nm'); if (n) n.oninput = () => { st.name = n.value.replace(/\s/g, ''); save(); if (!sealed) ghost(); }; }
 let remark = '';
 const more = () => st.kind === 'word' ? '더 쓰기' : '더 그리기';

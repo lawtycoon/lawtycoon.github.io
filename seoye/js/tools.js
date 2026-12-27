@@ -54,7 +54,7 @@ const Tools = (() => {
       let q = g.createLinearGradient(0, 0, w, 0); q.addColorStop(0, '#46474a'); q.addColorStop(.1, '#2c2d2f'); q.addColorStop(.55, '#232426'); q.addColorStop(1, '#151517'); g.fillStyle = q; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},${r() * .06})`; g.fillRect(r() * w, r() * h, 1 + r() * 2, 2 + r() * 14); }
       if (t) { g.strokeStyle = metal; g.globalAlpha = .75; g.lineWidth = 3; rr(g, 20, 22, w - 40, h * .66, 12); g.stroke(); g.globalAlpha = .92; g.fillStyle = metal; g.font = '84px "Yuji Boku",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const y0 = t === 3 ? 122 : 100; [...MARK[t]].forEach((c, i) => g.fillText(c, w / 2, y0 + i * 92)); if (t === 3) { g.lineWidth = 3; cloud(g, w / 2, 56, 18)(); g.stroke(); } g.globalAlpha = 1; }
-    }; paint(); if (t) document.fonts.load('84px "Yuji Boku"', MARK[t]).then(paint).catch(() => { }); return k;
+    }; paint(); if (t) facesIn('84px "Yuji Boku"', MARK[t]).then(paint).catch(() => { }); return k;
   }
   // ink stick as a real block standing on (0,0). yaw turns it, tx/ty lean its top; len 0..1 is what is left of it
   function held(g, t, s, o) {
