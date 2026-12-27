@@ -37,10 +37,10 @@ const Ink = (() => {
     float al=dot(l,dir), pe=dot(l,vec2(-dir.y,dir.x));
     vec2 k=vec2(.8192,.5736); vec2 r=vec2(dot(l,k),dot(l,vec2(-k.y,k.x))); r.x/=mix(1.,.80,firm); r.y/=mix(1.,1.12,firm);
     vec3 pap=texture(P,pos/1024.).rgb;
-    float wob=(n2(vec2(pe/R*3.+9.,(s+al)/R*.7))-.5)*.07+(pap.b-.5)*1.2/R;
-    float d=length(r)/R+wob; float edge=1.-smoothstep(1.-1.6/R,1.+.6/R,d); if(um>.5) edge*=smoothstep(.25,.75,texture(M,pos/size).r+(pap.b-.5)*.5); if(edge<=0.) discard;
+    float wob=(n2(vec2(pe/R*3.+9.,(s+al)/R*.7))-.5)*.09+(pap.b-.5)*1.2/R+(n2(vec2(pe/R*9.+4.,2.5))-.35)*(.16+.55*dry)*smoothstep(.25,.95,abs(al)/R); // the ends show the hairs
+    float d=length(r)/R+wob; float edge=1.-smoothstep(1.-1.6/R,1.+.6/R,d); if(um>.5) { float slip=n2(vec2(pe/R*7.+3.,(s+al)/R*.45)); edge*=smoothstep(.20,.62,texture(M,pos/size).r+(slip-.45)*.42+(pap.b-.5)*.4)*smoothstep(.08,.24,texture(M,pos/size).r); } if(edge<=0.) discard;
     float br=n2(vec2(pe/R*11.+31.,(s+al)/R*.16)); float br2=n2(vec2(pe/R*26.+7.,(s+al)/R*.3));
-    float m=.42*br+.2*br2+.55*pap.b;
+    float m=.56*br+.30*br2+.31*pap.b;
     float keep=smoothstep(dry-.07,dry+.07,m+.1*(1.-abs(pe)/R)); if(keep<.03) discard;
     float tone=mix(1.,.72+.5*br,.35+.5*dry);
     o=vec4(col*edge*keep*tone,1.)*vec4(1,1,1,0)+vec4(0,0,0,water*edge*keep*(1.-.55*dry));

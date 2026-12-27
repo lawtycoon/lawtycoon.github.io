@@ -59,6 +59,6 @@ const Sound = (() => {
     hide(h) { if (ac) h ? ac.suspend().catch(() => { }) : ac.resume().catch(() => { }); },
     async play(n, v = 1, rate = 1) { if (!ac) return; const b = await load(n); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate * (.95 + Math.random() * .1); g.gain.value = v; s.connect(g).connect(master); s.start(); },
     grind(v) { if (!grindN) return; const t = ac.currentTime, k = Math.min(1, v); grindN.g.gain.setTargetAtTime(k < .02 ? 0 : .10 + .42 * k, t, .09); grindN.f.frequency.setTargetAtTime(800 + 1500 * k, t, .1); grindN.srcs.forEach(([s, r]) => s.playbackRate.setTargetAtTime(r * (.86 + .24 * k), t, .12)); },
-    brush(v) { if (!hush) return; const t = ac.currentTime, k = Math.min(1, v); hush.g.gain.setTargetAtTime(k * .05, t, .06); hush.f.frequency.setTargetAtTime(1700 + 1800 * k, t, .08); }
+    brush(v, p = .5, dry = 0) { if (!hush) return; const t = ac.currentTime, k = Math.min(1, v); hush.g.gain.setTargetAtTime(Math.pow(k, .7) * (.034 + .034 * p + .03 * dry), t, .04); hush.f.frequency.setTargetAtTime(1250 + 1500 * k + 1500 * dry - 350 * p, t, .06); }
   };
 })();
