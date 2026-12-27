@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>하늘천따지 서예방</title>
+<meta name="claude:search" content="어린이를 위한 한자 서예 놀이. 이순신, 장보고, 강감찬 훈장님 중 한 분께 배우며, 할머니 시골집, 바다가 보이는 집, 개울과 논이 있는 집, 한강이 보이는 방에서 붓으로 기초한자와 사자소학을 쓴다. 바람과 빗소리, 풀벌레 소리가 나고, 병아리를 키우고, 귤을 굽고, 연을 날리고, 오일장에 가고, 친구에게 편지를 쓴다. Korean children's calligraphy game with hand-painted moving scenery.">
+<meta name="description" content="바람 부는 시골집 마루에서 훈장님께 배우는 어린이 붓글씨">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png"><meta name="theme-color" content="#f6ecd6">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="faces" rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Yeon+Sung&family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app" data-view="intro">
+  <div id="stage"><canvas id="gl" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="spots"></div></div>
+  <button id="back" class="ico" aria-label="뒤로" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="right"><button id="sky" class="ico" aria-label="날씨 바꾸기"></button><button id="mute" class="ico" aria-label="소리 켜고 끄기" aria-pressed="true"></button></div>
+  <p id="say" role="status"></p>
+  <section id="panel">
+    <div id="head"></div>
+    <div id="desk"><canvas id="ink"></canvas><canvas id="guide" aria-label="글씨를 쓰는 종이"></canvas></div>
+    <canvas id="stone" aria-label="벼루. 손가락으로 먹을 둥글게 갈아 주세요"></canvas>
+    <div id="foot"></div>
+  </section>
+  <canvas id="hand" aria-hidden="true"></canvas>
+</main>
+<script src="js/wrap.js"></script><script src="js/words.js"></script><script src="js/strokes.js"></script><script src="js/scene.js"></script><script src="js/sound.js"></script><script src="js/tools.js"></script><script src="js/grind.js"></script><script src="js/brush.js"></script><script src="js/ink.js"></script><script src="js/play.js"></script><script src="js/main.js"></script>
+</body>
+</html>
