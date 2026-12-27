@@ -1,12 +1,12 @@
-:root{--paper:#f8efdb;--card:#fffaf0;--ink:#33281f;--soft:#6f5e4d;--red:#bf4630;--leaf:#47694a;--orange:#e8912d;--line:#5a4634}
+:root{--paper:#f1e9d6;--card:#fffaf0;--ink:#271e18;--soft:#6b5a49;--red:#a3271d;--leaf:#4c6a4b;--orange:#c98a3a;--line:#c3b08c}
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--paper);overscroll-behavior:none}
-body{font:17px/1.5 'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{font:17px/1.5 'Gowun Batang','Noto Serif KR',serif;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation}
-h1{font-family:'Yeon Sung','Jua',sans-serif}
-h2,h3,.big,.btn{font-family:'Jua','Gowun Dodum',sans-serif}
+h1{font-family:'Yeon Sung','Song Myung',serif}
+h2,h3,.big,.btn{font-family:'Song Myung','Gowun Batang',serif}
 h1,h2,h3,.big,.btn{font-weight:400;line-height:1.2}
 .sen{display:inline-block}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
@@ -41,7 +41,7 @@ h1,h2,h3,.big,.btn{font-weight:400;line-height:1.2}
 .talk{display:flex;gap:12px;align-items:center}
 .talk img{width:74px;height:74px;border-radius:50%;border:2.5px solid var(--line);flex:none;background:#efe3c6;object-fit:cover}
 .talk p{flex:1;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:9px 14px;text-wrap:pretty}
-.talk b{display:block;font:400 17px/1.3 'Jua','Gowun Dodum',sans-serif;color:var(--red)}
+.talk b{display:block;font:400 17px/1.3 'Song Myung','Gowun Batang',serif;color:var(--red)}
 .talk.gran p{background:#fdeecb}
 h1{font-size:36px;color:var(--ink)}
 h2{font-size:26px}
@@ -98,7 +98,7 @@ img.sheet{-webkit-touch-callout:default;user-select:auto;-webkit-user-select:aut
 .pick img{width:100%;height:100%;object-fit:contain}
 .seal{width:62px;height:62px}
 /* things to press in the scenery */
-#spots button{position:absolute;transform:translate(-50%,-50%);font:400 18px/1.1 'Jua','Gowun Dodum',sans-serif;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;min-height:44px;white-space:nowrap;color:var(--ink)}
+#spots button{position:absolute;transform:translate(-50%,-50%);font:400 18px/1.1 'Song Myung','Gowun Batang',serif;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;min-height:44px;white-space:nowrap;color:var(--ink)}
 #spots button.hot{background:var(--orange);color:#2c1a06;animation:hop 1.3s infinite}
 #spots button.bare{background:none;border:0;padding:0}
 #spots button.side{border-radius:50%;width:46px;height:46px;padding:9px;background:rgba(255,250,240,.88)}
@@ -143,3 +143,61 @@ img.sheet{-webkit-touch-callout:default;user-select:auto;-webkit-user-select:aut
 #gt{text-align:center;font-size:21px;margin:2px 0 0}
 .bar{height:16px;background:#d5c7a8;border:2px solid var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f8a84,#4a4643 45%,#0f0d0d);background-size:100vw 100%}
 .btn:disabled{opacity:.45}#app[data-view=grind] .talk p{min-height:84px}
+
+/* one sheet of paper laid over the view, as in 묵향 서예방 */
+body{background:#3a2418}
+#panel{border:0;border-radius:14px 14px 0 0;margin-top:-14px;padding-top:18px;box-shadow:0 -8px 30px rgba(20,8,0,.4)}
+#panel::before{display:none}
+.ico{border:0;background:rgba(39,24,15,.62)}.ico svg{stroke:#fbf1da;stroke-width:1.9}
+.btn,.btn.sm,.tool .btn{border:1px solid #a8957a;border-radius:6px;box-shadow:none;background:rgba(255,252,242,.6)}
+.btn.go{background:var(--red);border-color:var(--red);box-shadow:none}.btn.leaf{background:var(--leaf);border-color:var(--leaf);box-shadow:none}
+.btn:active{transform:scale(.98)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@keyframes ring{50%{box-shadow:0 0 0 6px rgba(163,39,29,.2)}}
+.card{border:1px solid #d8c8a6;border-radius:8px;background:rgba(255,252,242,.62)}
+.card[aria-pressed=true],.card.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:var(--card)}
+.card img{border-radius:5px}
+.talk p,.talk.gran p{background:none;border:0;padding:0}.talk.gran{padding-left:12px;border-left:3px solid var(--orange)}
+.talk img{border:0;box-shadow:0 0 0 1.5px #8d7657}
+.talk b{font-size:16px}
+input{border:1px solid #a8957a;border-radius:6px}
+.now svg.g,.tiles i{border:1px solid #c3b08c;border-radius:6px}.tiles i.on{border-color:var(--red)}
+#say{background:rgba(250,243,223,.94);color:var(--ink);border-radius:14px;box-shadow:0 2px 10px rgba(20,8,0,.25)}
+.bar{border:0;height:13px}#gt{text-align:left;margin:0}
+/* the inkstone and the paper rest on the boards of the porch; words and buttons sit on a slip below */
+#app:is([data-view=grind],[data-view=write]) #panel{background:linear-gradient(rgba(70,44,22,.34),rgba(70,44,22,.2) 30%,rgba(70,44,22,.26)),url(img/maru.webp) 50% 0/max(100%,560px) auto;border-radius:0;margin-top:0;padding:0;gap:0;max-height:none;box-shadow:0 -3px 0 #6d4c30,0 -5px 12px rgba(20,8,0,.35)}
+#app:is([data-view=grind],[data-view=write]) :is(#head,#foot){background:var(--paper) url(img/grain.png);padding:12px 16px 0;flex:none}
+#app:is([data-view=grind],[data-view=write]) #head{border-radius:14px 14px 0 0;box-shadow:0 -6px 22px rgba(20,8,0,.35);order:1;gap:8px;overflow:visible}
+#app:is([data-view=grind],[data-view=write]) #foot{order:2;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+#app[data-view=grind] .talk p{min-height:74px}
+#app[data-view=grind] #stone{height:48vh;height:48dvh}
+#app[data-view=write] #desk{margin:14px 0 18px;box-shadow:0 10px 26px rgba(20,8,0,.45),0 1px 4px rgba(20,8,0,.4)}
+#stage{background:#d9d2c0}
+/* the front gate */
+#gate{position:absolute;inset:0;z-index:20;overflow:hidden;background:linear-gradient(#f4efe0 0 30%,#e2cda0 70%);transition:opacity .8s;filter:saturate(.72)}
+#gate.bye{opacity:0;pointer-events:none}
+#knock{position:absolute;inset:0;width:100%;height:100%;padding:0}
+#gate .in{position:absolute;left:50%;top:58%;width:2400px;height:1500px;margin:-750px 0 0 -1200px;transform:scale(var(--k,.4));perspective:2600px}
+#gate .in>*{position:absolute;display:block}
+#gate .yd{left:816px;top:186px;width:768px;height:1148px;background:url(img/yard.webp) 88% 72%/auto 112%}
+#gate .fr{inset:0;width:2400px;height:1500px;pointer-events:none}
+#gate .lf{top:250px;width:380px;height:1080px;transition:transform 2s cubic-bezier(.45,.05,.3,1)}
+#gate .l{left:820px;transform-origin:0 50%}#gate .r{left:1200px;transform-origin:100% 50%}
+#gate.open .l{transform:rotateY(82deg)}#gate.open .r{transform:rotateY(-82deg)}
+#gate.hit:not(.open) .lf{animation:thud .21s 3}@keyframes thud{40%{transform:translateX(3px)}}
+#gate h1{position:absolute;left:0;right:0;top:max(5%,26px);text-align:center;pointer-events:none;font-size:clamp(34px,10vw,64px)!important}
+#gsay{position:absolute;left:50%;bottom:max(7%,26px);transform:translateX(-50%);background:rgba(250,243,223,.95);border-radius:16px;padding:10px 20px;font:400 21px/1.35 'Song Myung','Gowun Batang',serif;box-shadow:0 3px 14px rgba(20,8,0,.3);pointer-events:none;width:max-content;max-width:90%;text-align:center}
+@media (min-width:600px) and (max-aspect-ratio:1/1){#panel{padding-top:24px}.talk b{font-size:21px}#gsay{font-size:28px}#gt{font-size:27px}#app:is([data-view=grind],[data-view=write]) :is(#head,#foot){padding-inline:28px}#app[data-view=grind] #stone{height:54dvh}}
+@media (max-height:760px) and (max-aspect-ratio:1/1){#app[data-view=grind] #stone{height:46vh;height:46dvh}}
+@media (min-aspect-ratio:1/1){
+  #panel,#app.left #panel{border:0;border-radius:0;margin:0;box-shadow:-6px 0 26px rgba(20,8,0,.4)}
+  #app:is([data-view=grind],[data-view=write]) #panel{box-shadow:-3px 0 0 #6d4c30,-6px 0 14px rgba(20,8,0,.35);justify-content:space-between}
+  #app[data-view=grind] #stone{height:auto;flex:1 1 0;min-height:0}#app[data-view=write] #desk{margin:auto}
+  #gate .in{top:54%}#gate h1{top:3%;font-size:clamp(26px,7vh,60px)!important}#gsay{bottom:3%}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px){
+  #app[data-view=write] #panel{padding:10px 0 0 10px;gap:0 10px}#app[data-view=write] #desk{margin:0}#app[data-view=write] :is(#head,#foot){order:0;border-radius:0;box-shadow:none;margin-top:0;padding:10px}
+  #app[data-view=write] #head{margin-top:-10px;align-content:start}#app[data-view=grind] .talk p{min-height:0}#gsay{font-size:17px;padding:6px 14px}
+}
+@media (prefers-reduced-motion:reduce){#gate .lf{transition:none;animation:none!important}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.sheet{max-height:44dvh}#gate h1{left:18px;right:auto;top:14px;background:rgba(250,243,223,.95);border-radius:14px;padding:6px 16px}}

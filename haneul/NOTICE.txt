@@ -2,7 +2,7 @@
 
 그림: 이용자가 생성형 AI로 만든 그림을 오리고 다듬어 씀. 훈장님 얼굴은 상상으로 그린 모습이며 실제 영정이나 초상을 본뜨지 않음.
 획 자료: Make Me a Hanzi (Arphic Public License, LICENSE-ARPHIC.txt)
-글꼴: Yeon Sung, Jua, Gowun Dodum (SIL Open Font License, Google Fonts)
+글꼴: Yeon Sung, Song Myung, Gowun Batang (SIL Open Font License, Google Fonts)
 소리: 모두 CC0 (freesound.org). 새로 넣은 것 - 소 Hitrison 184831, 암탉 Jofae 353252, 수탉 evsecrets 346961, 병아리 TheKingOfGeeks360 826677,
       달걀 부치기 Squidems 709951, 개구리 felix.blume 135561, 모닥불 kyles 637523, 뻥 소리 CHallSmith 870494, 풀벌레 leonelmail
 글감: 교육부 한문 교육용 기초한자에서 고른 글자와 옛 교재 사자소학의 구절. 풀이는 직접 씀.

@@ -19,7 +19,7 @@ const Scene = (() => {
     float cl=fbm(vec2(p.x*1.5-t*.012,p.y*4.2)); float cs=smoothstep(.46,.72,cl)*m.b*cloud; c=mix(c,vec3(.80,.86,.90),cs*.52); c+=m.b*cloud*smoothstep(.56,.80,fbm(vec2(p.x*1.5-t*.012+.05,p.y*4.2+.10)))*.07;
     float l=dot(c,vec3(.33,.5,.17)); c=mix(c,mix(c,vec3(l),.35)*vec3(.80,.85,.88),rain); c=mix(c,vec3(.80,.84,.85),rain*.16*smoothstep(.75,.35,uv.y)*(.6+.6*fbm(vec2(p.x*2.-t*.03,p.y*3.))));
     c=mix(c,c*vec3(1.03,.96,.84)+vec3(.016,.004,-.008),dusk); c=mix(c,c*vec3(1.04,.92,.78),dusk*m.b*.45);
-    gl_FragColor=vec4(c,1.);
+    c=mix(vec3(dot(c,vec3(.33,.5,.17))),c,.74)*.98+vec3(.022,.018,.008); gl_FragColor=vec4(c,1.); // a quieter painting
   }`;
   const PLACE = { // what the eye should rest on when the screen is narrow, and what stirs there
     yard: { fx: .6, wire: 1, basin: [386, 868], chick: 1, sky: [280, 170, 1720, 480], eave: 158 }, sea: { fx: .44, boat: 1, gulls: 1, sky: [280, 170, 1720, 500], eave: 158 }, paddy: { fx: .47, sky: [280, 170, 1440, 470], eave: 158, dragon: [300, 620, 1500, 830], stream: 1 }, river: { fx: .37, sky: [470, 160, 960, 430], glass: 1, boat: 2 },
