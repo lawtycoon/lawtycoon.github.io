@@ -27,18 +27,7 @@ const Play = (() => {
     if (have.includes('marble')) { put(g, I('g-marble'), X0 + 300, Y + 10, 104); const q = spin.marble / 3; if (q > 0) for (let j = 0; j < 3; j++) { const e = 1 - q, x = X0 + 340 + (120 + j * 70) * ss(e * 1.4), y = Y + 2 + j * 12 - 8; shade(g, x, y + 13, 13); const G = g.createRadialGradient(x - 5, y - 5, 1, x, y, 15); G.addColorStop(0, '#fff'); G.addColorStop(.4, ['#8fc6d8', '#9fcf94', '#e6a48c'][j]); G.addColorStop(1, ['#3f7f9b', '#4b8250', '#a94e38'][j]); g.fillStyle = G; g.beginPath(); g.arc(x, y, 14, 0, TAU); g.fill(); g.save(); g.translate(x, y); g.rotate(e * 16 + j); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 8, .3, 2); g.stroke(); g.restore(); } }
     if (have.includes('shoe')) put(g, I('g-shoe'), X0 + (desk ? 470 : 450), Y + 12, 88);
   }
-  // the yard answers when it is touched
-  const yard = { moo: 0, wet: 0, leaf: [], knock: 0 };
-  function home(S) { return (g, dt) => {
-    const T = Scene.time, wet = Scene.weather === 'rain', m = I('cow-s'), f = I('s-melon'); for (const k of ['moo', 'wet', 'knock']) yard[k] = Math.max(0, yard[k] - dt);
-    if (!wet) { shade(g, 1190, 812, 48, .2); put(g, f, 1190, 826, 112); }
-    if (ok(m)) { const h = 214, w = h * m.naturalWidth / m.naturalHeight, q = yard.moo; shade(g, 1418, 914, 62, .26); g.save(); g.translate(1418, 922); g.rotate(q ? .025 * Math.sin(T * 9) * cl(q) : 0); g.scale(1, 1 + .006 * Math.sin(T * 1.6)); g.drawImage(m, -w / 2, -h, w, h); g.restore(); }
-    if (yard.wet) { const q = 1 - yard.wet / 1.2; g.strokeStyle = `rgba(214,232,238,${.95 * (1 - q)})`; g.lineCap = 'round'; g.lineWidth = 4; for (let i = 0; i < 9; i++) { const a = -Math.PI * (.1 + .8 * i / 8), r = 30 + 66 * q, x = 394 + Math.cos(a) * r, y = 862 + Math.sin(a) * r + 90 * q * q; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 7, y + 7); g.stroke(); } }
-    if (yard.knock) speck(g, 460, 690, 1 - yard.knock / .7, 'rgba(120,80,50,.8)');
-    for (const l of yard.leaf) { l.t += dt; const x = l.x + 34 * Math.sin(l.t * 2.2 + l.a), y = Math.min(l.z, l.y + l.t * 105); g.save(); g.translate(x, y); g.rotate(l.a + Math.sin(l.t * 2.6) * .9); g.globalAlpha = cl((5 - l.t) * 1.2); g.fillStyle = l.c; g.strokeStyle = 'rgba(52,42,36,.6)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-13, 0); g.quadraticCurveTo(0, -10, 13, 0); g.quadraticCurveTo(0, 10, -13, 0); g.fill(); g.stroke(); g.restore(); } yard.leaf = yard.leaf.filter(l => l.t < 5);
-    chick(g, dt, S.days.length, wet); rise(g, dt);
-  }; }
-  const shake = () => { for (let i = 0; i < 9; i++) yard.leaf.push({ x: 1130 + R() * 270, y: 470 + R() * 130, z: 770 + R() * 110, t: -R() * .5, a: R() * 6, c: ['#8fa765', '#a9b56c', '#c9a052'][i % 3] }); };
+  function home(S) { return (g, dt) => { goods(g, dt, S.items, false); rise(g, dt); }; }
   let near = 0;
   // fresh writing pinned to the line by the sea
   function line(pics) { return (g, dt) => { const T = Scene.time, w = Scene.weather === 'rain' ? .3 : Scene.weather === 'wind' ? 1.3 : .6; if (Scene.weather === 'rain') return rise(g, dt); pics.slice(0, 3).forEach((p, i) => { if (!ok(p)) return; const x = 432 + i * 104, y = 648 + (i === 1 ? 7 : 0), a = w * (.10 * Math.sin(T * 1.5 + i * .9) + .05 * Math.sin(T * 3.7 + i)); g.save(); g.translate(x, y); g.rotate(a); g.transform(1, 0, a * .8, 1, 0, 0); g.fillStyle = 'rgba(60,44,28,.18)'; g.fillRect(-39, 5, 84, 100); g.fillStyle = '#fbf6e8'; g.strokeStyle = 'rgba(90,70,52,.7)'; g.lineWidth = 2; g.fillRect(-42, 0, 84, 100); g.strokeRect(-42, 0, 84, 100); g.drawImage(p, -36, 10, 72, 72); g.fillStyle = '#c99b5c'; for (const s of [-28, 28]) { g.fillRect(s - 4, -9, 8, 20); g.strokeRect(s - 4, -9, 8, 20); } g.restore(); }); rise(g, dt); }; }
@@ -86,5 +75,5 @@ const Play = (() => {
 
   /* a loud and happy bang */
   let bang = 0; function market() { bang = 0; return (g, dt) => { bang = Math.max(0, bang - dt * .5); if (bang) { const q = 1 - bang; for (let i = 0; i < 18; i++) { const a = i * 2.39, d = 60 + 330 * Math.sqrt(q) * (.5 + .5 * Math.abs(Math.sin(i * 3))), x = 345 + Math.cos(a) * d * 1.1, y = 840 + Math.sin(a) * d * .5 - 120 * q, r = 60 + 100 * q; const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, `rgba(255,253,246,${.85 * bang})`); G.addColorStop(1, 'rgba(255,253,246,0)'); g.fillStyle = G; g.fillRect(x - r, y - r, r * 2, r * 2); } for (let i = 0; i < 40; i++) { const a = -2.9 + (i / 40) * 2.7, v = 420 + (i * 37 % 200), t = q * 2, x = 345 + Math.cos(a) * v * t, y = 820 + Math.sin(a) * v * t + 330 * t * t; g.fillStyle = '#fff6df'; g.strokeStyle = 'rgba(150,110,60,.6)'; g.lineWidth = 1.4; g.globalAlpha = cl(bang * 3); g.beginPath(); g.ellipse(x, y, 9, 7, i, 0, TAU); g.fill(); g.stroke(); } g.globalAlpha = 1; } rise(g, dt); }; }
-  return { age, yard, shake, chick: C, spin, home, goods, line, barn, feed, cow, coop, nest, scatter, fire, O, turn, douse, kite, pull, K, market, boom: () => { bang = 1; }, cheer, rise };
+  return { age, chick: C, spin, home, goods, line, barn, feed, cow, coop, nest, scatter, fire, O, turn, douse, kite, pull, K, market, boom: () => { bang = 1; }, cheer, rise };
 })();
