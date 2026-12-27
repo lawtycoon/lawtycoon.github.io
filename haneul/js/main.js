@@ -36,9 +36,21 @@ $('mute').onclick = () => { Sound.start(); S.sound = Sound.toggle(); if (!S.soun
 const muteFace = () => { $('mute').innerHTML = ICON[S.sound ? 'on' : 'off']; $('mute').setAttribute('aria-pressed', S.sound); };
 function setSky(w) { S.wx = Scene.weather = w; $('sky').innerHTML = ICON[w]; if (Scene.place) Sound.mood(w, Scene.place); keep(); }
 
-/* ---------- 처음 ---------- */
+/* ---------- 표지 ---------- */
+function cover() { // 하늘 천, 땅 지. 이름의 뜻부터 보여 준다
+  place('yard', Play.home(S)); show('cover', `<div class="ttl"><div class="cj">${[['天', '하늘 천'], ['地', '땅 지']].map(([c, t]) => `<figure>${glyph(c)}<figcaption>${t}</figcaption></figure>`).join('')}</div><h1>하늘천따지 서예방</h1><p>할머니 댁 마루에서 배우는 붓글씨</p></div>`, btn('in', '할머니 댁에 들어가기', 'go'), { do: { in: () => { Sound.play('page1', .5); S.teacher ? home() : arrive(0); } } });
+}
+/* ---------- 처음 온 날 ---------- */
+let guest = ''; function arrive(p) { // 할머니가 맞고, 이름을 묻고, 훈장님을 모신다
+  place('yard', Play.home(S)); const on = q => () => { Sound.play('page1', .4); arrive(q); }, back = p ? on(p - 1) : cover, you = S.name || '우리 강아지';
+  if (p === 0) return show('story', gran('아이고, 우리 강아지 왔구나! 먼 길 오느라 애썼다.'), btn('n', '할머니, 안녕하세요!', 'go'), { back, do: { n: on(1) } });
+  if (p === 1) { show('story', `${gran('어디 보자, 많이 컸네. 할미가 이름 한번 불러 보자.')}<label><span class="sub">내 이름은</span><input id="nm" maxlength="6" autocomplete="off" placeholder="이름을 써 주세요" value="${esc(S.name)}"></label>`, btn('n', '다 썼어요', 'go'), { back, do: { n: () => { S.name = $('nm').value.trim(); keep(); on(2)(); } } }); $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); return; }
+  if (p === 2) { guest ||= 'lee'; return show('story', `${gran(`${you}, 오늘 훈장님이 글씨를 가르치러 오신단다. 어느 분을 모실까?`)}<div class="t3">${Object.entries(TEACH).map(([k, T]) => `<button class="card" data-do="t:${k}" aria-pressed="${k === guest}"><img src="img/t-${k}.webp" alt=""><span class="big">${T.name}</span></button>`).join('')}</div>`, btn('n', '이분을 모실래요', 'go'), { back, do: { t: k => { guest = k; arrive(2); }, n: on(3) } }); }
+  speak(TEACH[guest].hello, TEACH[guest]); show('story', talk(TEACH[guest].hello, guest), btn('n', '훈장님, 안녕하세요!', 'go'), { back, do: { n: () => { S.teacher = guest; keep(); Sound.play('page1', .5); home(); } } });
+}
+/* ---------- 이름과 훈장님 바꾸기 ---------- */
 function intro(ch) {
-  place('yard', Play.home(S)); let t = S.teacher || 'lee', n = S.name; const paint = () => { const old = $('nm')?.value; if (old !== undefined) n = old; show('intro', `<h1>하늘천따지 서예방</h1><label><span class="sub">내 이름은</span><input id="nm" maxlength="6" autocomplete="off" placeholder="이름을 써 주세요" value="${esc(n)}"></label><span class="sub">어느 훈장님이 오실까요?</span><div class="t3">${Object.entries(TEACH).map(([k, T]) => `<button class="card" data-do="t:${k}" aria-pressed="${k === t}"><img src="img/t-${k}.webp" alt=""><span class="big">${T.name}</span></button>`).join('')}</div>${talk(TEACH[t].hello, t)}`, btn('go', '할머니 댁에 가기', 'go'), { back: ch ? home : null, do: { t: k => { t = k; paint(); speak(TEACH[t].hello, TEACH[t]); }, go: () => { S.name = $('nm').value.trim(); S.teacher = t; keep(); Sound.play('page1', .5); home(); } } }); $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); }; paint();
+  place('yard', Play.home(S)); let t = S.teacher || 'lee', n = S.name; const paint = () => { const old = $('nm')?.value; if (old !== undefined) n = old; show('intro', `<h1>하늘천따지 서예방</h1><label><span class="sub">내 이름은</span><input id="nm" maxlength="6" autocomplete="off" placeholder="이름을 써 주세요" value="${esc(n)}"></label><span class="sub">어느 훈장님이 오실까요?</span><div class="t3">${Object.entries(TEACH).map(([k, T]) => `<button class="card" data-do="t:${k}" aria-pressed="${k === t}"><img src="img/t-${k}.webp" alt=""><span class="big">${T.name}</span></button>`).join('')}</div>${talk(TEACH[t].hello, t)}`, btn('go', '이대로 할래요', 'go'), { back: ch ? home : null, do: { t: k => { t = k; paint(); speak(TEACH[t].hello, TEACH[t]); }, go: () => { S.name = $('nm').value.trim(); S.teacher = t; keep(); Sound.play('page1', .5); home(); } } }); $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); }; paint();
 }
 
 /* ---------- 할머니 댁 마당 ---------- */
@@ -47,7 +59,7 @@ const todayWord = () => { const L = GROUPS.flatMap(g => g[1].map(x => x[0])); re
 function today() { job = { chars: [todayWord()], i: 0, imgs: [], today: true }; grind(); }
 const marketDay = () => wroteToday() && S.fair !== day(); // 글씨를 쓴 날에는 할머니와 장에 간다
 function home() { // 훈장님이 할머니 댁에 오신다. 할 일은 하나, 오늘의 글자
-  if (!S.teacher) return intro(); try { speechSynthesis.cancel(); } catch { } job = null; place('yard', Play.home(S)); const c = todayWord(), n = S.name || '우리 강아지', done = wroteToday(), go = marketDay();
+  if (!S.teacher) return cover(); try { speechSynthesis.cancel(); } catch { } job = null; place('yard', Play.home(S)); const c = todayWord(), n = S.name || '우리 강아지', done = wroteToday(), go = marketDay();
   show('home', done ? gran(go ? `${n}, 오늘 글씨 참 잘 썼다. 할미랑 장에 가자!` : `${n}, 오늘은 글씨도 쓰고 장에도 다녀왔구나.`) : gran(`${n}, 훈장님 오셨다! 다 쓰면 할미랑 장에 가자.`) + talk(`오늘의 글자는 ‘${HUN[c][0]}\u00a0${HUN[c][1]}’이란다.`), `${go ? btn('fair', '할머니랑 장에 가기', 'go') : ''}${btn('today', done ? '글자 하나 더 쓰기' : '오늘의 글자 쓰기', go ? '' : 'go')}<div class="row">${btn('pick', '글자 고르기', 'sm')}${btn('book', '내 작품', 'sm')}</div>`, { gear: 1, do: { today, pick: chooseText, book, fair: market } });
 }
 /* ---------- 무엇을 쓸까 ---------- */
@@ -172,7 +184,7 @@ function set() {
 function askReset() {
   const L = works.length; show('reset', `<h2>처음부터 다시 할까요?</h2><p>이름, 글 쓴 날 ${S.days.length}일, 작품 ${L}점, 장에서 고른 물건이 모두 지워져요.</p><p class="sub">지우면 되돌릴 수 없어요. 어른과 함께 눌러 주세요.</p>`, `${btn('no', '그대로 둘래요', 'go')}${btn('yes', '모두 지우기', 'sm')}`, { back: set, do: { no: set, yes: async b => {
     b.disabled = true; try { await DB.clear(); } catch { if (L) { b.disabled = false; say('지우지 못했어요. 한 번 더 눌러 주세요'); return; } }
-    const { sound } = S; for (const k in S) delete S[k]; Object.assign(S, FRESH(), { sound }); works = []; for (const k in pics) delete pics[k]; work = job = null; level = .8; tab = 0; session.ground = false; app.classList.remove('left'); setSky(S.wx); keep(); intro(); say('새로 시작해요!');
+    const { sound } = S; for (const k in S) delete S[k]; Object.assign(S, FRESH(), { sound }); works = []; for (const k in pics) delete pics[k]; work = job = null; level = .8; tab = 0; session.ground = false; app.classList.remove('left'); setSky(S.wx); keep(); guest = ''; cover(); say('새로 시작해요!');
   } } });
 }
 
@@ -184,4 +196,4 @@ new ResizeObserver(() => { Scene.size(); putSpots(); if (view === 'grind') Grind
 document.addEventListener('visibilitychange', () => { const h = document.hidden; Scene.hide(h); Sound.hide(h); if (h) try { speechSynthesis.cancel(); } catch { } if (view === 'grind') Grind.pause(h); });
 document.addEventListener('gesturestart', e => e.preventDefault()); try { speechSynthesis.getVoices(); } catch { }
 app.classList.toggle('left', S.left); if (!S.sound) Sound.toggle(); muteFace(); Scene.init($('gl'), $('fx')); setSky(S.wx); Brush.init($('hand')); Grind.init($('stone')); requestAnimationFrame(tick);
-DB.all().then(L => { works = L.sort((a, b) => a.id - b.id); works.forEach(w => w.chars.forEach(q => pic(q.u))); }).catch(() => { }).finally(() => { S.teacher ? home() : intro(); });
+DB.all().then(L => { works = L.sort((a, b) => a.id - b.id); works.forEach(w => w.chars.forEach(q => pic(q.u))); }).catch(() => { }).finally(() => { cover(); });
