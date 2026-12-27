@@ -10,7 +10,7 @@
 @font-face{font-family:Jua;src:url(jua.woff2) format("woff2");font-display:swap}
 /* 아이가 지은 이름에 화면 글꼴에 없는 글자가 있을 때만 받아 온다 */
 @font-face{font-family:JuaAll;src:url(jua-all.woff2) format("woff2");font-display:swap;unicode-range:U+AC00-D7A3}
-:root{--mat:#2d4583;--ink:#17302c;--paper:#fff;--slow:#2f7de1;--mid:#8a4fd0;--fast:#e0322a;--steel:#5b6670;--sun:#ffd23c}
+:root{--mat:#8fcaf5;--ink:#1f2b5f;--paper:#fff;--slow:#2f7de1;--mid:#8a4fd0;--fast:#e0322a;--steel:#4b5a8a;--sun:#ffd23c}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font-family:Jua,JuaAll,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
  background:var(--mat) url(floor.png) 0 0/112px}
@@ -21,14 +21,14 @@ svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:no
 header{display:flex;justify-content:space-between;align-items:center;color:#fff}
 h1{font-size:28px;font-weight:400;margin:0}
 #sound{background:#fff;color:var(--ink);border-radius:24px;min-height:44px;padding:0 16px;font-size:17px}
-#talk{min-height:58px;margin:0;padding:8px 16px;background:var(--sun);border-radius:6px 22px 22px 22px;font-size:20px;line-height:1.3;display:flex;align-items:center;word-break:keep-all}
+#talk{min-height:58px;margin:0;padding:8px 16px;background:#fff;border-radius:6px 22px 22px 22px;font-size:20px;line-height:1.3;display:flex;align-items:center;word-break:keep-all}
 .bench{background:var(--paper);border-radius:14px;padding:6px 10px 12px}
 .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.part{background:#e3ebe9;border-radius:10px;padding:8px 6px 6px;font-size:16px;line-height:1.2;touch-action:none}
+.part{background:#e4f1fc;border-radius:10px;padding:8px 6px 6px;font-size:16px;line-height:1.2;touch-action:none}
 .part svg{pointer-events:none}
 .part.out svg{opacity:.13}
 .slot{touch-action:none;cursor:grab}
-.slot .hole{fill:rgba(255,255,255,.12);stroke:#9db0ac;stroke-width:3;stroke-dasharray:9 7}
+.slot .hole{fill:rgba(255,255,255,.12);stroke:#8fb0d8;stroke-width:3;stroke-dasharray:9 7}
 .slot.full .hole{opacity:0}
 .slot.want .hole{opacity:1;fill:var(--sun);stroke:var(--ink);animation:want .7s infinite alternate}
 @keyframes want{to{fill:#fff3bd}}
@@ -36,7 +36,7 @@ h1{font-size:28px;font-weight:400;margin:0}
 [data-area]{cursor:pointer}
 .paint{padding-top:12px}
 .areas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.areas button{background:#e3ebe9;border-radius:10px;min-height:48px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:7px}
+.areas button{background:#e4f1fc;border-radius:10px;min-height:48px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:7px}
 .areas i{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink)}
 .areas [aria-pressed=true]{background:var(--ink);color:#fff}
 .areas [aria-pressed=true] i{border-color:#fff}
@@ -44,14 +44,14 @@ h1{font-size:28px;font-weight:400;margin:0}
 .pots button{height:48px;border-radius:10px 10px 18px 18px;border:3px solid var(--ink)}
 .pots [aria-pressed=true]{box-shadow:0 0 0 4px var(--sun)}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.go p{grid-column:1/-1;margin:0;color:#fff;font-size:22px;text-align:center}
+.go p{grid-column:1/-1;margin:0;color:var(--ink);font-size:22px;text-align:center}
 .go button{min-height:68px;border-radius:14px;font-size:22px;color:#fff;word-break:keep-all}
-#yes{background:#1a7440}#no{background:#b3241d}#stop{background:var(--ink);grid-column:1/-1}
+#yes{background:#1f62d0}#no{background:#d6332a}#stop{background:var(--ink);grid-column:1/-1}
 .board{background:var(--paper);border-radius:14px;padding:12px}
 .board h2{font-size:21px;font-weight:400;margin:0 0 6px}
 table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px}
 th{font-weight:400;padding:4px}
-td{border:3px solid #e3ebe9;height:56px;text-align:center;padding:2px}
+td{border:3px solid #e4f1fc;height:56px;text-align:center;padding:2px}
 td svg{width:42px;margin:auto}
 td.now{box-shadow:inset 0 0 0 4px var(--ink)}
 thead td{height:auto}
@@ -64,12 +64,12 @@ details li{margin:4px 0}
 .pick i{display:block;aspect-ratio:8/5;border-radius:5px;background:center/100% no-repeat;image-rendering:pixelated;margin-bottom:4px}
 .pick [aria-checked=true]{border-color:var(--sun);background:var(--sun)}
 dialog{border:0;border-radius:22px;padding:18px;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:inherit;font:inherit}
-dialog::backdrop{background:rgba(10,40,34,.75)}
+dialog::backdrop{background:rgba(31,43,95,.62)}
 dialog h2{font-weight:400;font-size:26px;margin:0 0 6px}dialog p{font-size:20px;line-height:1.45;margin:8px 0}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo figure{margin:0;background:#e3ebe9;border-radius:14px;padding:8px;text-align:center;font-size:19px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo figure{margin:0;background:#e4f1fc;border-radius:14px;padding:8px;text-align:center;font-size:19px}
 .duo svg{display:block;width:100%;height:auto;overflow:hidden}.duo figcaption b{display:block;font-weight:400;font-size:17px;min-height:1.4em}
 dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}dialog .row button{min-height:56px;border-radius:14px;font-size:21px;background:var(--sun)}#arena{margin-top:10px;border-radius:12px;overflow:hidden}#mrun[hidden]+button{grid-column:1/-1}
-dialog .row button+button{background:#17302b;color:#fff}
+dialog .row button+button{background:#1f2b5f;color:#fff}
 /* ---- 화면 배치: 정비(트랙 → 부품 → 달리기), 색칠, 앨범, 달리는 중. 어느 기기든 한 화면에 하나씩 ----
    wide 가로 화면, big 태블릿과 컴퓨터, on 달리는 중(과 결과) */
 body{-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
@@ -77,14 +77,14 @@ body{-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
 .col{display:contents}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 header{gap:7px}#views{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:1}
-#views button{min-height:44px;border-radius:12px;background:#1a2b57;color:#fff;font-size:18px}#views [aria-checked=true]{background:#fff;color:var(--ink)}
-#sound{padding:0 13px;font-size:16px;border-radius:12px}#sound span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sound[aria-pressed=false]{text-decoration:line-through;background:#bccbc7}
+#views button{min-height:44px;border-radius:12px;background:#fff;color:var(--ink);font-size:18px}#views [aria-checked=true]{background:var(--ink);color:#fff}
+#sound{padding:0 13px;font-size:16px;border-radius:12px}#sound span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sound[aria-pressed=false]{text-decoration:line-through;background:#c3d6e8}
 #talk{order:1;min-height:54px;padding:5px 12px;font-size:17px;border-radius:5px 16px 16px 16px}
 #flow{order:2}.pick,.track{order:3}.shop{order:4}.paint{order:5}.board{order:6}details{order:7}.go{order:9}
 #flow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-#flow button{position:relative;min-height:44px;border-radius:22px;background:#1a2b57;color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 6px}
-#flow b{width:26px;height:26px;border-radius:50%;background:#fff;color:#1a2b57;display:grid;place-items:center;font-size:17px;flex:none}
-#flow button+button::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid #fff;border-right:0}
+#flow button{position:relative;min-height:44px;border-radius:22px;background:#fff;color:var(--ink);font-size:17px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 6px}
+#flow b{width:26px;height:26px;border-radius:50%;background:#cfe6fd;color:var(--ink);display:grid;place-items:center;font-size:17px;flex:none}
+#flow button+button::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--ink);border-right:0}
 #flow [aria-current]{background:var(--sun);color:var(--ink)}#flow [aria-current] b{background:var(--ink);color:var(--sun)}
 /* 무엇을 보일지 */
 .on :is(header,#flow,.pick,.paint,.board,details,#bench,#tip,#tray,#duty,#nick,#ask,#yes,#no,#vsgo),body:not(.on) :is(.track,#cams,#stop,#fix,#again),
@@ -97,19 +97,19 @@ body.on.vs .shop{display:block}.on .bench{opacity:1}
 /* 1 트랙 */
 .pick{flex:1;grid-template-columns:none;grid-auto-rows:1fr;gap:8px;max-height:640px}
 .pick button{display:grid;grid-template-columns:58% 1fr;grid-template-rows:1fr 1fr;align-items:center;gap:0 12px;padding:6px;border-width:5px;border-radius:16px;font-size:22px;text-align:left}
-.pick i{grid-row:1/3;aspect-ratio:auto;height:100%;min-height:84px;margin:0;background-size:cover;border-radius:10px}.pick button>span{align-self:end}.pick small{font-size:16px;line-height:1.3;color:#3f524e;align-self:start}
+.pick i{grid-row:1/3;aspect-ratio:auto;height:100%;min-height:84px;margin:0;background-size:cover;border-radius:10px}.pick button>span{align-self:end}.pick small{font-size:16px;line-height:1.3;color:#4b5a8a;align-self:start}
 /* 2 부품 */
 .shop{display:flex;flex-direction:column;gap:8px;padding:8px}.shop #bench{background:url(garage.png) center/cover;border-radius:10px;image-rendering:pixelated}.shop #bench image{image-rendering:auto}
 [data-view=fix][data-step="2"] .shop{flex:1}
 .tray{flex:1;grid-template-columns:repeat(6,1fr);gap:8px;max-height:330px}.part{grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;padding:6px 4px;border-radius:14px}.part:nth-child(n+4){grid-column:span 3}
 .part svg{width:min(88%,116px);margin:0 0 4px}.part:nth-child(n+4) svg{width:min(62%,116px)}
-#duty{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin:0}#duty button{min-height:58px;border-radius:14px;font-size:19px;margin:0;padding:0 4px;background:#e3ebe9}#duty #ready{background:var(--sun);font-size:22px}
+#duty{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin:0}#duty button{min-height:58px;border-radius:14px;font-size:19px;margin:0;padding:0 4px;background:#e4f1fc}#duty #ready{background:var(--sun);font-size:22px}
 /* 3 달리기 */
 #gauge{margin:0}#tip{margin:0;font-size:18px}
 .go{margin-top:auto;gap:8px}.go p{font-size:24px;margin:2px 0}.go button{min-height:84px;font-size:24px;box-shadow:0 0 0 3px #fff}#vsgo{grid-column:1/-1;background:#fff;color:var(--ink);min-height:54px!important;font-size:19px!important}
 /* 달리는 중: 남는 자리를 트랙이 모두 쓴다 */
 .on .app{height:100vh;height:100dvh;max-width:none}.on .track{flex:1;min-height:0}
-#track{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;background:#4c74d8;box-shadow:0 0 0 3px #fff}
+#track{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;background:#7cc0f0;box-shadow:0 0 0 3px #fff}
 .on .go{margin:0;grid-template-columns:repeat(4,1fr);width:100%;max-width:760px;align-self:center}.on .go button{min-height:60px;font-size:20px;box-shadow:none}
 #cams{display:contents}#cams button{color:var(--ink)}#cams button,.on #stop{grid-column:auto;min-height:60px;font-size:15px;line-height:1.1;flex-direction:column;gap:2px;padding:3px;border-radius:14px}#cams svg{width:34px}.on #stop{font-size:18px}
 .on :is(#fix,#again){grid-column:span 2}
@@ -152,64 +152,65 @@ body.on.vs .shop{display:block}.on .bench{opacity:1}
 #hud{position:absolute;left:8px;top:8px;background:var(--ink);color:#fff;border-radius:10px;padding:4px 12px;font-size:20px;display:none;font-variant-numeric:tabular-nums}.racing #hud{display:block}
 #cams button{background:#fff;border:4px solid #fff;border-radius:12px;min-height:56px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;padding:2px}
 #cams svg{width:38px;flex:none}#cams [aria-checked=true]{background:var(--sun);border-color:var(--sun)}
-.tabs,#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button,#tabs button{min-height:48px;border-radius:12px;background:#e3ebe9;font-size:18px}.tabs [aria-checked=true],#tabs [aria-checked=true]{background:var(--ink);color:#fff}
+.tabs,#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button,#tabs button{min-height:48px;border-radius:12px;background:#e4f1fc;font-size:18px}.tabs [aria-checked=true],#tabs [aria-checked=true]{background:var(--ink);color:#fff}
 #pair .row{position:sticky;bottom:-18px;background:#fff;padding:8px 0;margin-top:0}#pair p{font-size:18px;margin:6px 0}
-#match{display:grid;grid-template-columns:auto repeat(3,1fr);gap:7px;align-items:center;font-size:17px}#match button{min-height:56px;border-radius:12px;font-size:17px;line-height:1.2;border:4px solid transparent}#match .ok{background:#cdeed6}#match .no{background:#f8d3cf}#match .me{border-color:var(--ink)}#match b{display:block;font-weight:400;font-size:21px}#match span{text-align:center}
+#match{display:grid;grid-template-columns:auto repeat(3,1fr);gap:7px;align-items:center;font-size:17px}#match button{min-height:56px;border-radius:12px;font-size:17px;line-height:1.2;border:4px solid transparent}#match .ok{background:#cfe6fd}#match .no{background:#fbd5d0}#match .me{border-color:var(--ink)}#match b{display:block;font-weight:400;font-size:21px}#match span{text-align:center}
 #gauge text{font-family:inherit}
 .part small{display:block;font-size:14px}
-#calc table{font-size:15px;margin:8px 0}#calc td,#calc th{border:1px solid #cfdad7;height:auto;padding:5px;text-align:center}#calc p{margin:10px 0}
+#calc table{font-size:15px;margin:8px 0}#calc td,#calc th{border:1px solid #c8dcee;height:auto;padding:5px;text-align:center}#calc p{margin:10px 0}
 #talk{gap:8px}#say{margin:0;flex:1;min-width:0}#learn{flex:none;min-height:44px;padding:0 13px;border-radius:12px;background:var(--ink);color:#fff;font-size:17px}
 /* ---- 같이 배우기 ---- */
 #energy:not(.lesson) :is(#steps,#lpick),#energy.lesson :is(#mintro,#mtabs,#mtalk,#mrow){display:none}
-#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;margin:8px 0;padding:0;font-size:16px;text-align:center}#steps li{padding:7px 2px;border-radius:10px;background:#e3ebe9}#steps .now{background:var(--ink);color:#fff}#steps .did{background:#cdeed6}
+#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;margin:8px 0;padding:0;font-size:16px;text-align:center}#steps li{padding:7px 2px;border-radius:10px;background:#e4f1fc}#steps .now{background:var(--ink);color:#fff}#steps .did{background:#cfe6fd}
 #lq{min-height:2.9em}#energy:not(.lesson) #lq{display:none}
-#lpick{display:grid;gap:8px;margin-top:12px}#lpick button{min-height:60px;border-radius:14px;background:var(--sun);color:var(--ink);font-size:19px;padding:6px 4px}#lpick img{display:block;width:min(100%,110px);margin:0 auto 3px}#lpick .soft{background:#e3ebe9}
-#arena .lesson-star{padding:14px;display:grid;justify-items:center;gap:6px;background:#eef3f2;font-size:19px;line-height:1.45;text-align:center}.lesson-star svg{width:104px;height:104px}.lesson-star img{width:30%}.lesson-star div{display:flex;justify-content:center;gap:8px}
+#lpick{display:grid;gap:8px;margin-top:12px}#lpick button{min-height:60px;border-radius:14px;background:var(--sun);color:var(--ink);font-size:19px;padding:6px 4px}#lpick img{display:block;width:min(100%,110px);margin:0 auto 3px}#lpick .soft{background:#e4f1fc}
+#arena .lesson-star{padding:14px;display:grid;justify-items:center;gap:6px;background:#eef7fe;font-size:19px;line-height:1.45;text-align:center}.lesson-star svg{width:104px;height:104px}.lesson-star img{width:30%}.lesson-star div{display:flex;justify-content:center;gap:8px}
 .quest .pick [aria-checked=false]{opacity:.45}
 .quest:not(.fitted) .part[data-part^=m],.quest.fitted :is(#ready,#yes,#no){animation:nudge .7s infinite alternate}@keyframes nudge{to{box-shadow:0 0 0 5px #ffd23c}}
 @media(prefers-reduced-motion:reduce){.quest .part,.quest #ready,.quest .go button{animation:none!important}.quest:not(.fitted) .part[data-part^=m]{box-shadow:0 0 0 4px #ffd23c}}
 /* ---- 시작 화면 ---- */
 h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:block}
-#title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(2.2vh,18px);padding:16px;background:var(--mat) url(floor.png) 50% 0/112px;text-align:center;overflow:hidden}
+#title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(2.2vh,18px);padding:16px;background:#a5d8fb;text-align:center;overflow:hidden}
+#title::before{content:"";position:absolute;inset:-60vmax;background:repeating-conic-gradient(#bfe5ff 0 15deg,transparent 0 30deg);animation:ray 40s linear infinite}#title>*{position:relative}
 #title[hidden]{display:none}#title .crown svg{display:block;width:min(34vw,19vh,170px)}
 #title .crown{transform-origin:50% 100%;animation:crown .7s cubic-bezier(.3,1.5,.5,1) both}@keyframes crown{from{transform:translateY(-60vh) rotate(-25deg)}}
-.logo{margin:0;color:#fff;font-size:min(9vw,5.4vh,48px);line-height:1.05}.logo b{display:block;font-weight:400;font-size:2.05em;color:#ffd23c;-webkit-text-stroke:.14em #17302c;paint-order:stroke fill;margin-top:.04em}
-#hero{width:min(92vw,66vh,600px);overflow:visible;margin-bottom:min(3vh,26px)}#title :is(.crown,.logo,#begin){position:relative;z-index:1}
-#begin{min-height:64px;width:min(80vw,340px);border-radius:20px;background:#b3241d;color:#fff;font-size:30px}
+.logo{margin:0;color:var(--ink);font-size:min(11vw,6.6vh,64px);line-height:1.05}.logo b{display:block;font-weight:400;font-size:1.95em;color:var(--sun);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;margin-top:.02em}
+#hero .roll{animation:roll .55s linear infinite}@keyframes roll{to{transform:translateX(-180px)}}#hero .bob2{animation:bob2 .28s ease-in-out infinite alternate}@keyframes bob2{to{transform:translateY(-4px)}}#hero{width:min(92vw,66vh,600px);overflow:visible;margin-bottom:min(9vh,76px)}#title :is(.crown,.logo,#begin){position:relative;z-index:1}
+#begin{min-height:64px;width:min(80vw,340px);border-radius:20px;background:#d6332a;color:#fff;font-size:32px;box-shadow:0 0 0 5px #fff}
 @media(max-height:480px){#title{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;justify-items:center;align-items:center}#title .crown{grid-area:1/1}.logo{grid-area:2/1;font-size:9vh}#begin{grid-area:3/1;top:22px}#hero{grid-area:1/2/4/3;width:min(46vw,100vh);margin:0}}
-@media(prefers-reduced-motion:reduce){#title .crown{animation:none}}
+@media(prefers-reduced-motion:reduce){#title .crown,#title::before,#hero g{animation:none}}
 /* ---- 글자와 여백: 낱말 중간에서 줄을 끊지 않고, 끝줄에 한 낱말만 남기지 않는다 ---- */
 body{word-break:keep-all;overflow-wrap:break-word}p,li,h2,figcaption,#say{text-wrap:pretty}button,#tip,.lesson-star,#lq{text-wrap:balance}
-b,summary{font-weight:400}dialog p b{color:#b3241d}details :is(b,th){font-weight:700}
+b,summary{font-weight:400}dialog p b{color:#d6332a}details :is(b,th){font-weight:700}
 summary{font-family:Jua,JuaAll,sans-serif;font-size:18px}details{padding:4px 16px}details[open]{padding-bottom:12px}details ul{margin:4px 0 12px;padding-left:20px}details li{margin:0 0 10px}details p{margin:0 0 10px}
 body:not(.big) dialog{padding:18px 16px 16px}body:not(.big) dialog h2{margin:0 0 8px}body:not(.big) dialog p{line-height:1.5;margin:0 0 10px}body:not(.big) dialog :is(.duo,#arena,#steps,.tabs){margin:0 0 12px}body:not(.big) dialog .row{margin-top:4px}
-.duo figure{padding:8px 8px 12px}.duo figcaption{margin-top:8px;line-height:1.3}.duo figcaption b{margin-top:2px;color:#4a5b57}
+.duo figure{padding:8px 8px 12px}.duo figcaption{margin-top:8px;line-height:1.3}.duo figcaption b{margin-top:2px;color:#4b5a8a}
 .board{padding:16px}.board h2{margin:0 0 10px}.board th[scope=row]{text-align:left;padding:0 6px 0 0;line-height:1.25}.board thead :is(th,td){padding:0 0 8px}.board thead td{width:26%}
-.board td{height:clamp(54px,10vh,88px)}.board tbody td:empty::before{content:"";display:block;width:32px;height:32px;margin:auto;border:3px dashed #cbd8d5;border-radius:50%}
-#wipe,#repaint{text-decoration:none;background:#e3ebe9;border-radius:12px;padding:0 16px;margin-top:12px}
+.board td{height:clamp(54px,10vh,88px)}.board tbody td:empty::before{content:"";display:block;width:32px;height:32px;margin:auto;border:3px dashed #bfd8ef;border-radius:50%}
+#wipe,#repaint{text-decoration:none;background:#e4f1fc;border-radius:12px;padding:0 16px;margin-top:12px}
 /* ---- 앨범과 경주 ---- */
 .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.shelf-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:19px}.shelf-h i{width:40px;height:50px;flex:none;background:url(kids.webp) 0 0/800% 300%;background-position:14.3% var(--y);background-size:800% 300%}
-.card{border-radius:12px;background:#dff3e4;padding:8px 4px;font-size:15px;line-height:1.3;min-width:0}.card.no{background:#fbe0dc}.card svg{width:94%;margin:0 auto 4px}
+.card{border-radius:12px;background:#dcedfd;padding:8px 4px;font-size:15px;line-height:1.3;min-width:0}.card.no{background:#fde3df}.card svg{width:94%;margin:0 auto 4px}
 #next{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:10px;width:100%;background:var(--sun);border-radius:14px;padding:10px 12px;font-size:18px;line-height:1.35;text-align:left;margin-bottom:14px}#next[hidden]{display:none}
-#found{margin:0 0 14px;font-size:18px;line-height:1.45}.board .foot{display:flex;flex-wrap:wrap;gap:8px}.board .foot button{width:auto;margin:0!important;background:#e3ebe9;border-radius:12px;min-height:44px;padding:0 14px;font-size:16px}
+#found{margin:0 0 14px;font-size:18px;line-height:1.45}.board .foot{display:flex;flex-wrap:wrap;gap:8px}.board .foot button{width:auto;margin:0!important;background:#e4f1fc;border-radius:12px;min-height:44px;padding:0 14px;font-size:16px}
 #vcars{margin:12px 0}#vcars figure{padding:8px 6px 10px}#vcars .kit{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:6px}#vcars .kit button{min-height:46px;padding:3px;border-radius:10px;background:#fff;border:3px solid #fff;font-size:18px}#vcars .kit [aria-pressed=true]{border-color:var(--ink);background:#fff0b8}#vcars img{display:block;width:100%}#vcars p{font-size:16px;margin:4px 0 0;line-height:1.3}
 .vs #hud{display:none!important}
 .quest #mate{display:none}
 /* ---- 닫기와 뒤로: 창은 늘 오른쪽 위 X, 화면은 늘 왼쪽 위 화살표 ---- */
-.x{position:sticky;top:0;float:right;z-index:4;width:48px;height:48px;padding:12px;margin:-6px -6px 4px 10px;border-radius:50%;background:#b3241d;color:#fff;box-shadow:0 0 0 4px #fff}
+.x{position:sticky;top:0;float:right;z-index:4;width:48px;height:48px;padding:12px;margin:-6px -6px 4px 10px;border-radius:50%;background:#d6332a;color:#fff;box-shadow:0 0 0 4px #fff}
 .x:active,#back:active{transform:scale(.93)}dialog h2{min-height:42px;display:flex;align-items:center}dialog h2+*{clear:both}
-#back{display:none;flex:none;align-items:center;gap:5px;min-height:44px;padding:0 14px 0 9px;border-radius:12px;background:#fff;font-size:18px}#back svg{width:24px}
+#back{display:none;flex:none;align-items:center;gap:5px;min-height:44px;padding:0 14px 0 9px;border-radius:12px;background:#e4f1fc;font-size:18px}#back svg{width:24px}
 .on #back,body:not([data-view=fix]) #back,[data-step="2"] #back,[data-step="3"] #back{display:flex}
 body:not(.quest)[data-step="2"] #learn,body:not(.quest)[data-step="3"] #learn,.on #learn,body:not([data-view=fix]) #learn{display:none}#tip{text-align:center;word-break:keep-all}#fix{background:var(--sun);color:var(--ink)}#again{background:var(--ink)}
 /* ---- 차 이름 ---- */
 .shop{position:relative}#nick{position:absolute;right:8px;top:6px;z-index:2;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--ink);color:var(--sun);font-size:18px;white-space:nowrap}#nick svg{width:18px;color:#fff}
 #nin{width:100%;min-height:60px;border:4px solid var(--ink);border-radius:14px;padding:0 14px;font:inherit;font-size:28px;text-align:center;color:var(--ink);background:#fff}
-#nlist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#nlist button{min-height:50px;border-radius:12px;background:#e3ebe9;font-size:19px}#nlist [aria-pressed=true]{background:var(--sun)}
+#nlist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#nlist button{min-height:50px;border-radius:12px;background:#e4f1fc;font-size:19px}#nlist [aria-pressed=true]{background:var(--sun)}
 /* ---- 부품 도감 ---- */
 #book [hidden]{display:none}#bcar{-webkit-tap-highlight-color:transparent}
-#bcar{background:#eef3f2;border-radius:12px;cursor:pointer}#bcar .ring{fill:none;stroke:#e0322a;stroke-width:7;transform-box:fill-box;transform-origin:center;animation:ring .6s infinite alternate}@keyframes ring{to{transform:scale(1.13)}}#bcar .ring.good{stroke:#1e9e4a}
-#blist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}#blist button{min-height:46px;border-radius:11px;background:#e3ebe9;font-size:17px;padding:0 2px}#blist [aria-pressed=true]{background:var(--ink);color:#fff}
-#btext{min-height:3em}@media(max-height:500px) and (min-width:600px){#book{width:min(740px,96vw)}#bcar,#blist{float:left;clear:left;width:48%}#btext,#bdemo,#bmore,#book .row{margin-left:51%}#btext{min-height:0;padding-right:44px}}@media(max-height:620px){#book h2{margin-bottom:4px}#blist{margin:6px 0}#blist button{min-height:44px}}#bdemo svg{border-radius:12px;background:#eef3f2}#bdemo text{font-family:inherit}#bmore button{width:100%;min-height:48px;border-radius:12px;background:#e3ebe9;font-size:18px;margin-top:8px}
+#bcar{background:#eef7fe;border-radius:12px;cursor:pointer}#bcar .ring{fill:none;stroke:#e0322a;stroke-width:7;transform-box:fill-box;transform-origin:center;animation:ring .6s infinite alternate}@keyframes ring{to{transform:scale(1.13)}}#bcar .ring.good{stroke:#1f62d0}
+#blist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}#blist button{min-height:46px;border-radius:11px;background:#e4f1fc;font-size:17px;padding:0 2px}#blist [aria-pressed=true]{background:var(--ink);color:#fff}
+#btext{min-height:3em}@media(max-height:500px) and (min-width:600px){#book{width:min(740px,96vw)}#bcar,#blist{float:left;clear:left;width:48%}#btext,#bdemo,#bmore,#book .row{margin-left:51%}#btext{min-height:0;padding-right:44px}}@media(max-height:620px){#book h2{margin-bottom:4px}#blist{margin:6px 0}#blist button{min-height:44px}}#bdemo svg{border-radius:12px;background:#eef7fe}#bdemo text{font-family:inherit}#bmore button{width:100%;min-height:48px;border-radius:12px;background:#e4f1fc;font-size:18px;margin-top:8px}
 @media(prefers-reduced-motion:reduce){#bcar .ring{animation:none}}
 </style>
 </head>
@@ -264,7 +265,7 @@ body:not(.quest)[data-step="2"] #learn,body:not(.quest)[data-step="3"] #learn,.o
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="stamps"></defs></svg><div id="ghost"></div>
 <script src="art.js"></script>
 <script>
-const $=s=>document.querySelector(s), INK='#17302c';
+const $=s=>document.querySelector(s), INK='#1f2b5f';
 const M={m1:{n:'힘센 모터',c:'#2f7de1',rpm:4000,lift:200},m2:{n:'보통 모터',c:'#8a4fd0',rpm:5900,lift:156},m3:{n:'빠른 모터',c:'#e0322a',rpm:7400,lift:110}};
 /* ---- 트랙: 그림을 그릴 때 쓴 식과 같다. 길이 단위는 도트, 속도 계산은 도트×U ---- */
 const U=3.125,L=150,R=70,TURN=Math.PI*R,LAP=2*(L+TURN);
@@ -310,14 +311,14 @@ function limit(n,ro=roll){const id=track+n+ro;if(memo[id])return memo[id];const 
 /* ---- 그림 ---- */
 const image=(k,x,y,w,h)=>`<image data-art="${k}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 const damper=`<rect x="45" y="2" width="10" height="54" rx="2" fill="#9aa6b2" stroke="${INK}" stroke-width="2.5"/><g class="bob"><rect x="20" y="24" width="60" height="27" rx="6" fill="#e0a830" stroke="${INK}" stroke-width="3"/><rect x="24" y="28" width="52" height="6" rx="3" fill="#ffe078"/></g><rect x="38" y="0" width="24" height="8" rx="3" fill="#c4ced8" stroke="${INK}" stroke-width="2.5"/>`;
-const roller=`<rect x="45" y="2" width="10" height="50" fill="#9aa6b2" stroke="${INK}" stroke-width="2.5"/>${[[6,29],[32,36]].map(([y,w])=>`<rect x="${50-w}" y="${y}" width="${w*2}" height="15" rx="6" fill="#12b5a6" stroke="${INK}" stroke-width="3"/><rect x="${54-w}" y="${y+3}" width="${w*2-8}" height="4" rx="2" fill="#9ff0e6"/>`).join('')}`,RB=[29,229],RF=[611,237];
+const roller=`<rect x="45" y="2" width="10" height="50" fill="#9aa6b2" stroke="${INK}" stroke-width="2.5"/>${[[6,29],[32,36]].map(([y,w])=>`<rect x="${50-w}" y="${y}" width="${w*2}" height="15" rx="6" fill="#38a6f0" stroke="${INK}" stroke-width="3"/><rect x="${54-w}" y="${y+3}" width="${w*2-8}" height="4" rx="2" fill="#cdeaff"/>`).join('')}`,RB=[29,229],RF=[611,237];
 const art=p=>p==='w'?damper:p==='r'?roller:`<image href="${ART.motors[p[1]-1]}" x="0" y="4" width="100" height="48"/>`;
 const wheel=x=>`<g data-area="hub" transform="translate(${x} 218)"><circle r="46" fill="#1c2030"/><g class="spin">${image('wheel',-52,-52,104,104)}</g></g>`;
 const at2=(id,x,y,k)=>`transform="translate(${x-50*k} ${y-56*k}) scale(${k})"`,BACK=[29,201],FRONT=[611,212];
 const slot=(id,x,y,k,label)=>`<g class="slot" data-slot="${id}" tabindex="0" role="button" aria-label="${label}" ${at2(id,x,y,k)}><rect x="0" y="-12" width="100" height="74" fill="transparent"/><rect class="hole" x="${id==='motor'?0:14}" y="2" width="${id==='motor'?100:72}" height="52" rx="8"/><g class="in"></g></g>`;
 let teeth='';for(let i=0;i<10;i++)teeth+=`<rect x="-5" y="-29" width="10" height="12" transform="rotate(${i*36})"/>`;
 const carArt=image('side',0,56.8,640,198.3);
-$('#bench').innerHTML=`<path d="M0 271H640" stroke="#d5dfdc" stroke-width="6"/>${carArt}
+$('#bench').innerHTML=`<path d="M0 271H640" stroke="#bfd8ef" stroke-width="6"/>${carArt}
  <rect x="230" y="166" width="176" height="74" rx="9" fill="#28303c" stroke="${INK}" stroke-width="4"/>
  <g><rect x="326" y="184" width="68" height="38" rx="7" fill="#3fae5a" stroke="${INK}" stroke-width="3"/><rect x="394" y="195" width="8" height="16" fill="#c4ced1"/><path d="M340 203h18M349 194v18" stroke="#fff" stroke-width="5"/></g>
  ${wheel(154.8)}${wheel(478.2)}
@@ -325,12 +326,12 @@ $('#bench').innerHTML=`<path d="M0 271H640" stroke="#d5dfdc" stroke-width="6"/>$
  ${slot('motor',283,228,.84,'모터 자리')}${slot('back',BACK[0],BACK[1],.66,'뒤 범퍼 댐퍼 자리')}${slot('front',FRONT[0],FRONT[1],.66,'앞 범퍼 댐퍼 자리')}${slot('roll1',RB[0],RB[1],.6,'뒤 롤러 자리')}${slot('roll2',RF[0],RF[1],.6,'앞 롤러 자리')}`;
 $('#tray').innerHTML=['m1','m2','m3','r','w'].map(p=>`<button class="part" data-part="${p}"><svg viewBox="0 0 100 56">${art(p)}</svg><span>${p==='w'?'댐퍼':p==='r'?'2층 롤러':M[p].n}<small data-w="${p}">${p==='r'?'코너용':p==='w'?`무게 ${cells(DAMPG)}칸`:`힘 ${cells(M[p].lift)}칸`}</small></span></button>`).join('');
 $('#pick').innerHTML=Object.keys(TR).map(k=>`<button role="radio" data-track="${k}"><i style="background-image:url(track-${k}-near.png)"></i><span>${TR[k].n}</span><small>${TR[k].s}</small></button>`).join('');
-const CAMART={near:'<path d="M2 20l4-9 9-4 9 4 11 3 1 6z" fill="#f26522"/><circle cx="10" cy="20" r="5"/><circle cx="28" cy="20" r="5"/>',top:'<rect x="3" y="4" width="32" height="20" rx="10" fill="none" stroke="#17302c" stroke-width="5"/><circle cx="19" cy="24" r="4" fill="#f26522"/>',side:'<path d="M1 24l12-15h12l12 15z" fill="#8fa5a0"/><path d="M14 8l2-5h7l2 5z" fill="#f26522"/>'};
+const CAMART={near:'<path d="M2 20l4-9 9-4 9 4 11 3 1 6z" fill="#f26522"/><circle cx="10" cy="20" r="5"/><circle cx="28" cy="20" r="5"/>',top:'<rect x="3" y="4" width="32" height="20" rx="10" fill="none" stroke="#1f2b5f" stroke-width="5"/><circle cx="19" cy="24" r="4" fill="#f26522"/>',side:'<path d="M1 24l12-15h12l12 15z" fill="#8fb0d8"/><path d="M14 8l2-5h7l2 5z" fill="#f26522"/>'};
 $('#cams').innerHTML=Object.keys(CAM).map(k=>`<button role="radio" data-cam="${k}"><svg viewBox="0 0 38 28" aria-hidden="true">${CAMART[k]}</svg>${CAM[k].n}</button>`).join('');
 $('#cams').onclick=e=>{const b=e.target.closest('[data-cam]');if(!b)return;audio();cam=b.dataset.cam;oldCam=null;layout();try{localStorage.setItem('minicar-cam',cam)}catch(e){}beep(600,.05);draw();follow(1)};
 /* 댐퍼 설명 그림: 같은 차를 같은 높이에서 떨어뜨린다 */
 const sideCar=d=>`<g class="drop">${carArt}${wheel(154.8)}${wheel(478.2)}${d?[BACK,FRONT].map(q=>`<g ${at2('',q[0],q[1],.8)}>${damper}</g>`).join(''):''}</g>`;
-$('#duo').innerHTML=['댐퍼 없는 차','댐퍼 있는 차'].map((t,i)=>`<figure><svg viewBox="-10 -130 660 410" role="img" aria-label="${t}"><path d="M-10 274H650" stroke="#8a7a68" stroke-width="8"/>${sideCar(i)}</svg><figcaption>${t}<b></b></figcaption></figure>`).join('');
+$('#duo').innerHTML=['댐퍼 없는 차','댐퍼 있는 차'].map((t,i)=>`<figure><svg viewBox="-10 -130 660 410" role="img" aria-label="${t}"><path d="M-10 274H650" stroke="#8fb0d8" stroke-width="8"/>${sideCar(i)}</svg><figcaption>${t}<b></b></figcaption></figure>`).join('');
 /* ---- 상태 ---- */
 let motor='m1',damp={back:false,front:false},roll=false,track='basic',race=null,snd=true,log={},vs=null,oldCam=null;
 const count=()=>damp.back+damp.front,key=(m,n)=>track==='basic'?m+(n?'r':''):track+':'+m+(n||'');
@@ -338,12 +339,12 @@ const count=()=>damp.back+damp.front,key=(m,n)=>track==='basic'?m+(n?'r':''):tra
 const isR=(t=track)=>t==='basic',kit=()=>isR()?+roll:count(),kits=(t=track)=>isR(t)?[0,1]:[0,1,2],kitName=(n,t=track)=>isR(t)?(+n?'2층 롤러':'기본 롤러'):`댐퍼 ${+n?n+'개':'없음'}`,setKit=n=>{if(isR())roll=!!+n;else damp={back:n>0,front:n>1}};
 try{log=JSON.parse(localStorage.getItem('minicar'))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem('minicar',JSON.stringify(log))}catch(e){}};
-const CROWN_SVG='<svg viewBox="0 0 120 92" role="img" aria-label="왕관"><g stroke="#17302c" stroke-width="5" stroke-linejoin="round"><path d="M12 26l25 23L60 14l23 35 25-23-9 58H21z" fill="#ffd23c"/><path d="M19 70h82l-2 15H21z" fill="#f0a020"/><circle cx="60" cy="12" r="8" fill="#e0322a"/><circle cx="11" cy="24" r="7" fill="#2f7de1"/><circle cx="109" cy="24" r="7" fill="#2f7de1"/></g><circle cx="60" cy="54" r="7" fill="#e0322a"/><circle cx="38" cy="59" r="5" fill="#fff"/><circle cx="82" cy="59" r="5" fill="#fff"/></svg>';
+const CROWN_SVG='<svg viewBox="0 0 120 92" role="img" aria-label="왕관"><g stroke="#1f2b5f" stroke-width="5" stroke-linejoin="round"><path d="M12 26l25 23L60 14l23 35 25-23-9 58H21z" fill="#ffd23c"/><path d="M19 70h82l-2 15H21z" fill="#f0a020"/><circle cx="60" cy="12" r="8" fill="#e0322a"/><circle cx="11" cy="24" r="7" fill="#2f7de1"/><circle cx="109" cy="24" r="7" fill="#2f7de1"/></g><circle cx="60" cy="54" r="7" fill="#e0322a"/><circle cx="38" cy="59" r="5" fill="#fff"/><circle cx="82" cy="59" r="5" fill="#fff"/></svg>';
 document.querySelectorAll('.crown').forEach(e=>e.innerHTML=CROWN_SVG);
-$('#hero').innerHTML=`<path d="M-4000 274H4000V5000H-4000z" fill="#ffd23c"/><path d="M-4000 274H4000" stroke="#17302c" stroke-width="8"/>${carArt}${wheel(154.8)}${wheel(478.2)}`;
+$('#hero').innerHTML=`<defs><pattern id="tiles" width="230" height="216" y="352" patternUnits="userSpaceOnUse"><image href="floor.png" width="231" height="217" style="image-rendering:pixelated"/></pattern></defs><path d="M-4000 330H4000V5000H-4000z" fill="url(#tiles)"/><path d="M-4000 330H4000V352H-4000z" fill="#1f2b5f" opacity=".28"/><path d="M-4000 206H4000V300H-4000z" fill="#ffffff"/><path d="M-4000 206H4000V218H-4000z" fill="#ffd23c"/><path d="M-4000 218H4000V228H-4000z" fill="#e0a018"/><g class="roll">${Array.from({length:41},(_,i)=>`<path d="M${(i-20)*180+60} 228V288" stroke="#c8dcee" stroke-width="5"/>`).join('')}</g><ellipse cx="318" cy="274" rx="300" ry="10" fill="#1f2b5f" opacity=".3"/><g class="bob2">${carArt}</g>${wheel(154.8)}${wheel(478.2)}<path d="M-4000 288H4000V302H-4000z" fill="#ffd23c"/><path d="M-4000 302H4000V332H-4000z" fill="#e0a018"/>`;
 /* 앨범과 경주에 쓰는 작은 차 그림. who: 'me' 내 차, 'foe' 친구 차 */
 $('#stamps').innerHTML=['me','foe'].map(w=>{const A=w==='me'?'data-art':'data-art2',q=x=>`<circle cx="${x}" cy="218" r="46" fill="#1c2030"/><image ${A}="wheel" x="${x-52}" y="166" width="104" height="104"/>`;return `<g id="car-${w}"><image ${A}="side" x="0" y="56.8" width="640" height="198.3"/>${q(154.8)}${q(478.2)}</g>`}).join('');
-const carPic=(w,m,n)=>`<svg viewBox="-34 44 716 232" aria-hidden="true"><path d="M-34 272H682" stroke="#8a7a68" stroke-width="8"/><use href="#car-${w}"/>${m?`<rect x="222" y="152" width="190" height="98" rx="16" fill="#17302c"/><image href="${ART.motors[m[1]-1]}" x="228" y="158" width="178" height="86"/>`:''}${isR()?n?[RB,RF].map(q=>`<g ${at2('',q[0],q[1]+8,1)}>${roller}</g>`).join(''):'':[BACK,FRONT].slice(0,n).map(q=>`<g ${at2('',q[0],q[1],1.35)}>${damper}</g>`).join('')}</svg>`;
+const carPic=(w,m,n)=>`<svg viewBox="-34 44 716 232" aria-hidden="true"><path d="M-34 272H682" stroke="#8fb0d8" stroke-width="8"/><use href="#car-${w}"/>${m?`<rect x="222" y="152" width="190" height="98" rx="16" fill="#1f2b5f"/><image href="${ART.motors[m[1]-1]}" x="228" y="158" width="178" height="86"/>`:''}${isR()?n?[RB,RF].map(q=>`<g ${at2('',q[0],q[1]+8,1)}>${roller}</g>`).join(''):'':[BACK,FRONT].slice(0,n).map(q=>`<g ${at2('',q[0],q[1],1.35)}>${damper}</g>`).join('')}</svg>`;
 const slotKind=k=>k==='motor'?'m':k[0]==='r'?'r':'w',partKind=p=>p==='w'||p==='r'?p:'m',has=k=>slotKind(k)==='m'?motor:slotKind(k)==='r'?roll&&'r':damp[k]&&'w';
 function draw(){
   document.body.classList.toggle('fitted',!!motor);
@@ -377,14 +378,14 @@ $('#next').onclick=()=>{const t=todo();if(!t||race)return;audio();motor=t[0];set
 const f1=(v,k=1)=>v.toFixed(k);
 function gauge(){
   if(vs)return scoreboard();
-  const b=body(),m=M[motor],X=104,hill=track==='hill',row=(y,t,on)=>`<rect x="0" y="${y}" width="640" height="54" rx="12" fill="${on?'#fff0b8':'#eef3f2'}"/><text x="12" y="${y+35}" font-size="27">${t}</text>`;
+  const b=body(),m=M[motor],X=104,hill=track==='hill',row=(y,t,on)=>`<rect x="0" y="${y}" width="640" height="54" rx="12" fill="${on?'#fff0b8':'#eef7fe'}"/><text x="12" y="${y+35}" font-size="27">${t}</text>`;
   let o=row(0,'무게',hill)+row(60,'힘',hill)+row(120,'빠르기',!hill);
   const C=455/Math.max(200,b.g,m?m.lift:0),bar=(from,g,y,fill)=>{let q='';for(let a=from;a<from+g-.01;a=Math.floor(a/10+1.0001)*10){const e=Math.min(from+g,Math.floor(a/10+1.0001)*10);q+=`<rect x="${X+a*C}" y="${y}" width="${Math.max(1,(e-a)*C-(e%50?2:6))}" height="34" rx="4" fill="${fill}"/>`}return q};
   o+=bar(0,CARG,10,'#7b8a94')+(b.n?bar(CARG,DAMPG*b.n,10,'#e0a830'):'')+`<text x="${X+b.g*C+6}" y="35" font-size="24">${b.g} g</text>`;
   if(m){o+=bar(0,m.lift,70,m.c)+`<text x="${X+(hill?Math.max(m.lift,b.g):m.lift)*C+6}" y="95" font-size="24">${m.lift} g</text>`;
-    if(hill)o+=`<path d="M${X+b.g*C-2} 6V112" stroke="#b3241d" stroke-width="5" stroke-dasharray="9 5"/>`;
+    if(hill)o+=`<path d="M${X+b.g*C-2} 6V112" stroke="#d6332a" stroke-width="5" stroke-dasharray="9 5"/>`;
     o+=`<rect x="${X}" y="130" width="${m.v*150}" height="34" rx="6" fill="${m.c}" opacity=".38"/><rect id="now" x="${X}" y="130" width="${race?0:m.v*150}" height="34" rx="6" fill="${m.c}"/><text x="${X+10}" y="155" font-size="22" fill="#fff">1초에 ${f1(m.v)} m</text>`}
-  if(!hill){const x=X+limit(b.n)*150;o+=`<path d="M${x} 122V172" stroke="#fff" stroke-width="13"/><path d="M${x} 124l18 8-18 8z" stroke="#fff" stroke-width="6"/><path d="M${x} 124V170" stroke="#b3241d" stroke-width="6"/><path d="M${x} 124l18 8-18 8z" fill="#b3241d"/>`}
+  if(!hill){const x=X+limit(b.n)*150;o+=`<path d="M${x} 122V172" stroke="#fff" stroke-width="13"/><path d="M${x} 124l18 8-18 8z" stroke="#fff" stroke-width="6"/><path d="M${x} 124V170" stroke="#d6332a" stroke-width="6"/><path d="M${x} 124l18 8-18 8z" fill="#d6332a"/>`}
   $('#gauge').innerHTML=`<svg viewBox="0 0 640 176" role="img" aria-label="무게 ${b.g}그램${m?`, 힘 ${m.lift}그램까지, 빠르기 1초에 ${f1(m.v)}미터`:''}">${o}</svg>`;
   $('#tip').textContent={basic:'빨간 선보다 빠르면 코너에서 튕겨!',jump:'빨간 선보다 빠르면 뒤집혀!',hill:'힘이 무게보다 길어야 높은 언덕을 올라가!'}[track];
   calc(b,m)}
@@ -533,7 +534,7 @@ function sculpt(){
   /* 범퍼 네 귀퉁이의 댐퍼. 마지막 칸: 1 뒤, 2 앞 */
   for(const e of[1,2])for(const y of[-5.9,5.9])for(let a=-1.9;a<=1.9;a+=.27)for(let b=-1.9;b<=1.9;b+=.27){const q=a*a+b*b;if(q>3.6)continue;for(let z=0;z<=3;z+=.27){if(q<2.6&&z<2.8&&z>.2)continue;const m=z>2.7?1:.72;g.push((e===2?1:-1)*CL*.45+a,y+b,CZ*.36+z,255*m,196*m,50*m,e)}}
   /* 네 귀퉁이의 2층 롤러 (마지막 칸 4) */
-  for(const e of[1,-1])for(const y of[-7.2,7.2])for(let a=-2.4;a<=2.4;a+=.26)for(let b=-2.4;b<=2.4;b+=.26){const q=a*a+b*b;for(const[z,R]of[[1.6,5.8],[4,4.2]])if(q<R)for(let t=0;t<1.1;t+=.27){const m=t>.8?1:.7;g.push(e*CL*.47+a,y+b,z+t,18*m,190*m,172*m,4)}}
+  for(const e of[1,-1])for(const y of[-7.2,7.2])for(let a=-2.4;a<=2.4;a+=.26)for(let b=-2.4;b<=2.4;b+=.26){const q=a*a+b*b;for(const[z,R]of[[1.6,5.8],[4,4.2]])if(q<R)for(let t=0;t<1.1;t+=.27){const m=t>.8?1:.7;g.push(e*CL*.47+a,y+b,z+t,56*m,166*m,240*m,4)}}
   tyre=fit('wheel',64,64);grains=new Float32Array(g);carKey='';dirty=true}
 /* pose: 바닥 가운데 좌표, 방향 h, 앞뒤 기울기 p, 옆 기울기 roll(+는 코너 바깥), mid 면 차 가운데를 축으로 돈다 */
 function drawCar(o,K,tx,ty){
@@ -599,10 +600,10 @@ let SPIN=0;const pin=(q,S,tx,ty)=>SPIN?[640+(q[1]-100)*S,VH/2-(q[0]-160)*S]:[q[0
 function upText(f,...a){cx.save();cx.setTransform(cv.width/1280,0,0,cv.width/1280,0,0);f(...a);cx.restore()}
 function paintTrack(k=1){
   dirty=false;cx.setTransform(cv.width/1280,0,0,cv.width/1280,0,0);const eye=between(eye0,eyeNow,k),pose=poseNow&&between(pose0||poseNow,poseNow,k);cx.imageSmoothingEnabled=false;const S=4*eye.z,up=upright(),pan=(v,n,half)=>n<=2*half?n/2:Math.max(half,Math.min(n-half,v)),X=pan(eye.x,320,160/eye.z),Y=pan(eye.y,200,VH/8/eye.z),spare=VH-200*S,tx=up?0:640-X*S,ty=up?0:cam==='side'?spare*(spare>0?.35:1):VH/2-Y*S,im=e=>{const i=pic(track,cam,e);if(i.naturalWidth)cx.drawImage(i,tx,ty,320*S,200*S)};SPIN=up?S:0;
-  cx.fillStyle='#4c74d8';cx.fillRect(0,0,1280,VH);if(up)cx.setTransform(0,-cv.width/1280,cv.width/1280,0,(640-100*S)*cv.width/1280,(VH/2+160*S)*cv.width/1280);
+  cx.fillStyle='#7cc0f0';cx.fillRect(0,0,1280,VH);if(up)cx.setTransform(0,-cv.width/1280,cv.width/1280,0,(640-100*S)*cv.width/1280,(VH/2+160*S)*cv.width/1280);
   im('');
   /* 옆모습이 화면보다 낮으면 위는 천장, 아래는 바닥을 이어 그린다 */
-  if(cam==='side'&&spare>0){cx.fillStyle='#343a54';cx.fillRect(0,0,1280,ty+1);for(let y=ty+200*S,n=0;y<VH;y+=50.4*S,n++)if(MAT.naturalWidth)cx.drawImage(MAT,tx,y,320*S,50.5*S)}
+  if(cam==='side'&&spare>0){cx.fillStyle='#b3c9e4';cx.fillRect(0,0,1280,ty+1);for(let y=ty+200*S,n=0;y<VH;y+=50.4*S,n++)if(MAT.naturalWidth)cx.drawImage(MAT,tx,y,320*S,50.5*S)}
   kids(0,S,tx,ty);im('-body');upText(signs,S,tx,ty);
   if(grains&&pose){const cars=[{pose,grains,tyre,damp,roll,ang,lane}],mine=cars[0];if(vs&&vs.o.poseNow&&foeArt.grains){const o=vs.o;cars.push({...foeArt,pose:between(o.pose0||o.poseNow,o.poseNow,k),damp:o.damp,roll:o.roll,ang:o.ang,lane:o.lane})}
     cars.sort((a,b)=>proj(a.pose.x,a.pose.y,0)[1]-proj(b.pose.x,b.pose.y,0)[1]);
@@ -706,7 +707,7 @@ function arena(t){
   const K=Object.keys(M);let o='';
   if(t==='why')o=K.map((k,i)=>{const m=M[k],a=m.lift/(m.lift+m.v*79),y=16+i*ROW,w=500*a;return `<image href="${ART.motors[i]}" x="0" y="${y+8}" width="118" height="57"/><rect x="130" y="${y}" width="${w-3}" height="74" rx="10" fill="#b06a10"/><rect x="${130+w+3}" y="${y}" width="${500-w-3}" height="74" rx="10" fill="#1d6b5f"/><text x="${130+w/2}" y="${y+46}" font-size="28" fill="#fff" text-anchor="middle">힘</text><text x="${130+w+(500-w)/2}" y="${y+46}" font-size="28" fill="#fff" text-anchor="middle">빠르기</text><text x="59" y="${y+86}" font-size="21" text-anchor="middle">${m.n}</text>`}).join('');
   else o=`<defs><g id="mini">${miniCar}</g></defs>`+K.map((k,i)=>{const m=M[k],y=i*ROW,f=t==='force';
-    return `<rect y="${y}" width="640" height="${ROW-4}" fill="${['#d5e6fb','#e8dcf8','#fbdcd9'][i]}"/>`+(f?`<path d="M0 ${y+ROW-4}V${y+ROW-12}H130L560 ${y+48}H640V${y+ROW-4}z" fill="#c9a26b"/>`:`<path d="M0 ${y+ROW-10}H640" stroke="#8b7a63" stroke-width="12"/><path d="M612 ${y+14}V${y+ROW-16}" stroke="#17302c" stroke-width="10" stroke-dasharray="9 9"/>`)
+    return `<rect y="${y}" width="640" height="${ROW-4}" fill="${['#d5e6fb','#e8dcf8','#fbdcd9'][i]}"/>`+(f?`<path d="M0 ${y+ROW-4}V${y+ROW-12}H130L560 ${y+48}H640V${y+ROW-4}z" fill="#c9a26b"/>`:`<path d="M0 ${y+ROW-10}H640" stroke="#8b7a63" stroke-width="12"/><path d="M612 ${y+14}V${y+ROW-16}" stroke="#1f2b5f" stroke-width="10" stroke-dasharray="9 9"/>`)
     +`<text x="10" y="${y+27}" font-size="23">${m.n}</text><text class="num" x="${f?10:150}" y="${y+(f?53:27)}" font-size="21">${f?`힘 ${cells(m.lift)}칸`:`1초에 ${f1(m.v)} m`}</text><text class="res" x="${f?430:590}" y="${y+(f?36:27)}" font-size="23" text-anchor="end"></text><use class="run" href="#mini"/>`}).join('');
   $('#arena').innerHTML=`<svg viewBox="0 0 640 ${ROW*3-4}" role="img" aria-label="${MTALK[t]}">${o}</svg>`;
   document.querySelectorAll('#arena [data-art]').forEach(e=>e.setAttribute('href',$(`#bench [data-art="${e.dataset.art}"]`).getAttribute('href')));if(t!=='why')duelGo()}
@@ -789,7 +790,7 @@ function winner(a,b){return a.ok&&b.ok?Math.abs(a.time-b.time)<.03?'tie':a.time<
 function scoreboard(){
   const L=vs.end||cars2(),win=vs.end&&winner(L[0][1],L[1][1]);
   $('#gauge').innerHTML=`<svg viewBox="0 0 640 176" role="img" aria-label="경주 점수판">`+L.map(([w,c],i)=>{const y=i*90,q=Math.min(1,Math.max(0,(c.d-START)/(c.goal-START))),lost=c.fly||c.back||(c.done&&!c.ok),t=win?win===w?'이겼다!':win==='tie'?'똑같이!':lost?'앗, 못 갔어!':'조금 늦었어':lost?'앗!':c.stop||c.done?'도착!':'';
-    return `<rect y="${y}" width="640" height="84" rx="12" fill="${win===w?'#fff0b8':'#eef3f2'}"/><text x="14" y="${y+33}" font-size="26">${esc(NAME[w])}<tspan dx="14" font-size="20" fill="#4a5b57">${M[c.m].n}, ${kitName(c.k)}</tspan></text><text x="626" y="${y+33}" font-size="25" text-anchor="end">${t}</text><rect x="14" y="${y+46}" width="612" height="26" rx="13" fill="#cbd8d5"/><rect x="14" y="${y+46}" width="${Math.max(26,612*q)}" height="26" rx="13" fill="${lost?'#7b8a94':POT[(w==='me'?paint:foePaint()).body]}" stroke="${INK}" stroke-width="3"/>`}).join('')+'</svg>';
+    return `<rect y="${y}" width="640" height="84" rx="12" fill="${win===w?'#fff0b8':'#eef7fe'}"/><text x="14" y="${y+33}" font-size="26">${esc(NAME[w])}<tspan dx="14" font-size="20" fill="#4b5a8a">${M[c.m].n}, ${kitName(c.k)}</tspan></text><text x="626" y="${y+33}" font-size="25" text-anchor="end">${t}</text><rect x="14" y="${y+46}" width="612" height="26" rx="13" fill="#bfd8ef"/><rect x="14" y="${y+46}" width="${Math.max(26,612*q)}" height="26" rx="13" fill="${lost?'#7b8a94':POT[(w==='me'?paint:foePaint()).body]}" stroke="${INK}" stroke-width="3"/>`}).join('')+'</svg>';
   $('#tip').textContent='끝까지 먼저 가는 차가 이겨!'}
 const LOSE={basic:'너무 빨라서 코너에서 튕겨 나갔어!',jump:'쿵 내려올 때 뒤집혔어!',hill:'힘이 모자라서 높은 언덕에서 멈췄어!'};
 function reason(w,a,b){
@@ -824,15 +825,15 @@ const BOOK={
 const anim=(a,v,d,x='')=>calm?'':`<animate attributeName="${a}" values="${v}" dur="${d}s" repeatCount="indefinite" ${x}/>`,spinA=(d,k=1)=>calm?'':`<animateTransform attributeName="transform" type="rotate" from="0" to="${360*k}" dur="${d}s" repeatCount="indefinite"/>`;
 const cog=(n,R,f)=>`<g fill="${f}" stroke="${INK}" stroke-width="3">${Array.from({length:n},(_,i)=>`<rect x="-6" y="${-R-9}" width="12" height="16" transform="rotate(${i*360/n})"/>`).join('')}<circle r="${R}"/></g><circle r="7" fill="${INK}"/><circle cy="${-R*.6}" r="${R*.14+2}" fill="${INK}"/>`;
 /* 뒤에서 본 차가 코너에서 기운다: 왼쪽은 기본 롤러(많이 기운다), 오른쪽은 2층 롤러(위 롤러가 벽을 짚는다) */
-const tilt=(x,two)=>{const a=two?5:24,k='0;0;1;1;0',R=(y,w)=>`<rect x="${74-w}" y="${y}" width="${w}" height="11" rx="4" fill="${two?'#12b5a6':'#8b99a3'}" stroke="${INK}" stroke-width="3"/>`;return `<g transform="translate(${x} 0)"><path d="M10 134H214V40H232V148H10z" fill="#58b678" stroke="${INK}" stroke-width="3"/><g transform="translate(120 0)"><g transform="rotate(${calm?a:0} 52 132)">${calm?'':`<animateTransform attributeName="transform" type="rotate" values="0 52 132;0 52 132;${a} 52 132;${a} 52 132;0 52 132" keyTimes="0;.25;.45;.85;1" dur="3s" repeatCount="indefinite"/>`}<rect x="-58" y="98" width="24" height="35" rx="6" fill="#1c2030"/><rect x="34" y="98" width="24" height="35" rx="6" fill="#1c2030"/><path d="M-50 108L-38 66H38L50 108z" fill="${POT[paint.body]}" stroke="${INK}" stroke-width="3"/><path d="M-26 66L-18 44H18L26 66z" fill="#8fd3ee" stroke="${INK}" stroke-width="3"/><rect x="-66" y="104" width="132" height="8" fill="#39434a"/>${two?R(70,14)+'<rect x="64" y="72" width="6" height="40" fill="#39434a"/>':''}${R(103,22)}</g></g><text x="120" y="174" font-size="22" text-anchor="middle">${two?'2층 롤러: 벽을 짚어!':'기본 롤러: 넘어진다!'}</text></g>`};
+const tilt=(x,two)=>{const a=two?5:24,k='0;0;1;1;0',R=(y,w)=>`<rect x="${74-w}" y="${y}" width="${w}" height="11" rx="4" fill="${two?'#38a6f0':'#8b99a3'}" stroke="${INK}" stroke-width="3"/>`;return `<g transform="translate(${x} 0)"><path d="M10 134H214V40H232V148H10z" fill="#8fcaf5" stroke="${INK}" stroke-width="3"/><g transform="translate(120 0)"><g transform="rotate(${calm?a:0} 52 132)">${calm?'':`<animateTransform attributeName="transform" type="rotate" values="0 52 132;0 52 132;${a} 52 132;${a} 52 132;0 52 132" keyTimes="0;.25;.45;.85;1" dur="3s" repeatCount="indefinite"/>`}<rect x="-58" y="98" width="24" height="35" rx="6" fill="#1c2030"/><rect x="34" y="98" width="24" height="35" rx="6" fill="#1c2030"/><path d="M-50 108L-38 66H38L50 108z" fill="${POT[paint.body]}" stroke="${INK}" stroke-width="3"/><path d="M-26 66L-18 44H18L26 66z" fill="#8fd3ee" stroke="${INK}" stroke-width="3"/><rect x="-66" y="104" width="132" height="8" fill="#39434a"/>${two?R(70,14)+'<rect x="64" y="72" width="6" height="40" fill="#39434a"/>':''}${R(103,22)}</g></g><text x="120" y="174" font-size="22" text-anchor="middle">${two?'2층 롤러: 벽을 짚어!':'기본 롤러: 넘어진다!'}</text></g>`};
 const DEMO={
  gear:()=>`<svg viewBox="0 0 480 150" role="img" aria-label="작은 기어가 네 번 돌 때 큰 기어가 한 번 돈다"><g transform="translate(150 74)"><g>${spinA(1.5)}${cog(6,16,'#ffd23c')}</g></g><g transform="translate(240 74)"><g>${spinA(6,-1)}${cog(24,58,'#7cc4f0')}</g></g><text x="96" y="82" font-size="22" text-anchor="middle">모터</text><text x="366" y="82" font-size="22" text-anchor="middle">바퀴</text></svg>`,
  roller:()=>`<svg viewBox="0 0 480 186" role="img" aria-label="코너에서 기본 롤러 차는 넘어지고 2층 롤러 차는 벽을 짚고 버틴다">${tilt(0,0)}${tilt(240,1)}</svg>`,
- bumper:()=>`<svg viewBox="0 0 480 186" role="img" aria-label="같은 무게를 달면 플라스틱은 많이, 에프알피는 조금, 카본은 아주 조금 휜다">${[['플라스틱','많이 휘어','#8b99a3',34],['FRP','조금 휘어','#e8dfae',16],['카본','거의 안 휘어','#2b3236',7]].map(([n,t,c,b],i)=>{const p=q=>`M${i*160+18} 46Q${i*160+80} 46 ${i*160+122} ${46+q}`,D=[0,0,b,b,0],K='keyTimes="0;.2;.45;.85;1"',y=calm?b:0;return `<rect x="${i*160+8}" y="26" width="16" height="42" rx="3" fill="${INK}"/><path d="${p(y)}" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round">${anim('d',D.map(p).join(';'),3,K)}</path><path d="${p(y)}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round">${anim('d',D.map(p).join(';'),3,K)}</path><g transform="translate(0 ${y})">${calm?'':`<animateTransform attributeName="transform" type="translate" values="${D.map(q=>'0 '+q).join(';')}" dur="3s" ${K} repeatCount="indefinite"/>`}<path d="M${i*160+122} 50v14" stroke="${INK}" stroke-width="4"/><rect x="${i*160+106}" y="62" width="32" height="26" rx="6" fill="#e0a830" stroke="${INK}" stroke-width="3"/></g><text x="${i*160+80}" y="154" font-size="22" text-anchor="middle">${n}</text><text x="${i*160+80}" y="177" font-size="18" text-anchor="middle" fill="#4a5b57">${t}</text>`}).join('')}</svg>`};
+ bumper:()=>`<svg viewBox="0 0 480 186" role="img" aria-label="같은 무게를 달면 플라스틱은 많이, 에프알피는 조금, 카본은 아주 조금 휜다">${[['플라스틱','많이 휘어','#8b99a3',34],['FRP','조금 휘어','#e8dfae',16],['카본','거의 안 휘어','#2b3236',7]].map(([n,t,c,b],i)=>{const p=q=>`M${i*160+18} 46Q${i*160+80} 46 ${i*160+122} ${46+q}`,D=[0,0,b,b,0],K='keyTimes="0;.2;.45;.85;1"',y=calm?b:0;return `<rect x="${i*160+8}" y="26" width="16" height="42" rx="3" fill="${INK}"/><path d="${p(y)}" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round">${anim('d',D.map(p).join(';'),3,K)}</path><path d="${p(y)}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round">${anim('d',D.map(p).join(';'),3,K)}</path><g transform="translate(0 ${y})">${calm?'':`<animateTransform attributeName="transform" type="translate" values="${D.map(q=>'0 '+q).join(';')}" dur="3s" ${K} repeatCount="indefinite"/>`}<path d="M${i*160+122} 50v14" stroke="${INK}" stroke-width="4"/><rect x="${i*160+106}" y="62" width="32" height="26" rx="6" fill="#e0a830" stroke="${INK}" stroke-width="3"/></g><text x="${i*160+80}" y="154" font-size="22" text-anchor="middle">${n}</text><text x="${i*160+80}" y="177" font-size="18" text-anchor="middle" fill="#4b5a8a">${t}</text>`}).join('')}</svg>`};
 let page='motor',ask=null,hits=0;
 const insides=()=>`<rect x="230" y="166" width="176" height="74" rx="9" fill="#28303c" stroke="${INK}" stroke-width="4"/><rect x="326" y="184" width="68" height="38" rx="7" fill="#3fae5a" stroke="${INK}" stroke-width="3"/><path d="M340 203h18M349 194v18" stroke="#fff" stroke-width="5"/><g transform="translate(224 204) scale(.62)" fill="#ffd23c" stroke="${INK}" stroke-width="3">${teeth}<circle r="21"/><circle r="6" fill="${INK}"/></g><image href="${ART.motors[0]}" x="241" y="184" width="84" height="40"/>`;
 const rings=(k,c='')=>BOOK[k].at.map(([x,y,R])=>`<circle class="ring ${c}" cx="${x}" cy="${y}" r="${R}"/>`).join('');
-function bookCar(o=''){$('#bcar').innerHTML=`<path d="M-34 272H682" stroke="#8a7a68" stroke-width="8"/><use href="#car-me"/>${insides()}${[BACK,FRONT].map(q=>`<g ${at2('',q[0],q[1],.66)}>${damper}</g>`).join('')}${[RB,RF].map(q=>`<g ${at2('',q[0],q[1],.6)}>${roller}</g>`).join('')}${o}`}
+function bookCar(o=''){$('#bcar').innerHTML=`<path d="M-34 272H682" stroke="#8fb0d8" stroke-width="8"/><use href="#car-me"/>${insides()}${[BACK,FRONT].map(q=>`<g ${at2('',q[0],q[1],.66)}>${damper}</g>`).join('')}${[RB,RF].map(q=>`<g ${at2('',q[0],q[1],.6)}>${roller}</g>`).join('')}${o}`}
 function openPage(k){page=k;ask=null;bookCar(rings(k));$('#btext').textContent=`${BOOK[k].n}! ${BOOK[k].t}`;$('#bdemo').innerHTML=DEMO[k]?DEMO[k]():'';$('#what').hidden=k!=='damper';$('#power').hidden=k!=='motor';$('#blist').hidden=false;$('#bquiz').textContent='부품 찾기 놀이';
   document.querySelectorAll('#blist button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));say($('#btext').textContent,'부품 이름을 알아보자!')}
 function quiz(){const K=Object.keys(BOOK).filter(k=>k!==ask);ask=K[Math.random()*K.length|0];page=null;bookCar();$('#bdemo').innerHTML='';$('#what').hidden=$('#power').hidden=true;$('#blist').hidden=true;$('#bquiz').textContent='도감으로 돌아가기';
@@ -855,7 +856,7 @@ function outcome(t,m,n){const id=t+m+n;if(id in known)return known[id];const kee
 function mates(t){
   const hill=t==='hill',keep=track;track=t;const line=kits(t).map(n=>hill?body(n).g:isR(t)?limit(0,!!n):limit(n,false));track=keep;const k=hill?2.2:190,X=112,tone=['#8b99a3','#e0a830','#b06a10'];let o='';
   Object.values(M).forEach((m,i)=>{const w=(hill?m.lift:m.v)*k,y=52+i*50;o+=`<text x="4" y="${y+27}" font-size="22">${m.n.slice(0,2)}</text><rect x="${X}" y="${y}" width="${w}" height="38" rx="7" fill="${m.c}"/><text x="${X+10}" y="${y+27}" font-size="21" fill="#fff">${hill?'힘 '+cells(m.lift)+'칸':'1초에 '+f1(m.v)+' m'}</text>`});
-  line.forEach((v,n)=>{const x=X+Math.min(v*k,500);o+=`<path d="M${x} 40V204" stroke="#fff" stroke-width="10"/><path d="M${x} 40V204" stroke="${tone[n]}" stroke-width="5"/><circle cx="${x}" cy="22" r="16" fill="${tone[n]}"/><text x="${x}" y="29" font-size="21" text-anchor="middle" fill="${n===1?'#17302c':'#fff'}">${n}</text>`});
+  line.forEach((v,n)=>{const x=X+Math.min(v*k,500);o+=`<path d="M${x} 40V204" stroke="#fff" stroke-width="10"/><path d="M${x} 40V204" stroke="${tone[n]}" stroke-width="5"/><circle cx="${x}" cy="22" r="16" fill="${tone[n]}"/><text x="${x}" y="29" font-size="21" text-anchor="middle" fill="${n===1?'#1f2b5f':'#fff'}">${n}</text>`});
   $('#chart').innerHTML=`<svg viewBox="0 0 640 210" role="img" aria-label="모터 막대와 댐퍼 개수별 선">${o}</svg>`;
   $('#rule').textContent=hill?'동그란 숫자는 댐퍼 개수야. 막대(힘)가 선(무게)을 넘으면 성공!':(isR(t)?'0은 기본 롤러, 1은 2층 롤러야.':'동그란 숫자는 댐퍼 개수야.')+' 막대(빠르기)가 선보다 짧으면 성공!';
   $('#match').style.gridTemplateColumns=`auto repeat(${kits(t).length},1fr)`;$('#match').innerHTML='<span></span>'+kits(t).map(v=>`<span>${kitName(v,t)}</span>`).join('')+Object.keys(M).map(m=>`<span style="color:${M[m].c}">${M[m].n.slice(0,2)}</span>`+kits(t).map(n=>{const ok=outcome(t,m,n);return `<button class="${ok?'ok':'no'} ${t===track&&m===motor&&n===kit()?'me':''}" data-m="${m}" data-n="${n}"><b>${ok?'성공':'실패'}</b>해 보기</button>`}).join('')).join('');
