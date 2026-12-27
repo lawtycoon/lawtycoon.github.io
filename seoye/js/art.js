@@ -55,8 +55,14 @@ const Art = (() => {
     ];
   }
   function bamboo() {
-    const seg = (x, y0, y1, n, w, lean, k) => { const o = [], j = []; for (let i = 0; i < n; i++) { const a = y0 + (y1 - y0) * i / n, b = y0 + (y1 - y0) * (i + 1) / n + (y0 - y1) / n * .055, X = y => x + lean * (y0 - y) / 1000; const p = []; for (let q = 0; q <= 20; q++) { const t = q / 20, y = a + (b - a) * t; p.push([X(y), y, w * (1 - i * .035) * (1 + .13 * Math.pow(Math.abs(t * 2 - 1), 5))]); } o.push(S(p, { k, dry: .3, water: .35 })); if (i) j.push(line([[X(a) - w * 1.02, a + 5], [X(a), a + 12], [X(a) + w * 1.02, a + 4]], [4.5, 3, 4.5], { water: .15 })); } return [o, j]; };
-    const [a, aj] = seg(360, 1220, 40, 6, 27, 60, .8), [b, bj] = seg(610, 1220, 130, 7, 17, 40, .32);
+    // a joint of cane. The brush is round and reaches past its own path, so the path keeps in from both ends by the width of
+    // the hair, and the ends are pressed from side to side to stand square; g is the outline shown to the eye
+    const seg = (x, y0, y1, n, w0, lean, k, dry) => { const o = [], j = [], X = y => x + lean * (y0 - y) / 1000; for (let i = 0; i < n; i++) {
+      const w = w0 * (1 - i * .035), gap = w0 * .42, a = y0 + (y1 - y0) * i / n, b = y0 + (y1 - y0) * (i + 1) / n + (i < n - 1 ? gap : 0), g = [], p = [], f = t => 1 + .13 * Math.pow(Math.abs(t * 2 - 1), 5), c = w * .5, m = w * 1.02;
+      for (let q = 0; q <= 20; q++) { const t = q / 20, y = a + (b - a) * t; g.push([X(y), y, w * f(t)]); }
+      const side = (y, d) => { for (const u of [-.6, -.3, 0, .3, .6]) p.push([X(y) + u * d * w, y, c]); }; side(a - c, 1); for (let q = 0; q <= 20; q++) { const t = q / 20, y = a - m + (b - a + m * 2) * t; p.push([X(y), y, w * (.97 + (f(t) - 1) * .5)]); } side(b + c, -1);
+      o.push(S(p, { g, k, dry, water: .35 })); if (i) { const y = a + gap / 2; j.push(line([[X(a) - w * 1.08, y - 5], [X(a), y + 2], [X(a) + w * 1.08, y - 6]], [w * .17, w * .1, w * .17], { water: .15 })); } } return [o, j]; };
+    const [a, aj] = seg(360, 1220, 90, 6, 27, 60, .8, .05), [b, bj] = seg(610, 1220, 150, 7, 17, 40, .32, .05);
     const G = (x, y, s, k, A) => A.map(([d, l]) => bam(x, y, d, l * s, 21 * s, { k })), H = Math.PI / 2;
     return [
       ['대나무 줄기', '아래에서 위로, 마디마다 멈추었다가 다시 밀어 올립니다.', a], ['뒤쪽 줄기', '묽은 먹으로 뒤에 선 대를 그립니다.', b], ['마디', '짙은 먹으로 마디를 살짝 휘어 긋습니다.', [...aj, ...bj]],
