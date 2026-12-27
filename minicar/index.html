@@ -223,6 +223,7 @@ dialog svg text:not([fill]){fill:var(--ink)}
 @media(max-height:660px){.ln+.ln{margin-top:.08em}body:not(.big) dialog p{line-height:1.4;margin-bottom:7px}#book :is(#blist,#btext,#bdemo){margin-top:9px}#book #bmore button,#book .row{margin-top:9px}}@media(max-height:480px){.ln{display:inline}}
 details li b{display:table;background:linear-gradient(transparent 52%,#ffe169 52% 94%,transparent 94%);margin-bottom:2px}details li+li{margin-top:12px}
 .on.racing .go{grid-template-columns:repeat(3,1fr)}
+#cams svg{width:50px;height:32px}.big #cams svg{width:62px;height:40px}
 </style>
 </head>
 <body>
@@ -338,8 +339,12 @@ $('#bench').innerHTML=`<path d="M0 271H640" stroke="#bfd8ef" stroke-width="6"/>$
  ${slot('motor',283,228,.84,'모터 자리')}${slot('back',BACK[0],BACK[1],.66,'뒤 범퍼 댐퍼 자리')}${slot('front',FRONT[0],FRONT[1],.66,'앞 범퍼 댐퍼 자리')}${slot('roll1',RB[0],RB[1],.6,'뒤 롤러 자리')}${slot('roll2',RF[0],RF[1],.6,'앞 롤러 자리')}`;
 $('#tray').innerHTML=['m1','m2','m3','r','w'].map(p=>`<button class="part" data-part="${p}"><svg viewBox="0 0 100 56">${art(p)}</svg><span>${p==='w'?'댐퍼':p==='r'?'2층 롤러':M[p].n}<small data-w="${p}">${p==='r'?'코너용':p==='w'?`무게 ${cells(DAMPG)}칸`:`힘 ${cells(M[p].lift)}칸`}</small></span></button>`).join('');
 $('#pick').innerHTML=Object.keys(TR).map(k=>`<button role="radio" data-track="${k}"><i style="background-image:url(track-${k}-near.png)"></i><span>${TR[k].n}</span><small>${TR[k].s}</small></button>`).join('');
-const CAMART={near:'<path d="M2 20l4-9 9-4 9 4 11 3 1 6z" fill="#f26522"/><circle cx="10" cy="20" r="5"/><circle cx="28" cy="20" r="5"/>',top:'<rect x="3" y="4" width="32" height="20" rx="10" fill="none" stroke="#1f2b5f" stroke-width="5"/><circle cx="19" cy="24" r="4" fill="#f26522"/>',side:'<path d="M1 24l12-15h12l12 15z" fill="#8fb0d8"/><path d="M14 8l2-5h7l2 5z" fill="#f26522"/>'};
-$('#cams').innerHTML=Object.keys(CAM).map(k=>`<button role="radio" data-cam="${k}"><svg viewBox="0 0 38 28" aria-hidden="true">${CAMART[k]}</svg>${CAM[k].n}</button>`).join('');
+/* 카메라 단추: 같은 차를 돋보기로, 위에서, 옆에서 본 모습 */
+const icoCar='<path d="M5 3h4v7H5z" fill="#1f2b5f"/><path d="M1 0h11v4H1z" fill="#d6332a"/><path d="M2 14V8l12-2 6-5h9l6 6 9 3v4z" fill="#f26522"/><path d="M21 6l3-3h5l3 3z" fill="#bfe5ff"/><g fill="#1f2b5f"><circle cx="11" cy="14" r="5"/><circle cx="35" cy="14" r="5"/></g><g fill="#ffd23c"><circle cx="11" cy="14" r="2"/><circle cx="35" cy="14" r="2"/></g>';
+const CAMART={near:`<path d="M35 25l9 8" stroke="#1f2b5f" stroke-width="6" stroke-linecap="round"/><clipPath id="lens"><circle cx="25" cy="16" r="13.5"/></clipPath><circle cx="25" cy="16" r="14" fill="#e4f1fc"/><g clip-path="url(#lens)"><g transform="translate(9 4) scale(1.15)">${icoCar}</g></g><circle cx="25" cy="16" r="14" fill="none" stroke="#1f2b5f" stroke-width="3.5"/>`,
+ top:'<g fill="#1f2b5f"><rect x="10" y="4" width="10" height="6" rx="2"/><rect x="10" y="26" width="10" height="6" rx="2"/><rect x="33" y="4" width="10" height="6" rx="2"/><rect x="33" y="26" width="10" height="6" rx="2"/></g><path d="M44 12h3v12h-3z" fill="#1f2b5f"/><rect x="47" y="7" width="5" height="22" rx="2.5" fill="#1f2b5f"/><path d="M8 10H31L46 14V22L31 26H8z" fill="#f26522"/><rect x="19" y="12.5" width="14" height="11" rx="4" fill="#bfe5ff"/><rect x="20" y="14.5" width="7" height="7" rx="2" fill="#f26522"/><rect x="3" y="7" width="6" height="22" rx="2" fill="#d6332a"/>',
+ side:`<g transform="translate(1 4) scale(1.18)">${icoCar}</g><path d="M3 32H53" stroke="#2f9e57" stroke-width="5" stroke-linecap="round"/>`};
+$('#cams').innerHTML=Object.keys(CAM).map(k=>`<button role="radio" data-cam="${k}"><svg viewBox="0 0 56 36" aria-hidden="true">${CAMART[k]}</svg>${CAM[k].n}</button>`).join('');
 $('#cams').onclick=e=>{const b=e.target.closest('[data-cam]');if(!b)return;audio();cam=b.dataset.cam;oldCam=null;layout();try{localStorage.setItem('minicar-cam',cam)}catch(e){}beep(600,.05);draw();follow(1)};
 /* 댐퍼 설명 그림: 같은 차를 같은 높이에서 떨어뜨린다 */
 const sideCar=d=>`<g class="drop">${carArt}${wheel(154.8)}${wheel(478.2)}${d?[BACK,FRONT].map(q=>`<g ${at2('',q[0],q[1],.8)}>${damper}</g>`).join(''):''}</g>`;
