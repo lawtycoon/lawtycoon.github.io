@@ -108,6 +108,16 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 @media(max-height:760px){.phone:not(.wide) .go p{display:none}.phone:not(.wide) .pick i{aspect-ratio:8/3}.phone:not(.wide) #say{min-height:46px}}
 @media(max-height:640px){.phone:not(.wide):not(.on)[data-view=fix] #tip{display:none}.phone:not(.wide):not(.on)[data-view=fix] #bench{width:86%;margin:auto}.phone:not(.wide) .part svg{width:70%}.phone:not(.wide) .go button{min-height:50px}.phone:not(.wide) .pick i{aspect-ratio:8/2.5}}
 @media(max-height:400px){.phone.wide .shop #duty{display:none}}
+/* 남는 높이는 부품과 색 단추가 나눠 갖는다 */
+.phone:not(.wide):not(.on):not([data-view=log]) .app>.col .shop{display:flex;flex-direction:column}
+.phone:not(.wide):not(.on)[data-view=fix] .shop{flex:1 1 auto;justify-content:space-between}
+.phone:not(.wide):not(.on)[data-view=fix] #tray{flex:1 1 auto;max-height:136px}
+.phone:not(.wide):not(.on)[data-view=fix] .part{display:flex;flex-direction:column;justify-content:center;align-items:center}.phone:not(.wide):not(.on)[data-view=fix] .part svg{flex:none;width:92%;margin:0 0 4px}
+.phone:not(.wide):not(.on)[data-view=paint] .app{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.phone:not(.wide):not(.on)[data-view=paint] .paint{flex:1;display:flex;flex-direction:column}
+.phone:not(.wide):not(.on)[data-view=paint] .pots{flex:1}.phone:not(.wide):not(.on)[data-view=paint] .pots button{height:auto;min-height:54px}
+.phone:not(.wide):not(.on)[data-view=paint] #repaint{align-self:flex-start}
+.phone:not(.wide) .go{margin-top:0}.phone.on:not(.wide):not(.close) .track{margin-top:auto}.phone.on:not(.wide):not(.close) .go{margin-top:auto}
 /* 폰을 가로로 눕혔을 때 */
 .phone.wide .app{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px}
 .phone.wide header{grid-column:1}.phone.wide #say{grid-column:2;grid-row:1;min-height:44px;font-size:16px}
@@ -127,7 +137,7 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 #cams{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 #cams button{background:#fff;border:4px solid #fff;border-radius:12px;min-height:56px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;padding:2px}
 #cams svg{width:38px;flex:none}#cams [aria-checked=true]{background:var(--sun);border-color:var(--sun)}
-#duty{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#duty button{min-height:52px;border-radius:14px;background:var(--sun);font-size:19px;width:auto;margin:0}
+#duty{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}#duty button{min-height:52px;border-radius:14px;background:var(--sun);font-size:18px;padding:0 2px;width:auto;margin:0}
 #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#tabs button{min-height:48px;border-radius:12px;background:#e3ebe9;font-size:18px}#tabs [aria-checked=true]{background:var(--ink);color:#fff}
 #pair .row{position:sticky;bottom:-18px;background:#fff;padding:8px 0;margin-top:0}#pair p{font-size:18px;margin:6px 0}
 #match{display:grid;grid-template-columns:auto repeat(3,1fr);gap:7px;align-items:center;font-size:17px}#match button{min-height:56px;border-radius:12px;font-size:17px;line-height:1.2;border:4px solid transparent}#match .ok{background:#cdeed6}#match .no{background:#f8d3cf}#match .me{border-color:var(--ink)}#match b{display:block;font-weight:400;font-size:21px}#match span{text-align:center}
@@ -150,7 +160,7 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 <div class="col">
  <section class="bench shop" aria-label="자동차 정비대">
   <svg id="bench" viewBox="0 42 640 236"></svg>
-  <div id="gauge"></div><p id="tip"></p><div class="tray" id="tray"></div><div id="duty"><button id="what">댐퍼가 뭐야?</button><button id="mate">모터와 댐퍼 짝꿍</button></div>
+  <div id="gauge"></div><p id="tip"></p><div class="tray" id="tray"></div><div id="duty"><button id="what">댐퍼가 뭐야?</button><button id="mate">짝꿍 찾기</button><button id="power">왜 힘이 약해?</button></div>
  </section>
  <div class="go"><p id="ask">이 차는 어떻게 될까?</p><button id="yes">끝까지 간다!</button><button id="no">튕겨 나간다!</button><button id="stop">멈추기</button><button id="fix">고치러 가기</button><button id="again">한 번 더</button></div>
  <section class="bench paint" role="group" aria-label="색칠하기"><div class="areas" id="areas"></div><div class="pots" id="pots"></div><button id="repaint">처음 색으로</button></section>
@@ -159,9 +169,9 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   <ul><li><b>빠를수록 훨씬 크게 휘청입니다.</b> 코너에서 쏠리는 정도와 점프해서 날아가는 거리는 속도의 제곱에 비례합니다. 속도가 2배면 약 4배입니다.</li>
   <li><b>댐퍼는 위아래로 움직이는 추입니다(매스 댐퍼).</b> 차가 착지할 때 추가 늦게 내려와 차를 눌러서 덜 튀게 합니다. 낮게 달린 무게라 코너에서도 조금 도움이 됩니다.</li>
   <li><b>무게는 공짜가 아닙니다.</b> 댐퍼를 달면 출발이 느려지고, 오르막을 오르기 힘들어집니다.</li>
-  <li><b>빠른 모터가 늘 좋은 것은 아닙니다.</b> 빠르게 도는 모터는 대체로 미는 힘(토크)이 약합니다. 그래서 오르막에서는 느린 모터가 이깁니다.</li>
+  <li><b>빠른 모터가 늘 좋은 것은 아닙니다.</b> 전기를 비슷하게 쓰면 빨리 도는 모터일수록 미는 힘(토크)이 약합니다. 다만 실제 고급 모터 중에는 전기를 훨씬 많이 써서 빠르면서 힘도 센 것이 있습니다. 앱에서는 차이가 보이도록 단순하게 나눴습니다. 그래서 오르막에서는 힘센 모터가 이깁니다.</li>
   <li><b>이렇게 놀아 주세요.</b> 먼저 결과를 맞혀 보게 하고, 한 번에 부품 하나만 바꾸게 해 주세요. 틀리면 “왜 그랬을까?” 하고 같이 이야기해 보세요.</li>
-  <li><b>실제 장난감과는 다릅니다.</b> 계산은 실제 물리 공식으로 하지만, 무게와 모터 성능은 차이가 잘 보이도록 정한 값이고 특정 제품의 성능이 아닙니다. 실제 차는 롤러, 타이어, 앞뒤 무게 균형의 영향도 받습니다. 작은 부품과 건전지는 삼킬 위험이 있으니 어른이 함께해 주세요.</li></ul>
+  <li><b>실제 장난감과는 다릅니다.</b> 계산은 실제 물리 공식으로 하지만, 모터 성능은 차이가 잘 보이도록 정한 값이고 특정 제품의 성능이 아닙니다. 무게(차 130 g, 댐퍼 20 g)는 건전지와 모터를 넣은 실제 미니카를 어림한 값입니다. 실제 차는 롤러, 타이어, 앞뒤 무게 균형의 영향도 받습니다. 작은 부품과 건전지는 삼킬 위험이 있으니 어른이 함께해 주세요.</li></ul>
   <p>자동차, 모터, 아이들 그림: Gemini로 생성. 트랙 그림: Pixelcore(MIT)로 제작. 글꼴: 주아(OFL).</p>
  </details>
 </div>
@@ -172,12 +182,13 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 <p>점프한 차는 쿵 내려오면 공처럼 통통 튀려고 해. 그때 댐퍼가 뒤따라 내려와서 <b>꾹!</b> 눌러 줘. 그래서 덜 튀어.</p>
 <p>하지만 댐퍼는 무거워. 오르막에서는 영차영차 더 힘들어!</p>
 <div class="row"><button id="drop">다시 쿵!</button><button id="shut">알았어!</button></div></dialog>
+<dialog id="energy" aria-labelledby="energyh"><h2 id="energyh">빠른데 왜 힘이 약해?</h2><p>건전지의 기운은 세 모터가 <b>똑같아!</b> 나눠 쓰는 방법이 달라.</p><div id="share"></div><p>빨리 도는 데 기운을 많이 쓰면, 미는 힘은 조금만 남아.</p><p>자전거 기어랑 같아! 가벼운 기어는 느리지만 언덕을 잘 올라가고, 무거운 기어는 빠르지만 언덕에서 힘들지?</p><div class="row" style="grid-template-columns:1fr"><button id="eok">알았어!</button></div></dialog>
 <dialog id="pair" aria-labelledby="pairh"><h2 id="pairh">모터와 댐퍼 짝꿍 찾기</h2><div id="tabs" role="radiogroup" aria-label="트랙"></div><p id="rule"></p><div id="chart"></div><div id="match"></div><p id="why2"></p><div class="row" style="grid-template-columns:1fr"><button id="bye">닫기</button></div></dialog>
 <div id="ghost"></div>
 <script src="art.js"></script>
 <script>
 const $=s=>document.querySelector(s), INK='#17302c';
-const M={m1:{n:'느린 모터',c:'#2f7de1',rpm:4000,lift:245},m2:{n:'보통 모터',c:'#8a4fd0',rpm:5900,lift:186},m3:{n:'빠른 모터',c:'#e0322a',rpm:7400,lift:95}};
+const M={m1:{n:'힘센 모터',c:'#2f7de1',rpm:4000,lift:200},m2:{n:'보통 모터',c:'#8a4fd0',rpm:5900,lift:156},m3:{n:'빠른 모터',c:'#e0322a',rpm:7400,lift:110}};
 /* ---- 트랙: 그림을 그릴 때 쓴 식과 같다. 길이 단위는 도트, 속도 계산은 도트×U ---- */
 const U=3.125,L=150,R=70,TURN=Math.PI*R,LAP=2*(L+TURN);
 /* 카메라: 옆으로 돈 각도, 화면 가운데 높이, 바닥과 높이가 눌리는 비율. 그림 배율 q 는 그림마다 다르다 */
@@ -199,7 +210,8 @@ const TR={basic:{n:'기본 트랙',no:'튕겨 나간다!',laps:2,z:()=>0},
    트랙 1 m = 245칸(PM). 모터는 도는 빠르기(rpm)와 멈춤 토크로 정하고, 빨라질수록 힘이 줄어든다: F = F0(1 − v/V)
    코너: v²/(r·g) 가 K = 바퀴 폭의 반 ÷ 무게중심 높이 를 넘으면 넘어진다
    착지: 차가 튀어 오르려 할 때 댐퍼가 내려오며 부딪친다(운동량 보존). 튀는 속도가 HOP 을 넘으면 뒤집힌다 */
-const PM=245,G=9.8,TYRE=.013,GEAR=4,CARG=150,DAMPG=30,HALF=.040,CARH=.073,DAMPH=.002,BOUNCE=.75,HOP=1.4,BEND=R*U/PM;
+/* 무게(어림값): 건전지와 모터를 넣은 차 130 g, 한쪽 댐퍼 20 g(8.3 g 추 2개와 나사·판) */
+const CARG=130,DAMPG=20,cells=g=>Math.round(g/10),PM=245,G=9.8,TYRE=.013,GEAR=4,HALF=.040,CARH=.071,DAMPH=.002,BOUNCE=.75,HOP=1.58,BEND=R*U/PM;
 const road=d=>TR[track].z((d*PM/U%LAP+LAP)%LAP)*U/PM,slope=d=>(road(d+.004)-road(d-.004))/.008,ground=x=>road(x/PM)*PM;
 const STEEP=(m=>m/Math.hypot(1,m))(60*Math.PI/2/235);   // 산에서 가장 가파른 곳의 sinθ
 for(const k in M){const m=M[k];m.v=m.rpm/60*2*Math.PI*TYRE/GEAR;m.f=m.lift/1000*G*STEEP;m.t=m.f*TYRE/GEAR}
@@ -232,7 +244,7 @@ $('#bench').innerHTML=`<path d="M0 271H640" stroke="#d5dfdc" stroke-width="6"/>$
  ${wheel(154.8)}${wheel(478.2)}
  <g transform="translate(224 204) scale(.62)"><g class="spin" fill="#ffd23c" stroke="${INK}" stroke-width="3">${teeth}<circle r="21"/><circle r="6" fill="${INK}"/></g></g>
  ${slot('motor',283,228,.84,'모터 자리')}${slot('back',BACK[0],BACK[1],.66,'뒤 범퍼 댐퍼 자리')}${slot('front',FRONT[0],FRONT[1],.66,'앞 범퍼 댐퍼 자리')}`;
-$('#tray').innerHTML=['m1','m2','m3','w'].map(p=>`<button class="part" data-part="${p}"><svg viewBox="0 0 100 56">${art(p)}</svg><span>${p==='w'?'댐퍼':M[p].n}<small>${p==='w'?'무게 1칸':`힘 ${Math.floor(M[p].lift/30)}칸`}</small></span></button>`).join('');
+$('#tray').innerHTML=['m1','m2','m3','w'].map(p=>`<button class="part" data-part="${p}"><svg viewBox="0 0 100 56">${art(p)}</svg><span>${p==='w'?'댐퍼':M[p].n}<small data-w="${p}">${p==='w'?`무게 ${cells(DAMPG)}칸`:`힘 ${cells(M[p].lift)}칸`}</small></span></button>`).join('');
 $('#pick').innerHTML=Object.keys(TR).map(k=>`<button role="radio" data-track="${k}"><i style="background-image:url(track-${k}-near.png)"></i>${TR[k].n}</button>`).join('');
 const CAMART={near:'<path d="M2 20l4-9 9-4 9 4 11 3 1 6z" fill="#f26522"/><circle cx="10" cy="20" r="5"/><circle cx="28" cy="20" r="5"/>',top:'<rect x="3" y="4" width="32" height="20" rx="10" fill="none" stroke="#17302c" stroke-width="5"/><circle cx="19" cy="24" r="4" fill="#f26522"/>',side:'<path d="M1 24l12-15h12l12 15z" fill="#8fa5a0"/><path d="M14 8l2-5h7l2 5z" fill="#f26522"/>'};
 $('#cams').innerHTML=Object.keys(CAM).map(k=>`<button role="radio" data-cam="${k}"><svg viewBox="0 0 38 28" aria-hidden="true">${CAMART[k]}</svg>${CAM[k].n}</button>`).join('');
@@ -259,13 +271,12 @@ function draw(){
 /* ---- 계기판: 무게와 힘은 같은 칸(30 g)으로 그려서 길이로 비교한다 ---- */
 const f1=(v,k=1)=>v.toFixed(k);
 function gauge(){
-  const b=body(),m=M[motor],X=104,C=52,hill=track==='hill',row=(y,t,on)=>`<rect x="0" y="${y}" width="640" height="54" rx="12" fill="${on?'#fff0b8':'#eef3f2'}"/><text x="12" y="${y+35}" font-size="27">${t}</text>`;
+  const b=body(),m=M[motor],X=104,hill=track==='hill',row=(y,t,on)=>`<rect x="0" y="${y}" width="640" height="54" rx="12" fill="${on?'#fff0b8':'#eef3f2'}"/><text x="12" y="${y+35}" font-size="27">${t}</text>`;
   let o=row(0,'무게',hill)+row(60,'힘',hill)+row(120,'빠르기',!hill);
-  for(let i=0;i<5+b.n;i++)o+=`<rect x="${X+i*C+1}" y="10" width="${C-3}" height="34" rx="6" fill="${i<5?'#7b8a94':'#e0a830'}"/>`;
-  o+=`<text x="${X+(5+b.n)*C+8}" y="35" font-size="24">${b.g} g</text>`;
-  if(m){for(let i=0;i<m.lift/30;i++)o+=`<rect x="${X+i*C+1}" y="70" width="${Math.min(C-3,(m.lift/30-i)*C)}" height="34" rx="${m.lift/30-i<.3?2:6}" fill="${m.c}"/>`;
-    const w=m.lift/30*C;o+=w>380?`<text x="${X+w-10}" y="95" font-size="22" text-anchor="end" fill="#fff">${m.lift} g까지 밀어</text>`:`<text x="${X+(hill?Math.max(w,(5+b.n)*C):w)+10}" y="95" font-size="22">${m.lift} g까지 밀어</text>`;
-    if(hill)o+=`<path d="M${X+(5+b.n)*C} 6V112" stroke="#b3241d" stroke-width="5" stroke-dasharray="9 5"/>`;
+  const C=455/Math.max(200,b.g,m?m.lift:0),bar=(from,g,y,fill)=>{let q='';for(let a=from;a<from+g-.01;a=Math.floor(a/10+1.0001)*10){const e=Math.min(from+g,Math.floor(a/10+1.0001)*10);q+=`<rect x="${X+a*C}" y="${y}" width="${Math.max(1,(e-a)*C-(e%50?2:6))}" height="34" rx="4" fill="${fill}"/>`}return q};
+  o+=bar(0,CARG,10,'#7b8a94')+(b.n?bar(CARG,DAMPG*b.n,10,'#e0a830'):'')+`<text x="${X+b.g*C+6}" y="35" font-size="24">${b.g} g</text>`;
+  if(m){o+=bar(0,m.lift,70,m.c)+`<text x="${X+(hill?Math.max(m.lift,b.g):m.lift)*C+6}" y="95" font-size="24">${m.lift} g</text>`;
+    if(hill)o+=`<path d="M${X+b.g*C-2} 6V112" stroke="#b3241d" stroke-width="5" stroke-dasharray="9 5"/>`;
     o+=`<rect x="${X}" y="130" width="${m.v*150}" height="34" rx="6" fill="${m.c}" opacity=".38"/><rect id="now" x="${X}" y="130" width="${race?0:m.v*150}" height="34" rx="6" fill="${m.c}"/><text x="${X+10}" y="155" font-size="22" fill="#fff">1초에 ${f1(m.v)} m</text>`}
   if(!hill){const x=X+limit(b.n)*150;o+=`<path d="M${x} 122V172" stroke="#fff" stroke-width="13"/><path d="M${x} 124l18 8-18 8z" stroke="#fff" stroke-width="6"/><path d="M${x} 124V170" stroke="#b3241d" stroke-width="6"/><path d="M${x} 124l18 8-18 8z" fill="#b3241d"/>`}
   $('#gauge').innerHTML=`<svg viewBox="0 0 640 176" role="img" aria-label="무게 ${b.g}그램${m?`, 힘 ${m.lift}그램까지, 빠르기 1초에 ${f1(m.v)}미터`:''}">${o}</svg>`;
@@ -274,12 +285,12 @@ function gauge(){
 function calc(b,m){
   const need=b.m*G*STEEP;
   $('#calc').innerHTML=`<table><tr><th>모터</th><th>회전(분당)</th><th>토크</th><th>미는 힘</th><th>최고 속도</th></tr>${Object.values(M).map(q=>`<tr><td>${q.n}</td><td>${q.rpm}</td><td>${f1(q.t*1000,2)} mN·m</td><td>${f1(q.f,2)} N</td><td>${f1(q.v,2)} m/s</td></tr>`).join('')}</table>
-  <p><b>지금 차의 무게</b><br>차 150 g + 댐퍼 30 g × ${b.n} = <b>${b.g} g</b></p>`+(m?`
+  <p><b>지금 차의 무게</b><br>차 ${CARG} g + 댐퍼 ${DAMPG} g × ${b.n} = <b>${b.g} g</b></p>`+(m?`
   <p><b>빠르기</b> = 회전 ÷ 60 × 바퀴 둘레 ÷ 기어비<br>${m.rpm} ÷ 60 × 0.0817 m ÷ 4 = <b>${f1(m.v,2)} m/s</b></p>
   <p><b>출발 가속도</b> = 힘 ÷ 질량<br>${f1(m.f,2)} N ÷ ${f1(b.m,2)} kg = <b>${f1(m.f/b.m,1)} m/s²</b></p>
   <p><b>오르막</b>: 필요한 힘 = 질량 × 9.8 × sin(비탈 각도)<br>${f1(b.m,2)} × 9.8 × ${f1(STEEP,2)} = <b>${f1(need,2)} N</b>, 모터 힘은 <b>${f1(m.f,2)} N</b> → ${m.f>need?'올라갈 수 있습니다':'힘이 모자랍니다'}</p>
   <p><b>코너</b>: 쏠림 = 속도² ÷ (반지름 × 9.8)<br>${f1(m.v,2)}² ÷ (${f1(BEND,2)} × 9.8) = <b>${f1(m.v**2/BEND/G,2)}</b>, 버티는 한계 = 바퀴 폭의 반 ÷ 무게중심 높이 = ${f1(HALF*1000,0)} ÷ ${f1(b.h*1000,0)} mm = <b>${f1(b.K,2)}</b> → ${m.v**2/BEND/G<b.K?'버팁니다':'넘어집니다'}</p>`:'')+`
-  <p><b>착지</b>: 튀어 오르는 비율 = (차 150 × 0.75 − 댐퍼 ${30*b.n}) ÷ ${b.g} = <b>${f1(b.e,2)}</b><br>차가 튀어 오를 때 댐퍼가 내려오며 부딪쳐 힘을 덜어 줍니다. 초속 ${HOP} m보다 세게 튀면 뒤집힙니다.</p>
+  <p><b>착지</b>: 튀어 오르는 비율 = (차 ${CARG} × 0.75 − 댐퍼 ${DAMPG*b.n}) ÷ ${b.g} = <b>${f1(b.e,2)}</b><br>차가 튀어 오를 때 댐퍼가 내려오며 부딪쳐 힘을 덜어 줍니다. 초속 ${HOP} m보다 세게 튀면 뒤집힙니다.</p>
   <p>댐퍼는 무게를 낮은 곳에 더하므로 코너에서 유리하지만, 그만큼 오르막에서는 불리합니다.</p>`}
 /* ---- 폰 화면: 정비 / 색칠 / 스티커, 달리는 동안(on)은 트랙만 ---- */
 const VIEWS={fix:'정비',paint:'색칠',log:'스티커'};let view='fix',VH=800;
@@ -307,7 +318,7 @@ function say(t){$('#say').textContent=t;if(snd&&'speechSynthesis'in window){spee
 let spinV=0,spinT=0,ang=0;
 function install(p,s,from){
   if(p==='w'){if(from)damp[from]=false;damp[s]=true;say(count()===2?'앞뒤 모두 댐퍼를 달았어!':s==='front'?'앞 범퍼에 댐퍼를 달았어!':'뒤 범퍼에 댐퍼를 달았어!')}
-  else{motor=p;spinV=M[p].v/2.25;spinT=1.4;say('딸깍! '+M[p].n+'를 끼웠어!'+(p==='m1'?' 힘이 8칸이야!':''))}
+  else{motor=p;spinV=M[p].v/2.25;spinT=1.4;say('딸깍! '+M[p].n+'를 끼웠어!'+(p==='m1'?' 느리지만 힘이 제일 세!':''))}
   beep(520,.05);beep(780,.08,.06);resetCar();draw();
 }
 function remove(s){if(s==='motor')motor=null;else damp[s]=false;beep(300,.08);resetCar();draw();say(s==='motor'?'모터를 뺐어! 다른 모터를 끼워 봐.':'댐퍼를 뗐어!')}
@@ -485,13 +496,14 @@ function start(guess){
   if(document.body.classList.contains('phone'))scrollTo(0,0);else if(innerWidth<900)$('#say').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
 }
 function stop(){race=null;humOff();document.body.classList.remove('racing');draw()}
+const W=n=>cells(body(n).g),POW=m=>cells(M[m].lift);
 const TALK={
- basic:(ok,m,n)=>!ok?(n?'댐퍼 하나로는 조금 모자라! 앞뒤에 모두 달아 볼까?':'너무 빨라서 코너에서 튕겨 나갔어! 범퍼에 댐퍼를 달아 볼까?')
+ basic:(ok,m,n)=>!ok?(n===2?'댐퍼를 다 달아도 너무 빨라! 다른 모터로 바꿔 볼까?':n?'댐퍼 하나로는 조금 모자라! 앞뒤에 모두 달아 볼까?':'너무 빨라서 코너에서 튕겨 나갔어! 범퍼에 댐퍼를 달아 볼까?')
   :m==='m3'?'성공! 앞뒤 댐퍼가 낮게 눌러 줘서 빨라도 버텼어!':m==='m2'?(n?'댐퍼 덕분에 덜 휘청했어! 빠른 모터도 끼워 볼까?':'조금 휘청했지만 버텼어! 빠른 모터도 끼워 볼까?'):'천천히 도니까 안 넘어졌어! 더 빠른 모터를 끼워 볼까?',
- jump:(ok,m,n)=>!ok?(n?'아직 통통 튀어! 댐퍼를 앞뒤에 모두 달아 볼까?':'쿵! 내려올 때 튀어서 뒤집혔어! 댐퍼를 달아 볼까?')
+ jump:(ok,m,n)=>!ok?(n===2?'댐퍼를 다 달아도 너무 높이 튀어! 다른 모터로 바꿔 볼까?':n?'아직 통통 튀어! 댐퍼를 앞뒤에 모두 달아 볼까?':'쿵! 내려올 때 튀어서 뒤집혔어! 댐퍼를 달아 볼까?')
   :m==='m3'?'성공! 높이 날았지만 댐퍼가 꾹 눌러 줘서 똑바로 내려왔어!':m==='m2'?'살짝 날았지만 댐퍼 덕분에 잘 내려왔어!':'천천히 가니까 바퀴가 땅에서 안 떨어졌어! 더 빠른 모터는 어떨까?',
- hill:(ok,m,n)=>!ok?(m==='m3'?`무게는 ${5+n}칸인데 힘은 3칸뿐이야! 힘센 모터로 바꿔 볼까?`:'무게는 7칸인데 힘은 6칸이야! 댐퍼를 하나 떼어 볼까?')
-  :m==='m1'?`영차! 힘이 8칸, 무게가 ${5+n}칸! 힘이 더 세서 꼭대기를 넘었어!`:`힘이 6칸, 무게가 ${5+n}칸이라 꼭대기를 넘었어! 댐퍼를 더 달면 어떻게 될까?`};
+ hill:(ok,m,n)=>!ok?`무게는 ${W(n)}칸인데 힘은 ${POW(m)}칸뿐이야! `+(m==='m2'&&n?'댐퍼를 하나 떼어 볼까?':m==='m1'?'차가 너무 무거워!':'힘센 모터로 바꿔 볼까?')
+  :`영차! 힘이 ${POW(m)}칸, 무게가 ${W(n)}칸! 꼭대기를 넘었어!`+(n<2?' 댐퍼를 더 달면 어떻게 될까?':'')};
 function finish(ok){
   follow(0);const hit=race.guess===ok,n=race.n,m=motor;log[key(m,n)]=ok?1:0;save();
   stop();say((hit?'맞혔어! ':'')+TALK[track](ok,m,n));
@@ -543,13 +555,17 @@ function demo(dt){show.t+=dt;if(show.t<.5)dt=0;
     if(dt){if(c.n===0)c.b+=(-20-c.b)*Math.min(1,dt*8);else if((c.hold-=dt)<0)c.b+=(0-c.b)*Math.min(1,dt*30)}
     figs[i].querySelector('.drop').setAttribute('transform',`translate(0 ${-c.y})`);figs[i].querySelectorAll('.bob').forEach(g=>g.setAttribute('transform',`translate(0 ${c.b})`))});
   if(show.t>9)show=null}
+/* ---- 힘과 빠르기: 건전지 기운(힘×빠르기)은 비슷하고 나누는 비율만 다르다 ---- */
+$('#share').innerHTML=`<svg viewBox="0 0 640 236" role="img" aria-label="힘센 모터는 힘에, 빠른 모터는 빠르기에 기운을 많이 쓴다">`+Object.keys(M).map((k,i)=>{const m=M[k],a=m.lift/(m.lift+m.v*79),y=8+i*76,w=500*a;return `<image href="${ART.motors[i]}" x="0" y="${y}" width="118" height="57"/><rect x="130" y="${y}" width="${w-3}" height="58" rx="10" fill="#b06a10"/><rect x="${130+w+3}" y="${y}" width="${500-w-3}" height="58" rx="10" fill="#1d6b5f"/><text x="${130+w/2}" y="${y+38}" font-size="27" fill="#fff" text-anchor="middle">힘</text><text x="${130+w+(500-w)/2}" y="${y+38}" font-size="27" fill="#fff" text-anchor="middle">빠르기</text>`}).join('')+'</svg>';
+const powerTalk='건전지의 기운은 똑같아! 빨리 도는 데 기운을 많이 쓰면, 미는 힘은 조금만 남아.';
+$('#power').onclick=()=>{if(race)return;audio();$('#energy').showModal();say(powerTalk)};$('#eok').onclick=()=>$('#energy').close();
 /* ---- 짝꿍: 달리기와 똑같은 계산을 미리 돌려 어떤 조합이 되는지 보여 준다 ---- */
 const known={};
 function outcome(t,m,n){const id=t+m+n;if(id in known)return known[id];const keep=track;track=t;const b=body(n),o={d:START,v:0,y:0,vy:0,t:0},goal=(LAP*TR[t].laps+12)*U/PM;let ok=true;
   while(o.d<goal){advance(o,b,M[m],TICK);o.t+=TICK;if((t==='basic'&&o.lean>1)||(t==='jump'&&o.hit>HOP)||(t==='hill'&&o.t>1&&o.v<=0)||o.t>60){ok=false;break}}track=keep;return known[id]=ok}
 function mates(t){
-  const hill=t==='hill',keep=track;track=t;const line=[0,1,2].map(n=>hill?(5+n)*30:limit(n));track=keep;const k=hill?1.75:190,X=112,tone=['#8b99a3','#e0a830','#b06a10'];let o='';
-  Object.values(M).forEach((m,i)=>{const w=(hill?m.lift:m.v)*k,y=52+i*50;o+=`<text x="4" y="${y+27}" font-size="22">${m.n.slice(0,2)}</text><rect x="${X}" y="${y}" width="${w}" height="38" rx="7" fill="${m.c}"/><text x="${X+10}" y="${y+27}" font-size="21" fill="#fff">${hill?'힘 '+Math.floor(m.lift/30)+'칸':'1초에 '+f1(m.v)+' m'}</text>`});
+  const hill=t==='hill',keep=track;track=t;const line=[0,1,2].map(n=>hill?body(n).g:limit(n));track=keep;const k=hill?2.2:190,X=112,tone=['#8b99a3','#e0a830','#b06a10'];let o='';
+  Object.values(M).forEach((m,i)=>{const w=(hill?m.lift:m.v)*k,y=52+i*50;o+=`<text x="4" y="${y+27}" font-size="22">${m.n.slice(0,2)}</text><rect x="${X}" y="${y}" width="${w}" height="38" rx="7" fill="${m.c}"/><text x="${X+10}" y="${y+27}" font-size="21" fill="#fff">${hill?'힘 '+cells(m.lift)+'칸':'1초에 '+f1(m.v)+' m'}</text>`});
   line.forEach((v,n)=>{const x=X+Math.min(v*k,500);o+=`<path d="M${x} 40V204" stroke="#fff" stroke-width="10"/><path d="M${x} 40V204" stroke="${tone[n]}" stroke-width="5"/><circle cx="${x}" cy="22" r="16" fill="${tone[n]}"/><text x="${x}" y="29" font-size="21" text-anchor="middle" fill="${n===1?'#17302c':'#fff'}">${n}</text>`});
   $('#chart').innerHTML=`<svg viewBox="0 0 640 210" role="img" aria-label="모터 막대와 댐퍼 개수별 선">${o}</svg>`;
   $('#rule').textContent=hill?'동그란 숫자는 댐퍼 개수야. 막대(힘)가 선(무게)을 넘으면 성공!':'동그란 숫자는 댐퍼 개수야. 막대(빠르기)가 선보다 짧으면 성공!';
