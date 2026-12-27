@@ -210,3 +210,20 @@ input{border:1px solid #a8957a;border-radius:6px}
 @media (max-height:520px){.today i,.today img{width:92px}.today{gap:14px;padding:7px 12px 7px 7px}.today small{font-size:14px}}
 .today.soft{animation:inkin 1.5s .7s both ease-in-out}
 @media (prefers-reduced-motion:reduce){.today.soft{animation:none}}
+/* the day's promise, three tries, and the letters gathered */
+.step{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:12px}.step b{font:400 34px/1.2 'Song Myung','Gowun Batang',serif;min-width:5.2em;text-align:center}.step .btn{width:58px;flex:none;font-size:26px;padding:0}
+.slots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}.slots i{aspect-ratio:1;display:grid;place-items:center;font:400 15px/1 'Song Myung',serif;color:#a3906f;background:rgba(255,252,242,.55);border:1px dashed #cdb98f;border-radius:5px;overflow:hidden}
+.slots i.ok,.takes i:has(img){background:#fdf9ec;border-style:solid}.slots i.on,.takes i.on{border:1.5px solid var(--red);color:var(--red)}.slots img,.takes img{width:100%;height:100%;object-fit:contain}.slots svg{width:86%;height:86%}
+#goal .slots{grid-template-columns:repeat(5,minmax(0,1fr));max-width:330px;margin:0 auto;gap:7px}#goal .slots i{border-style:solid}
+.takes{display:flex;gap:4px;flex:none}.takes i{width:36px;height:36px;display:grid;place-items:center;font:400 16px/1 'Song Myung',serif;color:#a3906f;background:rgba(255,252,242,.55);border:1px dashed #cdb98f;border-radius:5px;overflow:hidden}
+.takes i:nth-last-child(n+4){display:none}
+.row.three .btn{font-size:17px!important;padding:0 2px;white-space:nowrap}
+.t3.mine .card{padding:6px}.t3.mine .card img{width:100%;height:auto;aspect-ratio:1;border-radius:4px}
+.chars.mine{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.chars.mine img{width:72px;height:72px}
+.inks{display:flex;justify-content:center;gap:12px}.inks button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:2px solid transparent}.inks i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}.inks button[aria-pressed=true]{border-color:var(--ink)}
+.pick .card{background:#fdf9ec}
+@media (min-width:600px) and (min-height:600px){.takes i{width:48px;height:48px}.slots i{font-size:19px}.slots{max-width:640px}.step b{font-size:44px}.row.three .btn{font-size:19px!important}#goal .slots{max-width:460px}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){#goal .slots{grid-template-columns:repeat(10,minmax(0,1fr));max-width:none;gap:4px}.step{margin-bottom:6px}.step b{font-size:26px}.step .btn{width:46px}.takes i{width:26px;height:26px;font-size:13px}.inks button{width:34px;height:34px}.inks i{width:22px;height:22px}.row.three .btn{font-size:14px!important}}
+#goal .slots{display:flex;flex-wrap:wrap;justify-content:center}#goal .slots i{width:calc(20% - 6px)}
+@media (min-aspect-ratio:1/1) and (max-height:520px){#goal .slots i{width:calc(10% - 4px)}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){#app[data-view=write] .now{gap:8px}#app[data-view=write] .now>div:nth-child(2){min-width:90px}#app[data-view=write] .now h2{font-size:22px}#app[data-view=write] .takes{flex:1 0 100%}#app[data-view=write] .takes i{width:32px;height:32px}}
