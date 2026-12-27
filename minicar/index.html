@@ -158,18 +158,18 @@ dialog .row button+button{background:#17302b;color:#fff}
 @media(prefers-reduced-motion:reduce){.quest .part,.quest .go button{animation:none!important}.quest:not(.fitted) .part:not([data-part=w]){box-shadow:0 0 0 4px #ffd23c}}
 /* ---- 시작 화면 ---- */
 h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:block}
-#title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(2.2vh,18px);padding:16px;background:#1d6b5f linear-gradient(#ffd23c,#ffd23c) bottom/100% 27% no-repeat;text-align:center;overflow:hidden}
+#title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(2.2vh,18px);padding:16px;background:#1d6b5f;text-align:center;overflow:hidden}
 #title[hidden]{display:none}#title .crown svg{display:block;width:min(34vw,19vh,170px)}
 #title .crown{transform-origin:50% 100%;animation:crown .7s cubic-bezier(.3,1.5,.5,1) both}@keyframes crown{from{transform:translateY(-60vh) rotate(-25deg)}}
 .logo{margin:0;color:#fff;font-size:min(9vw,5.4vh,48px);line-height:1.05}.logo b{display:block;font-weight:400;font-size:2.05em;color:#ffd23c;-webkit-text-stroke:.14em #17302c;paint-order:stroke fill;margin-top:.04em}
-#hero{width:min(88vw,62vh,560px)}.fans{display:flex;justify-content:center;margin-top:calc(min(2.2vh,18px)*-1)}.fans i{width:min(17vw,10vh,96px);aspect-ratio:216/306;background:url(kids.webp) 0 50%/800% 300%}
+#hero{width:min(92vw,66vh,600px);overflow:visible;margin-bottom:min(3vh,26px)}#title :is(.crown,.logo,#begin){position:relative;z-index:1}
 #begin{min-height:64px;width:min(80vw,340px);border-radius:20px;background:#b3241d;color:#fff;font-size:30px}
-@media(max-height:480px){#title{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;justify-items:center;align-items:center}#title .crown{grid-area:1/1}.logo{grid-area:2/1;font-size:9vh}#begin{grid-area:3/1}#hero{grid-area:1/2/3/3;width:min(46vw,90vh)}.fans{grid-area:3/2;margin:0}.fans i{width:15vh}}
+@media(max-height:480px){#title{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;justify-items:center;align-items:center}#title .crown{grid-area:1/1}.logo{grid-area:2/1;font-size:9vh}#begin{grid-area:3/1;top:22px}#hero{grid-area:1/2/4/3;width:min(46vw,100vh);margin:0}}
 @media(prefers-reduced-motion:reduce){#title .crown{animation:none}}
 </style>
 </head>
 <body>
-<div id="title"><div class="crown"></div><p class="logo">내일은<b>미니카왕</b></p><svg id="hero" viewBox="-10 40 660 246" role="img" aria-label="미니카"></svg><div class="fans" aria-hidden="true"></div><button id="begin">시작!</button></div>
+<div id="title"><div class="crown"></div><p class="logo">내일은<b>미니카왕</b></p><svg id="hero" viewBox="-10 40 660 246" role="img" aria-label="미니카"></svg><button id="begin">시작!</button></div>
 <div class="app">
 <header><h1><span class="crown"></span>내일은 미니카왕</h1><nav id="views" role="radiogroup" aria-label="화면 고르기"></nav><button id="sound" aria-pressed="true">소리<span> 켜짐</span></button></header>
 <div id="talk"><p id="say" role="status">모터를 끌어서 자동차에 끼워 봐!</p><button id="learn">같이 배우기</button></div>
@@ -285,8 +285,7 @@ const save=()=>{try{localStorage.setItem('minicar',JSON.stringify(log))}catch(e)
 const STAR='<svg viewBox="0 0 40 40" role="img" aria-label="끝까지 감"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23c" stroke="#17302c" stroke-width="2.5" stroke-linejoin="round"/></svg>';
 const CROWN_SVG='<svg viewBox="0 0 120 92" role="img" aria-label="왕관"><g stroke="#17302c" stroke-width="5" stroke-linejoin="round"><path d="M12 26l25 23L60 14l23 35 25-23-9 58H21z" fill="#ffd23c"/><path d="M19 70h82l-2 15H21z" fill="#f0a020"/><circle cx="60" cy="12" r="8" fill="#e0322a"/><circle cx="11" cy="24" r="7" fill="#2f7de1"/><circle cx="109" cy="24" r="7" fill="#2f7de1"/></g><circle cx="60" cy="54" r="7" fill="#e0322a"/><circle cx="38" cy="59" r="5" fill="#fff"/><circle cx="82" cy="59" r="5" fill="#fff"/></svg>';
 document.querySelectorAll('.crown').forEach(e=>e.innerHTML=CROWN_SVG);
-$('#hero').innerHTML=`<path d="M-10 274H650" stroke="#17302c" stroke-width="8"/>${carArt}${wheel(154.8)}${wheel(478.2)}`;
-$('.fans').innerHTML=[0,2,4,6,7].map(i=>`<i style="background-position-x:${i/7*100}%"></i>`).join('');
+$('#hero').innerHTML=`<path d="M-4000 274H4000V5000H-4000z" fill="#ffd23c"/><path d="M-4000 274H4000" stroke="#17302c" stroke-width="8"/>${carArt}${wheel(154.8)}${wheel(478.2)}`;
 const BANG='<svg viewBox="0 0 40 40" role="img" aria-label="끝까지 못 감"><path d="M20 2l4 9 9-5-3 10 9 4-9 4 3 10-9-5-4 9-4-9-9 5 3-10-9-4 9-4-3-10 9 5z" fill="#e0322a"/><path d="M15 15l10 10M25 15L15 25" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
 function draw(){
   document.body.classList.toggle('fitted',!!motor);
