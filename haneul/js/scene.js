@@ -13,14 +13,8 @@ const Scene = (() => {
   float fbm(vec2 p){ return n(p)*.5+n(p*2.03+7.)*.27+n(p*4.1+3.)*.15+n(p*8.3)*.08; }
   void main(){
     vec2 a=vec2(1.662,1.); vec2 p=uv*a; vec3 m=texture2D(M,uv).rgb;
-    float gust=.35+.9*n(vec2(p.x*1.4-t*.55*(.5+wind),t*.13)); // a gust crosses the picture from left to right
-    float w=wind*gust; vec2 o=vec2(0);
-    o.x+=m.r*w*(.0042*sin(t*1.25+p.x*7.+p.y*5.)+.0022*sin(t*2.6+p.x*21.-p.y*13.)+.0024);
-    o.y+=m.r*w*(.0016*sin(t*1.7+p.x*17.+p.y*9.)+.0009*sin(t*3.9+p.x*47.));
-    if(fire<.5) { o.x+=m.g*.0026*sin(p.y*150.+t*1.5+4.*n(p*vec2(6.,30.))); o.y+=m.g*.0012*sin(p.x*36.+t*1.1); }
-    else { float up=clamp((.72-uv.y)/.26,0.,1.); float f=n(vec2(p.x*26.,p.y*15.+t*3.4)); float f2=n(vec2(p.x*52.+9.,p.y*26.+t*5.6)); o.x+=m.g*(f-.5)*(.012+.034*up)+m.g*(f2-.5)*.012; o.y+=m.g*(f-.42)*.040*(.3+up); }
-    vec3 c=texture2D(I,uv+o).rgb;
-    if(fire<.5) { float g=n(vec2(p.x*46.+t*.35,p.y*230.-t*.5))*n(vec2(p.x*21.-t*.5,p.y*120.+t*.8)); c+=m.g*smoothstep(.42,.66,g)*.20*(1.-.7*rain); c-=m.g*.035*(n(vec2(p.x*7.+t*.2,p.y*44.-t*.35))-.5); }
+    vec3 c=texture2D(I,uv).rgb; // the painting itself never bends
+    if(fire<.5) { float g=n(vec2(p.x*46.,p.y*230.)); c+=m.g*smoothstep(.62,.9,g)*.13*(.5+.5*sin(t*.9+40.*n(p*30.)))*(1.-.7*rain); } // glints twinkle where they are
     else { c*=1.+m.g*.16*(n(vec2(t*4.,1.))-.4); float glow=exp(-dot((uv-vec2(.528,.74))*vec2(2.2,3.4),(uv-vec2(.528,.74))*vec2(2.2,3.4))*5.); c+=vec3(.10,.045,.0)*glow*(.35+.65*n(vec2(t*3.2,4.)))*(fire-.5)*2.; }
     float cl=fbm(vec2(p.x*1.5-t*.012,p.y*4.2)); float cs=smoothstep(.46,.72,cl)*m.b*cloud; c=mix(c,vec3(.80,.86,.90),cs*.52); c+=m.b*cloud*smoothstep(.56,.80,fbm(vec2(p.x*1.5-t*.012+.05,p.y*4.2+.10)))*.07;
     float l=dot(c,vec3(.33,.5,.17)); c=mix(c,mix(c,vec3(l),.35)*vec3(.80,.85,.88),rain); c=mix(c,vec3(.80,.84,.85),rain*.16*smoothstep(.75,.35,uv.y)*(.6+.6*fbm(vec2(p.x*2.-t*.03,p.y*3.))));
