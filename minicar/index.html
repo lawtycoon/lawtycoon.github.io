@@ -112,7 +112,7 @@ details li{margin:4px 0}
   <li><b>빠른 모터가 늘 좋은 것은 아닙니다.</b> 빠르게 도는 모터는 대체로 미는 힘(토크)이 약합니다. 그래서 산에서는 느린 모터가 이깁니다.</li>
   <li><b>이렇게 놀아 주세요.</b> 먼저 결과를 맞혀 보게 하고, 한 번에 부품 하나만 바꾸게 해 주세요. 틀리면 “왜 그랬을까?” 하고 같이 이야기해 보세요.</li>
   <li><b>실제 장난감과는 다릅니다.</b> 계산은 실제 물리 공식으로 하지만, 무게와 모터 성능은 차이가 잘 보이도록 정한 값이고 특정 제품의 성능이 아닙니다. 실제 차는 롤러, 타이어, 앞뒤 무게 균형의 영향도 받습니다. 작은 부품과 건전지는 삼킬 위험이 있으니 어른이 함께해 주세요.</li></ul>
-  <p>자동차와 모터 그림: Gemini로 생성. 트랙 그림: Pixelcore(MIT)로 제작. 글꼴: 주아(OFL).</p>
+  <p>자동차, 모터, 아이들 그림: Gemini로 생성. 트랙 그림: Pixelcore(MIT)로 제작. 글꼴: 주아(OFL).</p>
  </details>
 </div>
 </div>
@@ -360,36 +360,26 @@ function drawCar(o,K,tx,ty){
   return()=>cx.drawImage(oc,X0,Y0)}
 const pics={},pic=(t,v,e)=>{const k=`${t}-${v}${e}`;if(!pics[k]){const i=pics[k]=new Image();i.onload=()=>dirty=true;i.src=`track-${k}.png`}return pics[k]};
 /* ---- 응원하는 아이들: 0 서 있기, 1 만세, 2 앗! ---- */
-const LOOK=[['short','#3a2a24','#e84440','#2c4cae','#ffd9b8'],['twin','#2b2328','#ffd23c','#8a4fd0','#f6c9a2'],['cap','#2560d8','#35a852','#5b4636','#eab98f'],['bob','#5a3522','#ff86b6','#2f7d84','#ffdcc0'],['short','#241c1c','#59c3f2','#7a4a2c','#c98d62'],['cap','#e0322a','#fff4d8','#3a4a78','#ffd9b8'],['twin','#7a4526','#8a4fd0','#e07a24','#ffdcc0'],['bob','#1f1a1e','#f48838','#2a6a48','#f0c39c']];
-const CREW=LOOK.map(([hair,h,shirt,pants,skin],i)=>[0,1,2].map(f=>{
-  const c=shot(30,42),x=c.getContext('2d'),b=(q,X,Y,W,H)=>{x.fillStyle=q;x.fillRect(X,Y,W,H)};
-  b(pants,10,31,4,6);b(pants,16,31,4,6);b('#f4f4f4',9,37,5,3);b('#f4f4f4',16,37,5,3);
-  b(shirt,9,21,12,11);b('rgba(255,255,255,.55)',9,25,12,2);b('rgba(0,0,0,.15)',9,30,12,2);
-  if(hair==='twin'){b(h,2,11,5,8);b(h,23,11,5,8);b(shirt,6,11,2,3);b(shirt,22,11,2,3)}
-  if(hair==='bob')b(h,6,8,18,12);
-  b(skin,8,7,14,13);b(skin,7,9,16,9);
-  if(hair==='cap'){b(h,7,4,16,5);b(h,9,3,12,2);b('rgba(255,255,255,.8)',13,5,4,2);b('rgba(0,0,0,.25)',6,9,18,2)}else{b(h,8,4,14,4);b(h,7,6,16,3);b(h,7,9,2,3);b(h,21,9,2,3);if(i&1)b(h,9,9,5,1)}
-  b('#2a2024',10,12,2,3);b('#2a2024',18,12,2,3);b('#fff',10,12,1,1);b('#fff',18,12,1,1);b('#ff9d92',8,15,2,2);b('#ff9d92',20,15,2,2);
-  if(f===1){b('#8c2030',12,15,6,4);b('#ffb0a8',13,18,4,1);b(shirt,4,14,3,10);b(shirt,23,14,3,10);b(shirt,6,21,4,3);b(shirt,20,21,4,3);b(skin,4,10,3,4);b(skin,23,10,3,4);
-    if(i%3===0){b('#8a6a48',27,1,1,14);b(['#ffd23c','#e84440','#fff'][i%3+(i>4)],20,1,7,5)}}
-  else if(f===2){b('#8c2030',14,16,3,3);b(shirt,6,20,3,6);b(shirt,21,20,3,6);b(skin,6,16,3,4);b(skin,21,16,3,4)}
-  else{b('#a03a38',13,16,4,1);b(shirt,6,21,3,7);b(shirt,21,21,3,7);b(skin,6,28,3,3);b(skin,21,28,3,3)}
-  return edge(c)}));
-/* 위에서 본 아이들 */
-const CROWN=LOOK.map(([hair,h,shirt,,skin])=>[0,1,2].map(f=>{const c=shot(30,30),x=c.getContext('2d'),b=(q,X,Y,W,H)=>{x.fillStyle=q;x.fillRect(X,Y,W,H)};
-  b(shirt,4,12,22,8);b(shirt,6,11,18,10);const y=f===1?2:f===2?8:18;b(shirt,3,Math.min(y+3,14),4,8);b(shirt,23,Math.min(y+3,14),4,8);b(skin,3,y,4,4);b(skin,23,y,4,4);
-  if(hair==='twin'){b(h,4,13,4,5);b(h,22,13,4,5)}b(h,9,8,12,15);b(h,7,10,16,11);b('rgba(255,255,255,.25)',10,10,5,3);if(hair==='cap')b(h,9,5,12,4);return edge(c)}));
-function edge(c){const o=shot(c.width,c.height),x=o.getContext('2d');for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])x.drawImage(c,a,b);x.globalCompositeOperation='source-in';x.fillStyle='#1c2030';x.fillRect(0,0,99,99);x.globalCompositeOperation='source-over';x.drawImage(c,0,0);return o}
+const CREW=new Image();CREW.onload=()=>dirty=true;CREW.src='kids.webp';   // 가로 8명 × 세로 3자세, 한 칸 216×306
+/* 위에서 본 아이들: [머리색, 옷, 피부, 머리 모양] */
+const CROWN=[['#5b3322','#ffd21f','#b5713f','puff'],['#d2501c','#2a7fc4','#ffd3b4',''],['#25252b','#ff7a1c','#ffd98f','bob'],['#3a2723','#e010b4','#8a5236','braid'],['#ecc255','#1f52d0','#ffd0ac',''],['#38281f','#f0702c','#c98a55',''],['#25252b','#a050c8','#c08050','tail'],['#2f72b8','#e82424','#ffd0ac','cap']].map(([h,shirt,skin,k])=>[0,1,2].map(f=>{
+  const c=shot(180,180),x=c.getContext('2d'),o=(q,X,Y,a,b=a,t=0)=>{x.beginPath();x.ellipse(X,Y,a,b,t,0,7);x.fillStyle=q;x.fill();x.stroke()};x.lineWidth=4;x.strokeStyle='#241a1c';x.lineCap='round';
+  const arm=(X,Y,u,v)=>{for(const[w,q]of[[24,'#241a1c'],[17,shirt]]){x.lineWidth=w;x.strokeStyle=q;x.beginPath();x.moveTo(X,Y);x.lineTo(u,v);x.stroke()}x.lineWidth=4;x.strokeStyle='#241a1c';o(skin,u,v,10)};
+  for(const d of[-1,1])f===1?arm(90+d*42,100,90+d*62,36):f===2?arm(90+d*46,98,90+d*36,52):arm(90+d*48,100,90+d*62,118);
+  o(shirt,90,102,56,28);if(k==='puff'){o(h,48,70,21);o(h,132,70,21)}if(k==='tail'||k==='braid'){o(h,50,112,9,20,.4);o(h,130,112,9,20,-.4)}
+  o(k==='cap'?'#6b4327':h,90,88,k==='bob'?43:38,k==='bob'?42:40);if(k==='cap'){o(h,90,86,35);o(h,90,124,20,9)}
+  x.lineWidth=k==='braid'?3:6;x.strokeStyle=k==='braid'?'rgba(0,0,0,.45)':'rgba(255,255,255,.3)';if(k==='braid')for(let i=-2;i<3;i++){x.beginPath();x.moveTo(90+i*13,56+Math.abs(i)*5);x.lineTo(90+i*9,120);x.stroke()}else{x.beginPath();x.arc(90,88,25,3.6,4.9);x.stroke()}
+  return c}));
 /* 서 있는 곳: [뒤쪽 줄, 앞쪽 줄] 발끝의 화면 위치 */
 const SPOT={near:[[[14,58],[36,56],[58,54],[104,57],[126,58],[176,60],[198,62],[222,64],[262,70],[284,74],[306,79]],[[13,198],[35,196],[57,198],[79,197],[101,199],[290,198],[310,196]]],
  side:[[[12,118],[34,117],[56,118],[92,117],[114,118],[150,117],[172,118],[208,117],[230,118],[264,117],[286,118],[308,117]],[[14,198],[37,197],[60,198],[83,198],[106,197],[214,198],[237,197],[260,198],[283,197],[306,198]]],
  top:[[],[[15,22],[36,12],[284,12],[305,22],[14,192],[306,192]]]};
 let tick=0;
-function kids(front,S,tx,ty){const top=cam==='top',fly=race&&race.fly;SPOT[cam][front].forEach(([x,y],j)=>{const i=(j*3+front*5+(cam==='side'))%8,p=tick*(party>0?9:race?6:1.1)+j*1.7;
+function kids(front,S,tx,ty){cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';const top=cam==='top',fly=race&&race.fly;SPOT[cam][front].forEach(([x,y],j)=>{const i=(j*3+front*5+(cam==='side'))%8,p=tick*(party>0?9:race?6:1.1)+j*1.7;
     const f=fly?2:party>0?1:race?+(Math.sin(p)>-.2):+(Math.sin(p)>.93),hop=calm||fly?0:party>0?Math.abs(Math.sin(p))*5:race?Math.max(0,Math.sin(p))*2.5:0,k=.68*S;
-    const c=(top?CROWN:CREW)[i][f],X=x*S+tx,Y=y*S+ty;if(X<-99||X>1379||Y<0||Y>1100)return;
-    if(top){const a=k*(1+hop*.03);cx.save();cx.translate(X,Y);if(y<100)cx.scale(1,-1);cx.drawImage(c,-15*a,-15*a,30*a,30*a);cx.restore();return}
-    cx.fillStyle='rgba(16,22,48,.3)';cx.beginPath();cx.ellipse(X,Y,8*k,2.4*k,0,0,7);cx.fill();cx.drawImage(c,Math.round(X-15*k),Math.round(Y-41*k-hop*S),Math.round(30*k),Math.round(42*k))})}
+    const X=x*S+tx,Y=y*S+ty;if(X<-99||X>1379||Y<0||Y>1100)return;
+    if(top){const a=k*(1+hop*.03);cx.save();cx.translate(X,Y);if(y<100)cx.scale(1,-1);cx.drawImage(CROWN[i][f],-15*a,-15*a,30*a,30*a);cx.restore();return}
+    cx.fillStyle='rgba(16,22,48,.3)';cx.beginPath();cx.ellipse(X,Y,8*k,2.4*k,0,0,7);cx.fill();if(CREW.naturalWidth)cx.drawImage(CREW,i*216,f*306,216,306,X-10.2*S,Y-28.6*S-hop*S,20.4*S,28.9*S)});cx.imageSmoothingEnabled=false}
 /* 가까이 카메라는 달리는 동안 차를 따라간다 */
 const eye={z:1,x:160,y:100};
 function follow(k){let z=1,x=160,y=100;if(cam==='near'&&race){z=race.fly?1.7:2.4;const q=proj(pose.x,pose.y,pose.z+4);x=q[0];y=q[1]}
