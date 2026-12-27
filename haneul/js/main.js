@@ -4,7 +4,7 @@ const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).p
 const josa = (w, a, b) => { const c = (w || '').charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b); };
 
 /* ---------- 기기 안에만 남는 것 ---------- */
-const FRESH = () => ({ name: '', teacher: '', seal: 'name', days: [], did: {}, chick: '', items: [], market: 0, errand: '', egg: '', snack: 0, place: 'yard', wx: 'wind', guide: true, voice: true, left: false, sound: true }), S = Object.assign(FRESH(), (() => { try { return JSON.parse(localStorage.getItem('haneul')) || {}; } catch { return {}; } })());
+const FRESH = () => ({ name: '', teacher: '', seal: 'name', days: [], did: {}, chick: '', items: [], market: 0, errand: '', egg: '', snack: 0, hi: 0, place: 'yard', wx: 'wind', guide: true, voice: true, left: false, sound: true }), S = Object.assign(FRESH(), (() => { try { return JSON.parse(localStorage.getItem('haneul')) || {}; } catch { return {}; } })());
 const keep = () => { try { localStorage.setItem('haneul', JSON.stringify(S)); } catch { } };
 const DB = (() => { let p; const open = () => p ||= new Promise((ok, no) => { const r = indexedDB.open('haneul', 1); r.onupgradeneeded = () => r.result.createObjectStore('works', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); const run = (m, f) => open().then(d => new Promise((ok, no) => { const q = f(d.transaction('works', m).objectStore('works')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); })); return { all: () => run('readonly', s => s.getAll()), put: w => run('readwrite', s => s.put(w)), del: i => run('readwrite', s => s.delete(i)), clear: () => run('readwrite', s => s.clear()) }; })();
 let works = []; const pics = {}, pic = u => pics[u] ||= Object.assign(new Image(), { src: u });
@@ -38,7 +38,7 @@ function setSky(w) { S.wx = Scene.weather = w; $('sky').innerHTML = ICON[w]; if 
 
 /* ---------- 표지 ---------- */
 function cover() { // 하늘 천, 땅 지. 이름의 뜻부터 보여 준다
-  place('yard', Play.home(S)); show('cover', `<div class="ttl"><div class="cj">${[['天', '하늘 천'], ['地', '땅 지']].map(([c, t]) => `<figure>${glyph(c)}<figcaption>${t}</figcaption></figure>`).join('')}</div><h1>하늘천따지 서예방</h1><p>할머니 댁 마루에서 배우는 붓글씨</p></div>`, btn('in', '할머니 댁에 들어가기', 'go'), { do: { in: () => { Sound.play('page1', .5); S.teacher ? home() : arrive(0); } } });
+  place('yard', Play.home(S)); show('cover', `<div class="ttl"><div class="cj">${[['天', '하늘 천'], ['地', '땅 지']].map(([c, t]) => `<figure>${glyph(c)}<figcaption>${t}</figcaption></figure>`).join('')}</div><h1>하늘천따지 서예방</h1><p>할머니 댁 마루에서 배우는 붓글씨</p></div>`, btn('in', '할머니 댁에 들어가기', 'go'), { do: { in: () => { Sound.play('page1', .5); !S.teacher ? arrive(0) : wroteToday() ? home() : welcome(); } } });
 }
 /* ---------- 처음 온 날 ---------- */
 let guest = ''; function arrive(p) { // 할머니가 맞고, 이름을 묻고, 훈장님을 모신다
@@ -58,10 +58,15 @@ const wroteToday = () => S.days.includes(day());
 const todayWord = () => { const L = GROUPS.flatMap(g => g[1].map(x => x[0])); return L.find(c => !S.did[c]) || L[S.days.length % L.length]; };
 function today() { job = { chars: [todayWord()], i: 0, imgs: [], today: true }; grind(); }
 const marketDay = () => wroteToday() && S.fair !== day(); // 글씨를 쓴 날에는 할머니와 장에 간다
-function home() { // 훈장님이 할머니 댁에 오신다. 할 일은 하나, 오늘의 글자
+function welcome() { // 올 때마다 할머니가 먼저 맞는다. 글자 이야기는 아직 하지 않는다
+  place('yard', Play.home(S)); const n = S.name || '우리 강아지', w = works.length && works[works.length - 1].chars[0].c;
+  const L = [{ rain: `${n} 왔구나! 비 맞지 않았니? 마루에 앉아 빗소리 좀 들으렴.`, wind: `${n} 왔구나! 바람이 참 시원하지? 마루에 앉아 숨 좀 돌리렴.`, bugs: `${n} 왔구나! 풀벌레가 너를 반기는구나. 마루에 앉아 들어 보렴.` }[S.wx], w && `${n} 왔구나! 지난번에 쓴 ‘${HUN[w][0]}\u00a0${HUN[w][1]}’ 참 좋더라. 어서 마루에 앉으렴.`, `아이고, ${n} 왔구나! 할미가 기다렸단다. 마루에 앉아 숨 좀 돌리렴.`].filter(Boolean);
+  const t = L[S.hi++ % L.length]; keep(); show('welcome', gran(t), btn('sit', '마루에 앉기', 'go'), { back: cover, do: { sit: () => { Sound.play('page1', .4); home('sit'); } } });
+}
+function home(how) { // 훈장님이 할머니 댁에 오신다. 할 일은 하나, 오늘의 글자
   if (!S.teacher) return cover(); try { speechSynthesis.cancel(); } catch { } job = null; place('yard', Play.home(S)); const c = todayWord(), n = S.name || '우리 강아지', done = wroteToday(), go = marketDay();
-  const mine = done && works.length && works[works.length - 1].chars[0], q = mine ? mine.c : c, word = `<button class="today" data-do="${mine ? 'book' : 'today'}">${mine ? `<img src="${mine.u}" alt="">` : `<i>${glyph(c)}</i>`}<span><small>${mine ? '오늘 쓴 글자' : '오늘의 글자'}</small><b>${HUN[q][0]} ${HUN[q][1]}</b><small>${mine ? '참 잘 썼어요' : `${STROKES[c][1].length}획으로 써요`}</small></span></button>`;
-  show('home', (go ? gran(`${n}, 글씨 다 썼구나! 할미랑 장에 가자.`) : done ? gran(`${n}, 오늘은 글씨도 쓰고 장에도 다녀왔구나.`) : talk(`${n}, 어서 오너라. 오늘은 이 글자를 써 보자.`)) + word, `${go ? btn('fair', '할머니랑 장에 가기', 'go') : btn('today', done ? '글자 하나 더 쓰기' : '먹 갈고 글씨 쓰기', 'go')}<div class="row">${go ? btn('today', '하나 더 쓰기', 'sm') : btn('pick', '글자 고르기', 'sm')}${btn('book', '내 작품', 'sm')}</div>`, { gear: 1, do: { today, pick: chooseText, book, fair: market } });
+  const mine = done && works.length && works[works.length - 1].chars[0], q = mine ? mine.c : c, word = `<button class="today${how === 'sit' ? ' soft' : ''}" data-do="${mine ? 'book' : 'today'}">${mine ? `<img src="${mine.u}" alt="">` : `<i>${glyph(c)}</i>`}<span><small>${mine ? '오늘 쓴 글자' : '오늘의 글자'}</small><b>${HUN[q][0]} ${HUN[q][1]}</b><small>${mine ? '참 잘 썼어요' : `${STROKES[c][1].length}획으로 써요`}</small></span></button>`;
+  show('home', (go ? gran(`${n}, 글씨 다 썼구나! 할미랑 장에 가자.`) : done ? gran(`${n}, 오늘은 글씨도 쓰고 장에도 다녀왔구나.`) : talk(how === 'sit' ? `${n} 왔느냐. 숨을 고르고, 오늘은 이 글자를 써 보자.` : '자, 오늘은 이 글자를 써 보자.')) + word, `${go ? btn('fair', '할머니랑 장에 가기', 'go') : btn('today', done ? '글자 하나 더 쓰기' : '먹 갈고 글씨 쓰기', 'go')}<div class="row">${go ? btn('today', '하나 더 쓰기', 'sm') : btn('pick', '글자 고르기', 'sm')}${btn('book', '내 작품', 'sm')}</div>`, { gear: 1, do: { today, pick: chooseText, book, fair: market } });
 }
 /* ---------- 무엇을 쓸까 ---------- */
 let tab = 0; function chooseText() {
