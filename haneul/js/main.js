@@ -4,9 +4,9 @@ const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).p
 const josa = (w, a, b) => { const c = (w || '').charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b); };
 
 /* ---------- 기기 안에만 남는 것 ---------- */
-const S = Object.assign({ name: '', teacher: '', seal: 'name', days: [], did: {}, chick: '', items: [], market: 0, errand: '', egg: '', snack: 0, place: 'yard', wx: 'wind', guide: true, voice: true, left: false, sound: true }, (() => { try { return JSON.parse(localStorage.getItem('haneul')) || {}; } catch { return {}; } })());
+const FRESH = () => ({ name: '', teacher: '', seal: 'name', days: [], did: {}, chick: '', items: [], market: 0, errand: '', egg: '', snack: 0, place: 'yard', wx: 'wind', guide: true, voice: true, left: false, sound: true }), S = Object.assign(FRESH(), (() => { try { return JSON.parse(localStorage.getItem('haneul')) || {}; } catch { return {}; } })());
 const keep = () => { try { localStorage.setItem('haneul', JSON.stringify(S)); } catch { } };
-const DB = (() => { let p; const open = () => p ||= new Promise((ok, no) => { const r = indexedDB.open('haneul', 1); r.onupgradeneeded = () => r.result.createObjectStore('works', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); const run = (m, f) => open().then(d => new Promise((ok, no) => { const q = f(d.transaction('works', m).objectStore('works')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); })); return { all: () => run('readonly', s => s.getAll()), put: w => run('readwrite', s => s.put(w)), del: i => run('readwrite', s => s.delete(i)) }; })();
+const DB = (() => { let p; const open = () => p ||= new Promise((ok, no) => { const r = indexedDB.open('haneul', 1); r.onupgradeneeded = () => r.result.createObjectStore('works', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); const run = (m, f) => open().then(d => new Promise((ok, no) => { const q = f(d.transaction('works', m).objectStore('works')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); })); return { all: () => run('readonly', s => s.getAll()), put: w => run('readwrite', s => s.put(w)), del: i => run('readwrite', s => s.delete(i)), clear: () => run('readwrite', s => s.clear()) }; })();
 let works = []; const pics = {}, pic = u => pics[u] ||= Object.assign(new Image(), { src: u });
 
 /* ---------- 말과 소리 ---------- */
@@ -165,7 +165,15 @@ function market() {
 /* ---------- 작품첩과 바꾸기 ---------- */
 function book() { place('yard', Play.home(S)); const L = works.slice().reverse(); show('book', `<h2>내 작품첩</h2>${L.length ? `<p class="sub">글 쓴 날 ${S.days.length}일 · 작품 ${L.length}점</p><div class="chars">${L.map((w, i) => `<button class="card" data-do="o:${i}"><img src="${w.chars[0].u}" alt="" style="width:60px;height:60px"><span>${esc(w.read)}</span></button>`).join('')}</div>` : '<p>아직 작품이 없어요. 첫 글자를 써 볼까요?</p>'}`, L.length ? '' : btn('go', '글자 쓰러 가기', 'go'), { back: home, do: { go: today, o: i => { const w = L[i], c = sheet(w); show('one', '', `<div class="row">${btn('save', '그림으로 간직하기', 'go')}${btn('del', '지우기', 'sm fit')}</div>`, { back: book, do: { save: () => saveImage(c, '작품을 그림으로 만들었어요', book), del: b => { if (b.dataset.sure) { works = works.filter(q => q !== w); DB.del(w.id).catch(() => { }); book(); } else { b.dataset.sure = 1; b.textContent = '정말 지울까요?'; } } } }); c.className = 'sheet'; $('head').append(c); } } }); }
 function set() {
-  const T = TEACH[S.teacher], on = (k, a, b) => `<button class="btn sm" data-do="x:${k}" aria-pressed="${S[k]}">${S[k] ? a : b}</button>`; show('set', `${talk(T.story)}<div class="grid">${on('voice', '읽어 주기 켜짐', '읽어 주기 꺼짐')}${on('guide', '본 보고 쓰기', '본 없이 쓰기')}${on('left', '왼손잡이 자리', '오른손잡이 자리')}</div><p class="sub">훈장님 얼굴은 상상으로 그렸고, 그림은 인공지능으로 만들었어요. 자연의 소리는 실제로 녹음한 것이에요.</p><p class="sub">이름과 글씨는 이 기기에만 남아요. 획순은 책마다 조금 다를 수 있어요.</p>`, `<div class="row">${btn('who', '이름·훈장님 바꾸기', 'sm')}</div>`, { back: home, do: { x: k => { S[k] = !S[k]; keep(); app.classList.toggle('left', S.left); set(); }, who: () => intro(true) } });
+  const T = TEACH[S.teacher], on = (k, a, b) => `<button class="btn sm" data-do="x:${k}" aria-pressed="${S[k]}">${S[k] ? a : b}</button>`; show('set', `${talk(T.story)}<div class="grid">${on('voice', '읽어 주기 켜짐', '읽어 주기 꺼짐')}${on('guide', '본 보고 쓰기', '본 없이 쓰기')}${on('left', '왼손잡이 자리', '오른손잡이 자리')}</div><p class="sub">훈장님 얼굴은 상상으로 그렸고, 그림은 인공지능으로 만들었어요. 자연의 소리는 실제로 녹음한 것이에요.</p><p class="sub">이름과 글씨는 이 기기에만 남아요. 획순은 책마다 조금 다를 수 있어요.</p>`, `<div class="row">${btn('who', '이름·훈장님 바꾸기', 'sm')}${btn('reset', '처음부터 다시', 'sm')}</div>`, { back: home, do: { x: k => { S[k] = !S[k]; keep(); app.classList.toggle('left', S.left); set(); }, who: () => intro(true), reset: askReset } });
+}
+
+/* ---------- 처음부터 다시 ---------- */
+function askReset() {
+  const L = works.length; show('reset', `<h2>처음부터 다시 할까요?</h2><p>이름, 글 쓴 날 ${S.days.length}일, 작품 ${L}점, 장에서 고른 물건이 모두 지워져요.</p><p class="sub">지우면 되돌릴 수 없어요. 어른과 함께 눌러 주세요.</p>`, `${btn('no', '그대로 둘래요', 'go')}${btn('yes', '모두 지우기', 'sm')}`, { back: set, do: { no: set, yes: async b => {
+    b.disabled = true; try { await DB.clear(); } catch { if (L) { b.disabled = false; say('지우지 못했어요. 한 번 더 눌러 주세요'); return; } }
+    const { sound } = S; for (const k in S) delete S[k]; Object.assign(S, FRESH(), { sound }); works = []; for (const k in pics) delete pics[k]; work = job = null; level = .8; tab = 0; session.ground = false; app.classList.remove('left'); setSky(S.wx); keep(); intro(); say('새로 시작해요!');
+  } } });
 }
 
 /* ---------- 시작 ---------- */
