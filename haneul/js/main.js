@@ -61,8 +61,13 @@ let tab = 0; function chooseText() {
 /* ---------- 먹 갈기 ---------- */
 let level = .8; function grind() {
   if (session.ground) return write(); place(S.place, stayWith()); let told = false;
-  show('grind', talk('붓을 들기 전에 먹부터 갈자. 물 위에서 둥글게, 둥글게.'), `${btn('ok', '이만하면 됐어요', 'go')}<div class="row">${btn('auto', '훈장님이 갈아 주세요', 'sm')}</div>`, { back: () => { Grind.close(); home(); }, do: { ok: () => { if (Grind.level < .25) { say('조금만 더 갈아 볼까요?'); return; } level = Math.max(.75, Grind.level); session.ground = true; Grind.close(); write(); }, auto: () => Grind.auto(true) } });
-  Grind.open({ stone: 1, stick: 1 }, (l, fast) => { if (fast) say('살살, 천천히 갈아요', 1200); if (l > .8 && !told) { told = true; say('먹이 까맣게 갈렸어요!'); document.querySelector('[data-do=ok]')?.classList.add('ring'); } });
+  show('grind', talk('벼루에 맑은 물부터 붓자. 잠깐 기다리렴.') + '<h3 id="gt">물 붓는 중</h3><div class="bar" role="progressbar" aria-label="먹빛" aria-valuemin="0" aria-valuemax="100"><i id="gb"></i></div>', `<div class="row">${btn('auto', '저절로 갈기', 'sm')}${btn('ok', '종이 펴기', 'go')}</div>`, { back: () => { Grind.close(); home(); }, do: { ok: () => { if (Grind.level < .18) return; level = Grind.level; session.ground = true; Grind.close(); write(); }, auto: () => Grind.auto() } });
+  // the bar, the names of the ink and the pace are those of 묵향 서예방
+  let was = ''; const ok = document.querySelector('[data-do=ok]'), au = document.querySelector('[data-do=auto]'), SAY = { pour: ['물 붓는 중', '벼루에 맑은 물부터 붓자. 잠깐 기다리렴.'], fast: ['너무 빠름', '살살, 천천히. 급하면 먹물이 튄단다.'], g0: ['맑은 물', '먹을 잡고 둥글게, 둥글게 갈아 보자.'], g1: ['흐린 물', '아직 물 같구나. 조금 더 갈아 볼까?'], g2: ['옅은 먹', '먹빛이 나기 시작했다. 더 갈면 더 까매진단다.'], g3: ['알맞은 먹', '딱 좋다! 이제 종이를 펴도 되겠구나.'], g4: ['짙은 먹', '아주 까맣게 잘 갈았구나!'] };
+  Grind.open({ stone: 1, stick: 1 }, (l, fast, pour) => {
+    if (view !== 'grind') return; $('gb').style.width = l * 100 + '%'; $('gb').parentNode.setAttribute('aria-valuenow', Math.round(l * 100)); au.setAttribute('aria-pressed', Grind.isAuto); ok.disabled = l < .18; ok.classList.toggle('ring', l >= .5);
+    const k = pour < 1 ? 'pour' : fast ? 'fast' : l < .02 ? 'g0' : l < .18 ? 'g1' : l < .5 ? 'g2' : l < .85 ? 'g3' : 'g4'; if (was !== k) { was = k; $('gt').textContent = SAY[k][0]; document.querySelector('#head .line-t').innerHTML = esc(SAY[k][1]); }
+  });
 }
 
 /* ---------- 글씨 쓰기 ---------- */

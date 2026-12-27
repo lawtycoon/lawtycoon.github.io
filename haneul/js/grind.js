@@ -76,7 +76,7 @@ void main(){
         const a = Math.abs(i * ca + j * sa) - hw, b = Math.abs(-i * sa + j * ca) - hd, out = Math.max(a, b), foot = 1 - ss(-1, 1.4, out), lip = Math.exp(-Math.pow((out - 1.8) / 1.5, 2)), lead = Math.max(0, (i * ux + j * uy) / (hw + 3)); // pressed thin beneath, piled up in front
         th[n] += (.008 - th[n]) * foot * (.3 + .55 * mv); if (mv > .02) { th[n] = Math.min(1.2, th[n] + lip * lead * mv * .05 / steps * (th[n] > .02 ? 1 : 0)); u[n] += (dx / dt - u[n]) * w * .26; v[n] += (dy / dt - v[n]) * w * .26; d[n] += (foot + lip * .8) * mv * dt * (1.5 + level) * (.45 + .55 * Math.sin(i * 1.7 + j * .8 + T * 3)) / steps; h[n] += (lip * lead * .05 - foot * .03) * mv / steps; }
       }); }
-      if (mv > .02) { level = Math.min(1, level + mv * dt / 6); }
+      if (mv > .02) { level = Math.min(1, level + mv * dt / 26); }
       fast = sp > 3.4 ? fast + dt : Math.max(0, fast - dt * 2); const goal = level * 1.15; for (let i = 0; i < S; i++) d[i] += (goal - d[i]) * dt * .30; // slowly evens out
     }
     fluid(dt); Sound.grind(pour > .6 ? Math.min(1, sp / 2.6) : 0); draw(dt); cb && cb(level, fast > .7, pour);

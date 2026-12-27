@@ -139,3 +139,7 @@ img.sheet{-webkit-touch-callout:default;user-select:auto;-webkit-user-select:aut
 @media (min-aspect-ratio:1/1){#say{left:33%;max-width:56%}#app.left #say{left:67%}#app[data-view=write] #say{left:24%;max-width:42%}#app.left[data-view=write] #say{left:76%}}
 @media (min-aspect-ratio:1/1) and (min-height:521px){.t3.menu{grid-template-columns:1fr}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){#app[data-view=grind] #stone{height:42vh;height:42dvh}}
+
+#gt{text-align:center;font-size:21px;margin:2px 0 0}
+.bar{height:16px;background:#d5c7a8;border:2px solid var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f8a84,#4a4643 45%,#0f0d0d);background-size:100vw 100%}
+.btn:disabled{opacity:.45}#app[data-view=grind] .talk p{min-height:84px}
