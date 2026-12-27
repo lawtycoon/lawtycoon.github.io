@@ -179,3 +179,78 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 #photo{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:#e9dfc8}
 #photo img{flex:1;min-height:0;width:100%;object-fit:contain;padding:12px;box-sizing:border-box;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
 #photo>div{padding:10px 16px 16px;background:var(--han)}#photo .talk{margin:0 0 10px}#photo .talk p{margin:0;font-size:15.5px;line-height:1.42}#photo .talk canvas{width:52px;height:52px}#photo .main{width:100%}
+
+
+/* a tablet held upright: the same order as a phone, everything a size larger, the brush settings always out */
+.beside,.keys{display:none}
+[data-fit=tall] body{font-size:19px}
+[data-fit=tall] :is(#sheet,#tray){max-width:none;border-radius:20px 20px 0 0}
+[data-fit=tall] #sheet[data-page]{max-height:74%;padding:8px 34px 14px}[data-fit=tall] #tray{padding:14px 34px 20px}
+[data-fit=tall] :is(#sheet,#tray) .talk p{font-size:19.5px}[data-fit=tall] :is(#sheet,#tray) .talk b{font-size:17px}
+[data-fit=tall] :is(#sheet,#sheet[data-page],#tray) .talk canvas{width:82px;height:82px}[data-fit=tall] #sheet[data-page] .talk{margin-block:14px 10px;gap:18px}
+[data-fit=tall] #sheet[data-page] h1{font-size:38px;margin-top:18px}[data-fit=tall] #sheet[data-page] h2{font-size:24px;margin-block:18px 10px}[data-fit=tall] #body p:not(.talk p){font-size:18px}
+[data-fit=tall] .card{font-size:17px}[data-fit=tall] .card b{font-size:19px}[data-fit=tall] .card small{font-size:16px}
+[data-fit=tall] :is(.main,#dock .main){min-height:62px;font-size:24px}[data-fit=tall] :is(.sub,#dock .sub){min-height:56px;font-size:18.5px;padding-inline:20px}
+[data-fit=tall] :is(.seg button,.moods button,.aside button){min-height:52px;font-size:18.5px}[data-fit=tall] .moods button{font-size:21px}[data-fit=tall] .aside .face b{font-size:21px}
+[data-fit=tall] .seg button{padding-inline:18px}[data-fit=tall] .now{font-size:23px}[data-fit=tall] .now em{font-size:34px}[data-fit=tall] .now small{font-size:18px}
+[data-fit=tall] .ink{width:56px;height:56px;font-size:16px}[data-fit=tall] #tray .line{gap:12px;padding-block:6px}[data-fit=tall] #tray h3{font-size:24px}[data-fit=tall] #tray p{font-size:18.5px}
+[data-fit=tall] input[type=text],[data-fit=tall] .nmw select{min-height:56px;font-size:20px}[data-fit=tall] .who2 label,[data-fit=tall] .field,[data-fit=tall] label.sl{font-size:18px}[data-fit=tall] .who2 #noho{font-size:17px}[data-fit=tall] .nmw select{padding-inline:12px}
+[data-fit=tall] #sheet[data-page="0"] .three canvas{width:128px;height:128px}[data-fit=tall] #sheet[data-page="0"] .three .card{padding:12px 8px}
+[data-fit=tall] #room .words .word em{font-size:46px}[data-fit=tall] #room .fonts .fnt em{font-size:42px}[data-fit=tall] .words{gap:12px}[data-fit=tall] .words .word{padding:10px 10px 9px}[data-fit=tall] #dock #undo{flex:0 0 64px;width:64px;padding:0}[data-fit=tall] .aside{padding-block:7px}[data-fit=tall] #sheet[data-page="4"]{max-height:79%}
+[data-fit=tall] .big{min-height:78px;padding-inline:24px}[data-fit=tall] #sheet[data-page="5"] .big{min-height:88px;padding-inline:24px}[data-fit=tall] #sheet[data-page] .big b{font-size:23px}[data-fit=tall] .big small{font-size:17px}[data-fit=tall] .stack{gap:12px}
+[data-fit=tall] .tour b{font-size:23px}[data-fit=tall] .tour span{font-size:18.5px}[data-fit=tall] .tour em{width:44px;font-size:32px}[data-fit=tall] .tour li{padding-block:11px}
+[data-fit=tall] .arts .card canvas{max-width:150px}[data-fit=tall] .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}[data-fit=tall] .work img{height:170px}
+[data-fit=tall] .by{font-size:17px}[data-fit=tall] #body .by{font-size:17px}[data-fit=tall] .by small{font-size:16px}
+[data-fit=tall] .round{width:56px;height:56px}[data-fit=tall] .round svg{width:29px;height:29px}[data-fit=tall] #top{height:74px;padding-inline:18px}[data-fit=tall] #say{font-size:19px;padding:7px 16px}[data-fit=tall] #room:not([data-step=setup]) #say{top:78px}
+[data-fit=tall] #top #mine{min-height:56px;font-size:20px;padding-inline:22px}[data-fit=tall] #room #incense{top:82px;right:18px}
+[data-fit=tall] #tip{top:80px;max-width:min(92%,660px)}[data-fit=tall] #tip p{font-size:19px}[data-fit=tall] #tip small{font-size:17.5px}
+[data-fit=tall] #table{top:74px}[data-fit=tall] #grind{top:74px;height:calc(100% - 74px - 250px)}
+[data-fit=tall] #hang{inset:78px 0 370px}[data-fit=tall] #work{max-height:calc(100vh - 470px);max-height:calc(100dvh - 470px)}
+[data-fit=tall] #room[data-step=write] #tray{padding:12px 34px 16px}[data-fit=tall] #pot,[data-fit=wide] #pot{display:none}
+[data-fit=tall] #drawer{display:flex;flex-wrap:wrap;justify-content:space-between}[data-fit=tall] #drawer .line:first-child:has(.ink){flex:1 0 100%;justify-content:space-between}[data-fit=tall] #drawer .line{overflow:visible}[data-fit=tall] #drawer .line:last-child{flex:1 1 240px}
+[data-fit=tall] #tray .child img{width:130px;height:130px}
+@media(max-width:720px){[data-fit=tall] #sheet[data-page],[data-fit=tall] #tray,[data-fit=tall] #room[data-step=write] #tray{padding-inline:14px}[data-fit=tall] .moods button{font-size:19px}[data-fit=tall] .seg button{padding-inline:12px;font-size:17px}}
+@media(max-height:1080px){[data-fit=tall] #sheet[data-page][data-page]{max-height:86%}[data-fit=tall] #sheet[data-page] .talk{margin-block:8px 6px}[data-fit=tall] .tour li{padding-block:7px}[data-fit=tall] #sheet[data-page] h2{margin-block:12px 8px}[data-fit=tall] :is(#sheet,#sheet[data-page],#tray) .talk canvas{width:68px;height:68px}}
+
+/* a wide screen: the view and the paper on the left, the teacher and the tools in a column on the right */
+[data-fit=wide]{--side:clamp(388px,35vw,560px)}
+[data-fit=wide] #scene{width:calc(100% - var(--side))}
+[data-fit=wide] :is(#top,#hang,#table){right:var(--side)}[data-fit=wide] #table{bottom:0}[data-fit=wide] #hang{bottom:0;top:58px}
+[data-fit=wide] #grind{width:calc(100% - var(--side));height:calc(100% - 58px)}
+[data-fit=wide] #work{max-width:calc(100vw - var(--side) - 60px);max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px)}
+[data-fit=wide] #room[data-step=grind] #scene{transform:translateY(-25%)}[data-fit=wide] #room:is([data-step=write],[data-step=seal]) #scene{transform:translateY(-26%)}
+[data-fit=wide] :is(#sheet,#sheet[data-page],#tray){inset:0 0 0 auto;width:var(--side);max-width:none;max-height:none;border-radius:0;margin:0;padding:clamp(6px,2.4vh,26px) clamp(4px,1vw,20px);box-shadow:-10px 0 34px rgba(20,8,0,.42),inset 1px 0 0 #cbb88f;transition:opacity .45s,visibility .45s}
+[data-fit=wide] #room:not([data-step=setup]) #sheet,[data-fit=wide] #room[data-step=setup] #tray{transform:none;opacity:0;visibility:hidden}
+[data-fit=wide] #body{display:flex;flex-direction:column}[data-fit=wide] #body::before,[data-fit=wide] #body::after{content:'';flex:1 0 0}[data-fit=wide] #body>*{flex:none}
+[data-fit=wide] #tray{display:flex;flex-direction:column;justify-content:center;overflow-y:auto}[data-fit=wide] #room[data-step=write] #tray{padding-block:clamp(6px,2.4vh,26px);justify-content:flex-start}
+[data-fit=wide] #tray .line{flex-wrap:wrap;overflow:visible;flex:none}[data-fit=wide] #tray .line .sub{flex:1 0 auto}[data-fit=wide] #tray .main{min-height:52px;flex:1 0 46%}
+[data-fit=wide] #tray .talk{margin-bottom:16px}
+[data-fit=wide] #goback,[data-fit=wide] #aid{display:none!important}[data-fit=wide] #dock .main:not(#goback){display:block!important}
+[data-fit=wide] .beside{display:block;flex:none}[data-fit=wide] #drawer,[data-fit=wide] #help{display:grid;gap:7px;border:0;margin:0;padding:0 0 10px;flex:none}
+[data-fit=wide] #help{border-top:1px solid #d3c4a3;padding-top:10px}[data-fit=wide] #dock{margin-top:auto}[data-fit=wide] #dock:not(.ask) .line{flex-wrap:nowrap;padding-bottom:8px}[data-fit=wide] #dock:not(.ask) #undo{flex:0 0 58px;min-height:52px}
+[data-fit=wide] #dock.ask{margin-block:auto}[data-fit=wide] #drawer .line{gap:7px;padding-block:0}[data-fit=wide] #drawer .seg{flex:1 1 100%}[data-fit=wide] #drawer .seg button{flex:1;padding-inline:6px}
+[data-fit=wide] #drawer .seg::before{content:attr(aria-label);flex:0 0 68px;display:grid;place-items:center;font-size:14.5px;color:var(--soft);border-right:1px solid #cdbd9c}
+[data-fit=wide] #drawer .line:has(.ink){justify-content:space-between}
+[data-fit=wide] #sheet[data-page="3"] .row{grid-template-columns:repeat(5,1fr);gap:6px}[data-fit=wide] #sheet[data-page="3"] .row .card{padding-inline:3px}
+:is([data-fit=wide],[data-fit=tall]) .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px;overflow:visible}[data-fit=tall] .row .card{width:auto;align-items:center;text-align:center}[data-fit=wide] .row .card{width:auto;padding:7px 6px;text-align:center;align-items:center}[data-fit=wide] .row .card canvas{width:60px;height:60px}
+[data-fit=wide] #sheet[data-page="2"] h2{margin-block:10px 5px;font-size:19px}
+[data-fit=wide] #tip{right:var(--side)}[data-fit=wide] #room:not([data-step=setup]) #say{max-width:calc(100% - 180px);top:10px}
+[data-fit=wide] #room .words .word em{font-size:clamp(28px,2.7vw,40px)}[data-fit=wide] #room .fonts .fnt em{font-size:clamp(26px,2.4vw,36px)}
+[data-fit=wide] #sheet[data-page] .go{padding-bottom:6px}
+/* where there is room to spare, the teacher sits closer and the words grow */
+@media(min-height:740px){[data-fit=wide] :is(#sheet,#sheet[data-page],#tray) .talk canvas{width:84px;height:84px}[data-fit=wide] :is(#sheet,#tray) .talk p{font-size:17px}[data-fit=wide] :is(#sheet,#tray) .talk{gap:16px}[data-fit=wide] #sheet[data-page] h1{font-size:34px;margin-top:6px}[data-fit=wide] #sheet[data-page="0"] .three canvas{width:104px;height:104px}[data-fit=wide] #sheet[data-page="0"] h2{margin-top:22px}[data-fit=wide] #sheet[data-page="0"] .talk{margin-block:16px}[data-fit=wide] #sheet[data-page="5"] .stack{gap:12px}[data-fit=wide] #sheet[data-page="5"] .big{min-height:76px}[data-fit=wide] .list{gap:10px}[data-fit=wide] .list .big{min-height:60px}[data-fit=wide] .tour li{padding-block:10px}}
+@media(min-width:1360px) and (min-height:740px){[data-fit=wide] body{font-size:17.5px}[data-fit=wide] :is(#sheet,#tray) .talk p{font-size:18.5px}[data-fit=wide] .card{font-size:15.5px}[data-fit=wide] .card b{font-size:17.5px}[data-fit=wide] .card small{font-size:15px}[data-fit=wide] :is(.sub,.seg button,.aside button){font-size:16.5px}[data-fit=wide] .moods button{font-size:19px}[data-fit=wide] .main{font-size:21px;min-height:56px}[data-fit=wide] #sheet[data-page] .big b{font-size:21px}[data-fit=wide] .big small{font-size:15.5px}[data-fit=wide] .tour b{font-size:20px}[data-fit=wide] .tour span{font-size:16.5px}[data-fit=wide] #body p:not(.talk p){font-size:16.5px}[data-fit=wide] #tray p{font-size:16.5px}[data-fit=wide] #tray h3{font-size:23px}[data-fit=wide] #tip p{font-size:17px}}
+
+/* a computer: a mouse shows what can be pressed, and the keys are written out */
+[data-hand=mouse] #room[data-step=write] #table{cursor:crosshair}
+[data-hand=mouse] :is(.card,.sub,.seg button,.aside button,.moods button,.ink,.round,.main){transition:background .15s,border-color .15s,filter .15s}
+[data-hand=mouse] .card:hover{background:#fffaf0;border-color:#c9a27a}[data-hand=mouse] :is(.sub,.seg button,.aside button):not([aria-pressed=true]):not(:disabled):hover{background:#fffaf0}[data-hand=mouse] :is(.main,.round,.ink):not(:disabled):hover{filter:brightness(1.14)}[data-hand=mouse] .card[aria-pressed=true]:hover{border-color:var(--seal)}
+[data-hand=mouse][data-fit=wide] #dock .keys{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:center;margin:0 16px;font-size:14px}.keys span{white-space:nowrap}
+[data-hand=mouse] #body{scrollbar-width:thin;scrollbar-color:#bda77f transparent}
+@media(max-height:700px){[data-hand=mouse][data-fit=wide] #dock .keys{display:none}}
+[data-fit=wide] #sheet[data-page="2"] .row{grid-template-columns:repeat(4,1fr);gap:6px}[data-fit=wide] #sheet[data-page="2"] .row .card{padding-inline:3px}
+[data-fit=wide] .sz{height:78px}[data-fit=wide] .sz i{transform:scale(.8)}[data-fit=wide] .duo .big{padding-inline:4px}
+@media(max-width:1200px){[data-fit=wide] .sz i{transform:scale(.68)}[data-fit=wide] #sheet[data-page] .duo .big b{font-size:16px}}
+@media(max-height:739px){[data-fit=wide] #sheet[data-page="8"] .talk{display:none}[data-fit=wide] .words .word{padding:7px 6px}[data-fit=wide] .words{gap:7px}[data-fit=wide] .kinds .card{padding-block:6px}[data-fit=wide] .aside{padding-block:6px}[data-fit=wide] #sheet[data-page="4"] .talk{margin-block:4px 5px}[data-fit=wide] #drawer,[data-fit=wide] #help{gap:5px}}
+@media(max-height:620px){[data-fit=wide] :is(.beside,#dock .keys){display:none}[data-fit=wide] #help{padding-top:6px}[data-fit=wide] #room[data-step=write] #tray{padding-block:8px}[data-fit=wide] #tray .main,[data-fit=wide] #dock:not(.ask) #undo{min-height:44px}}
+@media(max-height:1160px){[data-fit=tall] .tour li{padding-block:5px}[data-fit=tall] .tour span{font-size:17.5px}}

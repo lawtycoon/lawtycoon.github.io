@@ -1,5 +1,9 @@
 {
 const $ = i => document.getElementById(i), room = $('room'), { cv, rnd } = Scene, TAU = Math.PI * 2;
+// three ways to lay out the room: a phone, a tablet held upright, and a wide screen (a tablet on its side, or a computer)
+const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches && !(navigator.maxTouchPoints > 1 && /iPad|Android|Mac/.test(navigator.userAgent)); let fit;
+function refit() { const w = innerWidth, h = innerHeight, f = w >= 900 && h >= 500 && w / h >= 1.12 ? 'wide' : w >= 600 && h >= 760 ? 'tall' : 'phone', was = fit; fit = f; document.documentElement.dataset.fit = f; document.documentElement.dataset.hand = mouse ? 'mouse' : 'touch'; return was !== f; }
+refit(); const wide = () => fit === 'wide';
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const PLACES = { cottage: ['산속 오두막집', '종이문 너머 소나무와 대숲'], office: ['변호사 사무실', '법서 가득한 서가와 큰 창'], sea: ['바닷가 정자', '난간 너머 물결과 돛배'], temple: ['산중 사찰', '목탁 소리와 향 한 자루'] };
 const WX = {
@@ -169,7 +173,7 @@ function startGrind() {
 
 /* ---------- paper ---------- */
 function layout() {
-  const T = $('table'), tray = step === 'write' ? $('dock').offsetHeight + 14 : $('tray').offsetHeight; room.style.setProperty('--tray', tray + 'px'); const p = PAPERS[st.paper], A = p[2] / p[3], W = T.clientWidth, H = T.clientHeight, m = st.paper === 'yeopseo' ? .8 : 1; let h = Math.min(H - 26, (W - 24) / A) * m, w = h * A; view.w = w; view.h = h; view.z = 1; view.x = (W - w) / 2; view.y = (H - h) / 2 + 3; $('paper').style.width = w + 'px'; $('paper').style.height = h + 'px'; place(); if (step === 'write' && near) focus();
+  const T = $('table'), tray = wide() ? 0 : step === 'write' ? $('dock').offsetHeight + (fit === 'tall' ? $('drawer').offsetHeight + 22 : 14) : $('tray').offsetHeight; room.style.setProperty('--tray', tray + 'px'); const p = PAPERS[st.paper], A = p[2] / p[3], W = T.clientWidth, H = T.clientHeight, m = st.paper === 'yeopseo' ? .8 : 1; let h = Math.min(H - 26, (W - 24) / A) * m, w = h * A; view.w = w; view.h = h; view.z = 1; view.x = (W - w) / 2; view.y = (H - h) / 2 + 3; $('paper').style.width = w + 'px'; $('paper').style.height = h + 'px'; place(); if (step === 'write' && near) focus();
 }
 // the parts of the paper to work on, one at a time: a letter, the painting, or a stretch of a long sheet
 let near = true, spot = 0;
@@ -226,7 +230,7 @@ function tray() { asking = false;
   const L = spots(), n = L.length, ch = st.kind === 'word' ? [...text().replace(/\s/g, '')] : [], open = $('tray').classList.contains('open'), step2 = (id, t, ok) => `<button class="sub" id="${id}" ${ok ? '' : 'disabled'}>${t}</button>`;
   const last = S ? st.easy || artStep >= S.length - 1 : spot >= n - 1, nx = S ? 'an' : 'sn', what = S ? '다음 획' : ch.length ? '다음 글자' : '다음 칸', seal = c => `<button class="${c}" id="done">낙관 찍기</button>`;
   const now = S ? `${artStep + 1}. ${S[artStep][0]}` : ch.length ? `<em style='font-family:${face()}'>${esc(ch[spot])}</em> <small>${spot + 1}/${n}</small>` : n > 1 ? `빈 한지 <small>${spot + 1}/${n}</small>` : '빈 한지';
-  $('tray').innerHTML = `<div id="drawer">
+  $('tray').innerHTML = `<div class="beside">${talk('write')}</div><div id="drawer">
   ${st.kind === 'word' ? '' : `<div class="line">${pal}</div>`}
   <div class="line"><div class="seg" role="group" aria-label="짙기">${['짙게', '중간', '옅게'].map((n, i) => `<button data-k="${i}" aria-pressed="${tool.k === i}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="붓놀림">${[['1', '강하게'], ['', '부드럽게']].map(([v, n]) => `<button data-firm="${v}" aria-pressed="${tool.firm === !!v}">${n}</button>`).join('')}</div></div>
   <div class="line"><div class="seg" role="group" aria-label="물기">${[['.5', '마른 붓'], ['1', '보통'], ['1.7', '촉촉']].map(([v, n]) => `<button data-wet="${v}" aria-pressed="${tool.wet == v}">${n}</button>`).join('')}</div></div>
@@ -235,7 +239,7 @@ function tray() { asking = false;
   <div class="line fit">${S ? step2('ap', '이전 획', artStep) + step2('an', '다음 획', artStep < S.length - 1) : n > 1 && spot ? step2('sp', ch.length ? '이전 글자' : '이전 칸', 1) : ''}<button class="sub" id="all" aria-pressed="${!near}">${S ? '' : '종이 '}전체 보기</button></div>
   ${S || ch.length ? `<div class="line fit"><button class="sub" id="gd" aria-pressed="${tool.guide}">흐린 본 보기</button><button class="sub" id="easy" aria-pressed="${!!st.easy}">${S ? '본 따라 그리기' : '본 안에만 쓰기'}</button></div>` : ''}<div class="line fit"><button class="sub" id="fresh">새 종이</button><button class="sub" id="quit">그만 쓰기</button>${last ? '' : seal('sub')}</div></div>
   <div id="dock">
-  <div class="line"><button class="sub pot" id="pot" aria-expanded="${open}" aria-controls="drawer"><i style="background:${tool.c === 'water' ? '#dfeef0' : rgb(tool.c)};opacity:${tool.c === 'water' ? 1 : [1, .62, .36][tool.k]}"></i>${st.kind === 'word' ? '붓' : '붓·색'}</button><button class="sub" id="undo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button><button class="sub" id="aid" aria-expanded="${$('tray').classList.contains('help')}" aria-controls="help">도움</button>${last ? seal('main') : `<button class="main" data-go="${nx}">${what}</button>`}<button class="main" id="goback">${S ? '그리러 가기' : ch.length ? '글 쓰러 가기' : '종이로 가기'}</button></div></div>`; faces($('tray')); hand();
+  <div class="line"><button class="sub pot" id="pot" aria-expanded="${open}" aria-controls="drawer"><i style="background:${tool.c === 'water' ? '#dfeef0' : rgb(tool.c)};opacity:${tool.c === 'water' ? 1 : [1, .62, .36][tool.k]}"></i>${st.kind === 'word' ? '붓' : '붓·색'}</button><button class="sub" id="undo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button><button class="sub" id="aid" aria-expanded="${$('tray').classList.contains('help')}" aria-controls="help">도움</button>${last ? seal('main') : `<button class="main" data-go="${nx}">${what}</button>`}<button class="main" id="goback">${S ? '그리러 가기' : ch.length ? '글 쓰러 가기' : '종이로 가기'}</button></div>${mouse ? `<p class="keys"><span>Ctrl+Z 되돌리기</span><span>[ ] 붓 굵기</span><span>← → ${S ? '획' : '글자'} 옮기기</span><span>바퀴로 크게 보기</span></p>` : ''}</div>`; faces($('tray')); hand();
 }
 // before the seal, or on leaving: go on, keep it for later, or let it go
 let asking = false;
@@ -318,17 +322,26 @@ const thud = () => { if (Sound.on) try { navigator.vibrate?.(9); } catch { } }; 
 function lay(c, k) { const water = (c === 'water' ? 1 : c === 'ink' ? [.30, .5, .72][tool.k] : [.95, 1.15, 1.3][tool.k]) * (tool.wet > 1 ? 3.4 : tool.wet) * HAIR[st.tool.brush].soak * (tool.firm ? .9 : 1.2); const m = mix(c, c === 'water' ? 0 : k * (tool.wet > 1 && c === 'ink' ? .86 : 1), Math.min(tool.wet > 1 ? 2.8 : c === "ink" ? 1.3 : 2.6, water), tool.firm ? 1 : .15); ink.flush(...m); }
 function end() { if (!S) return; if (S.v > .16 && !S.pen) { let x = S.x, y = S.y, r = S.r; const L = r * (tool.firm ? 2.6 : 3.4) * Math.min(1.25, .35 + S.v * 1.7), n = 18, ux = S.dx, uy = S.dy, tail = tool.wet > 1 ? 0 : thirst(tool.firm && tool.c !== 'water' ? Math.max(S.dry, .3 + Math.min(.5, S.v * .4)) : .1); x = S.tx * .5 + S.x * .5; y = S.ty * .5 + S.y * .5; for (let i = 1; i <= n; i++) { const t = i / n; emit(S, x + ux * L * t, y + uy * L * t, Math.max(.7, r * (1 - t) * (1 - t * .3)), tail); } } else if (S.s < 1) emit(S, S.x + .1, S.y + .1, S.r, thirst(S.dry)); lay(tool.c, (tool.c === 'ink' ? CONC.ink : CONC.etc)[tool.k]); S = null; Sound.brush(0); hand(false); }
 Brush.init($('hand')); const T = $('table');
+// with a pen in hand, the palm that rests on the paper leaves no mark; two fingers still move the sheet
+let penAt = 0, haul = null; const rested = new Set();
+function rests(e) {
+  if (e.pointerType === 'pen') { penAt = e.timeStamp; if (ptr.size) { if (S && !S.pen) { S = null; Sound.brush(0); hand(false); undo(); } if (demo?.hold) finish(); ptr.clear(); pinch = null; tapAt = null; } rested.clear(); return false; }
+  if (e.pointerType !== 'touch' || !penAt || e.timeStamp - penAt > 20000) return false; if (S?.pen || (demo?.hold && ptr.size)) return true;
+  rested.add(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 2) { slide(false); const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: view.z, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, x: view.x, y: view.y }; } return true;
+}
+T.addEventListener('contextmenu', e => e.preventDefault());
 T.addEventListener('pointerdown', e => {
-  if (step === 'seal') { if (!sealed) { sealAt = toPaper(e); ghost(); } return; } if (step !== 'write' || e.button > 0) return; $('tip').classList.remove('on'); if (asking) { asking = false; tray(); return; } drawer(false); T.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (step === 'seal') { if (!sealed) { sealAt = toPaper(e); ghost(); } return; } if (step === 'write' && e.button > 0) { T.setPointerCapture(e.pointerId); slide(false); haul = [e.clientX - view.x, e.clientY - view.y]; return; } if (step !== 'write') return; if (rests(e)) return; $('tip').classList.remove('on'); if (asking) { asking = false; tray(); return; } drawer(false); T.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
   if (ptr.size === 2) { slide(false); if (S) { const short = S.s < S.B * 5; S = null; Sound.brush(0); hand(false); if (short) undo(); } else if (demo?.easy && demo.hold) { if (demo.i === 0 && demo.j < demo.q[0].p.length * .4) { demo = null; hand(false); Sound.brush(0); undo(); } else finish(); } const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: view.z, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, x: view.x, y: view.y }; return; } if (ptr.size === 1) { const i = cellAt(...toPaper(e)); tapAt = i >= 0 && afar() ? { i, x: e.clientX, y: e.clientY, t: e.timeStamp, was: inked } : null; begin(e); if (!tapAt && i >= 0) wrote.add(i); }
 });
 T.addEventListener('pointermove', e => {
+  if (haul) { view.x = e.clientX - haul[0]; view.y = e.clientY - haul[1]; place(); return; } if (e.pointerType === 'pen' && S?.pen) penAt = e.timeStamp;
   if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
   if (pinch && ptr.size > 1) { const [a, b] = [...ptr.values()], r = T.getBoundingClientRect(), z = Math.max(1, Math.min(ZMAX, pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d)), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; view.x = mx - r.left - (pinch.mx - r.left - pinch.x) * z / pinch.z; view.y = my - r.top - (pinch.my - r.top - pinch.y) * z / pinch.z; view.z = z; place(); return; }
   if (demo?.easy && demo.hold && !pinch) { for (const q of e.getCoalescedEvents?.() || []) lead(q); lead(e); return; }
   if (S && !pinch) { const L = e.getCoalescedEvents?.() || []; for (const q of L.length ? L : [e]) { const [x, y] = toPaper(q); S.px = S.tx; S.py = S.ty; S.tx = x; S.ty = y; if (L.length > 1) stroke(Math.max(.002, .012 / L.length)); } if (S.pen) S.pen = e.pressure || S.pen; S.cx = e.clientX; S.cy = e.clientY; }
 });
-for (const k of ['pointerup', 'pointercancel']) T.addEventListener(k, e => { ptr.delete(e.pointerId); const q = tapAt; tapAt = null; if (q && S && !pinch) { if (k === 'pointerup' && e.timeStamp - q.t < 350 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 9) { S = null; Sound.brush(0); hand(false); undo(); inked = q.was; spot = q.i; focus(true); tray(); return; } wrote.add(q.i); } if (pinch) { if (!ptr.size) pinch = null; } else if (demo?.easy && demo.hold) { demo.hold = false; demo.lim = 1e9; demo.fast = demo.rub ? 5 : 2.2; } else end(); });
+for (const k of ['pointerup', 'pointercancel']) T.addEventListener(k, e => { haul = null; if (rested.delete(e.pointerId)) { ptr.delete(e.pointerId); if (!ptr.size) pinch = null; return; } if (!ptr.delete(e.pointerId)) return; const q = tapAt; tapAt = null; if (q && S && !pinch) { if (k === 'pointerup' && e.timeStamp - q.t < 350 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 9) { S = null; Sound.brush(0); hand(false); undo(); inked = q.was; spot = q.i; focus(true); tray(); return; } wrote.add(q.i); } if (pinch) { if (!ptr.size) pinch = null; } else if (demo?.easy && demo.hold) { demo.hold = false; demo.lim = 1e9; demo.fast = demo.rub ? 5 : 2.2; } else end(); });
 T.addEventListener('wheel', e => { if (step !== 'write') return; e.preventDefault(); const r = T.getBoundingClientRect(), z = Math.max(1, Math.min(ZMAX, view.z * Math.exp(-e.deltaY * .0015))), x = e.clientX - r.left, y = e.clientY - r.top; view.x = x - (x - view.x) * z / view.z; view.y = y - (y - view.y) * z / view.z; view.z = z; place(); }, { passive: false });
 // the drawn brush follows the ink: how wide, how hard, which way, how dry
 function hand(on) { if (on === undefined) { const C = COL[tool.c][1]; Brush.dress(st.tool.brush, tool.c === 'water' ? [150, 165, 168] : C.map(v => v * 255 | 0), tool.c === 'water' ? .45 : tool.c === 'ink' ? [1, .8, .62][tool.k] : [.95, .8, .65][tool.k]); } else if (on) Brush.down(); else Brush.lift(); }
@@ -531,11 +544,19 @@ addEventListener('pointerdown', () => Sound.start(), true); addEventListener('cl
 setInterval(() => { if (Grind.isAuto && step === 'grind' && level < 1) idle = Date.now(); if (Date.now() - idle > AWAY && !demo) away(true); }, 2000);
 document.addEventListener('visibilitychange', () => { Sound.hide(document.hidden); Scene.pause(document.hidden); if (document.hidden) { if (dirty) keepDraft(); away(true); } });
 
+// a keyboard at hand: undo, the size of the brush, the next letter or step, and back
+addEventListener('keydown', e => {
+  if (e.isComposing || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) && document.activeElement.type !== 'range') return; if ($('away').classList.contains('on')) { e.preventDefault(); $('away').click(); return; }
+  if (e.key === 'Escape' && step !== 'setup') { $('back').click(); return; } if (step !== 'write' || asking || S) return; const hit = q => { const b = $('tray').querySelector(q); if (b && !b.disabled) { b.click(); return true; } };
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); hit('#undo'); return; } if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'BracketLeft' || e.code === 'BracketRight') { const r = $('size'); r.value = +r.value + (e.code === 'BracketLeft' ? -.15 : .15); tool.size = +r.value; tool.mine = true; return; }
+  if (document.activeElement?.type === 'range') return; if (e.key === 'ArrowRight') hit('[data-go]'); if (e.key === 'ArrowLeft') hit(painting() ? '#ap' : '#sp');
+});
 $('weather').onclick = () => { const k = Object.keys(WX); st.wx = k[(k.indexOf(st.wx) + 1) % 3]; save(); air(); say(st.wx === 'birds' && Sound.hour(new Date().getHours()) === 'night' ? '풀벌레 우는 밤' : WX[st.wx][0], 2200); if (step === 'setup' && page === 1) sheet(true); };
 $('incense').onclick = () => { const on = !Scene.lit; Scene.light(on); smell(); say(on ? '향을 피웠습니다' : '향을 거두었습니다', 2600); if (on) Sound.play('chime1', .3); };
 $('mute').onclick = () => { Sound.toggle(); muteIcon(); };
 $('back').onclick = () => { Sound.play('page2', .7); if (step !== 'write') demo = null; if (step === 'grind') { Grind.close(); go('setup'); } else if (step === 'write') { finish(); clearTimeout(nextT); if (dirty) keepDraft(); home(); } else if (step === 'seal') unseal(); else if (step === 'look') home(); else if (step === 'hang' && opened) shut(); else if (step === 'hang') { reopen(); go('seal'); sealTray(); layout(); } say(''); };
-let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (document.activeElement?.type === 'text') return; Scene.resize(); if (step === 'grind') Grind.size(); if (step === 'write' || step === 'seal') layout(); }, 150); });
+let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (document.activeElement?.type === 'text' && !mouse) return; if (refit()) { drawer(false); $('paper').style.transition = 'none'; } Scene.resize(); if (step === 'grind') Grind.size(); if (step === 'write' || step === 'seal') layout(); }, 150); });
 seat(); Scene.tell = mine; Scene.init($('scene')); Grind.init($('grind')); muteIcon(); air(); if (chat && fresh) page = 9; sheet(); load().then(reach).catch(() => { far = null; }); requestAnimationFrame(loop);
 if (location.hostname === 'localhost') window.__t = { st, tool, get ink() { return ink; }, setLevel(v) { level = v; }, get view() { return view; }, startWrite, play, go, get works() { return works; }, get draft() { return draft; }, set far(f) { far = f; }, sync, review, home, cv, shrink, keepWork, showWall, openWork, album() { page = 6; sheet(); } };
 }

@@ -328,7 +328,7 @@ const Scene = (() => {
   return {
     rnd, cv, leaf, wood, mini, FACE, gift() { walk = 1; }, get lit() { return lit > 0 && Date.now() - lit < BURN; }, light(on) { lit = on ? Date.now() : 0; },
     init(canvas) { c = canvas; c.parentNode.classList.toggle('bare', !shown); x = c.getContext('2d'); this.resize(); raf = requestAnimationFrame(frame); },
-    resize() { const vw = c.parentNode.clientWidth, vh = c.parentNode.clientHeight; if (!vw || !vh) return; W = vw; H = Math.round(vh * 1.36); desk = Math.round(vh * .46); dpr = Math.min(1.5, devicePixelRatio || 1); c.width = W * dpr; c.height = H * dpr; c.style.height = H + 'px'; build(); },
+    resize() { const far = document.documentElement.dataset.fit === 'wide', vw = c.clientWidth, vh = c.parentNode.clientHeight; if (!vw || !vh) return; W = vw; H = Math.round(vh * 1.36); desk = Math.round(vh * (far ? .64 : .46)); dpr = Math.min(1.5, devicePixelRatio || 1); c.width = W * dpr; c.height = H * dpr; c.style.height = H + 'px'; build(); },
     set(p, w) { move(p, w); }, set tell(f) { tell = f; },
     hang(list) { if (waiting || !shown) { hold = list; return; } wall = list; if (c) build(); }, hit(px, py) { return spots.findIndex(s => px > s[0] && px < s[0] + s[2] && py > s[1] && py < s[1] + s[3]); },
     look(v) { v = v ? 1 : 0; if (v === to) return; from = pan; to = v; began = still ? -1e4 : now; }, get wall() { return !!gallery; },
