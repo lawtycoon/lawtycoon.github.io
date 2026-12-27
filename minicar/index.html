@@ -166,24 +166,47 @@ h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:bloc
 #begin{min-height:64px;width:min(80vw,340px);border-radius:20px;background:#b3241d;color:#fff;font-size:30px}
 @media(max-height:480px){#title{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;justify-items:center;align-items:center}#title .crown{grid-area:1/1}.logo{grid-area:2/1;font-size:9vh}#begin{grid-area:3/1;top:22px}#hero{grid-area:1/2/4/3;width:min(46vw,100vh);margin:0}}
 @media(prefers-reduced-motion:reduce){#title .crown{animation:none}}
+/* ---- 글자와 여백: 낱말 중간에서 줄을 끊지 않고, 끝줄에 한 낱말만 남기지 않는다 ---- */
+body{word-break:keep-all;overflow-wrap:break-word}p,li,h2,figcaption,#say{text-wrap:pretty}button,#tip,.lesson-star,#lq{text-wrap:balance}
+b,summary{font-weight:400}dialog p b{color:#b3241d}details :is(b,th){font-weight:700}
+summary{font-family:Jua,sans-serif;font-size:18px}details{padding:4px 16px}details[open]{padding-bottom:12px}details ul{margin:4px 0 12px;padding-left:20px}details li{margin:0 0 10px}details p{margin:0 0 10px}
+.phone dialog{padding:18px 16px 16px}.phone dialog h2{margin:0 0 8px}.phone dialog p{line-height:1.5;margin:0 0 10px}.phone dialog :is(.duo,#arena,#steps,.tabs){margin:0 0 12px}.phone dialog .row{margin-top:4px}
+.duo figure{padding:8px 8px 12px}.duo figcaption{margin-top:8px;line-height:1.3}.duo figcaption b{margin-top:2px;color:#4a5b57}
+.board{padding:16px}.board h2{margin:0 0 10px}.board th[scope=row]{text-align:left;padding:0 6px 0 0;line-height:1.25}.board thead :is(th,td){padding:0 0 8px}.board thead td{width:26%}
+.board td{height:clamp(54px,10vh,88px)}.board tbody td:empty::before{content:"";display:block;width:32px;height:32px;margin:auto;border:3px dashed #cbd8d5;border-radius:50%}
+#wipe,#repaint{text-decoration:none;background:#e3ebe9;border-radius:12px;padding:0 16px;margin-top:12px}
+.phone .board{padding:14px 12px}.phone[data-view=log] .board{margin-top:1px}
+/* ---- 앨범과 경주 ---- */
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.shelf-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:19px}.shelf-h i{width:40px;height:50px;flex:none;background:url(kids.webp) 0 0/800% 300%;background-position:14.3% var(--y);background-size:800% 300%}
+.card{border-radius:12px;background:#dff3e4;padding:8px 4px;font-size:15px;line-height:1.3;min-width:0}.card.no{background:#fbe0dc}.card svg{width:94%;margin:0 auto 4px}
+#next{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:10px;width:100%;background:var(--sun);border-radius:14px;padding:10px 12px;font-size:18px;line-height:1.35;text-align:left;margin-bottom:14px}#next[hidden]{display:none}
+#found{margin:0 0 14px;font-size:18px;line-height:1.45}.board .foot{display:flex;flex-wrap:wrap;gap:8px}.board .foot button{width:auto;margin:0!important;background:#e3ebe9;border-radius:12px;min-height:44px;padding:0 14px;font-size:16px}
+#vcars{margin:12px 0}#vcars figure{padding:8px 6px 10px}#vcars .kit{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:6px}#vcars .kit button{min-height:46px;padding:3px;border-radius:10px;background:#fff;border:3px solid #fff;font-size:18px}#vcars .kit [aria-pressed=true]{border-color:var(--ink);background:#fff0b8}#vcars img{display:block;width:100%}#vcars p{font-size:16px;margin:4px 0 0;line-height:1.3}
+.vs #hud{display:none!important}
+.quest #mate{display:none}
+/* ---- 닫기와 뒤로: 창은 늘 오른쪽 위 X, 화면은 늘 왼쪽 위 화살표 ---- */
+.x{position:sticky;top:0;float:right;z-index:4;width:48px;height:48px;padding:12px;margin:-6px -6px 4px 10px;border-radius:50%;background:#b3241d;color:#fff;box-shadow:0 0 0 4px #fff}
+.x:active,#back:active{transform:scale(.93)}dialog h2{min-height:42px;display:flex;align-items:center}dialog h2+*{clear:both}
+#back{display:none;flex:none;align-items:center;gap:5px;min-height:44px;padding:0 14px 0 9px;border-radius:12px;background:#fff;font-size:18px}#back svg{width:24px}
+.phone.on #back,.phone:not([data-view=fix]) #back{display:flex}
 </style>
 </head>
 <body>
 <div id="title"><div class="crown"></div><p class="logo">내일은<b>미니카왕</b></p><svg id="hero" viewBox="-10 40 660 246" role="img" aria-label="미니카"></svg><button id="begin">시작!</button></div>
 <div class="app">
 <header><h1><span class="crown"></span>내일은 미니카왕</h1><nav id="views" role="radiogroup" aria-label="화면 고르기"></nav><button id="sound" aria-pressed="true">소리<span> 켜짐</span></button></header>
-<div id="talk"><p id="say" role="status">모터를 끌어서 자동차에 끼워 봐!</p><button id="learn">같이 배우기</button></div>
+<div id="talk"><button id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>뒤로</button><p id="say" role="status">모터를 끌어서 자동차에 끼워 봐!</p><button id="learn">같이 배우기</button></div>
 <div class="col">
  <div class="pick" id="pick" role="radiogroup" aria-label="트랙 고르기"></div>
  <div class="track"><canvas id="track" width="1280" height="800" role="img" aria-label="입체 경주 트랙"></canvas><output id="hud"></output><div id="cams" role="radiogroup" aria-label="카메라 고르기"></div></div>
  <section class="board"><h2 id="btitle"></h2>
-  <table><thead><tr><td style="border:0"></td><th scope="col">댐퍼 없음</th><th scope="col">댐퍼 1개</th><th scope="col">댐퍼 2개</th></tr></thead><tbody id="grid"></tbody></table>
-  <button id="wipe">스티커 모두 떼기</button></section>
+  <p id="found"></p><button id="next"></button><div id="album"></div>
+  <div class="foot"><button id="mate">한눈에 보는 표</button><button id="wipe">앨범 비우기</button></div></section>
 </div>
 <div class="col">
  <section class="bench shop" aria-label="자동차 정비대">
   <svg id="bench" viewBox="0 42 640 236"></svg>
-  <div id="gauge"></div><p id="tip"></p><div class="tray" id="tray"></div><div id="duty"><button id="what">댐퍼가 뭐야?</button><button id="mate">짝꿍 찾기</button><button id="power">모터가 뭐야?</button></div>
+  <div id="gauge"></div><p id="tip"></p><div class="tray" id="tray"></div><div id="duty"><button id="what">댐퍼가 뭐야?</button><button id="vsgo">경주하기</button><button id="power">모터가 뭐야?</button></div>
  </section>
  <div class="go"><p id="ask">이 차는 어떻게 될까?</p><button id="yes">끝까지 간다!</button><button id="no">튕겨 나간다!</button><button id="stop">멈추기</button><button id="fix">고치러 가기</button><button id="again">한 번 더</button></div>
  <section class="bench paint" role="group" aria-label="색칠하기"><div class="areas" id="areas"></div><div class="pots" id="pots"></div><button id="repaint">처음 색으로</button></section>
@@ -208,8 +231,9 @@ h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:bloc
 <dialog id="energy" aria-labelledby="energyh"><h2 id="energyh">모터가 뭐야?</h2><p id="mintro">모터는 건전지의 기운으로 바퀴를 빙글빙글 돌려!</p><ol id="steps"><li>1 속도</li><li>2 힘</li><li>3 도전</li></ol><p id="lq" role="status"></p>
 <div class="tabs" id="mtabs" role="radiogroup" aria-label="모터 설명"><button role="radio" data-m="speed">속도 대결</button><button role="radio" data-m="force">힘 대결</button><button role="radio" data-m="why">왜 다를까?</button></div>
 <div id="arena"></div><p id="mtalk"></p><div id="lpick"></div><div class="row" id="mrow"><button id="mrun">다시 출발!</button><button id="eok">알았어!</button></div></dialog>
+<dialog id="versus" aria-labelledby="versush"><h2 id="versush">경주하기</h2><div class="tabs" id="vtabs" role="radiogroup" aria-label="트랙"></div><div class="duo" id="vcars"></div><p>누가 이길까? 이길 것 같은 차를 눌러 봐!</p><div class="row"><button id="vme">내 차!</button><button id="vfoe">친구 차!</button></div></dialog>
 <dialog id="pair" aria-labelledby="pairh"><h2 id="pairh">모터와 댐퍼 짝꿍 찾기</h2><div id="tabs" role="radiogroup" aria-label="트랙"></div><p id="rule"></p><div id="chart"></div><div id="match"></div><p id="why2"></p><div class="row" style="grid-template-columns:1fr"><button id="bye">닫기</button></div></dialog>
-<div id="ghost"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="stamps"></defs></svg><div id="ghost"></div>
 <script src="art.js"></script>
 <script>
 const $=s=>document.querySelector(s), INK='#17302c';
@@ -273,33 +297,52 @@ $('#tray').innerHTML=['m1','m2','m3','w'].map(p=>`<button class="part" data-part
 $('#pick').innerHTML=Object.keys(TR).map(k=>`<button role="radio" data-track="${k}"><i style="background-image:url(track-${k}-near.png)"></i>${TR[k].n}</button>`).join('');
 const CAMART={near:'<path d="M2 20l4-9 9-4 9 4 11 3 1 6z" fill="#f26522"/><circle cx="10" cy="20" r="5"/><circle cx="28" cy="20" r="5"/>',top:'<rect x="3" y="4" width="32" height="20" rx="10" fill="none" stroke="#17302c" stroke-width="5"/><circle cx="19" cy="24" r="4" fill="#f26522"/>',side:'<path d="M1 24l12-15h12l12 15z" fill="#8fa5a0"/><path d="M14 8l2-5h7l2 5z" fill="#f26522"/>'};
 $('#cams').innerHTML=Object.keys(CAM).map(k=>`<button role="radio" data-cam="${k}"><svg viewBox="0 0 38 28" aria-hidden="true">${CAMART[k]}</svg>${CAM[k].n}</button>`).join('');
-$('#cams').onclick=e=>{const b=e.target.closest('[data-cam]');if(!b)return;audio();cam=b.dataset.cam;layout();try{localStorage.setItem('minicar-cam',cam)}catch(e){}beep(600,.05);draw();follow(1)};
+$('#cams').onclick=e=>{const b=e.target.closest('[data-cam]');if(!b)return;audio();cam=b.dataset.cam;oldCam=null;layout();try{localStorage.setItem('minicar-cam',cam)}catch(e){}beep(600,.05);draw();follow(1)};
 /* 댐퍼 설명 그림: 같은 차를 같은 높이에서 떨어뜨린다 */
 const sideCar=d=>`<g class="drop">${carArt}${wheel(154.8)}${wheel(478.2)}${d?[BACK,FRONT].map(q=>`<g ${at2('',q[0],q[1],.8)}>${damper}</g>`).join(''):''}</g>`;
 $('#duo').innerHTML=['댐퍼 없는 차','댐퍼 있는 차'].map((t,i)=>`<figure><svg viewBox="-10 -130 660 410" role="img" aria-label="${t}"><path d="M-10 274H650" stroke="#8a7a68" stroke-width="8"/>${sideCar(i)}</svg><figcaption>${t}<b></b></figcaption></figure>`).join('');
 /* ---- 상태 ---- */
-let motor='m1',damp={back:false,front:false},track='basic',race=null,snd=true,log={};
+let motor='m1',damp={back:false,front:false},track='basic',race=null,snd=true,log={},vs=null,oldCam=null;
 const count=()=>damp.back+damp.front,key=(m,n)=>(track==='basic'?'':track+':')+m+(n||'');
 try{log=JSON.parse(localStorage.getItem('minicar'))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem('minicar',JSON.stringify(log))}catch(e){}};
-const STAR='<svg viewBox="0 0 40 40" role="img" aria-label="끝까지 감"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23c" stroke="#17302c" stroke-width="2.5" stroke-linejoin="round"/></svg>';
 const CROWN_SVG='<svg viewBox="0 0 120 92" role="img" aria-label="왕관"><g stroke="#17302c" stroke-width="5" stroke-linejoin="round"><path d="M12 26l25 23L60 14l23 35 25-23-9 58H21z" fill="#ffd23c"/><path d="M19 70h82l-2 15H21z" fill="#f0a020"/><circle cx="60" cy="12" r="8" fill="#e0322a"/><circle cx="11" cy="24" r="7" fill="#2f7de1"/><circle cx="109" cy="24" r="7" fill="#2f7de1"/></g><circle cx="60" cy="54" r="7" fill="#e0322a"/><circle cx="38" cy="59" r="5" fill="#fff"/><circle cx="82" cy="59" r="5" fill="#fff"/></svg>';
 document.querySelectorAll('.crown').forEach(e=>e.innerHTML=CROWN_SVG);
 $('#hero').innerHTML=`<path d="M-4000 274H4000V5000H-4000z" fill="#ffd23c"/><path d="M-4000 274H4000" stroke="#17302c" stroke-width="8"/>${carArt}${wheel(154.8)}${wheel(478.2)}`;
-const BANG='<svg viewBox="0 0 40 40" role="img" aria-label="끝까지 못 감"><path d="M20 2l4 9 9-5-3 10 9 4-9 4 3 10-9-5-4 9-4-9-9 5 3-10-9-4 9-4-3-10 9 5z" fill="#e0322a"/><path d="M15 15l10 10M25 15L15 25" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+/* 앨범과 경주에 쓰는 작은 차 그림. who: 'me' 내 차, 'foe' 친구 차 */
+$('#stamps').innerHTML=['me','foe'].map(w=>{const A=w==='me'?'data-art':'data-art2',q=x=>`<circle cx="${x}" cy="218" r="46" fill="#1c2030"/><image ${A}="wheel" x="${x-52}" y="166" width="104" height="104"/>`;return `<g id="car-${w}"><image ${A}="side" x="0" y="56.8" width="640" height="198.3"/>${q(154.8)}${q(478.2)}</g>`}).join('');
+const carPic=(w,m,n)=>`<svg viewBox="-34 44 716 232" aria-hidden="true"><path d="M-34 272H682" stroke="#8a7a68" stroke-width="8"/><use href="#car-${w}"/>${m?`<rect x="222" y="152" width="190" height="98" rx="16" fill="#17302c"/><image href="${ART.motors[m[1]-1]}" x="228" y="158" width="178" height="86"/>`:''}${[BACK,FRONT].slice(0,n).map(q=>`<g ${at2('',q[0],q[1],1.35)}>${damper}</g>`).join('')}</svg>`;
 function draw(){
   document.body.classList.toggle('fitted',!!motor);
   document.querySelectorAll('.slot').forEach(s=>{const k=s.dataset.slot,p=k==='motor'?motor:damp[k]?'w':null;s.classList.toggle('full',!!p);s.querySelector('.in').innerHTML=p?art(p):''});
   document.querySelectorAll('.part').forEach(b=>{const p=b.dataset.part;b.classList.toggle('out',p==='w'?count()===2:p===motor)});
   dirty=true;
-  $('#btitle').textContent=TR[track].n+' 실험 스티커';$('#no').textContent=TR[track].no;
+  $('#btitle').textContent=TR[track].n+' 앨범';$('#no').textContent=TR[track].no;
   document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-checked',b.dataset.track===track));
   document.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-checked',b.dataset.cam===cam));gauge();
-  $('#grid').innerHTML=Object.keys(M).map(m=>`<tr><th scope="row" style="color:${M[m].c}">${M[m].n}</th>${[0,1,2].map(n=>{const r=log[key(m,n)];return `<td class="${m===motor&&n===count()?'now':''}">${r===1?STAR:r===0?BANG:''}</td>`}).join('')}</tr>`).join('');
+  shelves();
 }
+/* ---- 앨범: 달려 본 차를 '끝까지 간 차'와 '못 간 차'로 나눠 놓는다. 한 번에 하나씩 바꿔 보도록 다음 차를 권한다 ---- */
+const PLAN={basic:'m10 m30 m31 m32 m20 m21 m22 m11 m12',jump:'m10 m20 m21 m22 m30 m31 m32 m11 m12',hill:'m10 m30 m20 m21 m22 m12 m11 m31 m32'};
+const ran=(m,n)=>log[key(m,+n)],nameOf=(m,n)=>`${M[m].n}, 댐퍼 ${+n?n+'개':'없음'}`;
+const todo=()=>PLAN[track].split(' ').map(q=>[q.slice(0,2),+q[2]]).find(([m,n])=>ran(m,n)===undefined);
+function discover(){
+  const is=(m,n,v)=>ran(m,n)===v,any=PLAN[track].split(' ').some(q=>ran(q.slice(0,2),q[2])!==undefined);
+  if(!any)return'아직 앨범이 비었어! 차를 달리게 해 보자!';
+  if(track==='hill')return is('m2',0,1)&&is('m2',2,0)?'찾았다! 댐퍼를 많이 달면 무거워서 언덕을 못 올라가!':is('m3',0,0)&&(is('m1',0,1)||is('m2',0,1))?'찾았다! 언덕에서는 빠른 모터보다 힘이 센 모터가 좋아!':is('m3',0,0)?'빠른 차가 언덕을 못 올라갔네! 힘센 모터는 어떨까?':'언덕을 올라갔어! 다른 모터도 올라갈까?';
+  const s=track==='basic'?'빠른 차':'높이 뛰는 차';
+  return is('m3',2,1)&&(is('m3',0,0)||is('m3',1,0))?`찾았다! ${s}는 댐퍼를 두 개 달아야 끝까지 가!`:track==='jump'&&is('m2',0,0)&&is('m2',1,1)?'찾았다! 댐퍼를 달면 쿵 내려와도 안 뒤집혀!':is('m3',0,0)||is('m3',1,0)||is('m2',0,0)?`${s}가 끝까지 못 갔네! 댐퍼를 더 달면 어떨까?`:'끝까지 갔어! 더 빠른 모터도 끝까지 갈까?'}
+function shelves(){
+  const all=PLAN[track].split(' ').map(q=>[q.slice(0,2),+q[2]]).sort((a,b)=>a.join()<b.join()?-1:1),t=todo();
+  $('#album').innerHTML=[[1,'끝까지 간 차','50%'],[0,'못 간 차','100%']].map(([v,h,y])=>{const L=all.filter(([m,n])=>ran(m,n)===v);return L.length?`<h3 class="shelf-h" style="font-weight:400"><i style="--y:${y}"></i>${h}</h3><div class="shelf">${L.map(([m,n])=>`<button class="card ${v?'':'no'}" data-m="${m}" data-n="${n}">${carPic('me',m,n)}${M[m].n}<br>댐퍼 ${n?n+'개':'없음'}</button>`).join('')}</div>`:''}).join('');
+  $('#found').textContent=t?discover():'아홉 대를 모두 달려 봤어! 네가 바로 미니카왕이야!';
+  $('#next').hidden=!t;if(t)$('#next').innerHTML=`${carPic('me',...t)}<span>이 차는 끝까지 갈까?<br>눌러서 달려 보자!</span>`}
+$('#album').onclick=e=>{const b=e.target.closest('.card');if(!b||race)return;audio();beep(520,.06);const{m,n}=b.dataset;say(`${nameOf(m,n)}. `+TALK[track](ran(m,n)===1,m,+n))};
+$('#next').onclick=()=>{const t=todo();if(!t||race)return;audio();motor=t[0];damp={back:t[1]>0,front:t[1]>1};beep(520,.05);beep(780,.08,.06);home();draw();say(`${nameOf(...t)}! 끝까지 갈 수 있을까? 아래에서 골라 봐!`)};
 /* ---- 계기판: 무게와 힘은 같은 칸(10 g)으로 그려서 길이로 비교한다 ---- */
 const f1=(v,k=1)=>v.toFixed(k);
 function gauge(){
+  if(vs)return scoreboard();
   const b=body(),m=M[motor],X=104,hill=track==='hill',row=(y,t,on)=>`<rect x="0" y="${y}" width="640" height="54" rx="12" fill="${on?'#fff0b8':'#eef3f2'}"/><text x="12" y="${y+35}" font-size="27">${t}</text>`;
   let o=row(0,'무게',hill)+row(60,'힘',hill)+row(120,'빠르기',!hill);
   const C=455/Math.max(200,b.g,m?m.lift:0),bar=(from,g,y,fill)=>{let q='';for(let a=from;a<from+g-.01;a=Math.floor(a/10+1.0001)*10){const e=Math.min(from+g,Math.floor(a/10+1.0001)*10);q+=`<rect x="${X+a*C}" y="${y}" width="${Math.max(1,(e-a)*C-(e%50?2:6))}" height="34" rx="4" fill="${fill}"/>`}return q};
@@ -322,7 +365,7 @@ function calc(b,m){
   <p><b>착지</b>: 튀어 오르는 비율 = (차 ${CARG} × 0.75 − 댐퍼 ${DAMPG*b.n}) ÷ ${b.g} = <b>${f1(b.e,2)}</b><br>차가 튀어 오를 때 댐퍼가 내려오며 부딪쳐 힘을 덜어 줍니다. 초속 ${HOP} m보다 세게 튀면 뒤집힙니다.</p>
   <p>댐퍼는 무게를 낮은 곳에 더하므로 코너에서 유리하지만, 그만큼 오르막에서는 불리합니다.</p>`}
 /* ---- 폰 화면: 정비 / 색칠 / 스티커, 달리는 동안(on)은 트랙만 ---- */
-const VIEWS={fix:'정비',paint:'색칠',log:'스티커'};let view='fix',VH=800;
+const VIEWS={fix:'정비',paint:'색칠',log:'앨범'};let view='fix',VH=800;
 $('#views').innerHTML=Object.keys(VIEWS).map(v=>`<button role="radio" data-go="${v}">${VIEWS[v]}</button>`).join('');
 function layout(){
   const w=innerWidth,h=innerHeight,phone=w<900&&(w<700||h<520),B=document.body.classList;
@@ -331,7 +374,7 @@ function layout(){
   /* 세로 폰의 "가까이"는 화면 높이에 맞춰 길쭉하게 */
   const H=phone&&w<=h&&cam==='near'?Math.round(Math.max(800,Math.min(1600,(h-200)/(w-16)*1280))):800;
   if(H!==VH){VH=H;cv.height=Math.round(cv.width*VH/1280);follow(1)}dirty=true}
-$('#views').onclick=e=>{const b=e.target.closest('[data-go]');if(!b||race)return;audio();view=b.dataset.go;beep(500,.05);layout();scrollTo(0,0);say({fix:'모터와 댐퍼를 끼워 봐!',paint:'칠할 곳을 고르고 색을 눌러 봐!',log:'지금까지 모은 스티커야!'}[view])};
+$('#views').onclick=e=>{const b=e.target.closest('[data-go]');if(!b||race)return;audio();view=b.dataset.go;beep(500,.05);layout();scrollTo(0,0);say({fix:'모터와 댐퍼를 끼워 봐!',paint:'칠할 곳을 고르고 색을 눌러 봐!',log:'지금까지 달린 차들이야!'}[view]);if(view==='log')say($('#found').textContent,'지금까지 달린 차들이야!')};
 addEventListener('resize',layout);
 $('#pick').onclick=e=>{const b=e.target.closest('[data-track]');if(!b||race)return;audio();if(quest&&b.dataset.track!=='hill')return say('지금은 오르막 트랙에 도전 중이야!');track=b.dataset.track;beep(500,.06);resetCar();draw();
   say({basic:'기본 트랙! 코너에서 버틸 수 있을까?',jump:'점프 트랙! 높이 뛰고 똑바로 내려올 수 있을까?',hill:'오르막 트랙! 꼭대기를 넘어 한 바퀴 돌 수 있을까?'}[track])};
@@ -342,7 +385,8 @@ function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)
 function beep(f,d=.1,t=0,type='triangle',g=.15){if(!snd||!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g,n);a.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+d)}
 function humOn(){if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=60;g.gain.value=.025;o.connect(g).connect(ac.destination);o.start();hum=o}
 function humOff(){if(hum){hum.stop();hum=null}}
-function say(t){$('#say').textContent=t;if(snd&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;speechSynthesis.speak(u)}}
+/* 창이 떠 있을 때는 뒤의 말풍선이 커지지 않게 짧은 말(shown)만 적는다 */
+function say(t,shown=t){$('#say').textContent=shown;if(snd&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;speechSynthesis.speak(u)}}
 /* ---- 끼우기 ---- */
 let spinV=0,spinT=0,ang=0;
 function install(p,s,from){
@@ -396,11 +440,11 @@ $('#areas').innerHTML=Object.keys(AREA).map(k=>`<button data-pick="${k}"><i></i>
 $('#pots').innerHTML=Object.keys(POT).map(c=>`<button data-pot="${c}" aria-label="${c}" style="background:${POT[c]}"></button>`).join('');
 const SHOP={};
 /* 고른 색을 그림에 입힌다. flash 는 지금 고른 부분을 잠깐 밝게 보여 줄 때 쓴다 */
-function spray(flash){
+function spray(flash,friend){
   const C=[0,'body','stripe','wing','hub'].map(k=>k&&[1,3,5].map(i=>{const v=parseInt(POT[paint[k]].slice(i,i+2),16);return k===flash?v+(255-v)*.65:v}));
   for(const k in SHOP){const{c,x,src,area}=SHOP[k],o=x.createImageData(c.width,c.height),d=o.data;d.set(src);
     for(let i=0,a=0;i<d.length;i+=4,a++){const t=C[area[a]];if(!t)continue;const s=src[i]/128;for(let j=0;j<3;j++)d[i+j]=s<=1?t[j]*s:t[j]+(255-t[j])*(s-1)}
-    x.putImageData(o,0,0);const u=c.toDataURL();document.querySelectorAll(`[data-art="${k}"]`).forEach(e=>e.setAttribute('href',u))}
+    x.putImageData(o,0,0);const u=c.toDataURL();document.querySelectorAll(friend?`[data-art2="${k}"]`:`[data-art="${k}"]`).forEach(e=>e.setAttribute('href',u))}
   if(!flash&&SHOP.wheel)sculpt();
 }
 const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
@@ -452,7 +496,7 @@ function drawCar(o,K,tx,ty){
   const F=[ch*cp,sh*cp,sp],R0=[-sh,ch,0],U0=[-ch*sp,-sh*sp,cp],Rt=R0.map((v,i)=>v*cr-U0[i]*sr),Up=U0.map((v,i)=>v*cr+R0[i]*sr);
   const P=[o.x,o.y,o.z].map((v,i)=>o.mid?v+(i===2?CZ/2:0)-Up[i]*CZ/2:v+(R0[i]-Rt[i])*CW*.4*Math.sign(o.roll||1));
   const Q=Math.min(K,capK),c=proj(...P),z0=proj(0,0,0),lin=v=>proj(...v).map((q,i)=>q-z0[i]),f=lin(F),t=lin(Rt),u=lin(Up),N=Math.min(B,Math.ceil(Q*46)),H=N/2,lift=o.bob||0;
-  const key=[o.h,o.p,o.roll,lift,Q,cam,ang,damp.back,damp.front].join();
+  const key=[o.h,o.p,o.roll,lift,Q,cam,ang,lane,damp.back,damp.front].join();
   if(key!==carKey){carKey=key;const t0=performance.now();for(let y=0;y<N;y++){o32.fill(0,y*B,y*B+N);oz.fill(-1e9,y*B,y*B+N)}
   const dot=Math.ceil(Q*.24)+1,wa=-ang/57.3,wc=Math.cos(wa),ws=Math.sin(wa),f0=f[0]*Q,f1=f[1]*Q,f2=f[2],t0x=t[0]*Q,t1=t[1]*Q,t2=t[2],u0=u[0]*Q,u1=u[1]*Q,u2=u[2],G=grains,nb=!damp.back,nf=!damp.front;
   for(let n=0;n<G.length;n+=7){const e=G[n+6];if((e===1&&nb)||(e===2&&nf))continue;const a=G[n],b=G[n+1],q=G[n+2]+(e===1||e===2?lift:0),z=a*f2+b*t2+q*u2,px=H+a*f0+b*t0x+q*u0|0,py=H+a*f1+b*t1+q*u1|0;
@@ -484,7 +528,7 @@ const SPOT={near:[[[14,58],[36,56],[58,54],[104,57],[126,58],[176,60],[198,62],[
  side:[[[12,118],[34,117],[56,118],[92,117],[114,118],[150,117],[172,118],[208,117],[230,118],[264,117],[286,118],[308,117]],[[14,198],[37,197],[60,198],[83,198],[106,197],[214,198],[237,197],[260,198],[283,197],[306,198]]],
  top:[[],[[15,22],[36,12],[284,12],[305,22],[14,192],[306,192]]]};
 let tick=0;
-function kids(front,S,tx,ty){cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';const top=cam==='top',fly=race&&race.fly;SPOT[cam][front].forEach(([x,y],j)=>{const i=(j*3+front*5+(cam==='side'))%8,n=j*7.3+front*3.1,glad=party>0,T=glad?.5:.66+j%3*.09,u=((tick+n)/T)%1,jump=(glad||race)&&!fly&&!calm&&(glad||Math.sin(tick*.8+n)>-.45);
+function kids(front,S,tx,ty){cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';const top=cam==='top',fly=race&&race.fly&&!race.done;SPOT[cam][front].forEach(([x,y],j)=>{const i=(j*3+front*5+(cam==='side'))%8,n=j*7.3+front*3.1,glad=party>0,T=glad?.5:.66+j%3*.09,u=((tick+n)/T)%1,jump=(glad||race)&&!fly&&!calm&&(glad||Math.sin(tick*.8+n)>-.45);
     /* 뛰어오르고 내려앉는 한 번의 동작: 앞 60%는 공중, 나머지는 무릎을 굽혔다 편다 */
     const a0=u/.6,hop=jump&&u<.6?4*a0*(1-a0)*(glad?5.5:3):0,sq=jump&&u>=.6?Math.sin((u-.6)/.4*Math.PI)*.07:calm?0:Math.sin(tick*2.2+n)*.01,tip=calm?0:jump?Math.sin((tick+n)/T*Math.PI)*.05:Math.sin(tick*1.3+n)*.015;
     const f=fly?2:jump||(calm&&(glad||race))?1:+(!race&&Math.sin(tick*.7+n*2)>.93),k=.68*S;
@@ -504,7 +548,10 @@ const between=(a,b,k)=>{const o={...b};for(const q in b)if(typeof b[q]==='number
 function paintTrack(k=1){
   dirty=false;cx.setTransform(cv.width/1280,0,0,cv.width/1280,0,0);const eye=between(eye0,eyeNow,k),pose=poseNow&&between(pose0||poseNow,poseNow,k);cx.imageSmoothingEnabled=false;const S=4*eye.z,X=Math.max(160/eye.z,Math.min(320-160/eye.z,eye.x)),Y=Math.max(VH/8/eye.z,Math.min(200-VH/8/eye.z,eye.y)),tx=640-X*S,ty=VH/2-Y*S,im=e=>{const i=pic(track,cam,e);if(i.naturalWidth)cx.drawImage(i,tx,ty,320*S,200*S)};
   im('');kids(0,S,tx,ty);im('-body');
-  if(grains&&pose){const car=drawCar(pose,S,tx,ty),high=pose.z-pose.g>4;if(!high)car();im('-front');if(high)car()}
+  if(grains&&pose){const cars=[{pose,grains,tyre,damp,ang,lane}],mine=cars[0];if(vs&&vs.o.poseNow&&foeArt.grains){const o=vs.o;cars.push({...foeArt,pose:between(o.pose0||o.poseNow,o.poseNow,k),damp:o.damp,ang:o.ang,lane:o.lane})}
+    cars.sort((a,b)=>proj(a.pose.x,a.pose.y,0)[1]-proj(b.pose.x,b.pose.y,0)[1]);
+    const one=c=>{({grains,tyre,damp,ang,lane}=c);drawCar(c.pose,S,tx,ty)()},high=c=>c.pose.z-c.pose.g>4;
+    cars.filter(c=>!high(c)).forEach(one);im('-front');cars.filter(high).forEach(one);({grains,tyre,damp,ang,lane}=mine)}
   kids(1,S,tx,ty);
   if(party>0)for(let i=0;i<50;i++){const t=2.6-party,y=-40+t*(310+i%7*60)*VH/800,x=(i*83)%1280+Math.sin(t*3+i)*30;cx.fillStyle=['#ffd23c','#e0322a','#fff','#59c2ef'][i%4];cx.fillRect(x,y,18,10+14*Math.abs(Math.sin(t*6+i)))}
 }
@@ -516,15 +563,17 @@ function put(o,snap){o={p:0,roll:0,bob:0,...o};
   pose=poseNow=o;if(snap)pose0=o;dirty=true}
 /* 달린 거리 d(도트×U)에서 앞뒤 바퀴가 닿는 기울기 */
 const pitchAt=d=>Math.atan2(ground(d+9*U)-ground(d-9*U),18*U);
-function onRoad(d,e={},snap){const q=at(d/U),g=ground(d)/U+3;put({x:q.x,y:q.y,h:q.h,g,z:g,p:pitchAt(d),...e},snap)}
-function resetCar(){party=0;onRoad(START*PM,{},1)}
+/* 친구 차는 안쪽 차선(lane)으로 달린다 */
+let lane=0;const spot=s=>{const q=at(s);return{...q,x:q.x+Math.sin(q.h)*lane,y:q.y-Math.cos(q.h)*lane}};
+function onRoad(d,e={},snap){const q=spot(d/U),g=ground(d)/U+3;put({x:q.x,y:q.y,h:q.h,g,z:g,p:pitchAt(d),...e},snap)}
+function resetCar(){party=0;vs=null;document.body.classList.remove('vs');$('#fix').textContent='고치러 가기';if(oldCam){cam=oldCam;oldCam=null;layout();draw()}onRoad(START*PM,{},1)}
 function start(guess){
   lastGuess=guess;  audio();if(!motor){want('m1');setTimeout(()=>want(null),2500);return say('모터가 없어! 모터를 끼워 줘.')}
   want(null);resetCar();draw();
   race={n:count(),b:body(),mo:M[motor],goal:(LAP*TR[track].laps+12)*U/PM,d:START,v:0,y:0,vy:0,ang:0,l:0,bob:0,guess,t:0};document.body.classList.add('racing','on');layout();follow(1);gauge();say('출발!');humOn();
   if(document.body.classList.contains('phone'))scrollTo(0,0);else if(innerWidth<900)$('#talk').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
 }
-function stop(){race=null;humOff();document.body.classList.remove('racing');draw()}
+function stop(){race=null;vs=null;humOff();document.body.classList.remove('racing');draw()}
 const W=n=>cells(body(n).g),POW=m=>cells(M[m].lift);
 const TALK={
  basic:(ok,m,n)=>!ok?(n===2?'댐퍼를 다 달아도 너무 빨라! 다른 모터로 바꿔 볼까?':n?'댐퍼 하나로는 조금 모자라! 앞뒤에 모두 달아 볼까?':'너무 빨라서 코너에서 튕겨 나갔어! 범퍼에 댐퍼를 달아 볼까?')
@@ -534,6 +583,7 @@ const TALK={
  hill:(ok,m,n)=>!ok?`무게는 ${W(n)}칸인데 힘은 ${POW(m)}칸뿐이야! `+(m==='m2'&&n?'댐퍼를 하나 떼어 볼까?':m==='m1'?'차가 너무 무거워!':'힘센 모터로 바꿔 볼까?')
   :`영차! 힘이 ${POW(m)}칸, 무게가 ${W(n)}칸! 꼭대기를 넘었어!`+(n<2?' 댐퍼를 더 달면 어떻게 될까?':'')};
 function finish(ok){
+  if(vs){race.done=true;race.ok=ok;return}
   follow(0);const hit=race.guess===ok,n=race.n,m=motor;log[key(m,n)]=ok?1:0;save();
   stop();say((hit?'맞혔어! ':'')+(quest?ok?`꼭대기를 넘었어! 힘이 ${POW(m)}칸이라 ${W(n)}칸 무게를 밀어 올렸어!`:`무게는 ${W(n)}칸인데 힘은 ${POW(m)}칸뿐이야! 힘이 더 많은 모터를 찾아봐!`:TALK[track](ok,m,n)));
   if(quest&&ok)setTimeout(()=>{if(quest&&!race&&!document.querySelector('dialog[open]')){setQuest(false);home();draw();learn(5)}},5000);
@@ -556,11 +606,14 @@ function step(dt){
   if(spinT>0&&!race){spinT-=dt;ang=(ang+spinV*900*dt)%360;document.querySelectorAll('#bench .spin').forEach(g=>g.setAttribute('transform',`rotate(${ang})`))}
   if(party>0)party-=dt;
   if(show)demo(dt);if(duel)duelStep(dt);follow(dt);
-  const r=race;if(!r)return;r.t+=dt;if(hum)hum.frequency.value=60+Math.abs(r.v)*86;
-  if((hudT-=dt)<0){hudT=.1;const v=r.fly?0:Math.max(0,r.v);$('#hud').textContent=`1초에 ${f1(v)} m`;const b=$('#now');if(b)b.setAttribute('width',v*150)}
+  if(vs&&race){if(!race.done)run(race,dt);swap();pose0=poseNow;if(!race.done){if(!race.fly)ang=(ang+race.v*400*dt)%360;run(race,dt)}swap();if((boardT-=dt)<0){boardT=.1;scoreboard()}if(race.done&&vs.o.race.done)endVs();return}
+  if(race)run(race,dt)}
+function run(r,dt){
+  r.t+=dt;if(hum&&!lane)hum.frequency.value=60+Math.abs(r.v)*86;
+  if(!vs&&(hudT-=dt)<0){hudT=.1;const v=r.fly?0:Math.max(0,r.v);$('#hud').textContent=`1초에 ${f1(v)} m`;const b=$('#now');if(b)b.setAttribute('width',v*150)}
   if(r.fly)return flying(r,dt);
   if(r.stop){r.v=Math.max(0,r.v-r.stop*dt);r.d+=r.v*dt;r.y=road(r.d);r.vy=0;r.air=false;r.lean=r.hit=0;if(r.v<.04)return finish(true)}else advance(r,r.b,r.mo,dt);
-  ({basic:oval,jump:bumps,hill:climb})[track](r,dt);if(race&&!r.fly&&!r.stop&&r.d>=r.goal){r.stop=r.v*r.v/(track==='jump'?1:2);humOff();if(!calm)party=3}
+  ({basic:oval,jump:bumps,hill:climb})[track](r,dt);if(race&&!r.fly&&!r.stop&&r.d>=r.goal){r.time=r.t;r.stop=r.v*r.v/(track==='jump'?1:2);if(!vs||vs.o.race.done||vs.o.race.stop)humOff();if(!calm&&party<=0)party=3}
 }
 function oval(r,dt){
   const x=r.d*PM,q=at(x/U);r.l+=(r.lean-r.l)*Math.min(1,dt*9);
@@ -607,14 +660,14 @@ function duelStep(dt){duel.t+=dt;if(duel.t<0)return;const f=mtab==='force',R=doc
     if(f&&c.m.f<g*G*STEEP){c.no=duel.t<2.6;if(!c.no){c.end=1;R[i].textContent='못 올라가!';beep(200,.3,0,'sine',.12)}return}
     c.v+=a*dt;c.d+=c.v*dt;if(c.d>=(f?2.2:GO)){c.d=f?2.2:GO;c.end=1;duel.n++;R[i].textContent=f?'성공!':duel.n+'등!';beep(520+duel.n*120,.12)}});
   duelDraw();if(duel.c.every(c=>c.end)){duel=null;if(lesson)judge()}}
-$('#mtabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b){audio();beep(500,.05);arena(b.dataset.m);say(MTALK[b.dataset.m])}};
+$('#mtabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b){audio();beep(500,.05);arena(b.dataset.m);say(MTALK[b.dataset.m],'모터마다 잘하는 게 달라!')}};
 $('#mrun').onclick=()=>{audio();arena(mtab)};
-$('#power').onclick=()=>{if(race)return;audio();arena('speed');$('#energy').showModal();$('#energy').scrollTop=0;say('모터는 바퀴를 빙글빙글 돌려! '+MTALK.speed)};
+$('#power').onclick=()=>{if(race)return;audio();arena('speed');$('#energy').showModal();$('#energy').scrollTop=0;say('모터는 바퀴를 빙글빙글 돌려! '+MTALK.speed,'모터마다 잘하는 게 달라!')};
 $('#eok').onclick=()=>$('#energy').close();$('#energy').onclose=()=>{duel=null;if(lesson){lesson=0;learned();$('#energy').classList.remove('lesson');$('#energyh').textContent='모터가 뭐야?'}};
 /* ---- 같이 배우기: 맞혀 보기 → 뒤집히는 결과 보기 → 직접 골라 도전 ---- */
 let lesson=0,choice=null,quest=false;
 const learned=()=>{try{localStorage.setItem('minicar-learn','1')}catch(e){}};
-const tell=t=>{$('#lq').textContent=t;say(t)};
+const tell=t=>{$('#lq').textContent=t;say(t,'모터와 댐퍼를 끼워 봐!')};
 const opts=(a,n=a.length)=>{const q=$('#lpick');q.style.gridTemplateColumns=`repeat(${n},1fr)`;q.innerHTML=a.map(([k,t,i,c])=>`<button data-a="${k}" class="${c||''}">${i?`<img src="${i}" alt="">`:''}${t}</button>`).join('')};
 const motorsRow=()=>'<div>'+ART.motors.map(u=>`<img src="${u}" alt="">`).join('')+'</div>';
 function learn(n){
@@ -639,6 +692,44 @@ function setQuest(on){quest=on;document.body.classList.toggle('quest',on);$('#le
 function challenge(){$('#energy').close();setQuest(true);track='hill';motor=null;damp={back:false,front:false};home();draw();say('네가 정비사야! 오르막 트랙에는 어떤 모터를 끼울까?')}
 $('#learn').onclick=()=>{if(race)return;audio();if(quest){setQuest(false);say('그만했어! 모터와 댐퍼를 마음껏 바꿔 봐!')}else learn(1)};
 
+/* ---- 경주: 두 대를 같은 계산으로 함께 달리게 한다. 친구 차의 상태는 vs.o 에 두고 잠깐 바꿔 끼워 계산한다 ---- */
+let foe=null,foeArt={},foeKey='',boardT=0;const NAME={me:'내 차',foe:'친구 차'};
+const foePaint=()=>['파랑','하늘'].includes(paint.body)?{body:'빨강',stripe:'하양',wing:'빨강',hub:'하양'}:{body:'파랑',stripe:'하양',wing:'파랑',hub:'하양'};
+function dressFoe(){const w=foePaint();if(foeKey===w.body)return;foeKey=w.body;const keep=paint;paint=w;spray(0,1);foeArt={grains,tyre};paint=keep;spray()}
+function swap(){const o=vs.o,now={race,pose,pose0,poseNow,sway:{...sway},damp,ang,lane};({race,pose,pose0,poseNow,damp,ang,lane}=o);Object.assign(sway,o.sway);vs.o=now}
+function startVs(guess){
+  resetCar();dressFoe();if(cam==='near'){oldCam=cam;cam='top'}
+  const car=(m,n)=>({n,b:body(n),mo:M[m],m,goal:(LAP*TR[track].laps+12)*U/PM,d:START,v:0,y:0,vy:0,ang:0,l:0,bob:0,t:0});
+  race=car(motor,count());vs={guess,o:{race:car(foe.m,foe.n),pose:null,pose0:null,poseNow:null,sway:{...sway},damp:{back:foe.n>0,front:foe.n>1},ang:0,lane:20}};
+  swap();onRoad(START*PM,{},1);swap();document.body.classList.add('racing','on','vs');$('#fix').textContent='차 바꾸기';layout();draw();follow(1);say('준비, 출발!');humOn();
+  if(document.body.classList.contains('phone'))scrollTo(0,0);else if(innerWidth<900)$('#talk').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})}
+const cars2=()=>[['me',race],['foe',vs.o.race]];
+/* 이긴 차: 끝까지 간 차 가운데 먼저 들어온 차 */
+function winner(a,b){return a.ok&&b.ok?Math.abs(a.time-b.time)<.03?'tie':a.time<b.time?'me':'foe':a.ok?'me':b.ok?'foe':'none'}
+function scoreboard(){
+  const L=vs.end||cars2(),win=vs.end&&winner(L[0][1],L[1][1]);
+  $('#gauge').innerHTML=`<svg viewBox="0 0 640 176" role="img" aria-label="경주 점수판">`+L.map(([w,c],i)=>{const y=i*90,q=Math.min(1,Math.max(0,(c.d-START)/(c.goal-START))),lost=c.fly||c.back||(c.done&&!c.ok),t=win?win===w?'이겼다!':win==='tie'?'똑같이!':lost?'앗, 못 갔어!':'조금 늦었어':lost?'앗!':c.stop||c.done?'도착!':'';
+    return `<rect y="${y}" width="640" height="84" rx="12" fill="${win===w?'#fff0b8':'#eef3f2'}"/><text x="14" y="${y+33}" font-size="26">${NAME[w]}</text><text x="118" y="${y+32}" font-size="20" fill="#4a5b57">${M[c.m].n}, 댐퍼 ${c.n?c.n+'개':'없음'}</text><text x="626" y="${y+33}" font-size="25" text-anchor="end">${t}</text><rect x="14" y="${y+46}" width="612" height="26" rx="13" fill="#cbd8d5"/><rect x="14" y="${y+46}" width="${Math.max(26,612*q)}" height="26" rx="13" fill="${lost?'#7b8a94':POT[(w==='me'?paint:foePaint()).body]}" stroke="${INK}" stroke-width="3"/>`}).join('')+'</svg>';
+  $('#tip').textContent='끝까지 먼저 가는 차가 이겨!'}
+const LOSE={basic:'너무 빨라서 코너에서 튕겨 나갔어!',jump:'쿵 내려올 때 뒤집혔어!',hill:'힘이 모자라서 못 올라갔어!'};
+function reason(w,a,b){
+  if(w==='none')return'두 차 모두 끝까지 못 갔어! 부품을 바꿔 볼까?';if(w==='tie')return'똑같이 들어왔어! 모터나 댐퍼를 다르게 바꿔 볼까?';
+  const [x,y,l]=w==='me'?[a,b,'foe']:[b,a,'me'],head=`${NAME[w]}가 이겼어! `;if(!y.ok)return head+`${NAME[l]}는 `+LOSE[track];
+  return head+(x.m>y.m?'모터가 더 빨리 돌아서 먼저 들어왔어!':track==='hill'&&x.m<y.m?'힘이 넉넉해서 언덕에서도 안 느려졌어!':x.m===y.m&&x.n<y.n?'댐퍼가 적어서 더 가벼웠어!':'')}
+function endVs(){
+  const [[,a],[,b]]=vs.end=cars2(),w=winner(a,b);for(const c of[a,b])log[key(c.m,c.n)]=c.ok?1:0;save();
+  humOff();race=null;document.body.classList.remove('racing');draw();follow(0);say((vs.guess===w?'맞혔어! ':'')+reason(w,a,b));
+  if(w!=='none'){[523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));if(!calm)party=2.6}}
+function vsCars(){
+  $('#vcars').innerHTML=['me','foe'].map(w=>{const m=w==='me'?motor:foe.m,n=w==='me'?count():foe.n;return `<figure>${carPic(w,m,n)}<figcaption>${NAME[w]}</figcaption><div class="kit" role="group" aria-label="${NAME[w]} 모터">${Object.keys(M).map((k,i)=>`<button data-w="${w}" data-m="${k}" aria-pressed="${k===m}" aria-label="${M[k].n}"><img src="${ART.motors[i]}" alt=""></button>`).join('')}</div><p>${M[m].n}</p><div class="kit" role="group" aria-label="${NAME[w]} 댐퍼 개수">${[0,1,2].map(k=>`<button data-w="${w}" data-n="${k}" aria-pressed="${k===n}" aria-label="댐퍼 ${k}개">${k}</button>`).join('')}</div><p>댐퍼 ${n?n+'개':'없음'}</p></figure>`}).join('');
+  document.querySelectorAll('#vtabs button').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===track))}
+function openVs(){dressFoe();if(!motor)motor='m1';foe=foe||{m:motor==='m1'?'m3':'m1',n:0};draw();vsCars();$('#versus').showModal();$('#versus').scrollTop=0;say('두 차가 경주를 해! 모터와 댐퍼를 고르고, 누가 이길지 맞혀 봐!','두 차로 경주해 보자!')}
+$('#vtabs').innerHTML=Object.keys(TR).map(t=>`<button role="radio" data-t="${t}">${TR[t].n.replace(' 트랙','')}</button>`).join('');
+$('#vtabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;track=b.dataset.t;beep(500,.05);resetCar();draw();vsCars()};
+$('#vcars').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const{w,m,n}=b.dataset;beep(520,.05);
+  if(w==='foe'){if(m)foe.m=m;else foe.n=+n}else{if(m)motor=m;else damp={back:n>0,front:n>1};resetCar();draw()}vsCars();(document.querySelector(`#vcars [data-w="${w}"][${m?`data-m="${m}"`:`data-n="${n}"`}]`)||b).focus()};
+$('#vsgo').onclick=()=>{if(race)return;audio();openVs()};
+$('#vme').onclick=()=>{audio();$('#versus').close();startVs('me')};$('#vfoe').onclick=()=>{audio();$('#versus').close();startVs('foe')};
 /* ---- 짝꿍: 달리기와 똑같은 계산을 미리 돌려 어떤 조합이 되는지 보여 준다 ---- */
 const known={};
 function outcome(t,m,n){const id=t+m+n;if(id in known)return known[id];const keep=track;track=t;const b=body(n),o={d:START,v:0,y:0,vy:0,t:0},goal=(LAP*TR[t].laps+12)*U/PM;let ok=true;
@@ -653,21 +744,26 @@ function mates(t){
   $('#why2').textContent={basic:'빠른 모터일수록 댐퍼가 많이 필요해! 댐퍼는 무게를 아래로 내려서 차가 덜 넘어지게 해.',jump:'빠르면 높이 튀어! 댐퍼가 많을수록 선이 뒤로 가서 더 빨라도 괜찮아.',hill:'오르막에서는 거꾸로야! 댐퍼를 달수록 무거워져서 힘센 모터가 필요해.'}[t];
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-checked',b.dataset.tab===t));$('#pair').dataset.t=t}
 $('#tabs').innerHTML=Object.keys(TR).map(t=>`<button role="radio" data-tab="${t}">${TR[t].n.replace(' 트랙','')}</button>`).join('');
-$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){audio();beep(500,.05);mates(b.dataset.tab);say($('#why2').textContent)}};
-$('#mate').onclick=()=>{if(race)return;audio();mates(track);$('#pair').showModal();$('#pair').scrollTop=0;say($('#why2').textContent)};
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){audio();beep(500,.05);mates(b.dataset.tab);say($('#why2').textContent,'모터와 댐퍼 짝꿍을 찾아봐!')}};
+$('#mate').onclick=()=>{if(race)return;audio();mates(track);$('#pair').showModal();$('#pair').scrollTop=0;say($('#why2').textContent,'모터와 댐퍼 짝꿍을 찾아봐!')};
 $('#bye').onclick=()=>$('#pair').close();
-$('#match').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const n=+b.dataset.n;track=$('#pair').dataset.t;motor=b.dataset.m;damp={back:n>0,front:n>1};$('#pair').close();resetCar();draw();beep(520,.05);beep(780,.08,.06);say(`${M[motor].n}, 댐퍼 ${n?n+'개':'없음'}! 정말 그런지 달려 볼까?`)};
-$('#what').onclick=()=>{if(race)return;audio();$('#why').showModal();dropAgain();say('댐퍼는 위아래로 움직이는 무거운 추야. 댐퍼가 없으면 차가 통통 튀어. 댐퍼가 있으면 꾹 눌러 줘서 덜 튀어!')};
+$('#match').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const n=+b.dataset.n;track=$('#pair').dataset.t;motor=b.dataset.m;damp={back:n>0,front:n>1};$('#pair').close();home();draw();beep(520,.05);beep(780,.08,.06);say(`${M[motor].n}, 댐퍼 ${n?n+'개':'없음'}! 정말 그런지 달려 볼까?`)};
+$('#what').onclick=()=>{if(race)return;audio();$('#why').showModal();dropAgain();say('댐퍼는 위아래로 움직이는 무거운 추야. 댐퍼가 없으면 차가 통통 튀어. 댐퍼가 있으면 꾹 눌러 줘서 덜 튀어!','댐퍼를 달면 덜 튀어!')};
 $('#drop').onclick=()=>{audio();dropAgain()};$('#shut').onclick=()=>$('#why').close();$('#why').onclose=()=>show=null;
 let last=0,rest=0;let lag=16;function loop(t){
   /* 달리는 동안 화면이 밀리면 캔버스를 한 단계 작게 */
   if(race&&t-last<200){lag+=(t-last-lag)*.03;if(lag>24&&cv.width>1000){cv.width-=320;cv.height=Math.round(cv.width*VH/1280);lag=16;dirty=true}}
   rest+=Math.min(.1,(t-last)/1000);last=t;while(rest>=TICK){pose0=poseNow;eye0={...eyeNow};step(TICK);rest-=TICK}if(dirty||race)paintTrack(Math.min(1,rest/TICK));requestAnimationFrame(loop)}
+document.querySelectorAll('dialog').forEach(d=>{d.insertAdjacentHTML('afterbegin','<button class="x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button>');
+  d.addEventListener('click',e=>{if(e.target.closest('.x')){audio();beep(380,.07);d.close();return}
+    /* 창 바깥을 눌러도 닫힌다(배우는 중에는 실수로 닫히지 않게 둔다) */
+    if(e.target===d&&!lesson){const q=d.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)d.close()}})});
+$('#back').onclick=()=>{audio();beep(380,.07);if(race)stop();home();draw();say('정비소로 돌아왔어! 부품을 바꿔 볼까?')};
 $('#yes').onclick=()=>start(true);$('#no').onclick=()=>start(false);
 const home=()=>{document.body.classList.remove('on');view='fix';resetCar();layout();scrollTo(0,0)};
-$('#fix').onclick=()=>{home();draw();say(quest?'어떤 모터가 힘이 더 많을까? 바꿔 봐!':'무엇을 바꿔 볼까?')};$('#again').onclick=()=>start(lastGuess);
+$('#fix').onclick=()=>{if(vs){home();return openVs()}home();draw();say(quest?'어떤 모터가 힘이 더 많을까? 바꿔 봐!':'무엇을 바꿔 볼까?')};$('#again').onclick=()=>vs?startVs(vs.guess):start(lastGuess);
 $('#stop').onclick=()=>{stop();home();resetCar();say('멈췄어! 부품을 바꿔 볼까?')};
-$('#wipe').onclick=()=>{log={};save();draw();say('스티커를 모두 뗐어!')};
+$('#wipe').onclick=()=>{log={};save();draw();say('앨범을 비웠어! 처음부터 다시 달려 보자!')};
 $('#sound').onclick=e=>{snd=!snd;const b=$('#sound');b.lastChild.textContent=snd?' 켜짐':' 꺼짐';b.setAttribute('aria-pressed',snd);if(!snd){humOff();if('speechSynthesis'in window)speechSynthesis.cancel()}};
 let met=false;try{met=!!localStorage.getItem('minicar-learn')}catch(e){}
 resetCar();draw();layout();document.querySelector('.app').inert=true;
