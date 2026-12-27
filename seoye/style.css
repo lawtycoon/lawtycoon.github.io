@@ -176,3 +176,6 @@ p,h1,h2,h3,b,small,span,label,summary,button{text-wrap:balance}
 #sheet .wait{margin:0;padding:34px 18px;text-align:center;color:var(--soft);font-size:17px}
 #room:has(.wait){background:#efe6d3}#room:has(.wait) #top{visibility:hidden}#room:has(.wait) #sheet{box-shadow:none;background:none;bottom:42%}
 #scene{transition:transform 1.3s cubic-bezier(.4,0,.2,1),opacity .7s}#room.bare{background:#efe6d3}#room.bare #scene{opacity:0}
+#photo{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:#e9dfc8}
+#photo img{flex:1;min-height:0;width:100%;object-fit:contain;padding:12px;box-sizing:border-box;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
+#photo>div{padding:10px 16px 16px;background:var(--han)}#photo .talk{margin:0 0 10px}#photo .talk p{margin:0;font-size:15.5px;line-height:1.42}#photo .talk canvas{width:52px;height:52px}#photo .main{width:100%}

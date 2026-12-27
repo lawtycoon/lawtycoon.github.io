@@ -99,14 +99,21 @@ const PAGES = [
     if (anew) return `${talk('reset')}<div class="stack list"><button class="card big" id="renew"><b>처음으로 되돌리기</b><small>호와 방, 용품을 새로 고르기</small></button><button class="card big" id="keepall"><b>그대로 두기</b><small>아무것도 바꾸지 않기</small></button></div>`;
     return `${talk('change', how && HOW())}<div class="stack list">${L.map(([p, a, b]) => `<button class="card big" data-page="${p}"><b>${a}</b><small>${esc(b)}</small></button>`).join('')}<div class="duo">${asApp() ? '' : '<button class="card big" id="toHome"><b>홈 화면에 추가</b></button>'}<button class="card big" data-page="8"><b>길잡이</b></button><button class="card big" id="reset"><b>초기화</b></button></div></div>`;
   },
-  () => `<h1>글방 길잡이</h1>${talk('tour')}<ol class="tour">${TOUR.map(([n, a, b]) => `<li><em>${n}</em><p><b>${a}</b><span class="line-t">${b}</span></p></li>`).join('')}</ol>` // 8: the way through, shown once at the start
+  () => `<h1>글방 길잡이</h1>${talk('tour')}<ol class="tour">${TOUR.map(([n, a, b]) => `<li><em>${n}</em><p><b>${a}</b><span class="line-t">${b}</span></p></li>`).join('')}</ol>`, // 8: the way through, shown once at the start
+  () => `<h1>묵향 서예방</h1><p>법조인을 위한 고요한 글방</p>${talk('door')}<div class="stack list"><button class="card big" id="goout"><b>바깥 창으로 옮기기</b><small>그림을 저장할 수 있소</small></button><button class="card big" id="stayin"><b>여기서 쓰기</b><small>화면을 찍어 간직하오</small></button></div>` // 9: the door, only for those who come through KakaoTalk
 ];
 const TOUR = [['一', '자리와 글감을 고르오', '앉을 곳을 정하고, 마음에 닿는 글귀나 사군자를 고르시오.'], ['二', '먹을 가오', '벼루에 천천히 원을 그리면 먹빛이 깊어지오.'], ['三', '붓을 드오', '흐린 본을 따라 그으시오. 틀려도 되돌릴 수 있소.'], ['四', '낙관을 찍소', '이름을 새겨 맺고, 족자나 현판으로 거시오.'], ['五', '길이 간직하시오', '다 쓴 글과 그림은 작품첩에 남소. ‘출력·저장’을 눌러 그림으로 남기거나, 종이에 옮겨 벗에게 건네시오.']];
 // put on the home screen: the browser's own prompt where there is one, otherwise the teacher tells the way
 let offer = null, how = false, anew = false; addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; }); addEventListener('appinstalled', () => { offer = null; say('홈 화면에 놓았습니다', 4000); if (step === 'setup' && page === 7) sheet(true); });
 const asApp = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+// KakaoTalk opens links in a window of its own, where files cannot be saved: say so at the door, and lead the way out
+const chat = /KAKAOTALK/i.test(navigator.userAgent);
+function leaveChat() {
+  location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]);
+  setTimeout(() => { const t = page === 9 && $('sheet').querySelector('.line-t'); if (t && !document.hidden) t.textContent = ios ? '창이 열리지 않으면, 공유 단추를 누르고 사파리로 여시면 됩니다.' : '창이 열리지 않으면, 점 세 개를 누르고 다른 브라우저로 여시면 됩니다.'; }, 2500);
+}
 const HOW = () => { // Samsung's own browser keeps this under another name than Chrome does; KakaoTalk's window cannot do it at all
-  const A = navigator.userAgent, chat = /KAKAOTALK/i.test(A);
+  const A = navigator.userAgent;
   const t = ios ? `${window.claude || chat ? '이 화면을 사파리로 여신 뒤, ' : ''}공유 단추를 누르고, ‘홈 화면에 추가’를 고르시면 됩니다.`
     : chat ? '카카오톡 안에서는 어렵습니다. 아래쪽 점 세 개를 누르고, ‘다른 브라우저로’ 여시지요.'
     : /SamsungBrowser/i.test(A) ? '아래쪽 줄 세 개를 누르고, ‘현재 페이지 추가’를 고른 뒤, ‘홈 화면’을 누르시면 됩니다.'
@@ -117,7 +124,7 @@ const HOW = () => { // Samsung's own browser keeps this under another name than 
 const day = t => { const d = new Date(t); return `${d.getMonth() + 1}월\u00a0${d.getDate()}일`; }, when = t => new Date(t).toDateString() === new Date().toDateString() ? '오늘' : day(t) + '에';
 function sheet(keep) { drawnAt = performance.now(); if (page !== 7) anew = false; $('sheet').dataset.page = page;
   const old = $('body')?.scrollTop, rows = keep ? [...$('sheet').querySelectorAll('.row')].map(r => r.scrollLeft) : [];
-  $('sheet').innerHTML = `<div id="body">${PAGES[page]()}</div>${page === 5 ? '' : `<div class="go">${page === 4 || page > 5 || (page === 1 && trip) ? `<button class="sub" id="prev">${page > 5 && !(page === 8 && fresh) ? '돌아가기' : '이전'}</button>` : ''}${page === 4 && !fresh ? '<button class="sub" id="quick">바로 쓰기</button>' : ''}${page > 5 && !(page === 8 && fresh) ? '' : `<button class="main" id="next">${page === 8 ? '글귀 고르기' : page === 4 ? '먹 갈기' : page === 1 && trip ? '여기에 앉겠습니다' : fresh ? '가르침을 청합니다' : '이대로 하겠습니다'}</button>`}</div>`}`;
+  $('sheet').innerHTML = `<div id="body">${PAGES[page]()}</div>${page === 5 || page === 9 ? '' : `<div class="go">${page === 4 || page > 5 || (page === 1 && trip) ? `<button class="sub" id="prev">${page > 5 && !(page === 8 && fresh) ? '돌아가기' : '이전'}</button>` : ''}${page === 4 && !fresh ? '<button class="sub" id="quick">바로 쓰기</button>' : ''}${page > 5 && !(page === 8 && fresh) ? '' : `<button class="main" id="next">${page === 8 ? '글귀 고르기' : page === 4 ? '먹 갈기' : page === 1 && trip ? '여기에 앉겠습니다' : fresh ? '가르침을 청합니다' : '이대로 하겠습니다'}</button>`}</div>`}`;
   if (keep) { $('body').scrollTop = old; $('sheet').querySelectorAll('.row').forEach((r, i) => { r.scrollLeft = rows[i] || 0; }); }
   $('sheet').querySelectorAll('[data-thumb]').forEach(c => { const [k, t] = c.dataset.thumb.split(':'); Tools.thumb(c, k, +t); });
   faces($('sheet')); $('sheet').querySelectorAll('[data-mini]').forEach(c => Scene.mini(c, c.dataset.mini));
@@ -128,6 +135,7 @@ let drawnAt = 0, pressed = null, pressAt = 0; addEventListener('pointerdown', e 
 $('sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (page === 4 && (b.id === 'next' || b.id === 'quick') && e.detail && (pressed !== b.id || pressAt - drawnAt < 500)) return;
+  if (b.id === 'goout') { leaveChat(); return; } if (b.id === 'stayin') { page = 0; Sound.play('page1', .7); sheet(); return; }
   if (b.id === 'quick') { const o = $('own'); if (o) { st.own = o.value.trim(); save(); } level = .85; startWrite(); return; } if (b.id === 'resume') { resume(); return; } if (b.id === 'album') { page = 6; sheet(); Sound.play('page1', .7); return; }
   if (b.id === 'toHome') { if (offer) { const o = offer; offer = null; o.prompt(); o.userChoice?.catch(() => { }); } else { how = true; sheet(true); $('body').scrollTop = 0; how = false; } return; }
   if (b.id === 'begin') { trip = true; page = 1; group = undefined; Sound.play('page1', .7); sheet(); return; }
@@ -457,11 +465,11 @@ function startHang() { go('hang'); hangTray(); opened = null; const art = sheetA
   const w = cur ||= { id: `w${now}-${Math.random().toString(36).slice(2, 7)}`, at: now, hung: 0 }; Object.assign(w, { t: subject(), A: ink.w / ink.h, silk, wood, th: shrink(trim(r), 260, .8) }); live = art; keepWork(w, shrink(art, 2600, .88)).then(ok => { if (cur !== w) return; if (ok) dropDraft(); say(ok ? '작품첩에 담았습니다' : '이 기기에는 담지 못했습니다. 출력·저장을 눌러 주세요', ok ? 3500 : 9000); });
 }
 /* ---------- printing and saving ---------- */
-const PAGE = { a4: ['A4 출력', 210, 297], a3: ['A3 출력', 297, 420], png: ['그림 파일'] }; let out = { look: 'art', to: 'a4' };
+const PAGE = { a4: ['A4 출력', 210, 297], a3: ['A3 출력', 297, 420], png: ['그림 파일'] }; let out = { look: 'art', to: chat ? 'png' : 'a4' };
 function outTray() {
   if (!st.told) { st.told = true; save(); }
   const seg = (k, L, n) => `<div class="seg" role="group" aria-label="${n}">${L.map(([v, t]) => `<button data-out="${k}:${v}" aria-pressed="${out[k] === v}">${t}</button>`).join('')}</div>`;
-  $('tray').innerHTML = `<h3>출력·저장</h3><p><span class="line-t">${out.to === 'png' ? '사진처럼 보내거나 간직하는 파일이오.' : 'PDF로 내보내오. 파일을 열어 인쇄를 누르시오.'}</span></p>${opened?.full ? '' : `<div class="line">${seg('look', [['art', '작품만'], ['scroll', sea() ? '현판째로' : '족자째로']], '모양')}</div>`}<div class="line">${seg('to', Object.entries(PAGE).map(([k, v]) => [k, v[0]]), '용지')}</div><div class="line"><button class="sub" id="outback">뒤로</button><button class="${canSend ? 'sub' : 'main'}" id="keep">내보내기</button>${canSend ? '<button class="main" id="send">벗에게 보내기</button>' : ''}</div>`; ready = null;
+  $('tray').innerHTML = `<h3>출력·저장</h3><p><span class="line-t">${chat ? '카톡 창에서는 그림을 크게 펴 드리오. 길게 눌러 간직하시오.' : out.to === 'png' ? '사진처럼 보내거나 간직하는 파일이오.' : 'PDF로 내보내오. 파일을 열어 인쇄를 누르시오.'}</span></p>${opened?.full ? '' : `<div class="line">${seg('look', [['art', '작품만'], ['scroll', sea() ? '현판째로' : '족자째로']], '모양')}</div>`}${chat ? '' : `<div class="line">${seg('to', Object.entries(PAGE).map(([k, v]) => [k, v[0]]), '용지')}</div>`}<div class="line"><button class="sub" id="outback">뒤로</button><button class="${canSend ? 'sub' : 'main'}" id="keep">${chat ? '그림 펴기' : '내보내기'}</button>${canSend ? '<button class="main" id="send">벗에게 보내기</button>' : ''}</div>`; ready = null;
 }
 // one page holding one picture, turned to suit its shape and centred within a printer's margin
 async function pdf(c, w, h) {
@@ -485,9 +493,14 @@ async function mail() {
 async function page1(png) {
     const z = png ? 1.6 : 2.4; const w = opened; let c; if (w) { const i = await sheetOf(w); if (!w.full && out.look === 'scroll') c = dress(i, w.A, png ? 1.5 : 2, w, .008).C; else { c = cv(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0); } } else c = out.look === 'art' ? sheetArt(z) : compose(png ? 1.5 : 2); if (!png) { const q = cv(c.width, c.height), g = q.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, q.width, q.height); g.drawImage(c, 0, 0); c = q; } return marked(c, out.look === 'art' || w?.full);
 }
+// the finished picture, as large as the screen allows, to be held down or photographed
+function photo(c) {
+  const k = Math.min(1, 1600 / Math.max(c.width, c.height)), s = cv(Math.round(c.width * k), Math.round(c.height * k)); s.getContext('2d').drawImage(c, 0, 0, s.width, s.height);
+  const P = document.createElement('section'); P.id = 'photo'; P.innerHTML = `<img alt="완성한 작품"><div>${talk('photo')}<button class="main" id="fold">접기</button></div>`; P.querySelector('img').src = s.toDataURL('image/jpeg', .92); room.append(P); faces(P); $('fold').onclick = () => P.remove();
+}
 async function keep() {
   const b = $('keep'); b.disabled = true; try {
-    const png = out.to === 'png', c = await page1(png);
+    const png = out.to === 'png', c = await page1(png); if (chat) { photo(c); return; }
     const blob = png ? await new Promise(r => c.toBlob(r, 'image/png')) : await pdf(c, ...PAGE[out.to].slice(1)), d = new Date(), name = `묵향서예방-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, 0)}${String(d.getDate()).padStart(2, 0)}.${png ? 'png' : 'pdf'}`;
     if (dl) { try { await dl.save({ filename: name, data: blob }); say('내보냈습니다', 3000); } catch (e) { say(e?.code === 'host_unavailable' ? '이 앱에서는 안 됩니다. 브라우저로 열어 주세요' : e?.code === 'declined' ? '저장을 그만두었습니다' : '저장하지 못했습니다. 다시 눌러 주세요', 6000); } return; }
     if (window.claude) { say('여기서는 저장이 안 됩니다. 그림을 길게 눌러 주세요', 7000); return; } const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 9000); say('내보냈습니다', 3000);
@@ -520,6 +533,6 @@ $('incense').onclick = () => { const on = !Scene.lit; Scene.light(on); smell(); 
 $('mute').onclick = () => { Sound.toggle(); muteIcon(); };
 $('back').onclick = () => { Sound.play('page2', .7); if (step !== 'write') demo = null; if (step === 'grind') { Grind.close(); go('setup'); } else if (step === 'write') { finish(); clearTimeout(nextT); if (dirty) keepDraft(); home(); } else if (step === 'seal') unseal(); else if (step === 'look') home(); else if (step === 'hang' && opened) shut(); else if (step === 'hang') { reopen(); go('seal'); sealTray(); layout(); } say(''); };
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (document.activeElement?.type === 'text') return; Scene.resize(); if (step === 'grind') Grind.size(); if (step === 'write' || step === 'seal') layout(); }, 150); });
-seat(); Scene.tell = mine; Scene.init($('scene')); Grind.init($('grind')); muteIcon(); air(); sheet(); load().then(reach).catch(() => { far = null; }); requestAnimationFrame(loop);
+seat(); Scene.tell = mine; Scene.init($('scene')); Grind.init($('grind')); muteIcon(); air(); if (chat && fresh) page = 9; sheet(); load().then(reach).catch(() => { far = null; }); requestAnimationFrame(loop);
 if (location.hostname === 'localhost') window.__t = { st, tool, get ink() { return ink; }, setLevel(v) { level = v; }, get view() { return view; }, startWrite, play, go, get works() { return works; }, get draft() { return draft; }, set far(f) { far = f; }, sync, review, home, cv, shrink, keepWork, showWall, openWork, album() { page = 6; sheet(); } };
 }
