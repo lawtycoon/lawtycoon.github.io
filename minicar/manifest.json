@@ -1,0 +1,30 @@
+{
+ "name": "도전! 미니카왕",
+ "short_name": "미니카왕",
+ "description": "부품을 끼우고 트랙을 달리며 속도와 무게, 힘을 배우는 어린이 미니카 놀이",
+ "lang": "ko",
+ "id": "/minicar/",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffc72c",
+ "theme_color": "#ffc72c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
