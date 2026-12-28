@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>도전! 미니카왕</title>
 <meta name="claude:search" content="아이가 미니카를 원하는 색으로 칠하고, 모터와 댐퍼를 끌어다 끼운 뒤 기본, 점프, 오르막 세 트랙을 달려 보는 놀이. 카메라 세 대로 보고, 무게와 힘과 속도를 칸과 숫자로 비교한다. 속도와 무게, 힘의 관계를 배우는 미니카 과학 게임.">
-<meta name="author" content="꼬마 로타이쿤">
+<meta name="author" content="꼬마대군">
 <meta name="description" content="빠른 모터를 달면 왜 튕겨 나갈까? 부품을 직접 바꿔 달리며 이유를 찾는 어린이 자동차 과학 놀이. 진짜 물리 공식으로 계산하고, 트랙 여섯 개에서 관성, 충격, 중력, 마찰, 탄성을 배웁니다. 로그인과 광고가 없습니다.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://lawtycoon.github.io/minicar/"><meta property="og:title" content="도전! 미니카왕: 우리 아이 첫 자동차 과학">
 <meta property="og:description" content="빠른 모터를 달면 왜 튕겨 나갈까? 부품을 직접 바꿔 달리며 이유를 찾는 우리 아이 첫 자동차 과학. 진짜 물리 계산, 광고 없음"><meta property="og:image" content="https://lawtycoon.github.io/minicar/share.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -205,7 +205,7 @@ h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:bloc
 #begin{z-index:1;display:flex;align-items:center;justify-content:center;gap:.4em;min-height:68px;width:min(72vw,300px);border-radius:99px;background:#d6332a;color:#fff;font-size:30px}#begin svg{width:.72em}#begin:active{transform:scale(.96)}
 @media(max-height:480px){#title{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5vh 0;justify-items:center}.logo{grid-area:1/1;align-self:end;font-size:10vh}#begin{grid-area:2/1;align-self:end;min-height:58px;width:230px}#hero{grid-area:1/2/3/3;align-self:center;width:min(46vw,96vh);margin:0}}
 @media(min-width:600px) and (min-height:600px){.logo{font-size:min(9vw,6vh,78px)}#hero{width:min(78vw,62vh,800px)}#begin{min-height:88px;width:min(46vw,380px);font-size:42px}}
-#by{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:15px;color:var(--ink);pointer-events:none}#by b{display:inline-flex;align-items:center;gap:5px;margin-left:9px;font-size:21px;font-weight:400;vertical-align:middle}#by svg{width:1.2em}@media(min-width:600px) and (min-height:600px){#by{font-size:19px;bottom:26px}#by b{font-size:27px}}@media(max-height:480px){#by{left:auto;right:24px;bottom:12px}}
+#by{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:15px;color:var(--ink);pointer-events:none}#by b{display:inline-flex;align-items:center;gap:5px;margin-left:9px;font-size:21px;font-weight:400;vertical-align:middle}#by svg{width:1.75em}@media(min-width:600px) and (min-height:600px){#by{font-size:19px;bottom:26px}#by b{font-size:27px}}@media(max-height:480px){#by{left:auto;right:24px;bottom:12px}}
 /* 세로 화면: 자동차, 시작, 만든 곳을 아래에 한 묶음으로 붙이고 남는 하늘 한가운데에 제목을 크게 둔다 */
 @media(min-height:481px){#title{gap:0;padding:0 0 max(4.5vh,env(safe-area-inset-bottom))}.logo{margin:auto 0;padding-top:4vh}#hero{margin-bottom:min(6vh,64px)}#by{position:relative;bottom:auto;margin-top:min(3.4vh,32px)}}
 @media(min-height:481px) and (max-width:599px){.logo{font-size:min(10vw,6.4vh)}#hero{width:min(97vw,62vh)}#begin{min-height:min(11vh,84px);width:min(76vw,340px);font-size:34px}}
@@ -303,7 +303,7 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
 </style>
 </head>
 <body>
-<div id="title"><div id="stars" aria-hidden="true"></div><p class="logo">도전!<b>미니카<i>왕<span class="crown"></span></i></b></p><svg id="hero" viewBox="-10 40 660 246" role="img" aria-label="미니카"></svg><button id="begin"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M3 3l14 8-14 8z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>시작!</button><p id="by">만든 곳<b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="#fff" stroke="#1f2a5c" stroke-width="4.4"/><path d="M12 12L12.0 5.4M12 12L18.3 10.0M12 12L15.9 17.3M12 12L8.1 17.3M12 12L5.7 10.0" stroke="#1f2a5c" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2.6" fill="#d6332a"/></svg>꼬마 로타이쿤</b></p></div>
+<div id="title"><div id="stars" aria-hidden="true"></div><p class="logo">도전!<b>미니카<i>왕<span class="crown"></span></i></b></p><svg id="hero" viewBox="-10 40 660 246" role="img" aria-label="미니카"></svg><button id="begin"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M3 3l14 8-14 8z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>시작!</button><p id="by">만든 곳<b><svg viewBox="-3 -2 86 68" aria-hidden="true"><path d="M13 66c1-10 10-14 27-14s26 4 27 14z" fill="#d6332a"/><circle cx="40" cy="60.500" r="4.800" fill="#ffd23c"/><circle cx="40" cy="38" r="18" fill="#ffe0c2"/><g fill="#1f2a5c"><ellipse cx="13" cy="25" rx="11.500" ry="6" transform="rotate(-8 13 25)"/><ellipse cx="67" cy="25" rx="11.500" ry="6" transform="rotate(8 67 25)"/><path d="M20 25h40" stroke="#1f2a5c" stroke-width="4"/><path d="M27 20V13C27 6 33 3 40 3s13 3 13 10v7z"/><path d="M21.500 34C20 22 26 14.500 40 14.500S60 22 58.500 34C54 29.500 48 28 40 28s-14 1.500-18.500 6z"/></g><path d="M25.500 20.500C29 16.500 34 15 40 15s11 1.500 14.500 5.500" fill="none" stroke="#ffd23c" stroke-width="2.600" stroke-linecap="round"/><circle cx="33" cy="38.500" r="2.800" fill="#1f2a5c"/><circle cx="47" cy="38.500" r="2.800" fill="#1f2a5c"/><path d="M35.500 44q4.500 4.200 9 0" fill="none" stroke="#1f2a5c" stroke-width="2.600" stroke-linecap="round"/><circle cx="27.800" cy="43.500" r="2.800" fill="#ff9d8a"/><circle cx="52.200" cy="43.500" r="2.800" fill="#ff9d8a"/></svg>꼬마대군</b></p></div>
 <div id="win" hidden></div>
 <div class="app">
 <header><h1><span class="crown"></span>도전! 미니카왕</h1><nav id="views" role="radiogroup" aria-label="화면 고르기"></nav><button id="sound" aria-pressed="true">소리<span> 켜짐</span></button></header>
@@ -341,7 +341,7 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
   <li><b>실제 장난감과는 다릅니다.</b> 계산은 실제 물리 공식으로 하지만, 모터 성능은 차이가 잘 보이도록 정한 값이고 특정 제품의 성능이 아닙니다. 눈으로 따라갈 수 있게 실제보다 느리게 달립니다. 무게(차 130 g, 댐퍼 20 g)는 건전지와 모터를 넣은 실제 미니카를 어림한 값입니다. 실제 차는 롤러, 타이어, 앞뒤 무게 균형의 영향도 받습니다. </li>
   <li><b>어른이 함께해 주세요.</b> 작은 부품과 건전지는 아이가 삼킬 위험이 있습니다.</li></ul>
   <p>자동차, 모터, 아이들 그림: Gemini로 생성. 트랙 그림: Pixelcore(MIT)로 제작. 글꼴: 주아(OFL).</p>
- <p>만든 곳: 꼬마 로타이쿤</p>
+ <p>만든 곳: 꼬마대군</p>
  </details>
  <details id="care"><summary>기록과 트랙 관리</summary>
   <button id="allopen">트랙 모두 열기<small>잠긴 트랙과 부품을 바로 엽니다</small></button>
@@ -960,7 +960,7 @@ function duelGo(){duel={t:-.7,c:Object.values(M).map(m=>({m,d:0,v:0})),n:0};duel
 function duelDraw(){document.querySelectorAll('#arena .run').forEach((g,i)=>{const c=duel.c[i],y=i*ROW;
   if(mtab==='speed')g.setAttribute('transform',`translate(${112+c.d/GO*500} ${y+ROW-16})`);
   else{const q=Math.min(1,c.d/2.2),x=205+q*400,on=x-60,z=on<130?ROW-12:on>560?48:ROW-12-(on-130)*(ROW-60)/430,a=x-60>545?-6*(1-(x-605)/20):on<130?0:-6.9;g.setAttribute('transform',`translate(${x-55} ${y+z}) rotate(${a}) translate(55 ${c.no&&!calm?-Math.abs(Math.sin(duel.t*22))*2:0})`)}})}
-function duelStep(dt){duel.t+=dt;if(duel.t<0)return;const f=mtab==='force',R=document.querySelectorAll('#arena .res');
+function duelStep(dt){duel.t+=dt;if(duel.t<0)return;const f=mtab==='force',R=document.querySelectorAll('#arena .res');if(!R.length){duel=null;return}
   duel.c.forEach((c,i)=>{if(c.end)return;const g=CARG/1000,a=(c.m.f*(1-c.v/c.m.v)-(f?g*G*STEEP:0))/g;
     if(f&&c.m.f<g*G*STEEP){c.no=duel.t<2.6;if(!c.no){c.end=1;R[i].textContent='못 올라가!';beep(200,.3,0,'sine',.12)}return}
     c.v+=a*dt;c.d+=c.v*dt;if(c.d>=(f?2.2:GO)){c.d=f?2.2:GO;c.end=1;duel.n++;R[i].textContent=f?'성공!':duel.n+'등!';beep(520+duel.n*120,.12)}});
