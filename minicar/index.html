@@ -200,7 +200,7 @@ h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:bloc
 /* 소개 화면: 그림 한 장에 한두 문장 */
 #ipic svg{display:block;width:100%;height:auto;max-height:42vh;border-radius:14px;background:#eef7fe;margin:10px 0 14px}#intro #itext{min-height:4.3em;font-size:22px}#intro #inote{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#fff3c4;font-size:17px}#inote:empty{display:none}#idots{display:flex;justify-content:center;gap:9px;margin:4px 0 10px}#idots i{width:11px;height:11px;border-radius:50%;background:#cfe0f0}#idots i.on{background:#d6332a}
 #intro #iprev{background:#e4f1fc}#intro #inext{background:var(--sun);color:var(--ink)}#intro #inext:first-child,#iprev[hidden]+#inext{grid-column:1/-1}.big #intro #itext{font-size:27px}.big #intro #inote{font-size:20px}
-@media(max-height:480px){#intro{width:min(760px,96vw)}#ipic{float:left;width:48%;margin-right:4%}#intro #itext{min-height:0;font-size:20px}#intro .row,#idots{clear:both}#ipic svg{margin:4px 0 8px;max-height:36vh}#intro #inote{font-size:15px;padding:6px 10px;line-height:1.3;margin:0 0 4px 52%}}
+@media(max-height:480px){#intro{width:min(760px,96vw)}#ipic{float:left;width:48%;margin-right:4%}#intro #itext{min-height:0;font-size:20px;display:flow-root}#intro .row,#idots{clear:both}#ipic svg{margin:4px 0 8px;max-height:36vh}#intro #inote{font-size:15px;padding:6px 10px;line-height:1.3;margin:0 0 4px 52%}}
 /* 이겼을 때 아래쪽에서 친구들이 뛰며 환호한다 */
 #win .fans{position:absolute;left:0;right:0;bottom:-2vh;display:flex;justify-content:center}#win .fans i{width:min(19vw,19vh,190px);aspect-ratio:216/306;margin:0 max(-3.4vw,-3.4vh,-34px);background:url(kids.webp) var(--x) 50%/800% 300%;animation:fan .5s var(--t) cubic-bezier(.3,.6,.6,1) infinite alternate}@keyframes fan{to{transform:translateY(-22%)}}@media(prefers-reduced-motion:reduce){#win .fans i{animation:none}}
 /* 반짝이: 모양은 네 갈래 별 하나로 통일한다 */
@@ -214,7 +214,7 @@ h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:bloc
 #begin{animation:glow 1.8s ease-in-out infinite}@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,246,207,.9)}50%{box-shadow:0 0 0 7px rgba(255,246,207,.5)}}
 @media(prefers-reduced-motion:reduce){.logo .crown,.logo b,#hero :is(g,path),#title .st,#begin{animation:none!important}#hero .dust{display:none}.logo b{color:var(--ink)}}
 /* ---- 글자와 여백: 낱말 중간에서 줄을 끊지 않고, 끝줄에 한 낱말만 남기지 않는다 ---- */
-body{word-break:keep-all;overflow-wrap:break-word}p,li,h2,figcaption,#say{text-wrap:pretty}button,#tip,.lesson-star,#lq{text-wrap:balance}
+body{word-break:keep-all;overflow-wrap:break-word}p,li,h2,figcaption,#say{text-wrap:pretty}#lq,#tip{text-wrap:pretty}button,.lesson-star{text-wrap:balance}
 b,summary{font-weight:400}dialog p b{color:#d6332a}details :is(b,th){font-weight:700}
 summary{font-family:Jua,JuaAll,sans-serif;font-size:18px}details{padding:4px 16px}details[open]{padding-bottom:12px}details ul{margin:4px 0 12px;padding-left:20px}details li{margin:0 0 10px}details p{margin:0 0 10px}
 body:not(.big) dialog{padding:18px 16px 16px}body:not(.big) dialog h2{margin:0 0 8px}body:not(.big) dialog p{line-height:1.5;margin:0 0 10px}body:not(.big) dialog :is(.duo,#arena,#steps,.tabs){margin:0 0 12px}body:not(.big) dialog .row{margin-top:4px}
@@ -248,7 +248,7 @@ body:not(.quest)[data-step="2"] #learn,body:not(.quest)[data-step="3"] #learn,.o
 @media(prefers-reduced-motion:reduce){#bcar .ring{animation:none}}
 /* 글 편집: 형광펜, 문장마다 새 줄, 고른 여백 */
 mark{color:inherit;background:linear-gradient(transparent 52%,#ffe169 52% 94%,transparent 94%);padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.nb{white-space:nowrap}.ln{display:block;text-wrap:balance}.ln+.ln{margin-top:.22em}
+.nb{white-space:nowrap}.ln{display:block;text-wrap:pretty}.ln+.ln{margin-top:.22em}
 dialog svg text:not([fill]){fill:var(--ink)}
 #book :is(#blist,#btext,#bdemo){margin-top:14px;margin-bottom:0}#book #btext{min-height:0}#book #bmore button{margin-top:14px}#book .row{margin-top:14px}
 #energy #lq{margin:0 0 12px}#mtalk{margin:0 0 14px}
@@ -273,7 +273,7 @@ body:not(.wide) .pick{grid-template-columns:1fr 1fr;max-height:none}body:not(.wi
 .big .pick em{font-size:20px;padding:7px 13px 8px}.big:not(.wide) .pick button{font-size:28px}.big:not(.wide) .pick small{font-size:20px}
 .slot.off,.part[hidden]{display:none}body:not([data-view=fix]) .slot{pointer-events:none}[data-course=king] #vsgo{display:none}
 #whygo{background:#fff;color:var(--ink);grid-column:1/-1}.vs #whygo{display:none}.on .go #whygo{min-height:50px}
-#sdemo svg{display:block;width:100%;height:auto;border-radius:12px;background:#eef7fe;margin:12px 0}#sci .tabs{margin:0}#stext{margin:0 0 12px}#shome{background:#fff3c4;border-radius:14px;padding:10px 14px}#shome b{font-size:19px;color:#a84300}#shome p{margin:3px 0 0!important}#shome mark{background:linear-gradient(transparent 52%,#ffd03c 52% 94%,transparent 94%)}#sci .row{margin-top:14px}
+#sdemo svg{display:block;width:100%;height:auto;border-radius:12px;background:#eef7fe;margin:12px 0}#sci .tabs{margin:0}#stext{margin:0 0 12px;display:flow-root}#shome{background:#fff3c4;border-radius:14px;padding:10px 14px}#shome b{font-size:19px;color:#a84300}#shome p{margin:3px 0 0!important}#shome mark{background:linear-gradient(transparent 52%,#ffd03c 52% 94%,transparent 94%)}#sci .row{margin-top:14px}
 body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;text-align:center}
 #vtabs,#tabs,#sci .tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}:is(#sci .tabs,#vtabs,#tabs) button{min-height:46px;padding:0;font-size:17px}
 .wide:not(.big) .pick{grid-template-columns:repeat(6,1fr)}.wide:not(.big) .pick button{font-size:16px;padding:4px 3px 6px}.wide:not(.big) .pick i{aspect-ratio:1/1}.wide:not(.big) .pick small{font-size:13px}.wide:not(.big) .pick em{font-size:13px;left:3px;top:3px}
@@ -523,7 +523,7 @@ function calc(b,m){
   <p><b>코너</b>: 쏠림 = 속도² ÷ (반지름 × 9.8)<br>${f1(m.v,2)}² ÷ (${f1(BEND,2)} × 9.8) = <b>${f1(m.v**2/BEND/G,2)}</b>, 버티는 한계 = 버티는 폭(바퀴 폭의 반${b.half>HALF?' + 롤러':''}) ÷ 무게중심 높이 = ${f1(b.half*1000,0)} ÷ ${f1(b.h*1000,0)} mm = <b>${f1(b.K,2)}</b> → ${m.v**2/BEND/G<b.K?'버팁니다':'넘어집니다'}</p>`:'')+`
   <p><b>착지</b>: 튀어 오르는 비율 = (차 ${b.own} × 0.75 − 댐퍼 ${DAMPG*b.n}) ÷ ${b.g} = <b>${f1(b.e,2)}</b><br>차가 튀어 오를 때 댐퍼가 내려오며 부딪쳐 힘을 덜어 줍니다. 초속 ${HOP} m보다 세게 튀면 뒤집힙니다.</p>
   <p><b>얼음 언덕</b>: 바퀴가 미는 힘은 마찰(마찰 계수 × 무게 × cos)을 넘지 못합니다. 마찰 계수는 기본 타이어 ${GRIP[0]}, 말랑 타이어 ${GRIP[1]}로 정했고, 올라가려면 가장 가파른 곳에서 ${f1(Math.tan(Math.asin(ICESIN)),2)}보다 커야 합니다.</p>
-  <p><b>덜컹 코너</b>: 기본 범퍼는 휘어서 버티는 한계가 ${FLEX*100}%로 줄어든다고 정했습니다.</p>
+  <p><b>덜컹 코너</b>: 기본 범퍼는 휘어서 버티는 한계가 ${Math.round(FLEX*100)}%로 줄어든다고 정했습니다.</p>
   <p>댐퍼는 무게를 낮은 곳에 더하므로 코너에서 유리하지만, 그만큼 오르막에서는 불리합니다.</p>`}
 /* ---- 폰 화면: 정비 / 색칠 / 스티커, 달리는 동안(on)은 트랙만 ---- */
 const VIEWS={fix:'정비',paint:'색칠',log:'앨범'};let view='fix',VH=800,step3=1;
@@ -564,6 +564,51 @@ const rich=t=>esc(t).replace(PAIR,'$1<span class="nb">$2</span>').replace(/\[/g,
 function setText(e,t){const a=[];for(const q of t.match(/.+?(?:[!?.]+(?=\s|$)\s*|$)/g)||[]){if(a.length&&a[a.length-1].length<9)a[a.length-1]+=q;else a.push(q)}$(e).innerHTML=a.map(q=>`<span class="ln">${rich(q)}</span>`).join('')}
 /* 안내 글만 보여 준다(소리 내어 읽지 않는다). 다른 곳에 전체 글이 있으면 둘째 값에 짧은 글을 준다 */
 function say(t,shown=t){$('#say').innerHTML=rich(shown)}
+/* ---- 줄바꿈 ----
+   줄 수는 되도록 적게 하고, 문장 끝 > 쉼표 > 뜻이 나뉘는 곳 차례로 줄을 바꾼다.
+   브라우저에 맡기면 자리가 남는데 끊기거나 "정말 / 그런지"처럼 말뜻이 끊긴다 */
+const TEXTS='#say,#tip,#found,#rule,#why2,.part small,dialog p,dialog li,.board p,details p,details li,.lesson-star',wrapped=new WeakMap();
+const END=/[.!?…]["'”’)]*$/;
+function breakCost(a,b,alone,tail){ // a 뒤에서 줄을 바꿀 때 어색한 정도
+  if(END.test(a))return 0;
+  let c=/[,:;]$/.test(a)?(a.length<5?17:3):/(면|서|고|니까|지만|는데|도록|며|때|려고)$/.test(a)&&a.length>1&&!/(화면|순서|방면)$/.test(a)?7:/(에서|으로|까지|부터|처럼|보다|에게|은|는|을|를|이|가|에|로|와|과|도)$/.test(a)&&a.length>1?13:/^[=→]/.test(b)?6:28;
+  if(/^(수|것|거|데|때|줄|건|게|뿐|개|번|대)([은는을를이가도만에]|에서|야|입니다)?[.!?,]*$/.test(b))c+=45;
+  if(/^(안|못|더|덜|잘|꾹|꽉|딱|또|이|그|저|한|두|세|네|몇|어느|어떤|무슨|정말|이제|다시|먼저|훨씬|서로|그때|그래서|그래야|하지만|진짜)$/.test(a))c+=35;
+  if(/^(봐|줘|볼까|보자|돼|해|거야|있어|있을까|없어|않게)[.!?,]*$/.test(b))c+=30;
+  if(/[을를]$/.test(a))c+=10;
+  if(/^(g|m|N|kg|m\/s²?|mN·m)[.,]?$/.test(b))c+=60;
+  if(/[×÷+−=]$/.test(a)||/^[×÷+−]/.test(b))c+=12;
+  return c+(alone?26:0)+(tail?22:0)}
+function wrapText(e){
+  if(!e.offsetWidth||e.querySelector('svg,button,input'))return;
+  const st=getComputedStyle(e),key=e.clientWidth+'|'+st.fontSize+'|'+st.fontFamily.length+'|'+e.textContent+'|'+e.children.length;
+  if(wrapped.get(e)===key)return;
+  e.querySelectorAll('br.wb').forEach(b=>{const q=b.parentNode;b.remove();q.normalize()});
+  /* 낱말을 모은다. 블록이나 원래 있던 줄바꿈을 만나면 새 묶음 */
+  const segs=[];let seg=null,glue=false;const cut=box=>{seg={box,w:[]};segs.push(seg);glue=false};
+  const walk=(n,box)=>{for(const c of n.childNodes){if(c.nodeType===3){for(const m of c.data.matchAll(/\s+|\S+/g)){if(/\s/.test(m[0])){glue=false;continue}
+        const g=document.createRange();g.setStart(c,m.index);g.setEnd(c,m.index+m[0].length);const qs=[...g.getClientRects()],w=qs.reduce((a,q)=>a+q.width,0),y=qs.length?qs[qs.length-1].bottom:0,L=seg.w[seg.w.length-1];
+        if(glue&&L){L.t+=m[0];L.w+=w}else seg.w.push({t:m[0],w,y,node:c,at:m.index,nb:c.parentElement.closest('.nb')});glue=true}}
+      else if(c.nodeName==='BR')cut(box);
+      else if(c.nodeType===1){const d=getComputedStyle(c).display;if(d==='none')continue;if(d.startsWith('inline'))walk(c,box);else{cut(c);walk(c,c);cut(box)}}}};
+  cut(e);walk(e,e);const put=[];
+  for(const g of segs){const n=g.w.length;if(n<2||g.w.every(q=>Math.abs(q.y-g.w[0].y)<6))continue;/* 한 줄에 다 들어가면 그대로 */const cs=getComputedStyle(g.box);if(cs.whiteSpace==='nowrap')continue;const fs=parseFloat(cs.fontSize),W=g.box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-fs*.2;
+    cx.save();cx.font=`${fs}px Jua,JuaAll,sans-serif`;const sp=cx.measureText('가 가').width-cx.measureText('가가').width;cx.restore();
+    const best=Array(n+1).fill(null);best[n]=[0,n];
+    for(let i=n-1;i>=0;i--){let w=0;for(let j=i+1;j<=n;j++){w+=g.w[j-1].w+(j>i+1?sp:0);if(w>W&&j>i+1)break;if(!best[j])continue;let c=80+best[j][0];
+        if(j<n){const a=g.w[j-1],b=g.w[j];
+          const alone=j-1>i&&END.test(g.w[j-2].t)&&!END.test(a.t),tail=(j===n-1||END.test(b.t))&&b.t.length<6;
+          c+=breakCost(a.t,b.t,alone,tail)+(a.nb&&a.nb===b.nb?60:0)+(!END.test(a.t)&&g.w.slice(i,j-1).some(q=>END.test(q.t))?12:0)+45*Math.max(0,1-w/W)**2}
+        if(!best[i]||c<best[i][0])best[i]=[c,j]}}
+    for(let i=best[0][1];i<n;i=best[i][1])put.push(g.w[i])}
+  /* 뒤에서부터 넣어야 앞쪽 글자 위치가 안 밀린다 */
+  for(const q of put.reverse()){const br=document.createElement('br');br.className='wb';const at=q.at?q.node.splitText(q.at):q.node;let ref=at;while(!ref.previousSibling&&ref.parentNode!==e&&getComputedStyle(ref.parentNode).display.startsWith('inline'))ref=ref.parentNode;ref.parentNode.insertBefore(br,ref)}
+  wrapped.set(e,e.clientWidth+'|'+st.fontSize+'|'+st.fontFamily.length+'|'+e.textContent+'|'+e.children.length)}
+{const ro=new ResizeObserver(l=>{for(const x of l)wrapText(x.target);mo.takeRecords()}),seen=new WeakSet(),add=e=>{if(!seen.has(e)){seen.add(e);ro.observe(e)}};
+ const mo=new MutationObserver(l=>{const s=new Set();for(const m of l){const t=m.target.nodeType===1?m.target:m.target.parentElement;if(!t)continue;const u=t.closest(TEXTS);if(u)s.add(u);for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches(TEXTS))s.add(n);n.querySelectorAll(TEXTS).forEach(x=>s.add(x))}}s.forEach(e=>{add(e);wrapText(e)});mo.takeRecords()});
+ document.querySelectorAll(TEXTS).forEach(add);mo.observe(document.body,{childList:true,characterData:true,subtree:true});
+ document.fonts?.ready.then(()=>document.querySelectorAll(TEXTS).forEach(e=>{wrapped.delete(e);wrapText(e)}));
+ addEventListener('resize',()=>document.querySelectorAll(TEXTS).forEach(e=>{wrapped.delete(e);wrapText(e)}))}
 /* ---- 끼우기 ---- */
 let spinV=0,spinT=0,ang=0;
 function install(p,s,from){
@@ -1085,7 +1130,7 @@ const INTRO=[
  {h:'미니카가 뭐야?',t:'[건전지로 달리는] 작은 자동차야! 모터가 빙글빙글 돌아서 바퀴를 굴려 줘.',d:()=>`<svg viewBox="-34 -14 716 310" role="img" aria-label="모터와 건전지가 보이는 미니카"><path d="M-34 272H682" stroke="#8fb0d8" stroke-width="8"/><use href="#car-me"/>${insides()}</svg>`},
  {h:'핸들이 없어!',t:'미니카는 핸들이 없어서 혼자 달려. 벽에 [롤러가 또르르] 굴러서 코너를 돌아!',d:()=>`<svg viewBox="0 0 480 208" role="img" aria-label="벽 사이를 따라 도는 미니카"><path d="${LOOP}" fill="none" stroke="${INK}" stroke-width="58"/><path d="${LOOP}" fill="none" stroke="#fff" stroke-width="50"/><path d="${LOOP}" fill="none" stroke="#cfe0f0" stroke-width="3" stroke-dasharray="12 11"/><g ${calm?'transform="translate(240 48)"':''}><g transform="scale(1.2)">${miniTop}</g>${calm?'':`<animateMotion path="${LOOP}" dur="4.2s" rotate="auto" repeatCount="indefinite"/>`}</g><text x="240" y="112" font-size="22" text-anchor="middle">노란 동그라미가 롤러야!</text></svg>`},
  {h:'부품을 바꿔 봐!',t:'부품을 바꾸면 [달리는 모습이 달라져]. 모터는 힘과 속도, 댐퍼와 롤러는 안 넘어지게!',d:()=>`<svg viewBox="0 0 480 208" role="img" aria-label="모터, 롤러, 댐퍼, 타이어">${[['m3','모터'],['r','롤러'],['w','댐퍼'],['t','타이어']].map(([k,n],i)=>`<g transform="translate(${16+i%2*232} ${8+(i>>1)*98})"><rect width="216" height="90" rx="14" fill="#fff"/><svg x="10" y="12" width="104" height="66" viewBox="-2 -4 104 66">${art(k)}</svg><text x="124" y="54" font-size="26">${n}</text></g>`).join('')}</svg>`},
- {h:'미니카왕이 되자!',t:'트랙 여섯 개를 끝까지 달리면 [미니카왕]이야! 튕겨 나가도 괜찮아. 부품을 바꿔서 또 달려 봐!',n:'부모님께: 힘, 속도, 무게가 서로 어떻게 이어지는지 놀이로 배우는 앱입니다. 자세한 설명은 앨범 화면 아래에 있습니다.',d:()=>`<svg viewBox="-34 -46 716 332" role="img" aria-label="왕관을 쓴 미니카"><path d="M-34 272H682" stroke="#8fb0d8" stroke-width="8"/><use href="#car-me"/><svg x="258" y="-34" width="130" height="104">${CROWN_SVG}</svg>${[[60,10,2],[560,0,2.4],[150,-20,1.2],[640,80,1.4]].map(([x,y,k],i)=>`<path transform="translate(${x} ${y}) scale(${k})" d="${STAR}" fill="#ffc72c"/>`).join('')}</svg>`}];
+ {h:'미니카왕이 되자!',t:'트랙 여섯 개를 끝까지 달리면 [미니카왕]이야! 튕겨 나가도 괜찮아. 부품을 바꿔서 또 달려 봐!',n:'부모님께: 힘과 속도, 무게의 관계를 놀이로 배우는 앱입니다. 자세한 설명은 앨범 화면 아래에 있습니다.',d:()=>`<svg viewBox="-34 -46 716 332" role="img" aria-label="왕관을 쓴 미니카"><path d="M-34 272H682" stroke="#8fb0d8" stroke-width="8"/><use href="#car-me"/><svg x="258" y="-34" width="130" height="104">${CROWN_SVG}</svg>${[[60,10,2],[560,0,2.4],[150,-20,1.2],[640,80,1.4]].map(([x,y,k],i)=>`<path transform="translate(${x} ${y}) scale(${k})" d="${STAR}" fill="#ffc72c"/>`).join('')}</svg>`}];
 let ipage=0;function openIntro(i){ipage=i;const q=INTRO[i],end=i===INTRO.length-1;$('#introh').textContent=q.h;$('#ipic').innerHTML=q.d();setText('#itext',q.t);$('#inote').textContent=q.n||'';$('#idots').innerHTML=INTRO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');$('#iprev').hidden=!i;$('#inext').textContent=end?'달리러 가기!':'다음';if(!$('#intro').open)$('#intro').showModal();$('#intro').scrollTop=0;say(`${q.h} ${q.t}`)}
 $('#about').onclick=()=>{if(race)return;audio();beep(620,.06);openIntro(0)};$('#iprev').onclick=()=>{beep(420,.05);openIntro(ipage-1)};
 $('#inext').onclick=()=>{beep(560,.06);if(ipage<INTRO.length-1)return openIntro(ipage+1);$('#intro').close();say(HINT[0])};
