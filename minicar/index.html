@@ -122,7 +122,16 @@ body.on.vs .shop{display:block}.on .bench{opacity:1}
 /* 세워 그린 트랙에서는 속도를 트랙 한가운데에 */
 .upright #hud{left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px}
 /* 색칠과 앨범 */
-.paint{padding:10px 8px}[data-view=paint]:not(.wide) .paint{flex:1;display:flex;flex-direction:column;max-height:420px}[data-view=paint]:not(.wide) .pots{flex:1}.pots button{height:auto;min-height:54px}
+.paint{padding:10px 8px}
+/* 색칠 화면: 1 칠할 곳(그림) → 2 색(동그란 물감) */
+.paint{padding:14px!important}.paint h2{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:19px;font-weight:400;line-height:1.2}.paint h2 i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:16px;display:grid;place-items:center}
+.paint .areas{gap:8px;margin-bottom:18px}.paint .areas button{flex-direction:column;gap:4px;padding:9px 4px 7px;border-radius:14px;font-size:17px;border:3px solid transparent}.paint .areas canvas{width:100%;max-width:130px;height:auto}.paint .areas [aria-pressed=true]{background:#fff6d2;color:var(--ink);border-color:var(--sun)}
+.paint .pots{gap:12px 8px;margin:0;justify-items:center}.paint .pots button{width:min(100%,64px);height:auto;aspect-ratio:1;border-radius:50%;padding:0;border:3px solid #fff;background:var(--c);color:var(--k);box-shadow:0 0 0 2px #c4d3e3;display:grid;place-items:center}.paint .pots svg{width:52%;visibility:hidden}.paint .pots [aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}.paint .pots [aria-pressed=true] svg{visibility:visible}
+.hue{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.hue h2{margin:0!important}.paint #repaint{display:flex;align-items:center;gap:6px;margin:0;min-height:44px;padding:0 12px;white-space:nowrap}.paint #repaint svg{width:18px}[data-view=paint] .slot:not(.full){display:none}
+@media(max-height:660px){.paint{padding:10px 12px 12px!important}.paint h2{margin-bottom:6px}.paint .areas{margin-bottom:8px}.paint .areas button{padding:5px 4px 4px}.hue{margin-bottom:6px}.paint .pots{gap:9px 8px}.paint .pots button{width:min(100%,56px)}}
+@media(max-height:480px){.paint{padding:7px 12px 9px!important}.paint h2{font-size:16px;margin-bottom:4px}.paint h2 i{width:22px;height:22px;font-size:13px}.paint .areas{margin-bottom:3px}.paint .areas button{font-size:15px;gap:0;padding:2px;min-height:44px}.paint .areas canvas{max-width:72px}.hue{margin-bottom:3px}.paint .pots{gap:7px}.paint .pots button{width:44px}}
+.big .paint{padding:22px!important}.big .paint h2{font-size:26px;margin-bottom:14px}.big .paint h2 i{width:36px;height:36px;font-size:21px}.big .paint .areas button{font-size:22px;padding:14px 6px 10px}.big .paint .pots button{width:88px}.big .paint .pots{gap:18px 8px}
+
 #wipeall #doreset{background:#d6332a;color:#fff}#repaint{align-self:flex-start}.board{margin-top:1px}
 @media(max-height:640px){.go button{min-height:60px}.go p{font-size:19px;margin:0}[data-step="3"] #bench{width:88%;margin:auto}#tip{font-size:16px}.part svg{width:min(76%,100px)}.part.extra svg{width:min(46%,100px)}.part{font-size:16px}#duty button{min-height:52px}}
 /* 달리기 전: 질문과 단추를 한 카드에 담고, 남는 높이는 단추가 나눠 쓴다 */
@@ -316,7 +325,7 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
   <div id="gauge"></div><p id="tip"></p><div class="tray" id="tray"></div><div id="duty"><button id="bookgo">부품 도감</button><button id="ready">다 끼웠어!</button></div>
  </section>
  <div class="go"><p id="ask">이 차는 어떻게 될까?</p><button id="yes">끝까지 간다!</button><button id="no">튕겨 나간다!</button><button id="vsgo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 3V28" stroke="#1f2a5c" stroke-width="3" stroke-linecap="round"/><path d="M6 4h21v15H6z" fill="#fff" stroke="#1f2a5c" stroke-width="2"/><path d="M6 4h7v5H6zM20 4h7v5h-7zM13 9h7v5h-7zM6 14h7v5H6zM20 14h7v5h-7z" fill="#1f2a5c"/></svg>친구 차와 경주하기</button><div id="cams" role="radiogroup" aria-label="카메라 고르기"></div><button id="whygo">왜 그럴까?</button><button id="fix">고치러 가기</button><button id="again">한 번 더</button></div>
- <section class="bench paint" role="group" aria-label="색칠하기"><div class="areas" id="areas"></div><div class="pots" id="pots"></div><button id="repaint">처음 색으로</button></section>
+ <section class="bench paint" role="group" aria-label="색칠하기"><h2><i>1</i>어디를 칠할까?</h2><div class="areas" id="areas"></div><div class="hue"><h2><i>2</i>무슨 색으로 칠할까?</h2><button id="repaint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h9a5.5 5.5 0 0 1 0 11H9M9 4L4 9l5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>처음 색으로</button></div><div class="pots" id="pots"></div></section>
  <section class="box parents" aria-labelledby="parh"><h2 id="parh">부모님께</h2>
  <details><summary>숫자로 계산해 보기</summary><div id="calc"></div></details>
  <details><summary>무게와 속도의 원리</summary>
@@ -597,6 +606,8 @@ function breakCost(a,b,alone,tail){ // a 뒤에서 줄을 바꿀 때 어색한 �
   if(/^(안|못|더|덜|잘|꾹|꽉|딱|또|이|그|저|한|두|세|네|몇|어느|어떤|무슨|정말|이제|다시|먼저|훨씬|서로|그때|그래서|그래야|하지만|진짜)$/.test(a))c+=35;
   if(/^(봐|줘|볼까|보자|돼|해|거야|있어|있을까|없어|않게)[.!?,]*$/.test(b))c+=30;
   if(/[을를]$/.test(a))c+=10;
+  /* 배우는 원리, 달리는 모습: 뒷말을 꾸미는 '는'에서는 나누지 않는다 */
+  if(/(있|없|하|되|우|리|티|짚|잡|보|르|키|쓰|미|가|치|직이|붙이|좋아지)는$/.test(a))c+=24;
   if(/‘[^’]*$/.test(a)||/^[^‘]*’/.test(b))c+=50;
   if(/^(g|m|N|kg|m\/s²?|mN·m)[.,]?$/.test(b))c+=60;
   if(/[×÷+−=]$/.test(a)||/^[×÷+−]/.test(b))c+=12;
@@ -620,7 +631,7 @@ function wrapText(e){
     for(let i=n-1;i>=0;i--){let w=0;for(let j=i+1;j<=n;j++){w+=g.w[j-1].w+(j>i+1?sp:0);if(w>W&&j>i+1)break;if(!best[j])continue;let c=80+best[j][0];
         if(j<n){const a=g.w[j-1],b=g.w[j];
           const alone=j-1>i&&END.test(g.w[j-2].t)&&!END.test(a.t),tail=(j===n-1||END.test(b.t))&&b.t.length<6;
-          c+=breakCost(a.t,b.t,alone,tail)+(a.nb&&a.nb===b.nb?60:0)+(!END.test(a.t)&&g.w.slice(i,j-1).some(q=>END.test(q.t))?12:0)+45*Math.max(0,1-w/W)**2}
+          c+=breakCost(a.t,b.t,alone,tail)+(a.nb&&a.nb===b.nb?60:0)+(!END.test(a.t)&&g.w.slice(i,j-1).some(q=>END.test(q.t))?22:0)+45*Math.max(0,1-w/W)**2}
         if(!best[i]||c<best[i][0])best[i]=[c,j]}}
     for(let i=best[0][1];i<n;i=best[i][1])put.push(g.w[i])}
   /* 뒤에서부터 넣어야 앞쪽 글자 위치가 안 밀린다 */
@@ -688,8 +699,8 @@ const POT={'빨강':'#d8262c','주황':'#f26522','노랑':'#ffd23c','초록':'#3
 const FIRST={body:'주황',stripe:'노랑',wing:'주황',hub:'노랑'};
 let area='body',paint={...FIRST};
 try{const o=JSON.parse(localStorage.getItem('minicar-paint'))||{};for(const k in AREA)if(Object.hasOwn(POT,o[k]))paint[k]=o[k]}catch(e){}
-$('#areas').innerHTML=Object.keys(AREA).map(k=>`<button data-pick="${k}"><i></i>${AREA[k]}</button>`).join('');
-$('#pots').innerHTML=Object.keys(POT).map(c=>`<button data-pot="${c}" aria-label="${c}" style="background:${POT[c]}"></button>`).join('');
+$('#areas').innerHTML=Object.keys(AREA).map(k=>`<button data-pick="${k}"><canvas width="200" height="72" aria-hidden="true"></canvas>${AREA[k]}</button>`).join('');
+$('#pots').innerHTML=Object.keys(POT).map(c=>`<button data-pot="${c}" aria-label="${c}" style="--c:${POT[c]};--k:${'노랑하늘분홍하양'.includes(c)?'#1f2a5c':'#fff'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5L19 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
 const SHOP={};
 /* 고른 색을 그림에 입힌다. flash 는 지금 고른 부분을 잠깐 밝게 보여 줄 때 쓴다 */
 function spray(flash,friend){
@@ -697,8 +708,15 @@ function spray(flash,friend){
   for(const k in SHOP){const{c,x,src,area}=SHOP[k],o=x.createImageData(c.width,c.height),d=o.data;d.set(src);
     for(let i=0,a=0;i<d.length;i+=4,a++){const t=C[area[a]];if(!t)continue;const s=src[i]/128;for(let j=0;j<3;j++)d[i+j]=s<=1?t[j]*s:t[j]+(255-t[j])*(s-1)}
     x.putImageData(o,0,0);const u=c.toDataURL();document.querySelectorAll(friend?`[data-art2="${k}"]`:`[data-art="${k}"]`).forEach(e=>e.setAttribute('href',u))}
-  if(!flash&&SHOP.wheel)sculpt();
+  if(!flash&&SHOP.wheel){sculpt();if(!friend)thumbs()}
 }
+/* 칠할 곳 단추의 작은 차: 그 부분만 지금 색으로, 나머지는 옅은 회색으로 */
+function thumbs(){const S=SHOP.side,w=S.c.width,h=S.c.height,t=document.createElement('canvas'),x=t.getContext('2d'),now=S.x.getImageData(0,0,w,h).data;t.width=w;t.height=h;
+  const pale=(s,i)=>118+.36*(s[i]*.3+s[i+1]*.59+s[i+2]*.11),q=200/660,hubs=[...document.querySelectorAll('#bench [data-area=hub]')].map(g=>+g.getAttribute('transform').match(/[\d.]+/)[0]);
+  document.querySelectorAll('[data-pick]').forEach(b=>{const k=b.dataset.pick,n=['','body','stripe','wing','hub'].indexOf(k),o=x.createImageData(w,h),d=o.data;d.set(now);
+    for(let i=0,a=0;i<d.length;i+=4,a++)if(S.area[a]!==n)d[i]=d[i+1]=d[i+2]=pale(S.src,i);
+    x.putImageData(o,0,0);const g=b.firstChild.getContext('2d');g.clearRect(0,0,200,72);g.imageSmoothingQuality='high';g.save();g.scale(q,q);g.translate(10,-44);g.drawImage(t,0,56.8,640,640*h/w);
+    for(const u of hubs){const disc=(c,r)=>{g.fillStyle=c;g.beginPath();g.arc(u,218,r,0,7);g.fill()};if(k==='hub'){disc('#1c2030',46);g.drawImage(SHOP.wheel.c,u-52,166,104,104)}else{disc('#8f98a5',52);disc('#c9ced6',32);disc('#8f98a5',9)}}g.restore()})}
 const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 Promise.all(['side','top','front','wheel'].map(async k=>{const A=ART[k],[a,b]=await Promise.all([load(A.img),load(A.area)]),c=document.createElement('canvas');c.width=A.w;c.height=A.h;
   const x=c.getContext('2d',{willReadFrequently:true}),get=i=>{x.clearRect(0,0,A.w,A.h);x.drawImage(i,0,0);return x.getImageData(0,0,A.w,A.h).data};
@@ -708,7 +726,7 @@ function areaAt(e){const r=$('#bench').getBoundingClientRect(),S=SHOP.side;if(!S
   for(let d=0;d<10;d+=3)for(let a=0;a<6.3;a+=.5){const v=S.area[(y+d*Math.sin(a)|0)*W+(x+d*Math.cos(a)|0)];if(v===3)return'wing';if(v===2)return'stripe';if(v===1&&!best)best='body';if(!d)break}return best}
 function color(){
   spray();
-  document.querySelectorAll('[data-pick]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.pick===area);b.firstChild.style.background=POT[paint[b.dataset.pick]]});
+  document.querySelectorAll('[data-pick]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.pick===area)});
   document.querySelectorAll('[data-pot]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pot===paint[area]));
   try{localStorage.setItem('minicar-paint',JSON.stringify(paint))}catch(e){}
 }
@@ -1151,11 +1169,11 @@ resetCar();draw();layout();document.querySelector('.app').inert=true;
 /* ---- 소개 화면 ---- */
 const LOOP='M110 48H370A56 56 0 01370 160H110A56 56 0 01110 48z',miniTop=`<rect x="-20" y="-11" width="40" height="22" rx="8" fill="#ff6a1f" stroke="${INK}" stroke-width="3"/><rect x="-5" y="-7" width="13" height="14" rx="4" fill="#8fd3ee"/>${[[-22,-19],[14,-19],[-22,11],[14,11]].map(([x,y],i)=>`<circle cx="${x+4}" cy="${y+4}" r="5.5" fill="#ffd23c" stroke="${INK}" stroke-width="2.5"/>`).join('')}`;
 const INTRO=[
- {h:'도전! 미니카왕',t:'부품을 끼우고 달리는 [미니카 놀이]야! 왜 튕겨 나갈까? 왜 못 올라갈까? [직접 달려 보며] 알아보자!',n:'부모님께: 부품을 바꾸면 진짜 물리 공식으로 결과가 달라집니다. 트랙마다 배우는 원리도 다릅니다. 로그인과 광고는 없습니다.',d:()=>`<svg viewBox="0 0 640 290" style="background:linear-gradient(#ffc72c 81%,#fff 81%)" role="img" aria-label="친구들이 응원하는 미니카"><path d="M0 0h640v296H0z" fill="#ffc72c"/><circle cx="320" cy="250" r="250" fill="#ffd654"/><circle cx="320" cy="250" r="180" fill="#ffe28a"/>${[6,1,0,3,4,7].map((k,i)=>`<svg x="${14+i*103}" y="${i%2?14:2}" width="100" height="142" viewBox="${k*216} 306 216 306"><image href="kids.webp" width="1728" height="918"/></svg>`).join('')}<path d="M0 238h640v58H0z" fill="#fff"/><g transform="translate(52 40) scale(.84)"><use href="#car-me"/></g></svg>`},
+ {h:'도전! 미니카왕',t:'부품을 끼우고 달리는 [미니카 놀이]야! 왜 튕겨 나갈까? 왜 못 올라갈까? [직접 달려 보며] 알아보자!',n:'부모님께: 진짜 물리 공식으로 계산합니다. 트랙마다 배우는 원리가 다릅니다. 로그인과 광고는 없습니다.',d:()=>`<svg viewBox="0 0 640 290" style="background:linear-gradient(#ffc72c 81%,#fff 81%)" role="img" aria-label="친구들이 응원하는 미니카"><path d="M0 0h640v296H0z" fill="#ffc72c"/><circle cx="320" cy="250" r="250" fill="#ffd654"/><circle cx="320" cy="250" r="180" fill="#ffe28a"/>${[6,1,0,3,4,7].map((k,i)=>`<svg x="${14+i*103}" y="${i%2?14:2}" width="100" height="142" viewBox="${k*216} 306 216 306"><image href="kids.webp" width="1728" height="918"/></svg>`).join('')}<path d="M0 238h640v58H0z" fill="#fff"/><g transform="translate(52 40) scale(.84)"><use href="#car-me"/></g></svg>`},
  {h:'미니카가 뭐야?',t:'[건전지로 달리는] 작은 자동차야! 모터가 빙글빙글 돌아서 바퀴를 굴려 줘.',d:()=>`<svg viewBox="-34 -14 716 310" role="img" aria-label="모터와 건전지가 보이는 미니카"><path d="M-34 272H682" stroke="#8fb0d8" stroke-width="8"/><use href="#car-me"/>${insides()}</svg>`},
  {h:'핸들이 없어!',t:'미니카는 핸들이 없어서 혼자 달려. 벽에 [롤러가 또르르] 굴러서 코너를 돌아!',d:()=>`<svg viewBox="0 0 480 208" role="img" aria-label="벽 사이를 따라 도는 미니카"><path d="${LOOP}" fill="none" stroke="${INK}" stroke-width="58"/><path d="${LOOP}" fill="none" stroke="#fff" stroke-width="50"/><path d="${LOOP}" fill="none" stroke="#cfe0f0" stroke-width="3" stroke-dasharray="12 11"/><g ${calm?'transform="translate(240 48)"':''}><g transform="scale(1.2)">${miniTop}</g>${calm?'':`<animateMotion path="${LOOP}" dur="4.2s" rotate="auto" repeatCount="indefinite"/>`}</g><text x="240" y="112" font-size="22" text-anchor="middle">노란 동그라미가 롤러야!</text></svg>`},
  {h:'부품을 바꿔 봐!',t:'부품을 바꾸면 [달리는 모습이 달라져]. 모터는 힘과 속도, 댐퍼와 롤러는 안 넘어지게!',d:()=>`<svg viewBox="0 0 480 208" role="img" aria-label="모터, 롤러, 댐퍼, 타이어">${[['m3','모터'],['r','롤러'],['w','댐퍼'],['t','타이어']].map(([k,n],i)=>`<g transform="translate(${16+i%2*232} ${8+(i>>1)*98})"><rect width="216" height="90" rx="14" fill="#fff"/><svg x="10" y="12" width="104" height="66" viewBox="-2 -4 104 66">${art(k)}</svg><text x="124" y="54" font-size="26">${n}</text></g>`).join('')}</svg>`},
- {h:'미니카왕이 되자!',t:'트랙 여섯 개를 끝까지 달리면 [미니카왕]이야! 튕겨 나가도 괜찮아. 부품을 바꿔서 또 달려 봐!',n:'부모님께: 자세한 원리와 놀이 방법은 앨범 화면 아래에 있습니다.',d:()=>`<svg viewBox="-34 -46 716 332" role="img" aria-label="왕관을 쓴 미니카"><path d="M-34 272H682" stroke="#8fb0d8" stroke-width="8"/><use href="#car-me"/><svg x="258" y="-34" width="130" height="104">${CROWN_SVG}</svg>${[[60,10,2],[560,0,2.4],[150,-20,1.2],[640,80,1.4]].map(([x,y,k],i)=>`<path transform="translate(${x} ${y}) scale(${k})" d="${STAR}" fill="#ffc72c"/>`).join('')}</svg>`}];
+ {h:'미니카왕이 되자!',t:'트랙 여섯 개를 끝까지 달리면 [미니카왕]이야! 튕겨 나가도 괜찮아. 부품을 바꿔서 또 달려 봐!',n:'부모님께: 자세한 설명은 앨범 화면에 있습니다.',d:()=>`<svg viewBox="-34 -46 716 332" role="img" aria-label="왕관을 쓴 미니카"><path d="M-34 272H682" stroke="#8fb0d8" stroke-width="8"/><use href="#car-me"/><svg x="258" y="-34" width="130" height="104">${CROWN_SVG}</svg>${[[60,10,2],[560,0,2.4],[150,-20,1.2],[640,80,1.4]].map(([x,y,k],i)=>`<path transform="translate(${x} ${y}) scale(${k})" d="${STAR}" fill="#ffc72c"/>`).join('')}</svg>`}];
 /* 홈 화면에 추가: 브라우저가 설치 창을 띄울 수 있으면 바로 띄우고, 아니면 기기에 맞는 방법을 알려 준다 */
 let askInstall=null;{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1,droid=/Android/.test(ua),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua),sam=/SamsungBrowser/.test(ua);
  const installed=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
@@ -1172,7 +1190,7 @@ let askInstall=null;{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua
   const c=$('#chrome');c.hidden=!droid||sam;c.href=`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
   $('#how').showModal();$('#how').scrollTop=0};
  $('#howok').onclick=()=>$('#how').close()}
-let ipage=0;function openIntro(i){ipage=i;const q=INTRO[i],end=i===INTRO.length-1;$('#introh').textContent=q.h;$('#ipic').innerHTML=q.d();setText('#itext',q.t);$('#inote').textContent=q.n||'';$('#idots').innerHTML=INTRO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');$('#iprev').hidden=!i;$('#inext').textContent=end?'달리러 가기!':'다음';if(!$('#intro').open)$('#intro').showModal();$('#intro').scrollTop=0;say(`${q.h} ${q.t}`)}
+let ipage=0;function openIntro(i){ipage=i;const q=INTRO[i],end=i===INTRO.length-1;$('#introh').textContent=q.h;$('#ipic').innerHTML=q.d();setText('#itext',q.t);setText('#inote',q.n||'');$('#idots').innerHTML=INTRO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');$('#iprev').hidden=!i;$('#inext').textContent=end?'달리러 가기!':'다음';if(!$('#intro').open)$('#intro').showModal();$('#intro').scrollTop=0;say(`${q.h} ${q.t}`)}
 $('#about').onclick=()=>{if(race)return;audio();beep(620,.06);openIntro(0)};$('#iprev').onclick=()=>{beep(420,.05);openIntro(ipage-1)};
 $('#inext').onclick=()=>{beep(560,.06);if(ipage<INTRO.length-1)return openIntro(ipage+1);$('#intro').close();say(HINT[0])};
 $('#begin').onclick=()=>{audio();$('#title').hidden=true;document.querySelector('.app').inert=false;beep(520,.08);beep(780,.12,.08);if(met)say(nick?`${josa(nick,'아','야')}, 오늘도 신나게 달려 보자!`:'도전! 미니카왕! 어느 트랙에서 달려 볼까?');else learn(1)};
