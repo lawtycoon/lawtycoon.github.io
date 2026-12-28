@@ -10,4 +10,4 @@
       뻐꾸기 _o_utofbounds 841810, 도마 craigsmith 481875, 대문 qubodup 861827, 장독 뚜껑 kyles 453846, 장터 drewhalasz 433612
 글감: 교육부 한문 교육용 기초한자 1,800자와 옛 교재 사자소학의 구절. 쉬운 한자의 풀이는 직접 씀.
       1,800자 목록은 유니코드 Unihan(Unicode License)과 한국어 위키낱말사전 '한문 교육용 기초 한자 1800'(CC BY-SA)을 맞춰 보고, 뜻은 어린이에게 맞게 다듬음.
-목소리: 한자 읽는 소리와 훈장님 말씀은 사람이 아니라 인공지능이 읽은 것. Supertonic 3 (Supertone, OpenRAIL-M)으로 만듦.
+목소리: 한자 1,800자를 읽는 소리와 훈장님 말씀은 사람이 아니라 인공지능이 읽은 것. Supertonic 3 (Supertone, OpenRAIL-M)으로 만듦.
