@@ -121,8 +121,38 @@ details>:last-child{margin-bottom:20px}
 ul.ck{padding-left:1.1em}ul.ck li{margin:10px 0}
 textarea{display:block;width:100%;min-height:150px;border:2px solid var(--line);border-radius:10px;padding:14px;margin-top:18px;font-size:18px}
 input[type=number]{width:7em;min-height:54px;border:2px solid var(--line);border-radius:10px;padding:6px 14px;margin-right:8px}
+/* 체험하기 */
+.desk{border:3px solid var(--ink);border-radius:14px;padding:12px;margin-top:16px;background:#fff}
+.desk h2,.aside h2{font-size:18px;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px}
+.cells{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.cells i{height:26px;border-radius:5px;background:var(--soft)}
+.cells .m{background:var(--pcb)}.cells .d{background:#ffc928}
+.cells .m,.cells .d,.cells .x{animation:drop .3s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--n)*22ms)}
+@keyframes drop{from{transform:translateY(-22px);opacity:0}}
+.aside{border:3px dashed var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}
+.aside.on{border-color:var(--bad);background:#fbeceb}.aside.on h2{color:var(--bad)}
+.aside .cells{grid-template-columns:repeat(16,1fr);gap:3px}.aside .cells i{height:14px;border-radius:3px}.cells .x{background:var(--bad)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .desk{padding:10px}.duo .cells{grid-template-columns:repeat(4,1fr)}.duo .cells i{height:18px}.duo .desk h2{display:block}
+.desk.bad{border-color:var(--bad);background:#fbeceb}
+.books{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.books button{border:2px solid var(--line);border-radius:12px;background:#fff;padding:9px 12px;text-align:left;display:grid;line-height:1.35;min-height:60px}
+.books span{font-size:16px;color:var(--mute)}.books [aria-pressed=true]{border-color:var(--pcb);background:var(--pcb);color:#fff}.books [aria-pressed=true] span{color:#fff}
+.lane{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.lane header{display:flex;justify-content:space-between;gap:10px;font-weight:700}.lane header span{font-variant-numeric:tabular-nums;color:var(--pcb);white-space:nowrap}
+.lane p{height:4.6em;font-size:17px;line-height:1.5;margin-top:6px;overflow:hidden}.lane.end1{border-color:var(--ok)}
+.talk{display:grid;gap:10px;margin-top:16px}
+.talk p{max-width:88%;padding:11px 15px;border-radius:16px;line-height:1.45;justify-self:start;background:var(--soft);border-bottom-left-radius:4px}
+.talk .me{justify-self:end;background:var(--pcb);color:#fff;border-radius:16px;border-bottom-right-radius:4px}
+.tip{background:var(--bg);border-radius:12px;padding:13px 16px;margin-top:14px;font-weight:700;line-height:1.45;text-wrap:pretty}
+.tip:empty{display:none}.main:disabled{opacity:.45;cursor:default}
+.bill{margin:16px 0 0;border:3px solid var(--ink);border-radius:14px;padding:4px 16px}
+.bill div{padding:11px 0;border-bottom:1px solid var(--line)}.bill div:last-child{border:0}
+.bill dt{font-weight:700}.bill dd{margin:0}.bill s{color:var(--mute)}.bill b{color:var(--pcb)}
+.start{width:100%;margin:0 0 4px;display:grid;text-align:left;background:var(--ink);color:#fff;border:0;border-radius:14px;padding:15px 18px;line-height:1.4}
+.start b{font-size:21px}.start span{font-size:17px}
+.slide .txt{color:var(--ink);font-weight:700;margin-top:4px;padding:0}
 .say{margin-top:18px;font-weight:500}
-@media(max-width:350px){body{font-size:17px}h1{font-size:29px}}
+@media(max-width:350px){.lane p{height:6.1em}body{font-size:17px}h1{font-size:29px}}
 @media(max-height:640px){.slide h1{font-size:42px}.slide{padding-top:12px;padding-bottom:12px}.stat{margin-bottom:8px}.slide>.name{font-size:21px;padding-bottom:6px;margin-bottom:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -224,7 +254,7 @@ function home(){
  V(`<div class="car" id="car" tabindex="0" aria-label="로봇 네 대. 옆으로 넘겨 고르세요">${U.map((u,i)=>`<section class="slide" data-use="${u}"><p class="name">AI PC, 알고 사기</p><p>${u==='day'?'처음이라면 이 로봇':u==='max'?'가장 크지만 아주 비싼 로봇':u==='lite'?'가볍게 시작하는 로봇':'긴 글도 맡기는 로봇'}</p><h1>${NM(u)}</h1><p>${USE[u].split(': ')[1]}</p>
  <div class="show">${i?`<button data-m="${i-1}" aria-label="이전 로봇"><svg viewBox="0 0 28 40"><path d="M20 6L7 20l13 14"/></svg></button>`:'<span></span>'}${bot(u)}${i<3?`<button data-m="${i+1}" aria-label="다음 로봇"><svg viewBox="0 0 28 40"><path d="M8 6l13 14L8 34"/></svg></button>`:'<span></span>'}</div>
  <dl class="stat"><dt>똑똑함</dt><dd role="img" aria-label="4칸 중 ${BOT[u].smart}칸">${pip(BOT[u].smart)}</dd><dt>가격</dt><dd role="img" aria-label="4칸 중 ${BOT[u].cost}칸">${pip(BOT[u].cost)}</dd></dl>
- <button class="main" data-u="${u}">${NM(u)} 고르기</button></section>`).join('')}</div>`,'home');
+ <button class="main" data-u="${u}">${NM(u)} 고르기</button><button class="txt" data-go="play">잘 모르겠어요. 먼저 체험할게요</button></section>`).join('')}</div>`,'home');
  const c=$('#car'),to=(i,b)=>c.scrollTo({left:c.clientWidth*i,behavior:b||(matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth')});
  to(U.indexOf(S.use),'instant');
  const at=()=>Math.round(c.scrollLeft/c.clientWidth);
@@ -233,7 +263,7 @@ function home(){
  c.onclick=e=>{const m=e.target.closest('[data-m]'),u=e.target.closest('[data-u]');if(m)to(+m.dataset.m);if(u){S.use=u.dataset.u;save();location.hash='pick'}};
 }
 function parts(){
- V(`<div class="band">${bot(S.use,{fit:1})}</div><h1>로봇의 몸으로 배우는 부품</h1><ul class="list">${IDS.map(k=>`<li><button data-go="${k}"><b>${P[k].n}</b><span>${SHORT[k]}</span><i>${S.done.includes(k)?'배움':''}</i></button></li>`).join('')}<li><button data-go="bill"><b>견적서 읽는 법</b><span>한 줄씩 풀어 봅니다</span></button></li><li><button data-go="setup"><b>설치하기</b><span>컴퓨터가 온 뒤에 보세요</span></button></li></ul>`);
+ V(`<div class="band">${bot(S.use,{fit:1})}</div><button class="start" data-go="play"><b>${S.done.includes('play')?'다시 체험하기':'먼저 체험해 보기'}</b><span>책 올리기, 속도 보기, 가게 놀이</span></button><h1 style="margin-top:22px">로봇의 몸으로 배우는 부품</h1><ul class="list">${IDS.map(k=>`<li><button data-go="${k}"><b>${P[k].n}</b><span>${SHORT[k]}</span><i>${S.done.includes(k)?'배움':''}</i></button></li>`).join('')}<li><button data-go="bill"><b>견적서 읽는 법</b><span>한 줄씩 풀어 봅니다</span></button></li><li><button data-go="setup"><b>설치하기</b><span>컴퓨터가 온 뒤에 보세요</span></button></li></ul>`);
 }
 const SHORT={llm:'로봇의 머리',gpu:'로봇의 몸통, 가장 중요해요',ram:'로봇의 팔',ssd:'로봇의 가방',cpu:'로봇의 안테나',pow:'로봇의 다리'};
 const LIKE={llm:'머리가 클수록 똑똑하지만, 큰 머리를 받칠 몸통이 필요합니다.',gpu:'머리(AI 모델)가 통째로 얹힐 만큼 몸통이 커야 빠릅니다.',ram:'팔이 넉넉해야 여러 일을 한꺼번에 합니다.',ssd:'가방이 커야 AI 모델을 여러 개 담아 둡니다.',cpu:'명령을 받아 온몸에 전합니다.',pow:'다리가 튼튼해야 멈추지 않고 일합니다.'};
@@ -304,6 +334,65 @@ function part(k,n){
  if($('#qz'))$('#qz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=+b.dataset.a===p.q[2];
   document.querySelectorAll('#qz button').forEach((x,j)=>x.className=j===p.q[2]?'r':x===b?'w':'');
   $('.say').textContent=(ok?'맞습니다. ':'다시 볼 만한 부분입니다. ')+p.q[3];if(!S.done.includes(k)){S.done.push(k);save()}};
+}
+
+/* 체험하기: 읽지 않고 만져 보며 배운다. 한 칸이 1GB */
+const BOOK=[['8B급',6,'얇은 책'],['14B급',11,'보통 책'],['30B급',22,'두꺼운 책'],['70B급',46,'아주 두꺼운 책']];
+const cell=(n,c,from=0)=>Array.from({length:n},(_,i)=>`<i class="${c}" style="--n:${i+from}"></i>`).join('');
+const cells=(cap,m,d=0)=>{const a=Math.min(cap,m),b=Math.min(cap-a,d);return `<div class="cells" aria-hidden="true">${cell(a,'m')}${cell(b,'d')}${cell(cap-a-b,'')}</div>`};
+const ANS='이사는 3월 둘째 주로 정했습니다. 업체 세 곳의 견적을 받아 비교합니다. 인터넷은 이사 전날 옮깁니다.';
+const SHOP=[
+ {c:'이 제품 어떠세요? AI PC라서 인공지능 잘 돌아가요. i7에 메모리 32GB, 그래픽카드는 RTX 5060 Ti입니다.',o:[
+  ['AI PC라니 좋네요. 살게요.','잠깐! 메모리 32GB는 옆방(RAM)입니다. 책상(VRAM)이 몇 칸인지는 아직 못 들었습니다.'],
+  ['그래픽카드 VRAM은 몇 GB인가요?',0],
+  ['CPU를 i9으로 올려 주세요.','AI 계산은 그래픽카드가 합니다. 그 돈은 책상(VRAM)을 넓히는 데 쓰세요.']]},
+ {c:'VRAM은 8GB예요. 게임하는 분들도 많이 쓰세요.',o:[
+  ['그럼 16GB 제품으로 바꿔 주세요.',0],
+  ['메모리를 64GB로 늘리면 되겠네요.','옆방(RAM)이 넓어져도 책상(VRAM)은 그대로 8칸입니다.'],
+  ['8GB면 충분하겠죠?','아까 14B급 책은 11칸을 썼습니다. 8칸 책상에서는 넘칩니다.']]},
+ {c:'5060 Ti 16GB로 바꿔 드릴게요. 파워는 알아서 좋은 걸로 넣을게요.',o:[
+  ['네, 알아서 해 주세요.','값싼 파워로 줄이기 쉬운 곳입니다. 견적서에 이름이 남아야 확인할 수 있습니다.'],
+  ['무조건 1,000W로 넣어 주세요.','5060 Ti에는 600W 정도면 됩니다. 큰 것보다 믿을 만한 제품이 중요합니다.'],
+  ['제품명과 정격 출력을 적어 주세요.',0]]}];
+function play(n){
+ n=Math.min(n,4);
+ const foot=(a,b)=>`<div class="end two"><button class="sub" data-go="${n?`play-${n}`:'parts'}">${n?'이전':'그만'}</button><button class="main" data-go="${a}">${b}</button></div>`;
+ const page=h=>V(prog(n,5)+h+foot(`play-${n+2}`,n===3?'체험 마치기':'다음 체험')),tip=(t)=>{$('#tip').textContent=t};
+ if(n===0){
+  page(`<h1>책상에 책을 올려 보세요</h1><p>책은 AI 모델, 책상은 그래픽카드의 VRAM입니다. 책을 눌러 보세요.</p><div id="d"></div><div class="books" id="bk">${BOOK.map((b,i)=>`<button data-b="${i}" aria-pressed="false"><b>${b[0]}</b><span>${b[2]}, ${b[1]}칸</span></button>`).join('')}</div><p class="tip" id="tip" aria-live="polite"></p>`);
+  const set=i=>{const g=i<0?0:BOOK[i][1],o=Math.max(0,g-16);
+   $('#d').innerHTML=`<div class="desk"><h2><span>책상 (VRAM 16GB)</span><span>${Math.min(g,16)}/16칸</span></h2>${cells(16,g)}</div><div class="aside ${o?'on':''}"><h2><span>옆방 (RAM)</span><span>${o?`${o}칸 넘침`:'비어 있음'}</span></h2><div class="cells" aria-hidden="true">${o?cell(o,'x',16):cell(16,'')}</div></div>`;
+   document.querySelectorAll('#bk button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+   if(i>=0)tip(['가볍게 올라갑니다. 책상이 많이 남아요.','딱 좋습니다! 문서를 펼칠 자리도 남았어요.','넘쳤습니다. 옆방을 오가야 해서 느려집니다.','책상보다 옆방에 있는 책이 더 많습니다. 아주 느려집니다.'][i])};
+  set(-1);$('#bk').onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.b)};
+ }
+ if(n===1){
+  page(`<h1>얼마나 느린지 보세요</h1><p>같은 16GB 책상입니다. 두 로봇에게 똑같이 물어봅니다.</p>${[['14B급: 다 올라감'],['30B급: 옆방까지 씀']].map(x=>`<section class="lane"><header><b>${x[0]}</b><span>0.0초</span></header><p></p></section>`).join('')}<button class="main" id="ask" style="margin-top:16px">“회의 내용 정리해 줘”</button><p class="tip" id="tip" aria-live="polite"></p><p class="note">RTX 5060 Ti 16GB를 어림한 속도입니다. 모델 종류에 따라 다릅니다.</p>`);
+  const L=[...document.querySelectorAll('.lane')],SP=[48,9],btn=$('#ask');
+  btn.onclick=()=>{btn.disabled=true;btn.textContent='답을 쓰는 중…';tip('');L.forEach(l=>l.classList.remove('end1'));const t0=performance.now(),end=[0,0];
+   const tick=()=>{if(!btn.isConnected)return;const t=(performance.now()-t0)/1000;
+    L.forEach((l,i)=>{if(end[i])return;const c=Math.min(ANS.length,Math.floor(t*SP[i]));l.children[1].textContent=ANS.slice(0,c);l.querySelector('span').textContent=t.toFixed(1)+'초';if(c===ANS.length){end[i]=t;l.classList.add('end1');if(!i)tip('위쪽 로봇은 벌써 끝났습니다. 아래는 아직이에요.')}});
+    if(end[1]){tip(`같은 답인데 ${Math.round(end[1]/end[0])}배쯤 더 걸렸습니다. 책이 책상에 다 올라가야 하는 이유입니다.`);btn.disabled=false;btn.textContent='다시 물어보기'}else requestAnimationFrame(tick)};tick()};
+ }
+ if(n===2){
+  let d=0;
+  page(`<h1>긴 문서를 넣어 보세요</h1><p>14B급 책을 올린 두 책상입니다. 문서도 책상 자리를 씁니다.</p><div class="duo" id="d"></div><div class="end two" style="margin:0;padding-top:16px"><button class="sub" id="cl">비우기</button><button class="main" id="ad">문서 10쪽 넣기</button></div><p class="tip" id="tip" aria-live="polite"></p>`);
+  const draw=()=>{$('#d').innerHTML=[12,16].map(c=>{const o=11+d*2-c;return `<div class="desk ${o>0?'bad':''}"><h2>VRAM ${c}GB<br>${o>0?`<span style="color:var(--bad)">${o}칸 넘침</span>`:`${-o}칸 남음`}</h2>${cells(c,11,d*2)}</div>`}).join('');
+   $('#ad').disabled=d>2;tip(['','12GB 책상은 10쪽만 넣어도 넘칩니다. 16GB는 괜찮아요.','20쪽까지도 16GB 책상은 버팁니다.','30쪽이면 16GB도 넘칩니다. 긴 문서는 나눠서 넣으세요.'][d])};
+  draw();$('#ad').onclick=()=>{d=Math.min(3,d+1);draw()};$('#cl').onclick=()=>{d=0;draw()};
+ }
+ if(n===3){
+  let k=0,log=[];
+  page(`<h1>가게에서 사 보세요</h1><p>가게 직원이 말을 겁니다. 할 말을 골라 보세요.</p><div class="talk" id="tk" aria-live="polite"></div><p class="tip" id="tip" aria-live="polite"></p><div class="opts" id="op" style="margin-top:14px"></div>`);
+  const draw=()=>{const q=SHOP[k];$('#tk').innerHTML=log.slice(-1).map(x=>`<p class="me">${x}</p>`).join('')+`<p>${q?q.c:'네, 견적서에 다 적어 드릴게요!'}</p>`;
+   $('#op').innerHTML=q?q.o.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join(''):`<dl class="bill" style="margin:0"><div><dt>그래픽카드</dt><dd><s>RTX 5060 Ti 8GB</s><br><b>RTX 5060 Ti 16GB</b></dd></div><div><dt>파워</dt><dd><s>알아서</s><br><b>정격 출력과 제품명 표기</b></dd></div></dl>`;
+   tip(q?'':'잘 사셨습니다! 말 세 마디로 견적이 이렇게 달라졌습니다.')};
+  draw();$('#op').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=SHOP[k].o[+b.dataset.i];if(x[1]){b.className='w';tip(x[1])}else{log.push(x[0]);k++;draw()}};
+ }
+ if(n===4){
+  if(!S.done.includes('play')){S.done.push('play');save()}
+  V(`<div class="band">${prog(n,5)}${bot(S.use,{build:1,fit:1})}</div><h1>이제 고를 수 있습니다</h1>${pts(['책이 **책상에 다 올라가야** 빠릅니다.','책상은 **VRAM**, 옆방은 **RAM**입니다.','문서까지 넣으려면 **16GB**가 편합니다.','가게에서는 **“VRAM은 몇 GB인가요?”**부터 물어보세요.'])}<div class="end"><button class="main" data-go="home">내 로봇 고르러 가기</button><button class="sub" data-go="parts">부품 더 알아보기</button><button class="txt" data-go="play">처음부터 다시 체험하기</button></div>`);
+ }
 }
 
 /* 사양 정하기 */
@@ -420,9 +509,9 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if
 let first=true;
 function route(){
  document.documentElement.dataset.use=S.use;
- const [h,n]=location.hash.slice(1).split('-'),i=Math.max(0,(parseInt(n)||1)-1),v=P[h]||['parts','pick','check','setup','bill'].includes(h)?h:'home';
- v==='home'?home():v==='parts'?parts():v==='pick'?pick(i):v==='check'?check():v==='setup'?setup():v==='bill'?bill():part(v,i);
- document.querySelectorAll('nav a').forEach(a=>{const on=a.hash===(P[v]||v==='setup'||v==='bill'?'#parts':v==='pick'?(i>1?'#pick-3':'#home'):'#'+v);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ const [h,n]=location.hash.slice(1).split('-'),i=Math.max(0,(parseInt(n)||1)-1),v=P[h]||['parts','pick','check','setup','bill','play'].includes(h)?h:'home';
+ v==='home'?home():v==='parts'?parts():v==='pick'?pick(i):v==='check'?check():v==='setup'?setup():v==='bill'?bill():v==='play'?play(i):part(v,i);
+ document.querySelectorAll('nav a').forEach(a=>{const on=a.hash===(P[v]||v==='setup'||v==='bill'||v==='play'?'#parts':v==='pick'?(i>1?'#pick-3':'#home'):'#'+v);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  scrollTo(0,0);if(!first)$('#view').focus({preventScroll:true});first=false;
 }
 addEventListener('hashchange',route);route();window.__parse=parse;
