@@ -52,6 +52,8 @@ nav a[aria-current]{color:var(--pcb);font-weight:700}
 .band svg.bot{display:block;height:min(32vh,250px);width:100%}
 .band h1{font-size:40px}
 .low svg.bot{height:min(19vh,150px)}.low+h1+p{margin-top:6px}.low~.opts{margin-top:16px}
+.blink{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 .go{animation:go .5s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes go{from{transform:translateY(-40px);opacity:0}}
 /* 단추는 늘 같은 자리에 */
@@ -173,31 +175,33 @@ const prog=(i,n)=>`<div class="prog" role="img" aria-label="${n}단계 중 ${i+1
 const split=t=>{const [a,b]=t.split(': ');return `<b>${a}</b><span>${b}</span>`};
 /* 로봇 한 대. 몸의 각 부분이 컴퓨터 부품이다. on 을 주면 그 부분만 색을 남긴다 */
 const BOT={
- lite:{c:'#f0442e',d:'#17184b',hw:104,hh:80,tw:96,th:78,k:.8,smart:1,cost:1},
- day:{c:'#2340d8',d:'#ffc928',hw:124,hh:88,tw:120,th:100,k:.94,smart:2,cost:2},
- deep:{c:'#ffc928',d:'#2340d8',hw:156,hh:104,tw:134,th:104,k:.97,smart:3,cost:3},
- max:{c:'#f0442e',d:'#ffc928',hw:122,hh:84,tw:186,th:134,k:1,smart:4,cost:4}
+ lite:{c:'#f0442e',d:'#17184b',hw:128,hh:98,tw:94,th:72,k:.8,smart:1,cost:1},
+ day:{c:'#2340d8',d:'#ffc928',hw:146,hh:106,tw:116,th:86,k:.92,smart:2,cost:2},
+ deep:{c:'#ffc928',d:'#2340d8',hw:174,hh:116,tw:128,th:90,k:.96,smart:3,cost:3},
+ max:{c:'#f0442e',d:'#ffc928',hw:146,hh:98,tw:180,th:118,k:1,smart:4,cost:4}
 };
 function bot(u,o={}){
- const b=BOT[u],I='#17184b',x=170,ty=170,by=ty+b.th,hy=ty-14-b.hh,L=x-b.tw/2,R=x+b.tw/2,aw=u==='max'?40:u==='lite'?22:28;
+ const b=BOT[u],I='#17184b',x=170,ty=170,by=ty+b.th,hy=ty-7-b.hh,L=x-b.tw/2,R=x+b.tw/2,aw=u==='max'?40:u==='lite'?22:28;
  const st=`stroke="${I}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"`,f=(k,c)=>o.on&&o.on!==k?'#fff':c;
- const g=(k,h,i)=>`<g><g ${o.build?`class="go" style="animation-delay:${i*.13}s"`:''}>${o.on&&o.on!==k?h.replaceAll(I,'#8487ad'):h}</g></g>`;
- const ex=b.hw*.24,ey=hy+b.hh*.44;
- const face={lite:`<circle cx="${x-ex}" cy="${ey}" r="10" fill="${I}"/><circle cx="${x+ex}" cy="${ey}" r="10" fill="${I}"/><path d="M${x-13} ${ey+18}q13 12 26 0" fill="none" ${st}/>`,
-  day:`<path d="M${x-ex-11} ${ey+4}q11-16 22 0M${x+ex-11} ${ey+4}q11-16 22 0" fill="none" ${st}/><path d="M${x-17} ${ey+18}q17 16 34 0" fill="none" ${st}/>`,
-  deep:`<circle cx="${x-ex}" cy="${ey}" r="25" fill="#fff" ${st}/><circle cx="${x+ex}" cy="${ey}" r="25" fill="#fff" ${st}/><path d="M${x-ex+25} ${ey}h${ex*2-50}" ${st}/><circle cx="${x-ex+4}" cy="${ey+3}" r="8" fill="${I}"/><circle cx="${x+ex+4}" cy="${ey+3}" r="8" fill="${I}"/><path d="M${x-14} ${ey+36}h28" ${st}/>`,
-  max:`<rect x="${x-b.hw/2+14}" y="${ey-15}" width="${b.hw-28}" height="26" rx="13" fill="${I}"/><circle cx="${x-18}" cy="${ey-2}" r="7" fill="#ffc928"/><circle cx="${x+18}" cy="${ey-2}" r="7" fill="#ffc928"/><path d="M${x-22} ${ey+24}h44M${x-8} ${ey+18}v12M${x+8} ${ey+18}v12" ${st}/>`}[u];
+ const g=(k,h,i)=>`<g><g ${o.build?`class="go" style="animation-delay:${i*.13}s"`:''}>${o.on&&o.on!==k?h.replaceAll(I,'#8487ad').replaceAll('#ff9db0','#e4e5f0'):h}</g></g>`;
+ const ex=b.hw*.24,ey=hy+b.hh*.5;
+ const eye=(X,k=1)=>`<g class="blink"><ellipse cx="${X}" cy="${ey}" rx="${11*k}" ry="${13*k}" fill="${I}"/><circle cx="${X+4*k}" cy="${ey-5*k}" r="${4.5*k}" fill="#fff"/></g>`;
+ const cheek=(d,y)=>[-1,1].map(q=>`<ellipse cx="${x+q*d}" cy="${ey+y}" rx="10" ry="6.500" fill="#ff9db0"/>`).join('');
+ const face={lite:eye(x-ex,1.1)+eye(x+ex,1.1)+cheek(ex+16,20)+`<path d="M${x-9} ${ey+16}q9 11 18 0" fill="none" ${st}/>`,
+  day:`<path d="M${x-ex-12} ${ey+5}q12-19 24 0M${x+ex-12} ${ey+5}q12-19 24 0" fill="none" ${st}/>`+cheek(ex+15,20)+`<path d="M${x-12} ${ey+15}q12 15 24 0z" fill="#f0442e" ${st}/>`,
+  deep:`<circle cx="${x-ex}" cy="${ey}" r="27" fill="#fff" ${st}/><circle cx="${x+ex}" cy="${ey}" r="27" fill="#fff" ${st}/><path d="M${x-ex+27} ${ey}h${ex*2-54}" ${st}/>`+eye(x-ex)+eye(x+ex)+cheek(ex+13,35)+`<path d="M${x-10} ${ey+32}q10 10 20 0" fill="none" ${st}/>`,
+  max:`<rect x="${x-b.hw/2+16}" y="${ey-20}" width="${b.hw-32}" height="36" rx="18" fill="${I}"/><circle cx="${x-24}" cy="${ey-2}" r="10" fill="#ffc928"/><circle cx="${x+24}" cy="${ey-2}" r="10" fill="#ffc928"/><circle cx="${x-20}" cy="${ey-6}" r="3.500" fill="#fff"/><circle cx="${x+28}" cy="${ey-6}" r="3.500" fill="#fff"/>`+cheek(44,27)+`<path d="M${x-11} ${ey+26}q11 11 22 0" fill="none" ${st}/>`}[u];
  const plate=o.gb||LV.gpu.n[LV.gpu.need[u][1]].replace(' 이상','+'),ax=u==='max'?24:14;
  const arm=(X,q)=>`<path d="M${X} ${ty+24}q${q*34} 6 ${q*30} ${b.th*.62}" fill="none" stroke="${I}" stroke-width="${aw+10}" stroke-linecap="round"/><path d="M${X} ${ty+24}q${q*34} 6 ${q*30} ${b.th*.62}" fill="none" stroke="${f('ram',b.d===I?'#fff':b.d)}" stroke-width="${aw-2}" stroke-linecap="round"/><path d="M${X+q*30-15} ${ty+b.th*.62+58}a18 18 0 1 1 30 0" fill="none" stroke="${I}" stroke-width="11" stroke-linecap="round"/>`;
- const leg=X=>`<rect x="${X-ax}" y="${by-6}" width="${ax*2}" height="42" fill="${f('pow','#fff')}" ${st}/><path d="M${X-ax-14} ${by+58}q0-24 24-24h${ax*2-20+0}q24 0 24 24z" fill="${f('pow',b.c)}" ${st}/>`;
- const H=by+64,top=hy-46,sc=o.fit?1:b.k,W=(o.fit?340:300)/sc,hh=(H-top)/sc;
+ const leg=X=>`<rect x="${X-ax}" y="${by-6}" width="${ax*2}" height="28" fill="${f('pow','#fff')}" ${st}/><path d="M${X-ax-14} ${by+44}q0-24 24-24h${ax*2-20}q24 0 24 24z" fill="${f('pow',b.c)}" ${st}/>`;
+ const H=by+50,top=hy-46,sc=o.fit?1:b.k,W=(o.fit?340:300)/sc,hh=(H-top)/sc;
  return `<svg class="bot" viewBox="${170-W/2} ${H-hh} ${W} ${hh}" role="img" aria-label="${USE[u].split(':')[0]} 로봇">`+
   g('ssd',`<rect x="${L-30}" y="${ty-26}" width="${b.tw+60}" height="${b.th*.8}" rx="18" fill="${f('ssd',u==='lite'?'#3fd0cf':'#f0442e')}" ${st}/>`,1)+
   g('pow',leg(x-b.tw*.26)+leg(x+b.tw*.26),0)+
   g('ram',arm(L-4,-1)+arm(R+4,1),3)+
-  g('gpu',`<rect x="${L}" y="${ty}" width="${b.tw}" height="${b.th}" rx="18" fill="${f('gpu',b.c)}" ${st}/><rect x="${L+11}" y="${ty+b.th*.24}" width="${b.tw-22}" height="${b.th*.5}" rx="9" fill="#fff" ${st}/><text x="${x}" y="${ty+b.th*.49+b.tw*.075}" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="${b.tw*(plate.length>4?.215:.25)}" fill="${I}">${plate}</text>`,2)+
+  g('gpu',`<rect x="${L}" y="${ty}" width="${b.tw}" height="${b.th}" rx="26" fill="${f('gpu',b.c)}" ${st}/><rect x="${L+11}" y="${ty+b.th*.24}" width="${b.tw-22}" height="${b.th*.5}" rx="9" fill="#fff" ${st}/><text x="${x}" y="${ty+b.th*.49+b.tw*.075}" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="${b.tw*(plate.length>4?.215:.25)}" fill="${I}">${plate}</text>`,2)+
   g('cpu',`<path d="M${x} ${hy}v-24" ${st}/><circle cx="${x}" cy="${hy-30}" r="11" fill="${f('cpu',b.d===I?'#fff':b.d)}" ${st}/>`,5)+
-  g('llm',`<rect x="${x-17}" y="${ty-18}" width="34" height="20" fill="#fff" ${st}/><rect x="${x-b.hw/2-12}" y="${hy+b.hh*.3}" width="${b.hw+24}" height="${b.hh*.34}" rx="9" fill="${f('llm',b.c)}" ${st}/><rect x="${x-b.hw/2}" y="${hy}" width="${b.hw}" height="${b.hh}" rx="${u==='lite'?38:20}" fill="${f('llm',u==='deep'?b.c:'#fff')}" ${st}/>${face}`,4)+'</svg>';
+  g('llm',`<rect x="${x-17}" y="${ty-18}" width="34" height="20" fill="#fff" ${st}/><rect x="${x-b.hw/2-12}" y="${hy+b.hh*.3}" width="${b.hw+24}" height="${b.hh*.34}" rx="9" fill="${f('llm',b.c)}" ${st}/><rect x="${x-b.hw/2}" y="${hy}" width="${b.hw}" height="${b.hh}" rx="${u==='lite'?47:36}" fill="${f('llm',u==='deep'?b.c:'#fff')}" ${st}/>${face}`,4)+'</svg>';
 }
 const NM=u=>USE[u].split(': ')[0];
 function home(){
