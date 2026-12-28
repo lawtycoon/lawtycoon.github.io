@@ -85,16 +85,16 @@ header{gap:7px}#views{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;f
 #views button{min-height:44px;border-radius:12px;background:#fff;color:var(--ink);font-size:18px}#views [aria-checked=true]{background:var(--ink);color:#fff}
 #sound{padding:0 13px;font-size:16px;border-radius:12px}#sound span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sound[aria-pressed=false]{text-decoration:line-through;background:#c3d6e8}
 #talk{order:1;min-height:54px;padding:5px 12px;font-size:17px;border-radius:5px 16px 16px 16px}
-#flow{order:2}.pick,.track{order:3}.shop{order:4}.paint{order:5}.board{order:6}details{order:7}.go{order:9}
+#flow{order:2}.pick,.track{order:3}.shop{order:4}.paint{order:5}.board{order:6}.box{order:7}.go{order:9}
 #flow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 #flow button{position:relative;min-height:44px;border-radius:22px;background:#fff;color:var(--ink);font-size:17px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 6px}
 #flow b{width:26px;height:26px;border-radius:50%;background:#cfe6fd;color:var(--ink);display:grid;place-items:center;font-size:17px;flex:none}
 #flow button+button::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--ink);border-right:0}
 #flow [aria-current]{background:var(--sun);color:var(--ink)}#flow [aria-current] b{background:var(--ink);color:var(--sun)}
 /* 무엇을 보일지 */
-.on :is(header,#flow,.pick,.paint,.board,details,#bench,#tip,#tray,#duty,#nick,#ask,#yes,#no,#vsgo),body:not(.on) :is(.track,#cams,#whygo,#fix,#again),
+.on :is(header,#flow,.pick,.paint,.board,.box,#bench,#tip,#tray,#duty,#nick,#ask,#yes,#no,#vsgo),body:not(.on) :is(.track,#cams,#whygo,#fix,#again),
 body:not([data-view=fix]):not(.on) :is(#flow,.pick,.go,#gauge,#tip,#tray,#duty),
-[data-view=fix] :is(.paint,.board,details),[data-view=paint] :is(.board,details),[data-view=log] :is(.shop,.paint),
+[data-view=fix] :is(.paint,.board,.box),[data-view=paint] :is(.board,.box),[data-view=log] :is(.shop,.paint),
 [data-view=fix][data-step="1"] :is(.shop,.go),[data-view=fix][data-step="2"] :is(.pick,.go,#gauge,#tip),[data-view=fix][data-step="3"] :is(.pick,#tray,#duty,#nick),
 .on:not(.vs) .shop,.on.racing :is(#whygo,#fix,#again),.on:not(.racing) #cams{display:none}
 body.on.vs .shop{display:block}.on .bench{opacity:1}
@@ -143,7 +143,7 @@ body:not(.wide):not(.on)[data-view=fix][data-step="3"] .shop{flex:1;justify-cont
 .wide .app{max-width:1180px}
 .wide:not(.on) .app{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;gap:6px 10px;align-items:start}.big.wide:not(.on) .app{gap:14px}
 .wide header{grid-column:1}.wide:not(.on) #talk{grid-column:2;grid-row:1;min-height:44px;font-size:16px}.big.wide:not(.on) #talk{min-height:54px;font-size:21px}.wide #flow{grid-column:1/-1;grid-row:2}
-.wide:not(.on) :is(.pick,.board,details){grid-column:1/-1}
+.wide:not(.on) :is(.pick,.board,.box){grid-column:1/-1}
 .wide .pick{grid-template-columns:repeat(3,1fr);grid-auto-rows:auto;align-self:start;max-height:none}.wide .pick button{display:block;text-align:center}.wide .pick i{height:auto;aspect-ratio:8/4.6;margin-bottom:6px}.wide .pick small{display:block;margin-top:2px}
 .wide[data-step="2"][data-view=fix]:not(.on) .shop{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:center}.wide[data-step="2"] #bench{grid-row:1/3;align-self:start}.wide .tray{max-height:none}
 .wide[data-view=fix][data-step="2"] #nick{right:calc(50% + 19px)}
@@ -232,7 +232,13 @@ body:not(.big) dialog{padding:18px 16px 16px}body:not(.big) dialog h2{margin:0 0
 .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.shelf-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:19px}.shelf-h i{width:40px;height:50px;flex:none;background:url(kids.webp) 0 0/800% 300%;background-position:14.3% var(--y);background-size:800% 300%}
 .card{border-radius:12px;background:#dcedfd;padding:8px 4px;font-size:15px;line-height:1.3;min-width:0}.card.no{background:#fde3df}.card svg{width:94%;margin:0 auto 4px}
 #next{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:10px;width:100%;background:var(--sun);border-radius:14px;padding:10px 12px;font-size:18px;line-height:1.35;text-align:left;margin-bottom:14px}#next[hidden]{display:none}
-#found{margin:0 0 14px;font-size:18px;line-height:1.45}.board .foot{display:flex;flex-wrap:wrap;gap:8px}.board .foot button{width:auto;margin:0!important;background:#e4f1fc;border-radius:12px;min-height:44px;padding:0 14px;font-size:16px}
+#found{margin:0 0 14px;font-size:18px;line-height:1.45}.board #found:last-child,.board>:last-child,.board>:last-child>:last-child{margin-bottom:0}
+.board:has(#album:empty) #next{margin-bottom:0}
+/* 앨범 화면은 세 묶음: 앨범(아이) / 더 알아보기(아이) / 부모님께 */
+.box{background:var(--paper);border-radius:14px;padding:16px}.box h2{font-size:21px;font-weight:400;margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles button{display:grid;justify-items:center;gap:2px;margin:0;padding:12px 6px;border-radius:14px;background:#e4f1fc;color:var(--ink);font-size:18px;line-height:1.3}.tiles svg{width:76px;margin-bottom:4px}.box small{font-size:14px}.big .tiles button{font-size:23px;padding:18px 8px}.big .tiles svg{width:104px}.big .box small{font-size:17px}
+.parents{padding-bottom:6px;background:#f6fafe}.parents h2{margin-bottom:2px}.parents details{background:none;border-radius:0;padding:0;border-top:2px solid #dbe8f4}.parents h2+details{border-top:0}.parents summary{font-size:17px;color:#40508a;list-style:none;justify-content:space-between;min-height:50px}.parents summary::-webkit-details-marker{display:none}.parents summary::after{content:"";width:9px;height:9px;margin-right:6px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px)}.parents details[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+#care button{font-family:Jua,JuaAll,sans-serif;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;width:100%;margin:0 0 8px;padding:11px 14px;border:0;border-radius:12px;background:#e4f1fc;color:var(--ink);font-size:17px;text-align:left;text-decoration:none}#care #reset{background:#fde6e3;color:#a81f17}#care [hidden]{display:none}
 #vcars{margin:12px 0}#vcars figure{padding:8px 6px 10px}#vcars .kit{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:6px}#vcars .kit button{min-height:46px;padding:3px;border-radius:10px;background:#fff;border:3px solid #fff;font-size:18px}#vcars .kit [aria-pressed=true]{border-color:var(--ink);background:#fff0b8}#vcars img{display:block;width:100%}#vcars p{font-size:16px;margin:4px 0 0;line-height:1.3}
 .vs #hud{display:none!important}
 .quest #mate{display:none}
@@ -299,7 +305,10 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
  <div class="track"><canvas id="track" width="1280" height="800" role="img" aria-label="입체 경주 트랙"></canvas><output id="hud"></output></div>
  <section class="board"><h2 id="btitle"></h2>
   <p id="found"></p><button id="next"></button><div id="album"></div>
-  <div class="foot"><button id="mate">한눈에 보는 표</button><button id="scigo">과학 원리 보기</button><button id="wipe">앨범 비우기</button><button id="allopen">트랙 모두 열기</button><button id="reset">처음으로 초기화</button></div></section>
+  </section>
+ <section class="box know" aria-labelledby="knowh"><h2 id="knowh">더 알아보기</h2><div class="tiles">
+  <button id="mate"><svg viewBox="0 0 96 60" aria-hidden="true"><rect x="6" y="4" width="84" height="52" rx="8" fill="#fff" stroke="#1f2a5c" stroke-width="4"/><path d="M34 5v50M62 5v50M7 30h82" stroke="#1f2a5c" stroke-width="3"/><g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17l4 5 8-9M42 43l4 5 8-9M70 17l4 5 8-9" stroke="#2c9a5b"/><path d="M43 13l10 9m0-9l-10 9M15 39l10 9m0-9l-10 9M71 39l10 9m0-9l-10 9" stroke="#d6332a"/></g></svg>부품 짝꿍 표<small>어떤 부품이 잘 맞을까?</small></button>
+  <button id="scigo"><svg viewBox="0 0 96 60" aria-hidden="true"><path d="M48 5a18 18 0 0 0-10 33c2 2 3 4 3 6h14c0-2 1-4 3-6A18 18 0 0 0 48 5z" fill="#ffd23c" stroke="#1f2a5c" stroke-width="4" stroke-linejoin="round"/><path d="M42 50h12M45 56h6M18 23H9M87 23h-9M22 7l-6-4M74 7l6-4" stroke="#1f2a5c" stroke-width="4" stroke-linecap="round"/></svg>과학 원리<small>왜 그럴까?</small></button></div></section>
 </div>
 <div class="col">
  <section class="bench shop" aria-label="자동차 정비대"><div id="wt"></div><button id="nick"></button>
@@ -308,8 +317,9 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
  </section>
  <div class="go"><p id="ask">이 차는 어떻게 될까?</p><button id="yes">끝까지 간다!</button><button id="no">튕겨 나간다!</button><button id="vsgo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 3V28" stroke="#1f2a5c" stroke-width="3" stroke-linecap="round"/><path d="M6 4h21v15H6z" fill="#fff" stroke="#1f2a5c" stroke-width="2"/><path d="M6 4h7v5H6zM20 4h7v5h-7zM13 9h7v5h-7zM6 14h7v5H6zM20 14h7v5h-7z" fill="#1f2a5c"/></svg>친구 차와 경주하기</button><div id="cams" role="radiogroup" aria-label="카메라 고르기"></div><button id="whygo">왜 그럴까?</button><button id="fix">고치러 가기</button><button id="again">한 번 더</button></div>
  <section class="bench paint" role="group" aria-label="색칠하기"><div class="areas" id="areas"></div><div class="pots" id="pots"></div><button id="repaint">처음 색으로</button></section>
+ <section class="box parents" aria-labelledby="parh"><h2 id="parh">부모님께</h2>
  <details><summary>숫자로 계산해 보기</summary><div id="calc"></div></details>
- <details><summary>부모님께: 무게와 속도의 원리</summary>
+ <details><summary>무게와 속도의 원리</summary>
   <ul><li><b>빠를수록 훨씬 크게 휘청입니다.</b> 코너에서 쏠리는 정도와 점프해서 날아가는 거리는 속도의 제곱에 비례합니다. 속도가 2배면 약 4배입니다.</li>
   <li><b>댐퍼는 위아래로 움직이는 추입니다(매스 댐퍼).</b> 차가 착지할 때 추가 늦게 내려와 차를 눌러서 덜 튀게 합니다.</li>
   <li><b>2층 롤러는 코너에서 넘어지지 않게 합니다.</b> 평소에는 아래 롤러가 벽에 닿아 구르고, 차가 기울면 위 롤러가 벽을 짚어 막습니다. 실제로 파는 2단 롤러의 원리입니다.</li>
@@ -324,6 +334,10 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
   <p>자동차, 모터, 아이들 그림: Gemini로 생성. 트랙 그림: Pixelcore(MIT)로 제작. 글꼴: 주아(OFL).</p>
  <p>만든 곳: 꼬마 로타이쿤</p>
  </details>
+ <details id="care"><summary>기록과 트랙 관리</summary>
+  <button id="allopen">트랙 모두 열기<small>잠긴 트랙과 부품을 바로 엽니다</small></button>
+  <button id="wipe">앨범 비우기<small>달린 기록만 지웁니다</small></button>
+  <button id="reset">처음으로 초기화<small>색칠과 이름까지 모두 지웁니다</small></button></details></section>
 </div>
 </div>
 <dialog id="why" aria-labelledby="whyh"><h2 id="whyh">댐퍼가 뭐야?</h2>
@@ -1124,6 +1138,8 @@ $('#yes').onclick=()=>start(true);$('#no').onclick=()=>start(false);
 const home=(n=2)=>{document.body.classList.remove('on');$('#win').hidden=true;view='fix';step3=n;resetCar();layout();scrollTo(0,0)};
 $('#fix').onclick=()=>{if(vs){home(3);return openVs()}if($('#fix').textContent==='다음 트랙!'&&fresh){home(1);draw();beep(620,.08);beep(930,.14,.08);return say(`${TR[fresh].n}이 열렸어! 눌러서 달려 보자!`)}home();draw();say(quest?'어떤 모터가 힘이 더 많을까? 바꿔 봐!':'무엇을 바꿔 볼까?')};$('#again').onclick=()=>vs?startVs(vs.guess):start(lastGuess);
 $('#allopen').onclick=()=>{far=ROAD.length;reach();fresh=null;draw();beep(620,.08);say('트랙을 모두 열었어!')};
+/* 관리 칸은 다시 들어올 때 접혀 있게 한다 */
+$('#views').addEventListener('click',()=>{$('#care').open=false});
 /* 초기화: 이 앱이 저장한 것만 지운다(같은 주소의 다른 페이지 기록은 건드리지 않는다) */
 $('#reset').onclick=()=>{if(race)return;audio();beep(420,.06);setText('#wipeall p','달린 기록, 열린 트랙, 얻은 부품, 색칠, 차 이름이 [모두 지워져]. 지우면 되돌릴 수 없어!');$('#wipeall').showModal();$('#keepall').focus();say('정말 처음부터 할까? 모두 지워져! 되돌릴 수 없어!')};
 $('#keepall').onclick=()=>{$('#wipeall').close();say('그대로 두었어!')};
