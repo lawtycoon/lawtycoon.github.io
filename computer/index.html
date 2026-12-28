@@ -140,6 +140,10 @@ input[type=number]{width:7em;min-height:54px;border:2px solid var(--line);border
 .lane{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
 .lane header{display:flex;justify-content:space-between;gap:10px;font-weight:700}.lane header span{font-variant-numeric:tabular-nums;color:var(--pcb);white-space:nowrap}
 .lane p{height:4.6em;font-size:17px;line-height:1.5;margin-top:6px;overflow:hidden}.lane.end1{border-color:var(--ok)}
+.who{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:14px;line-height:1.4;scroll-margin-bottom:90px}
+.who svg{width:92px;height:96px}.who>div>b{font-size:23px}.who dl{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.who dl div{background:#fff;border-radius:10px;padding:8px 12px}.who dt{font-size:16px}.who dd{margin:0;font-weight:700;font-size:20px}
+#tip{scroll-margin-bottom:90px}
+.qb{border:0;margin-top:12px}.qb summary{padding:12px 0;color:var(--pcb)}.qb p{margin-bottom:10px}
 .talk{display:grid;gap:10px;margin-top:16px}
 .talk p{max-width:88%;padding:11px 15px;border-radius:16px;line-height:1.45;justify-self:start;background:var(--soft);border-bottom-left-radius:4px}
 .talk .me{justify-self:end;background:var(--pcb);color:#fff;border-radius:16px;border-bottom-right-radius:4px}
@@ -213,7 +217,7 @@ const IDS=Object.keys(P);
 
 const fit=(k,l)=>Object.keys(USE).map(u=>{const [a,b]=LV[k].need[u],t=l<a?(k==='gpu'?'넘침':'부족'):l<b?'최소':l===b?'알맞음':'여유';return `<div class="${l<a?'bad':''}"><span>${USE[u].split(':')[0]} ${MODEL[u]}</span><u><s style="width:${k==='gpu'&&l>=0?Math.min(100,l<a?100:(b+1)/(l+1)*100):Math.min(100,(l+1)/(b+1)*100)}%"></s></u><em>${t}</em></div>`}).join('');
 /* 4비트 모델이 차지하는 메모리 어림값. 대화에 쓰는 여유분 포함 */
-const SIZE=[['8B급',6],['14B급',11],['30B급',22],['70B급',46]];
+const SIZE=[['꼬마 (8B급)',6],['비서 (14B급)',11],['박사 (30B급)',22],['거인 (70B급)',46]];
 const sizes=l=>[8,16,24,32,48].map(v=>{const g=SIZE[l][1],ok=g<=v,tight=ok&&g/v>.85;return `<div class="${ok?'':'bad'}"><span>VRAM ${v}GB</span><u><s style="width:${Math.min(100,g/v*100)}%"></s></u><em>${tight?'빠듯함':ok?'들어감':'넘침'}</em></div>`}).join('');
 const V=(h,cls='')=>{const v=$('#view');v.className=cls;v.innerHTML=h};
 const prog=(i,n)=>`<div class="prog" role="img" aria-label="${n}단계 중 ${i+1}단계">${Array.from({length:n},(_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>`;
@@ -263,7 +267,7 @@ function home(){
  c.onclick=e=>{const m=e.target.closest('[data-m]'),u=e.target.closest('[data-u]');if(m)to(+m.dataset.m);if(u){S.use=u.dataset.u;save();location.hash='pick'}};
 }
 function parts(){
- V(`<div class="band">${bot(S.use,{fit:1})}</div><button class="start" data-go="play"><b>${S.done.includes('play')?'다시 체험하기':'먼저 체험해 보기'}</b><span>책 올리기, 속도 보기, 가게 놀이</span></button><h1 style="margin-top:22px">로봇의 몸으로 배우는 부품</h1><ul class="list">${IDS.map(k=>`<li><button data-go="${k}"><b>${P[k].n}</b><span>${SHORT[k]}</span><i>${S.done.includes(k)?'배움':''}</i></button></li>`).join('')}<li><button data-go="bill"><b>견적서 읽는 법</b><span>한 줄씩 풀어 봅니다</span></button></li><li><button data-go="setup"><b>설치하기</b><span>컴퓨터가 온 뒤에 보세요</span></button></li></ul>`);
+ V(`<div class="band">${bot(S.use,{fit:1})}</div><button class="start" data-go="play"><b>${S.done.includes('play')?'다시 체험하기':'먼저 체험해 보기'}</b><span>시킬 일을 고르면 필요한 PC가 나와요</span></button><h1 style="margin-top:22px">로봇의 몸으로 배우는 부품</h1><ul class="list">${IDS.map(k=>`<li><button data-go="${k}"><b>${P[k].n}</b><span>${SHORT[k]}</span><i>${S.done.includes(k)?'배움':''}</i></button></li>`).join('')}<li><button data-go="bill"><b>견적서 읽는 법</b><span>한 줄씩 풀어 봅니다</span></button></li><li><button data-go="setup"><b>설치하기</b><span>컴퓨터가 온 뒤에 보세요</span></button></li></ul>`);
 }
 const SHORT={llm:'로봇의 머리',gpu:'로봇의 몸통, 가장 중요해요',ram:'로봇의 팔',ssd:'로봇의 가방',cpu:'로봇의 안테나',pow:'로봇의 다리'};
 const LIKE={llm:'머리가 클수록 똑똑하지만, 큰 머리를 받칠 몸통이 필요합니다.',gpu:'머리(AI 모델)가 통째로 얹힐 만큼 몸통이 커야 빠릅니다.',ram:'팔이 넉넉해야 여러 일을 한꺼번에 합니다.',ssd:'가방이 커야 AI 모델을 여러 개 담아 둡니다.',cpu:'명령을 받아 온몸에 전합니다.',pow:'다리가 튼튼해야 멈추지 않고 일합니다.'};
@@ -287,6 +291,7 @@ const MORE={
   ["두 장 꽂으면 더 좋은가요?", "첫 PC로는 권하지 않습니다", ["모델을 나눠 담을 수는 있습니다.", "큰 파워와 케이스가 필요하고 많이 뜨겁습니다."]],
   ["요즘 가격은요?", "16GB 다음 단계부터 크게 비싸집니다", ["RTX 5060 Ti 16GB: **760~830달러**", "RTX 5090 32GB: **약 7,000달러**", "2026년 12월 해외 가격입니다. 국내 가격은 사는 날 확인하세요."]]],
  ram:[
+  ["RAM이 뭔가요?", "컴퓨터 전체가 함께 쓰는 옆방입니다", ["“램”이라고 읽습니다. 윈도우, 인터넷 창, 문서가 여기서 일합니다.", "모자라면 창을 여러 개 열 때 **컴퓨터 전체가 느려집니다**.", "AI가 책상(VRAM)에서 넘치면 옆방(RAM)에 둡니다. 돌아가기는 하지만 **느립니다**.", "문서 요약용이면 **32GB**가 알맞습니다.", "끄면 비워집니다. 파일을 보관하는 곳은 SSD입니다."]],
   ["16GB로는 부족한가요?", "작은 모델만 쓴다면 됩니다", ["윈도우와 인터넷 창만으로 8GB 안팎을 씁니다.", "문서와 AI를 함께 쓰려면 **32GB**가 편합니다."]],
   ["왜 두 개로 나눠 꽂나요?", "둘을 짝지으면 더 빨리 읽습니다", ["32GB 한 개보다 **16GB 두 개**가 대체로 좋습니다."]],
   ["DDR4와 DDR5를 섞어도 되나요?", "안 됩니다. 꽂는 자리가 다릅니다", ["메인보드에 맞는 한 가지만 쓸 수 있습니다.", "새로 산다면 **DDR5**가 일반적입니다."]],
@@ -338,7 +343,13 @@ function part(k,n){
 }
 
 /* 체험하기: 읽지 않고 만져 보며 배운다. 한 칸이 1GB */
-const BOOK=[['8B급',6,'얇은 책'],['14B급',11,'보통 책'],['30B급',22,'두꺼운 책'],['70B급',46,'아주 두꺼운 책']];
+const BOOK=[['8B급',6,'꼬마','짧은 질문, 번역'],['14B급',11,'비서','문서 요약, 글 초안'],['30B급',22,'박사','긴 문서, 까다로운 글'],['70B급',46,'거인','가장 큰 AI']];
+const VN={lite:'12GB',day:'16GB',deep:'24~32GB',max:'48GB 이상'},RN={lite:'16~32GB',day:'32GB',deep:'32~64GB',max:'64~128GB'};
+const JOB=[['간단한 질문과 짧은 번역','lite','가볍고 빠릅니다. 8GB에도 올라가지만 12GB가 편합니다.'],
+ ['문서 요약, 메일과 보고서 초안','day','대부분의 사무 일에 알맞습니다.'],
+ ['아주 긴 문서, 까다로운 글','deep','더 꼼꼼하지만 비쌉니다. 먼저 비서로 해 보고 부족할 때 고르세요.'],
+ ['집에서 가능한 가장 큰 AI','max','전문가용 장비라 아주 비쌉니다. 첫 PC로는 권하지 않습니다.'],
+ ['법률, 의료처럼 틀리면 안 되는 판단','','아무리 큰 AI에도 맡기면 안 됩니다. 초안만 시키고, 반드시 원문을 확인하세요.']];
 const cell=(n,c,from=0)=>Array.from({length:n},(_,i)=>`<i class="${c}" style="--n:${i+from}"></i>`).join('');
 const cells=(cap,m,d=0)=>{const a=Math.min(cap,m),b=Math.min(cap-a,d);return `<div class="cells" aria-hidden="true">${cell(a,'m')}${cell(b,'d')}${cell(cap-a-b,'')}</div>`};
 const ANS='이사는 3월 둘째 주로 정했습니다. 업체 세 곳의 견적을 받아 비교합니다. 인터넷은 이사 전날 옮깁니다.';
@@ -350,39 +361,47 @@ const SHOP=[
  {c:'VRAM은 8GB예요. 게임하는 분들도 많이 쓰세요.',o:[
   ['그럼 16GB 제품으로 바꿔 주세요.',0],
   ['메모리를 64GB로 늘리면 되겠네요.','옆방(RAM)이 넓어져도 책상(VRAM)은 그대로 8칸입니다.'],
-  ['8GB면 충분하겠죠?','아까 14B급 책은 11칸을 썼습니다. 8칸 책상에서는 넘칩니다.']]},
+  ['8GB면 충분하겠죠?','아까 비서는 11칸을 썼습니다. 8칸 책상에서는 넘칩니다.']]},
  {c:'5060 Ti 16GB로 바꿔 드릴게요. 파워는 알아서 좋은 걸로 넣을게요.',o:[
   ['네, 알아서 해 주세요.','값싼 파워로 줄이기 쉬운 곳입니다. 견적서에 이름이 남아야 확인할 수 있습니다.'],
   ['무조건 1,000W로 넣어 주세요.','5060 Ti에는 600W 정도면 됩니다. 큰 것보다 믿을 만한 제품이 중요합니다.'],
   ['제품명과 정격 출력을 적어 주세요.',0]]}];
 function play(n){
- n=Math.min(n,4);
+ n=Math.min(n,5);
  const foot=(a,b)=>`<div class="end two"><button class="sub" data-go="${n?`play-${n}`:'parts'}">${n?'이전':'그만'}</button><button class="main" data-go="${a}">${b}</button></div>`;
- const page=h=>V(prog(n,5)+h+foot(`play-${n+2}`,n===3?'체험 마치기':'다음 체험')),tip=(t)=>{$('#tip').textContent=t};
+ const page=h=>V(prog(n,6)+h+foot(`play-${n+2}`,n===4?'체험 마치기':'다음 체험')),tip=(t)=>{$('#tip').textContent=t};
  if(n===0){
-  page(`<h1>책상에 책을 올려 보세요</h1><p>책은 AI 모델, 책상은 그래픽카드의 VRAM입니다. 책을 눌러 보세요.</p><div id="d"></div><div class="books" id="bk">${BOOK.map((b,i)=>`<button data-b="${i}" aria-pressed="false"><b>${b[0]}</b><span>${b[2]}, ${b[1]}칸</span></button>`).join('')}</div><p class="tip" id="tip" aria-live="polite"></p>`);
+  page(`<h1>무슨 일을 시킬까요?</h1><p>하나를 누르면 어떤 AI가 필요한지 알려 드립니다.</p><div class="opts" id="jb" style="margin-top:16px;gap:8px">${JOB.map((x,i)=>`<button data-i="${i}" aria-pressed="false" style="padding:10px 16px;min-height:54px">${x[0]}</button>`).join('')}</div><div id="tip" aria-live="polite"></div>`);
+  $('#jb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=JOB[+b.dataset.i],u=x[1];
+   document.querySelectorAll('#jb button').forEach(y=>y.setAttribute('aria-pressed',y===b));
+   if(u){S.use=u;save();document.documentElement.dataset.use=u}
+   $('#tip').innerHTML=u?`<div class="who">${bot(u,{fit:1})}<div><b>${NM(u)}</b><p>${x[2]}</p></div><dl><div><dt>책상 (VRAM)</dt><dd>${VN[u]}</dd></div><div><dt>옆방 (RAM)</dt><dd>${RN[u]}</dd></div></dl></div>`:`<p class="tip">${x[2]}</p>`;
+   $('#tip').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+ }
+ if(n===1){
+  page(`<h1>책상에 책을 올려 보세요</h1><p>책은 AI, 책상은 그래픽카드의 VRAM입니다.</p><div id="d"></div><div class="books" id="bk">${BOOK.map((b,i)=>`<button data-b="${i}" aria-pressed="false"><b>${b[2]}</b><span>${b[3]}</span><span>${b[1]}칸</span></button>`).join('')}</div><p class="tip" id="tip" aria-live="polite"></p><details class="qb"><summary>8B, 14B는 무슨 뜻인가요?</summary><p>AI의 크기입니다. 가게나 Ollama에서는 이 숫자로 부릅니다. 클수록 똑똑하고 자리를 많이 씁니다.</p><p>${BOOK.map(b=>`${b[2]} = <b>${b[0]}</b>`).join('<br>')}</p><p>“급”은 비슷한 크기끼리 묶었다는 뜻입니다.</p></details>`);
   const set=i=>{const g=i<0?0:BOOK[i][1],o=Math.max(0,g-16);
    $('#d').innerHTML=`<div class="desk"><h2><span>책상 (VRAM 16GB)</span><span>${Math.min(g,16)}/16칸</span></h2>${cells(16,g)}</div><div class="aside ${o?'on':''}"><h2><span>옆방 (RAM)</span><span>${o?`${o}칸 넘침`:'비어 있음'}</span></h2><div class="cells" aria-hidden="true">${o?cell(o,'x',16):cell(16,'')}</div></div>`;
    document.querySelectorAll('#bk button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-   if(i>=0)tip(['가볍게 올라갑니다. 책상이 많이 남아요.','딱 좋습니다! 문서를 펼칠 자리도 남았어요.','넘쳤습니다. 옆방을 오가야 해서 느려집니다.','책상보다 옆방에 있는 책이 더 많습니다. 아주 느려집니다.'][i])};
+   if(i>=0)tip(['꼬마는 가볍게 올라갑니다. 책상이 많이 남아요.','비서는 딱 좋습니다! 문서를 펼칠 자리도 남았어요.','박사는 넘쳤습니다. 옆방을 오가느라 느려집니다. 24GB 책상이 필요해요.','거인은 대부분 옆방에 있습니다. 아주 느려집니다. 48GB 책상이 필요해요.'][i])};
   set(-1);$('#bk').onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.b)};
  }
- if(n===1){
-  page(`<h1>얼마나 느린지 보세요</h1><p>같은 16GB 책상입니다. 두 로봇에게 똑같이 물어봅니다.</p>${[['14B급: 다 올라감'],['30B급: 옆방까지 씀']].map(x=>`<section class="lane"><header><b>${x[0]}</b><span>0.0초</span></header><p></p></section>`).join('')}<button class="main" id="ask" style="margin-top:16px">“회의 내용 정리해 줘”</button><p class="tip" id="tip" aria-live="polite"></p><p class="note">RTX 5060 Ti 16GB를 어림한 속도입니다. 모델 종류에 따라 다릅니다.</p>`);
+ if(n===2){
+  page(`<h1>얼마나 느린지 보세요</h1><p>같은 16GB 책상입니다. 두 로봇에게 똑같이 물어봅니다.</p>${[['비서: 다 올라감'],['박사: 옆방까지 씀']].map(x=>`<section class="lane"><header><b>${x[0]}</b><span>0.0초</span></header><p></p></section>`).join('')}<button class="main" id="ask" style="margin-top:16px">“회의 내용 정리해 줘”</button><p class="tip" id="tip" aria-live="polite"></p><p class="note">RTX 5060 Ti 16GB를 어림한 속도입니다. 모델 종류에 따라 다릅니다.</p>`);
   const L=[...document.querySelectorAll('.lane')],SP=[48,9],btn=$('#ask');
   btn.onclick=()=>{btn.disabled=true;btn.textContent='답을 쓰는 중…';tip('');L.forEach(l=>l.classList.remove('end1'));const t0=performance.now(),end=[0,0];
    const tick=()=>{if(!btn.isConnected)return;const t=(performance.now()-t0)/1000;
     L.forEach((l,i)=>{if(end[i])return;const c=Math.min(ANS.length,Math.floor(t*SP[i]));l.children[1].textContent=ANS.slice(0,c);l.querySelector('span').textContent=t.toFixed(1)+'초';if(c===ANS.length){end[i]=t;l.classList.add('end1');if(!i)tip('위쪽 로봇은 벌써 끝났습니다. 아래는 아직이에요.')}});
     if(end[1]){tip(`같은 답인데 ${Math.round(end[1]/end[0])}배쯤 더 걸렸습니다. 책이 책상에 다 올라가야 하는 이유입니다.`);btn.disabled=false;btn.textContent='다시 물어보기'}else requestAnimationFrame(tick)};tick()};
  }
- if(n===2){
+ if(n===3){
   let d=0;
-  page(`<h1>긴 문서를 넣어 보세요</h1><p>14B급 책을 올린 두 책상입니다. 문서도 책상 자리를 씁니다.</p><div class="duo" id="d"></div><div class="end two" style="margin:0;padding-top:16px"><button class="sub" id="cl">비우기</button><button class="main" id="ad">문서 10쪽 넣기</button></div><p class="tip" id="tip" aria-live="polite"></p>`);
+  page(`<h1>긴 문서를 넣어 보세요</h1><p>비서를 올린 두 책상입니다. 문서도 책상 자리를 씁니다.</p><div class="duo" id="d"></div><div class="end two" style="margin:0;padding-top:16px"><button class="sub" id="cl">비우기</button><button class="main" id="ad">문서 10쪽 넣기</button></div><p class="tip" id="tip" aria-live="polite"></p>`);
   const draw=()=>{$('#d').innerHTML=[12,16].map(c=>{const o=11+d*2-c;return `<div class="desk ${o>0?'bad':''}"><h2>VRAM ${c}GB<br>${o>0?`<span style="color:var(--bad)">${o}칸 넘침</span>`:`${-o}칸 남음`}</h2>${cells(c,11,d*2)}</div>`}).join('');
    $('#ad').disabled=d>2;tip(['','12GB 책상은 10쪽만 넣어도 넘칩니다. 16GB는 괜찮아요.','20쪽까지도 16GB 책상은 버팁니다.','30쪽이면 16GB도 넘칩니다. 긴 문서는 나눠서 넣으세요.'][d])};
   draw();$('#ad').onclick=()=>{d=Math.min(3,d+1);draw()};$('#cl').onclick=()=>{d=0;draw()};
  }
- if(n===3){
+ if(n===4){
   let k=0,log=[];
   page(`<h1>가게에서 사 보세요</h1><p>가게 직원이 말을 겁니다. 할 말을 골라 보세요.</p><div class="talk" id="tk" aria-live="polite"></div><p class="tip" id="tip" aria-live="polite"></p><div class="opts" id="op" style="margin-top:14px"></div>`);
   const draw=()=>{const q=SHOP[k];$('#tk').innerHTML=log.slice(-1).map(x=>`<p class="me">${x}</p>`).join('')+`<p>${q?q.c:'네, 견적서에 다 적어 드릴게요!'}</p>`;
@@ -390,9 +409,9 @@ function play(n){
    tip(q?'':'잘 사셨습니다! 말 세 마디로 견적이 이렇게 달라졌습니다.')};
   draw();$('#op').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=SHOP[k].o[+b.dataset.i];if(x[1]){b.className='w';tip(x[1])}else{log.push(x[0]);k++;draw()}};
  }
- if(n===4){
+ if(n===5){
   if(!S.done.includes('play')){S.done.push('play');save()}
-  V(`<div class="band">${prog(n,5)}${bot(S.use,{build:1,fit:1})}</div><h1>이제 고를 수 있습니다</h1>${pts(['책이 **책상에 다 올라가야** 빠릅니다.','책상은 **VRAM**, 옆방은 **RAM**입니다.','문서까지 넣으려면 **16GB**가 편합니다.','가게에서는 **“VRAM은 몇 GB인가요?”**부터 물어보세요.'])}<div class="end"><button class="main" data-go="home">내 로봇 고르러 가기</button><button class="sub" data-go="parts">부품 더 알아보기</button><button class="txt" data-go="play">처음부터 다시 체험하기</button></div>`);
+  V(`<div class="band">${prog(n,6)}${bot(S.use,{build:1,fit:1})}</div><h1>${NM(S.use)}${S.use==='max'?'이':'가'} 어울립니다</h1>${pts([`**${USE[S.use].split(': ')[1]}**에 알맞습니다.`,`필요한 크기: **VRAM ${VN[S.use]}**, **RAM ${RN[S.use]}**`,'책이 **책상에 다 올라가야** 빠릅니다.','책상은 **VRAM**, 옆방은 **RAM**입니다. 옆방만 넓혀도 책상은 그대로입니다.','가게에서는 **“VRAM은 몇 GB인가요?”**부터 물어보세요.'])}<div class="end"><button class="main" data-go="pick">${NM(S.use)}${S.use==='max'?'으로':'로'} 정하기</button><button class="sub" data-go="home">다른 로봇 보기</button><button class="txt" data-go="play">처음부터 다시 체험하기</button></div>`);
  }
 }
 
