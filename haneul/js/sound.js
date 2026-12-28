@@ -7,7 +7,7 @@ const Sound = (() => {
     if (ac) { if (ac.state === 'suspended') ac.resume().catch(() => { }); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     ac = new C(); master = ac.createGain(); master.gain.value = on ? 1 : 0; master.connect(ac.destination);
-    ['grind', 'page1', 'page2', 'stamp', 'pour', 'cloth'].forEach(load); initGrind(); initHush(); if (want) mood(...want);
+    ['grind', 'page1', 'page2', 'stamp', 'pour', 'gate'].forEach(load); initGrind(); initHush(); if (want) mood(...want);
   }
   // two looping beds (weather, and a softer one behind it) crossfade when the scene changes
   async function ambience(k, name, vol) {
@@ -21,12 +21,12 @@ const Sound = (() => {
   // now = [sounds, loudness, shortest and longest wait in seconds]
   // every place has its own ground sound, and the weather is laid over it
   function score(wx, place) {
-    const cow = [['cow'], .20, 35, 80], hens = [['hen'], .12, 40, 90], cock = [['rooster'], .10, 60, 140], leaf = [['leaves1', 'leaves2'], .4, 6, 15], gull = [['gull1', 'gull2'], .15, 16, 45], none = ['', 0];
+    const cow = [['cow'], .18, 60, 130], hens = [['hen'], .10, 70, 150], cock = [['rooster'], .08, 110, 220], cuckoo = [['cuckoo'], .5, 14, 38], chop = [['chop'], .3, 25, 80], jar = [['jar'], .12, 80, 170], leaf = [['leaves1', 'leaves2'], .4, 6, 15], gull = [['gull1', 'gull2'], .15, 16, 45], none = ['', 0];
     const base = { yard: ['birds', wx === 'rain' ? .18 : .5], sea: ['waves', .55], paddy: ['stream', .6], river: ['birds', wx === 'rain' ? .1 : .3], barn: ['birds', .2], coop: ['birds', .2], hill: ['wind', .7], fire: ['fire', .75], market: ['birds', .22] }[place] || none;
     const inside = place === 'river' ? .6 : ['barn', 'coop'].includes(place) ? .5 : 1, out = ['hill', 'fire', 'market'].includes(place);
-    const over = out ? none : wx === 'rain' ? ['rain', .46 * inside] : wx === 'wind' ? ['wind', .5 * inside] : ['crickets', .5 * inside];
+    const over = place === 'market' ? ['murmur', .5] : out ? none : wx === 'rain' ? ['rain', .46 * inside] : wx === 'wind' ? ['wind', .5 * inside] : ['crickets', .5 * inside];
     const more = place === 'paddy' && wx !== 'wind' ? ['frogs', wx === 'rain' ? .5 : .22] : none;
-    const now = { yard: [cow, hens, ...(wx === 'rain' ? [] : [cock])], sea: wx === 'rain' ? [] : [gull], paddy: wx === 'rain' ? [] : [[['cow'], .09, 50, 110]], barn: [[['cow'], .30, 14, 34]], coop: [[['hen'], .3, 10, 24]], market: [hens] }[place] || [];
+    const now = { yard: wx === 'rain' ? [chop, jar, cow] : wx === 'bugs' ? [chop, cow] : [cuckoo, chop, jar, cow, hens, cock], sea: wx === 'rain' ? [] : [gull], paddy: wx === 'rain' ? [] : [[['cow'], .09, 50, 110]], barn: [[['cow'], .30, 14, 34]], coop: [[['hen'], .3, 10, 24]], market: [hens] }[place] || [];
     return { beds: [base, over, more], now: [...now, ...(wx === 'wind' && !out ? [leaf] : [])] };
   }
   function mood(wx, place) {

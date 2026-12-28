@@ -25,7 +25,7 @@ const Scene = (() => {
     yard: { fx: .6, wire: 1, basin: [386, 868], chick: 1, sky: [280, 170, 1720, 480], eave: 158 }, sea: { fx: .44, boat: 1, gulls: 1, sky: [280, 170, 1720, 500], eave: 158 }, paddy: { fx: .47, sky: [280, 170, 1440, 470], eave: 158, dragon: [300, 620, 1500, 830], stream: 1 }, river: { fx: .37, sky: [470, 160, 960, 430], glass: 1, boat: 2 },
     barn: { fx: .53, still: 1 }, coop: { fx: .5, still: 1, motes: 1 }, hill: { fx: .5, sky: [0, 0, 1870, 700], reeds: 1 }, fire: { fx: .58, fire: 1, leaves: 1 }, market: { fx: .37, sky: [0, 0, 1870, 240] }
   };
-  let glc, gl, pr, U, fxc, g, dpr = 1, vw = 1, vh = 1, view = { x: 0, y: 0, k: 1 }, pan = .5, panTo = null, cur = null, next = 0, wx = 'wind', tm = 0, last = 0, on = true, tex = {}, amt = { wind: .6, rain: 0, dusk: 0 }, actors = [], flat, lost = false, small = false, slowed = 0;
+  let evening = false, glc, gl, pr, U, fxc, g, dpr = 1, vw = 1, vh = 1, view = { x: 0, y: 0, k: 1 }, pan = .5, panTo = null, cur = null, next = 0, wx = 'wind', tm = 0, last = 0, on = true, tex = {}, amt = { wind: .6, rain: 0, dusk: 0 }, actors = [], flat, lost = false, small = false, slowed = 0;
   const imgs = {}, img = n => imgs[n] ||= (() => { const i = new Image(); i.src = `img/${n}.webp`; i.ready = new Promise(ok => { i.onload = i.onerror = ok; }); return i; })();
   function initGL() {
     gl = glc.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (!gl) return; const mk = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; };
@@ -76,18 +76,18 @@ const Scene = (() => {
   let overlay = null; // the page that is open may draw its own things, in the picture's own measure
   function frame(now, once) {
     if (once !== true) requestAnimationFrame(t => frame(t)); if ((!on && once !== true) || !cur) { last = now; return; } const raw = (now - (last || now)) / 1000; if (once !== true && small && raw < .030) return; last = now; const dt = Math.min(.05, raw || .016); tm += dt; if (!small) { slowed += raw > .045 ? 1 : -.4; if (slowed < 0) slowed = 0; if (slowed > 70) { small = true; size(); } } // a slow phone gets a lighter picture
-    const P = PLACE[cur], T = { wind: (wx === 'wind' ? 1.25 : wx === 'rain' ? .7 : .55) * (P.reeds ? 1.7 : 1), rain: wx === 'rain' && !P.fire && !P.still ? 1 : 0, dusk: wx === 'bugs' && !P.fire ? 1 : 0 }; for (const k in T) amt[k] += (T[k] - amt[k]) * Math.min(1, dt * 1.1);
+    const P = PLACE[cur], T = { wind: (wx === 'wind' ? 1.25 : wx === 'rain' ? .7 : .55) * (P.reeds ? 1.7 : 1), rain: wx === 'rain' && !P.fire && !P.still ? 1 : 0, dusk: (wx === 'bugs' || evening) && !P.fire ? 1 : 0 }; for (const k in T) amt[k] += (T[k] - amt[k]) * Math.min(1, dt * 1.1);
     if (panTo !== null) { pan += (panTo - pan) * Math.min(1, dt * 3.4); if (Math.abs(panTo - pan) < .001) panTo = null; fit(); }
     if (gl && !lost && tex[cur]) { gl.viewport(0, 0, glc.width, glc.height); gl.uniform4f(U.v, -view.x / view.k / W, -view.y / view.k / H, vw / view.k / W, vh / view.k / H); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[cur][0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[cur][1]); gl.uniform1f(U.t, tm); for (const k in amt) gl.uniform1f(U[k], amt[k]); gl.uniform1f(U.fire, P.fire ? Math.max(.51, 1 - out) : 0); gl.uniform1f(U.cloud, P.fire ? .5 : 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fxc.width, fxc.height); g.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y); if (!gl && flat) g.drawImage(flat, 0, 0, W, H);
     for (const a of actors) a(dt); if (P.motes) motes(); if (P.leaves) maple(); if (P.fire) { smoke(990, 600, 12, .20 + out * .3, 1 + out * .5); if (!out) sparks(); }
     if (overlay) { g.save(); overlay(g, dt, tm); g.restore(); }
-    if (!P.still && !P.fire) { if (amt.rain > .03) rainfall(dt, amt.rain); const sp = wx === 'wind' ? Math.min(1, amt.wind) : 0; if (sp) petals(P.reeds ? .3 : sp); if (amt.dusk > .1 && !P.reeds) dragonflies(amt.dusk); }
+    if (!P.still && !P.fire) { if (amt.rain > .03) rainfall(dt, amt.rain); const sp = wx === 'wind' ? Math.min(1, amt.wind) : 0; if (sp) petals(P.reeds ? .3 : sp); if (amt.dusk > .1 && wx === 'bugs' && !P.reeds) dragonflies(amt.dusk); }
   }
   return {
     W, H, rnd, cv, wood, img, show, size, PLACE, smoke: (...a) => smoke(...a),
     init(a, b) { glc = a; fxc = b; g = b.getContext('2d'); initGL(); glc.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; }); glc.addEventListener('webglcontextrestored', () => { lost = false; initGL(); const c = cur; cur = null; if (c) show(c, pan); }); size(); requestAnimationFrame(t => frame(t)); },
-    set weather(v) { wx = v; }, get weather() { return wx; }, get place() { return cur; }, set overlay(f) { overlay = f; }, set out(v) { out = v; }, get out() { return out; }, get time() { return tm; },
+    set weather(v) { wx = v; }, get weather() { return wx; }, get place() { return cur; }, set overlay(f) { overlay = f; }, set out(v) { out = v; }, set evening(v) { evening = v; }, get evening() { return evening; }, get out() { return out; }, get time() { return tm; },
     drag(dx) { panTo = null; const sw = W * view.k; if (sw <= vw) return; pan = Math.max(vw / 2 / sw, Math.min(1 - vw / 2 / sw, pan - dx / sw)); fit(); }, get pan() { return pan; }, get wider() { return W * view.k - vw > 24; }, look(f) { const sw = W * view.k; panTo = Math.max(vw / 2 / sw, Math.min(1 - vw / 2 / sw, f)); },
     at: (x, y) => [(x - view.x) / view.k, (y - view.y) / view.k], to: (x, y) => [x * view.k + view.x, y * view.k + view.y], get k() { return view.k; }, get view() { return { ...view, vw, vh }; }, hide(h) { on = !h; last = 0; }, photo() { frame(performance.now(), true); const c = cv(glc.width, glc.height), q = c.getContext('2d'); if (gl) q.drawImage(glc, 0, 0); q.drawImage(fxc, 0, 0); return c; }, snap() { return { pan, amt: { ...amt }, small, gl: !!gl }; }, preload: n => fetchPlace(n).catch(() => { })
   };
