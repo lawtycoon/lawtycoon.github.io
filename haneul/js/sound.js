@@ -1,7 +1,7 @@
 // Real recordings (all CC0) played through Web Audio. Long ones loop with a crossfade so no seam is heard.
 const Sound = (() => {
   const FADE = Float32Array.from({ length: 33 }, (_, i) => Math.sin(i / 32 * Math.PI / 2)), EDAF = FADE.slice().reverse(); // equal power, so the seam neither dips nor swells
-  let ac, master, on = true, buf = {}, beds = [null, null, null], grindN = null, hush = null, want = null, cur = '', timers = [];
+  let voice = null, turnV = 0, ac, master, on = true, buf = {}, beds = [null, null, null], grindN = null, hush = null, want = null, cur = '', timers = [];
   const load = n => buf[n] ||= fetch(`snd/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).catch(() => null);
   function start() {
     if (ac) { if (ac.state === 'suspended') ac.resume().catch(() => { }); return; }
@@ -49,10 +49,13 @@ const Sound = (() => {
   }
   return {
     start, mood, score, get on() { return on; },
-    toggle() { on = !on; if (ac) master.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, .15); return on; },
+    toggle() { on = !on; if (!on) this.hushVoice(); if (ac) master.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, .15); return on; },
     quiet(q) { if (ac) master.gain.setTargetAtTime(on ? (q ? .25 : 1) : 0, ac.currentTime, .6); },
     hide(h) { if (ac) h ? ac.suspend().catch(() => { }) : ac.resume().catch(() => { }); },
     async play(n, v = 1, rate = 1) { if (!ac) return; const b = await load(n); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate * (.95 + Math.random() * .1); g.gain.value = v; s.connect(g).connect(master); s.start(); },
+    // 사람 목소리: 다른 소리를 낮추고 그 위로 또렷하게 들려준다
+    async say(n) { start(); if (!ac || !on) return false; const mine = ++turnV, b = await load('v/' + n); if (!b) { delete buf['v/' + n]; return false; } if (mine !== turnV) return true; if (ac.state === 'suspended') await ac.resume().catch(() => { }); try { voice?.stop(); } catch { } const s = voice = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g).connect(ac.destination); Sound.quiet(true); s.onended = () => { if (voice === s) Sound.quiet(false); }; s.start(); return true; },
+    hushVoice() { turnV++; try { voice?.stop(); } catch { } },
     grind(v) { if (!grindN) return; const t = ac.currentTime, k = Math.min(1, v); grindN.g.gain.setTargetAtTime(k < .02 ? 0 : .10 + .42 * k, t, .09); grindN.f.frequency.setTargetAtTime(800 + 1500 * k, t, .1); grindN.srcs.forEach(([s, r]) => s.playbackRate.setTargetAtTime(r * (.86 + .24 * k), t, .12)); },
     brush(v, p = .5, dry = 0) { if (!hush) return; const t = ac.currentTime, k = Math.min(1, v); hush.g.gain.setTargetAtTime(Math.pow(k, .7) * (.034 + .034 * p + .03 * dry), t, .04); hush.f.frequency.setTargetAtTime(1250 + 1500 * k + 1500 * dry - 350 * p, t, .06); }
   };

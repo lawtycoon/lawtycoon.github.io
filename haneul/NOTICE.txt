@@ -1,4 +1,5 @@
 하늘천따지 서예방
+만든 곳: 꼬마대군
 
 그림: 이용자가 생성형 AI로 만든 그림을 오리고 다듬어 씀. 훈장님 얼굴은 상상으로 그린 모습이며 실제 영정이나 초상을 본뜨지 않음.
 획 자료: Make Me a Hanzi (Arphic Public License, LICENSE-ARPHIC.txt)
@@ -7,3 +8,4 @@
       달걀 부치기 Squidems 709951, 개구리 felix.blume 135561, 모닥불 kyles 637523, 뻥 소리 CHallSmith 870494, 풀벌레 leonelmail,
       뻐꾸기 _o_utofbounds 841810, 도마 craigsmith 481875, 대문 qubodup 861827, 장독 뚜껑 kyles 453846, 장터 drewhalasz 433612
 글감: 교육부 한문 교육용 기초한자에서 고른 글자와 옛 교재 사자소학의 구절. 풀이는 직접 씀.
+목소리: 한자 읽는 소리와 훈장님 말씀은 사람이 아니라 인공지능이 읽은 것. Supertonic 3 (Supertone, OpenRAIL-M)으로 만듦.
