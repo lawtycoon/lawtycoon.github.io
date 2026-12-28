@@ -102,6 +102,11 @@ details{border-bottom:1px solid var(--line)}.key{background:var(--bg);border-rad
 .pts li{position:relative;padding-left:20px;line-height:1.5;text-wrap:pretty}
 .pts li::before{content:"";position:absolute;left:2px;top:.58em;width:9px;height:9px;border-radius:50%;background:var(--pcb)}
 .pts b{color:var(--pcb)}
+.rtx{display:grid;grid-template-columns:76px 1fr;gap:10px 14px;align-items:center;margin:14px 0 0}
+.rtx dt{background:var(--ink);color:#fff;font-weight:700;border-radius:10px;padding:9px 4px;text-align:center}
+.rtx dt:last-of-type{background:var(--pcb)}
+.rtx dd{margin:0;line-height:1.4;text-wrap:pretty}.rtx b{color:var(--pcb)}
+.buy{font-size:21px;margin:30px 0 0}.buy+.read dt:first-child{margin-top:14px}
 .qa{margin-top:18px;display:grid;gap:10px}
 .qa details{border:2px solid var(--line);border-radius:14px}
 .qa details[open]{border-color:var(--ink)}
@@ -277,6 +282,9 @@ const MORE={
   ["시끄럽지 않을까요?", "AI가 답을 쓸 때 소리가 커집니다", ["팬이 두세 개인 그래픽카드가 대체로 조용합니다.", "본체를 벽에서 조금 띄워 두세요."]]]
 };
 const B=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'),pts=a=>`<ul class="pts">${a.map(x=>`<li>${B(x)}</li>`).join('')}</ul>`;
+/* 그래픽카드 이름을 조각내어 설명 */
+const RTX=[['RTX','엔비디아가 만드는 그래픽카드 이름'],['50','세대. 클수록 **새것**<br>30 → 40 → 50'],['60','등급. 클수록 **빠르고 비쌈**<br>60 → 70 → 80 → 90'],['Ti','같은 등급에서 **조금 더 좋은** 제품'],['16GB','VRAM. 담을 수 있는 **AI 모델의 크기**']];
+const rtx=()=>`<p class="key">엔비디아 그래픽카드의 제품 이름입니다</p><p style="margin-top:18px"><b>RTX 5060 Ti 16GB</b>를 나눠 읽으면</p><dl class="rtx">${RTX.map(x=>`<dt>${x[0]}</dt><dd>${B(x[1])}</dd>`).join('')}</dl><h2 class="buy">살 때 볼 것</h2>`;
 /* 견적서 한 줄씩 */
 const BILL=[['CPU: 라이젠5 9600','지휘하는 부품입니다. 5급이면 됩니다.'],['쿨러: 공랭','CPU를 식힙니다. 5급이면 공랭으로 충분합니다.'],['메인보드: B850M','모든 부품을 꽂는 큰 판입니다. CPU와 맞는지는 가게가 확인합니다. RAM을 더 꽂을 자리가 있는지만 물어보세요.'],['RAM: DDR5 16GB x 2','합쳐서 32GB입니다.'],['그래픽카드: RTX 5060 Ti 16GB','가장 중요한 줄입니다. 끝에 16GB가 적혀 있어야 합니다.'],['SSD: NVMe 1TB','모델과 문서를 보관합니다.'],['파워: 정격 750W, 제품명 표기','제품명까지 적혀 있어야 합니다.'],['케이스','부품을 담는 상자입니다. 앞이 막히지 않고 바람이 통하는 것이 좋습니다.'],['윈도우 11 홈','없으면 “미포함”입니다. 정품인지, 설치까지 해 주는지 확인하세요.'],['조립비, 배송비','따로 붙는 경우가 많습니다. 전체 금액으로 비교하세요.'],['보증(A/S)','부품마다 기간이 다릅니다. 고장 나면 어디로 연락하는지, 방문 수리가 되는지 물어보세요.']];
 function bill(){V(`<h1>견적서 읽는 법</h1><p>‘비서’ 로봇에 맞춘 예시입니다. 실제 견적서도 이런 순서로 적혀 있습니다.</p><dl class="read">${BILL.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl><div class="end"><button class="main" data-go="check">받은 견적서 점검하기</button><button class="txt" data-go="parts">목록으로</button></div>`)}
@@ -286,7 +294,7 @@ function part(k,n){
  const body={
   say:()=>`<h1>${p.n}</h1><p class="key">${LIKE[k]}</p>${pts(p.body)}`,
   try:()=>`<h1>${k==='llm'?'모델 크기를 바꿔 보세요':k==='gpu'?'VRAM을 바꿔 보세요':k==='cpu'?'급을 바꿔 보세요':'용량을 바꿔 보세요'}</h1><div class="seg ${L.length===4?'four':''}" id="lv">${L.map((x,j)=>`<button data-l="${j}">${x}</button>`).join('')}</div><div class="fit" id="fit" aria-live="polite"></div><p class="note">${k==='llm'?'막대는 그래픽카드 메모리를 채우는 정도입니다. ':''}어림한 값이며 모델과 글의 길이에 따라 다릅니다.</p>`,
-  read:()=>`<h1>${k==='llm'?'모델 이름':'상품 설명'} 읽는 법</h1><dl class="read">${p.read.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`,
+  read:()=>`<h1>${k==='llm'?'모델 이름':k==='gpu'?'RTX가 뭔가요?':'상품 설명'+' 읽는 법'}${k==='llm'?' 읽는 법':''}</h1>${k==='gpu'?rtx():''}<dl class="read">${p.read.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`,
   more:()=>`<h1>더 자세히</h1><p>질문을 누르면 답이 열립니다.</p><div class="qa">${MORE[k].map(x=>`<details name="qa"><summary>${x[0]}</summary><div><p class="key">${x[1]}</p>${pts(x[2])}</div></details>`).join('')}</div>`,
   quiz:()=>`<h1>사기 전에 한 문제</h1><p>${p.q[0]}</p><div class="opts" id="qz">${p.q[1].map((a,j)=>`<button data-a="${j}">${a}</button>`).join('')}</div><p class="say" aria-live="polite"></p>`}[st[n]]();
  const last=n===st.length-1;
