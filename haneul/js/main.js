@@ -17,7 +17,7 @@ const EASY2 = [...EASY, ...Object.keys(AT).filter(c => !AT[c][0] && !KEEP.has(c)
 /* ---------- 말과 소리 ---------- */
 let sayT; function say(t, ms = 2600) { const e = $('say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), ms); }
 // 목소리는 미리 만들어 둔 것을 튼다. 없는 말만 기기의 읽어 주기에 맡긴다. now: 아이가 듣기를 눌렀을 때
-const VOICE = {}; for (const c of KEEP) VOICE[`${HUN[c][0]} ${HUN[c][1]}`] ||= c.codePointAt(0).toString(16); for (const k in TEACH) [TEACH[k].hello, ...TEACH[k].good].forEach((t, i) => VOICE[t] = `${k}-${i}`); VOICE['귀 막아라!'] = 'boom';
+const VOICE = {}; for (const c of KEEP) VOICE[`${HUN[c][0]} ${HUN[c][1]}`] ||= c.codePointAt(0).toString(16); SAY.forEach((r, p) => { let o = 0; for (const w of r.split('|')) { const [c, l] = [[...w][0], +w.replace(/^./u, '')]; VOICE[`${HUN[c][0]} ${HUN[c][1]}`] ||= `@${p}:${o}:${l}`; o += l; } }); for (const k in TEACH) [TEACH[k].hello, ...TEACH[k].good].forEach((t, i) => VOICE[t] = `${k}-${i}`); VOICE['귀 막아라!'] = 'boom';
 async function speak(t, who, now) {
   if (!S.sound || !(S.voice || now)) return; if (VOICE[t] && await Sound.say(VOICE[t])) return; if (!window.speechSynthesis) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t), T = who || { rate: .8, pitch: 1 }; u.lang = 'ko-KR'; const v = speechSynthesis.getVoices().find(v => /ko/i.test(v.lang)); if (v) u.voice = v; u.rate = T.rate; u.pitch = T.pitch; Sound.quiet(true); u.onend = u.onerror = () => Sound.quiet(false); speechSynthesis.speak(u); setTimeout(() => Sound.quiet(false), 7000); } catch { }

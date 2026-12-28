@@ -2,7 +2,11 @@
 const Sound = (() => {
   const FADE = Float32Array.from({ length: 33 }, (_, i) => Math.sin(i / 32 * Math.PI / 2)), EDAF = FADE.slice().reverse(); // equal power, so the seam neither dips nor swells
   let voice = null, turnV = 0, ac, master, on = true, buf = {}, beds = [null, null, null], grindN = null, hush = null, want = null, cur = '', timers = [];
-  const load = n => buf[n] ||= fetch(`snd/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).catch(() => null);
+  const packs = {}, bytes = n => { // 새 한자 목소리는 열여섯 개씩 한 묶음: 'v/@묶음:시작:길이'
+    const m = /@(\d+):(\d+):(\d+)$/.exec(n); if (!m) return fetch(`snd/${n}.mp3`).then(r => r.arrayBuffer());
+    return (packs[m[1]] ||= fetch(`snd/h/${m[1]}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { delete packs[m[1]]; throw e; })).then(b => b.slice(+m[2], +m[2] + +m[3]));
+  };
+  const load = n => buf[n] ||= bytes(n).then(b => ac.decodeAudioData(b)).catch(() => null);
   function start() {
     if (ac) { if (ac.state === 'suspended') ac.resume().catch(() => { }); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
