@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>도전! 미니카왕</title>
 <meta name="claude:search" content="아이가 미니카를 원하는 색으로 칠하고, 모터와 댐퍼를 끌어다 끼운 뒤 기본, 점프, 오르막 세 트랙을 달려 보는 놀이. 카메라 세 대로 보고, 무게와 힘과 속도를 칸과 숫자로 비교한다. 속도와 무게, 힘의 관계를 배우는 미니카 과학 게임.">
+<meta name="author" content="꼬마 로타이쿤">
 <meta name="description" content="모터와 댐퍼를 갈아 끼우며 속도와 무게를 배우는 놀이">
 <style>
 @font-face{font-family:Jua;src:url(jua.woff2) format("woff2");font-display:swap}
@@ -191,6 +192,7 @@ h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:bloc
 #begin{z-index:1;display:flex;align-items:center;justify-content:center;gap:.4em;min-height:68px;width:min(72vw,300px);border-radius:99px;background:#d6332a;color:#fff;font-size:30px}#begin svg{width:.72em}#begin:active{transform:scale(.96)}
 @media(max-height:480px){#title{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5vh 0;justify-items:center}.logo{grid-area:1/1;align-self:end;font-size:10vh}#begin{grid-area:2/1;align-self:end;min-height:58px;width:230px}#hero{grid-area:1/2/3/3;align-self:center;width:min(46vw,96vh);margin:0}}
 @media(min-width:600px) and (min-height:600px){.logo{font-size:min(9vw,6vh,78px)}#hero{width:min(78vw,62vh,800px)}#begin{min-height:88px;width:min(46vw,380px);font-size:42px}}
+#by{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:15px;color:var(--ink);pointer-events:none}#by b{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:5px 13px 5px 7px;border-radius:999px;background:#fff;font-size:18px;font-weight:400;vertical-align:middle}#by span{color:#d6332a}#by svg{width:1.35em}@media(min-width:600px) and (min-height:600px){#by{font-size:19px;bottom:26px}#by b{font-size:23px}}@media(max-height:480px){#by{left:auto;right:24px;bottom:12px}}
 /* 반짝이: 모양은 네 갈래 별 하나로 통일한다 */
 #title #stars{position:absolute;inset:0;pointer-events:none}#title .st{position:absolute;width:var(--w);height:var(--w);margin:calc(var(--w)/-2);color:var(--c,#fff);animation:tw var(--d,2.4s) var(--t,0s) ease-in-out infinite}#title .st svg{display:block;width:100%;height:100%}
 @keyframes tw{0%,100%{transform:scale(.15) rotate(-25deg);opacity:.2}50%{transform:scale(1) rotate(12deg);opacity:1}}
@@ -270,7 +272,7 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
 </style>
 </head>
 <body>
-<div id="title"><div id="stars" aria-hidden="true"></div><p class="logo">도전!<b>미니카<i>왕<span class="crown"></span></i></b></p><svg id="hero" viewBox="-10 40 660 246" role="img" aria-label="미니카"></svg><button id="begin"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M3 3l14 8-14 8z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>시작!</button></div>
+<div id="title"><div id="stars" aria-hidden="true"></div><p class="logo">도전!<b>미니카<i>왕<span class="crown"></span></i></b></p><svg id="hero" viewBox="-10 40 660 246" role="img" aria-label="미니카"></svg><button id="begin"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M3 3l14 8-14 8z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>시작!</button><p id="by">만든 곳<b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="#ffd23c" stroke="#1f2a5c" stroke-width="4.4"/><path d="M12 12L12.0 5.4M12 12L18.3 10.0M12 12L15.9 17.3M12 12L8.1 17.3M12 12L5.7 10.0" stroke="#1f2a5c" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2.6" fill="#d6332a"/></svg><span>꼬마</span> 로타이쿤</b></p></div>
 <div id="win" hidden></div>
 <div class="app">
 <header><h1><span class="crown"></span>도전! 미니카왕</h1><nav id="views" role="radiogroup" aria-label="화면 고르기"></nav><button id="sound" aria-pressed="true">소리<span> 켜짐</span></button></header>
@@ -304,6 +306,7 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
   <li><b>실제 장난감과는 다릅니다.</b> 계산은 실제 물리 공식으로 하지만, 모터 성능은 차이가 잘 보이도록 정한 값이고 특정 제품의 성능이 아닙니다. 눈으로 따라갈 수 있게 실제보다 느리게 달립니다. 무게(차 130 g, 댐퍼 20 g)는 건전지와 모터를 넣은 실제 미니카를 어림한 값입니다. 실제 차는 롤러, 타이어, 앞뒤 무게 균형의 영향도 받습니다. </li>
   <li><b>어른이 함께해 주세요.</b> 작은 부품과 건전지는 아이가 삼킬 위험이 있습니다.</li></ul>
   <p>자동차, 모터, 아이들 그림: Gemini로 생성. 트랙 그림: Pixelcore(MIT)로 제작. 글꼴: 주아(OFL).</p>
+ <p>만든 곳: 꼬마 로타이쿤</p>
  </details>
 </div>
 </div>
