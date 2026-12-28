@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AI PC, 알고 사기</title>
+<title>내 AI 컴퓨터, 알고 사기</title>
 <meta name="claude:search" content="집에서 Ollama로 로컬 AI를 돌릴 컴퓨터를 사려는 초보자를 위한 학습 도구. AI 모델 크기, 그래픽카드 메모리(VRAM), RAM, SSD, CPU, 파워를 배우고, 필요한 사양을 정하고, 상품 설명을 붙여 넣어 점검한다. 장난감 로봇 네 대 중 하나를 고르듯 사양을 정하는 알록달록한 휴대폰용 구매 가이드.">
 <meta name="description" content="Ollama로 로컬 AI를 돌릴 컴퓨터, 처음 사는 분을 위한 안내">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
@@ -251,7 +251,7 @@ function bot(u,o={}){
 const NM=u=>USE[u].split(': ')[0];
 function home(){
  const U=Object.keys(USE),pip=n=>[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('');
- V(`<div class="car" id="car" tabindex="0" aria-label="로봇 네 대. 옆으로 넘겨 고르세요">${U.map((u,i)=>`<section class="slide" data-use="${u}"><p class="name">AI PC, 알고 사기</p><p>${u==='day'?'처음이라면 이 로봇':u==='max'?'가장 크지만 아주 비싼 로봇':u==='lite'?'가볍게 시작하는 로봇':'긴 글도 맡기는 로봇'}</p><h1>${NM(u)}</h1><p>${USE[u].split(': ')[1]}</p>
+ V(`<div class="car" id="car" tabindex="0" aria-label="로봇 네 대. 옆으로 넘겨 고르세요">${U.map((u,i)=>`<section class="slide" data-use="${u}"><p class="name">내 AI 컴퓨터, 알고 사기</p><p>${u==='day'?'처음이라면 이 로봇':u==='max'?'가장 크지만 아주 비싼 로봇':u==='lite'?'가볍게 시작하는 로봇':'긴 글도 맡기는 로봇'}</p><h1>${NM(u)}</h1><p>${USE[u].split(': ')[1]}</p>
  <div class="show">${i?`<button data-m="${i-1}" aria-label="이전 로봇"><svg viewBox="0 0 28 40"><path d="M20 6L7 20l13 14"/></svg></button>`:'<span></span>'}${bot(u)}${i<3?`<button data-m="${i+1}" aria-label="다음 로봇"><svg viewBox="0 0 28 40"><path d="M8 6l13 14L8 34"/></svg></button>`:'<span></span>'}</div>
  <dl class="stat"><dt>똑똑함</dt><dd role="img" aria-label="4칸 중 ${BOT[u].smart}칸">${pip(BOT[u].smart)}</dd><dt>가격</dt><dd role="img" aria-label="4칸 중 ${BOT[u].cost}칸">${pip(BOT[u].cost)}</dd></dl>
  <button class="main" data-u="${u}">${NM(u)} 고르기</button><button class="txt" data-go="play">잘 모르겠어요. 먼저 체험할게요</button></section>`).join('')}</div>`,'home');
@@ -300,6 +300,7 @@ const MORE={
   ["꽉 차면 어떻게 하나요?", "안 쓰는 모델을 지우면 됩니다", ["터미널에 **ollama list**: 받은 모델 보기", "터미널에 **ollama rm 모델이름**: 지우기", "필요하면 다시 받을 수 있습니다."]],
   ["SSD가 고장 나면요?", "내 문서를 되살리지 못할 수 있습니다", ["모델은 다시 받으면 됩니다.", "**중요한 문서는 다른 곳에 한 벌 더** 두세요."]]],
  cpu:[
+  ["“AI PC”는 무슨 뜻인가요?", "Ollama가 빠르다는 뜻이 아닙니다", ["**NPU**라는 작은 AI 칩이 든 컴퓨터를 말합니다. 주로 노트북 광고에 나옵니다.", "화상회의 배경 흐리기 같은 **가벼운 기능**에 씁니다.", "Ollama는 NPU를 쓰지 않는 것으로 알려져 있습니다.", "이 말을 들으면 **“VRAM은 몇 GB인가요?”**라고 물어보세요."]],
   ["CPU가 중요할 때도 있나요?", "모델이 VRAM보다 클 때입니다", ["넘친 부분을 CPU와 RAM이 맡습니다.", "그럴 때도 CPU를 올리기보다 **VRAM에 맞는 모델**을 고르세요."]],
   ["인텔과 AMD 중 뭐가 좋나요?", "이 용도에서는 비슷합니다", ["인텔은 Core, AMD는 라이젠(Ryzen)입니다.", "AMD CPU에 엔비디아 그래픽카드를 써도 됩니다.", "값과 보증을 보고 고르세요."]],
   ["끝에 붙는 F, K, X는요?", "F만 기억하면 됩니다", ["**F**: 화면을 내보내는 기능이 없습니다. 그래픽카드가 있으면 써도 됩니다.", "**K, X**: 성능을 더 높인 제품입니다."]],
