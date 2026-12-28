@@ -12,7 +12,7 @@ input:not([type=checkbox]):not([type=file]),textarea,select{width:100%;min-heigh
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin-top:20px;padding:0 16px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:18px;text-decoration:none;text-align:center}.btn:disabled{background:#d9dcd6;color:#4a5759}.btn.o{border:1.5px solid var(--blue);background:#fff;color:var(--blue);margin-top:12px}.it li{display:block;padding:14px 0;color:var(--sub)}.it li b{font-size:21px;color:var(--blue);margin-bottom:2px}.ask2{background:var(--yel);border-radius:12px;padding:14px 16px;margin:4px 0 14px;flex:none}
 .ln{background:none;border:0;color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0}.sw{min-height:44px;padding:0 18px;border:1.5px solid var(--blue);border-radius:12px;background:#fff;color:var(--blue);font-weight:700;flex:none}
 .err{color:var(--red);font-weight:700;margin-top:16px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{min-height:44px;padding:6px 14px;border:1.5px solid var(--blue);border-radius:12px;background:#fff;font-weight:700;font-size:15px;line-height:1.35}.chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-.now{display:flex;gap:10px;align-items:baseline;margin-top:14px}.now::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue);flex:none}.now.busy::before{background:#e0a92e}
+
 .card{background:var(--yel);border-radius:16px;padding:20px;margin-top:24px}.card.w{background:#fff;border:1px solid var(--line)}.card b.t{display:block;color:var(--ink);font-size:18px;line-height:1.5}.card p{margin-top:6px;white-space:pre-line}.card small{display:block;margin-top:10px;font-size:14px}
 .big{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;margin-top:20px;padding:10px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:20px;cursor:pointer;text-align:center}.big small{color:#fff;font-weight:400}
 .big input,.pick input{position:absolute;opacity:0;width:1px;height:1px}.big:focus-within,.pick:focus-within{outline:3px solid #e0a92e;outline-offset:3px}.pick{position:relative;display:inline-flex;align-items:center;cursor:pointer}
@@ -38,6 +38,7 @@ input:not([type=checkbox]):not([type=file]),textarea,select{width:100%;min-heigh
 const GAS=!!(window.google&&google.script),API='https://script.google.com/macros/s/AKfycbzyQLT08j8JqvSiHiY3SXiRGo-AR5ogcsCNw5yo2MflXEbq28ZetB6sJ09e0YPJCXU/exec',LS=(k,v)=>{try{if(v!=null)localStorage.setItem(k,v);return localStorage.getItem(k)||''}catch(e){return ''}};
 const raw=GAS?'':(location.hash.slice(1)||(location.search=='?lawyer'?'lawyer':LS('sotong-last'))),LAW=GAS?!raw:raw=='lawyer',CASE=/^\w{24}$/.test(raw)?raw:'',KEY='sotong-'+(CASE||'L'),$=i=>document.getElementById(i);
 const mk=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...x.flat().filter(v=>v!=null&&v!==''&&v!==false));return e};
+for(const k of['append','prepend','replaceChildren']){const o=Element.prototype[k];Element.prototype[k]=function(...x){return o.apply(this,x.filter(v=>v!=null&&v!==false))}}
 const bt=(c,x,f,on)=>{const b=mk('button',c,x);b.type='button';b.onclick=f;if(on!=null)b.setAttribute('aria-pressed',!!on);return b};
 const chips=(...b)=>mk('div','chips',...b),sec=(h,...x)=>mk('div','g',mk('h3','',h),...x);
 const field=(tag,id,ph,max,val)=>{const e=mk(tag);if(tag=='input')e.type='text';e.id=id;e.placeholder=ph;e.maxLength=max;e.autocomplete='off';e.value=val||'';return e};
@@ -56,7 +57,6 @@ const ago=d=>Date.now()-new Date(d)<180000?'방금':iso(new Date(d))==iso(new Da
 const work=n=>{const o=[];let d=new Date();while(o.length<n){d=new Date(+d+864e5);const k=kd(d);if(k.getUTCDay()%6&&!isOff(k.toISOString().slice(0,10)))o.push(iso(d))}return o};
 const hour=(day,h)=>new Date(day+'T'+two(h)+':00:00+09:00');
 const eul=w=>{const c=(w.charCodeAt(w.length-1)-44032);return w+(c>=0&&c<11172?(c%28?'을':'를'):'을(를)')},nm=x=>x.k||'자료';
-const statText=()=>{const s=S.stat;return '지금 '+s.s+'입니다. '+(s.till?(iso(new Date(s.till))==iso(new Date())?'':kor(s.till)+' ')+hm(s.till)+' 이후에 확인하도록 하겠습니다.':'마치는 대로 확인하도록 하겠습니다.')};
 const head=x=>x.type=='ask'?'전달해주신 내용에 답을 드립니다.':'김혜리 변호사가 '+(ago(x.r.a)=='방금'?'방금 ':'')+eul(nm(x))+' 확인했습니다.';
 
 /* 진행 단계 (변호사 화면에서 글을 만들고, 의뢰인 화면은 받은 그대로 보여준다)
@@ -118,12 +118,11 @@ function draw(){CASE?clientView():lawyerView()}
 function clientView(){const I=S.items,newest=[...I].reverse(),c=newest.find(x=>x.type=='call'),need=I.filter(x=>x.type=='req'&&!x.done),sent=newest.filter(x=>x.type=='file'&&x.n),got=I.find(x=>x.id==mine&&!x.r),docs=newest.filter(x=>x.type=='doc');
 const ans=newest.filter(x=>x.r).sort((a,b)=>a.r.a<b.r.a?1:-1),fresh=ans[0]&&Date.now()-new Date(ans[0].r.a)<3*864e5?ans[0]:null;
 const show=(x,w)=>mk('div','card'+(w?' w':''),mk('b','t',head(x)),x.type=='ask'?mk('small','','전달하신 내용: '+x.text):null,mk('p','',x.r.l));
-const n=S.stat.s?mk('p','now busy',statText()):null;
 const take=i=>{files=[...i.files].slice(0,20);i.value='';want=i.req||null;if(files.length)confirmSend()};
 const up=(cls,req,...x)=>{const i=mk('input');i.type='file';i.multiple=true;i.req=req;i.onchange=()=>take(i);const l=mk('label',cls,i,...x);if(req)i.setAttribute('aria-label',req.text+' 보내기');return l};
 const ta=field('textarea','ask',S.cat?'예: 새 서류를 받았습니다.':'예: 학교에서 전화가 왔습니다.',1000,q);ta.rows=2;ta.setAttribute('aria-label','변호사에게 전달할 내용');const ab=bt('btn','전달하기',()=>go('ask',{text:q},()=>{q='';mine=S.items[S.items.length-1].id}));ab.disabled=!q.trim();ta.oninput=()=>{q=ta.value;ab.disabled=!q.trim()};
 const open=newest.filter(x=>x.type=='ask'&&!x.r&&x.id!=mine);
-$('home').replaceChildren(mk('div','c1',n,S.step?stepBox(S.step):null,c?phoneCard(c):null,...docs.filter(x=>!x.o).map(docCard),got?gotCard(got):null,fresh?show(fresh):null,
+$('home').replaceChildren(mk('div','c1',S.step?stepBox(S.step):null,c?phoneCard(c):null,...docs.filter(x=>!x.o).map(docCard),got?gotCard(got):null,fresh?show(fresh):null,
 up('big',null,'사진·파일 보내기')),
 mk('div','c2',need.length?sec('제출하실 자료',mk('ul','',...need.map(x=>mk('li','',mk('div','',mk('b','',x.text),mk('small','',kor(x.t)+' 요청')),up('sw pick',x,'보내기'))))):null,
 sent.length?sec('보낸 자료',mk('ul','',...sent.flatMap(x=>[mk('li','',mk('div','',mk('b','',nm(x)+' '+x.n+'개'),mk('small','',kor(x.t)+(x.r?'':' · 확인 중'))),x.r?mk('span','st','김혜리 변호사 확인'):sure==x.id?null:undo(x,'보내기 취소')[0]),...(sure==x.id&&!x.r?undo(x):[])]))):null,docs.some(x=>x.o)?sec('김혜리 변호사가 보낸 파일',mk('ul','',...docs.filter(x=>x.o).map(x=>mk('li','',mk('div','',mk('b','',x.name),mk('small','',kor(x.t))),bt('sw','다시 받기',()=>take(x)))))):null),
@@ -160,7 +159,7 @@ mine=id;busy=false;wait('');sure='';cancel()}catch(e){busy=false;fail(e);if(!e.o
 const OK={'대화 캡처':'보내주신 대화 잘 읽어 보았습니다. 필요한 부분은 제가 골라서 정리하도록 하겠습니다.','사진·영상':'보내주신 사진과 영상 잘 보았습니다. 필요한 장면은 제가 골라서 정리하도록 하겠습니다.','진단서':'진단서 잘 보았습니다. 이대로 충분합니다. 의견서에 잘 담도록 하겠습니다.','학교 서류':'학교 서류 잘 보았습니다. 날짜랑 절차는 제가 더 살펴보고 챙기도록 하겠습니다.','법원 서류':'법원 서류 잘 보았습니다. 날짜랑 절차는 제가 더 살펴보고 챙기도록 하겠습니다.','경찰·검찰 서류':'경찰·검찰 서류 잘 보았습니다. 날짜랑 절차는 제가 더 살펴보고 챙기도록 하겠습니다.'};
 const LINE={ok:k=>OK[k]||(k||'').includes('진단서')&&OK['진단서']||'보내주신 자료 잘 보았습니다. 필요한 부분은 제가 정리하도록 하겠습니다.',more:()=>'보내주신 자료 잘 보았습니다. 더 살펴본 후 추가 자료를 요청드리도록 하겠습니다.',call:()=>'이 부분은 전화로 말씀드리는 게 좋을 것 같습니다. 언제 통화 괜찮으신가요?'};
 const SMS={ok:'보내주신 자료 잘 보았습니다. 이대로 충분합니다. 이어서 잘 준비하도록 하겠습니다.',more:'보내주신 자료 잘 보았습니다. 더 살펴본 후 추가 자료를 요청드리도록 하겠습니다.',call:'보내주신 자료 잘 보았습니다. 전화로 말씀드리는 게 좋을 것 같은데, 언제 통화 괜찮으신가요? 편하신 시간을 아래에서 골라주세요.'};
-let cur='',D={},text=null,ask=false,adding=false,cat='',peek=false,pt=0,tel=null,note=null,fold='',more='',all=false,find='',ended=false,fixing='',fixt='',newpw=false,rm=false,doc=null;
+let cur='',D={},text=null,ask=false,adding=false,cat='',peek=false,pt=0,tel=null,note=null,fold='',more='',all=false,find='',ended=false,fixing='',fixt='',my='',newpw=false,rm=false,doc=null;
 let more2=false,kept='',act='',ed=null,sent='',hist=false;
 const kc=c=>{const k={side:c.side,j:0,...c.step};if(k.ver!=2){if(crim(k)&&k.s)k.s++;if(!court(k)&&k.s==4&&k.b==3)k.b=2}return k};
 const left=c=>c.step&&c.step.end?Math.round((new Date(c.step.end)-new Date(iso(new Date())))/864e5):null,gone=c=>c.open&&left(c)!=null&&left(c)<0&&!(c.step.mine&&c.step.done),soon=c=>{const n=left(c);return c.open&&n!=null&&n>=0&&n<8&&!c.step.done?(n?'기한 '+n+'일 전':'기한 오늘'):''};
@@ -193,13 +192,13 @@ const C=()=>S.cases.find(c=>c.key==cur),PHONE=matchMedia('(pointer:coarse)').mat
 const drive=u=>u+(u.includes('?')?'&':'?')+'authuser='+encodeURIComponent(S.mail),out=(c,x,u)=>{const a=mk('a',c,x);a.href=u;a.target='_blank';a.rel='noopener';return a};
 const say=(t,link)=>{text={t:'안녕하세요 김혜리 변호사입니다. '+t+(link?'\n'+C().link:''),c:cur}};
 const intro=()=>{say('저에게 자료를 보내고, 답을 받고, 통화 시간까지 정하실 수 있는 의뢰인 전용 페이지입니다. 앱 설치나 회원가입 없이 아래 링크를 누르고 비밀번호만 적으시면 됩니다. 보내주신 내용은 제가 직접 확인하고 답을 드리도록 하겠습니다.',1);text.t+='\n비밀번호 '+C().pw};
-function smsCard(){const c=C(),w=mk('div','card',mk('b','t','의뢰인께 문자로도 알려주세요'),mk('p','msg',text.t));if(!C().link.startsWith('http'))w.append(mk('small','','배포한 주소로 다시 열어야 링크가 들어갑니다.'));
-if(PHONE){const a=mk('a','btn','문자로 알리기');a.href='sms:'+c.tel+'?&body='+encodeURIComponent(text.t);a.target='_top';w.append(a)}
-const cp=bt('ln','글 복사하기',()=>{const t=mk('textarea');t.value=text.t;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();cp.textContent=ok?'복사했습니다':'위 글을 직접 선택해 복사해주세요'});
-w.append(mk('div','row',cp,bt('ln','닫기',()=>{text=null;act='';draw()})));return w}
+function smsCard(m=text,end=()=>{text=null;act='';draw()}){const c=C(),w=mk('div','card',mk('b','t',m==text?'의뢰인께 문자로도 알려주세요':'의뢰인께 문자로 알려주세요'),mk('p','msg',m.t));if(m==text&&!C().link.startsWith('http'))w.append(mk('small','','배포한 주소로 다시 열어야 링크가 들어갑니다.'));
+if(PHONE){const a=mk('a','btn','문자로 알리기');a.href='sms:'+c.tel+'?&body='+encodeURIComponent(m.t);a.target='_top';w.append(a)}
+const cp=bt('ln','글 복사하기',()=>{const t=mk('textarea');t.value=m.t;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();cp.textContent=ok?'복사했습니다':'위 글을 직접 선택해 복사해주세요'});
+w.append(mk('div','row',cp,bt('ln','닫기',end)));return w}
 const nextNo=()=>{const y=iso(new Date()).slice(0,4)+'-',n=S.cases.map(c=>c.no.startsWith(y)?parseInt(c.no.slice(5)):0).filter(Boolean);return y+two(Math.max(0,...n)+1)};
 function lawyerView(){const L=S.cases,open=L.filter(c=>c.open);if(!C())cur=(open[0]||L[0]||{}).key||'';const c=C(),w=$('home');const wait=x=>x.items.filter(i=>(i.type=='file'&&i.files.length||i.type=='ask')&&!i.r);
-const pickCase=x=>{cur=x.key;text=null;ask=adding=all=false;find='';peek=newpw=hist=false;tel=note=doc=ed=null;fold=more=act=sent='';fixing='';draw()};
+const pickCase=x=>{cur=x.key;text=null;ask=adding=all=false;find='';my='';peek=newpw=hist=false;tel=note=doc=ed=null;fold=more=act=sent='';fixing='';draw()};
 const cb=x=>bt('',x.name+(x.memo?' '+x.memo.slice(0,10):'')+(wait(x).length?' · '+wait(x).length:'')+(flag(x)?' · '+flag(x):'')+(x.open?'':' (종료)'),()=>pickCase(x),x.key==cur&&!adding),many=L.length>5||open.length<L.length;
 const due=x=>Math.min(9e15,...(soon(x)?[+new Date(x.step.end)]:[]),...wait(x).map(i=>+new Date(i.due||i.t))),hot=L.filter(x=>wait(x).length||flag(x)).sort((a,b)=>due(a)-due(b)),front=many?[...(c&&!hot.includes(c)?[c]:[]),...hot]:L;
 const lb=bt('sw','전체 사건 '+open.length+'건',()=>{all=!all;find='';draw()});lb.setAttribute('aria-expanded',all);const nb=bt('sw','+ 새 사건',()=>{adding=!adding;all=false;draw()});nb.setAttribute('aria-pressed',adding);
@@ -240,9 +239,7 @@ if(d.own){const i=field('input','own','예: 상담 확인서',20,d.k);i.setAttri
 if(!known)c.append(q);c.append(mk('div','q',mk('b','','의뢰인께 보낼 답변'),chips(...[['ok','충분합니다'],['more','더 필요합니다'],['call','통화가 필요합니다']].map(([k,l])=>bt('',l,()=>{d.p=k;d.e=false;draw()},d.p==k))),d.p?null:mk('small','','누르면 답변 글이 자동으로 써집니다.')));
 if(d.p){c.append(mk('div','pv',mk('small','','의뢰인께 이렇게 갑니다'),say2,p));live();
 if(d.e){const t=field('textarea','e'+x.id,'',1000,d.l);t.rows=3;t.setAttribute('aria-label','문구 수정');t.oninput=()=>{d.l=p.textContent=t.value;s.disabled=!d.l.trim()};c.append(t)}else c.append(bt('ln','문구 수정',()=>{d.e=true;draw()}));c.append(s)}else live();return c}
-function statSec(){const s=S.stat,sel=mk('select');sel.id='till';const now=new Date(),H=[];for(let i=1;i<6;i++){const d=new Date(Math.floor(now/36e5)*36e5+i*36e5),h=kd(d).getUTCHours();if(h>8&&h<20)H.push(d)}H.push(hour(work(1)[0],10));if(s.till&&!H.some(d=>+d==+new Date(s.till)))H.unshift(new Date(s.till));
-sel.append(...[['','정하지 않음 (마치는 대로)'],...H.map(d=>[d.toISOString(),(iso(d)==iso(now)?'오늘':kor(d))+' '+hm(d)])].map(([v,l])=>{const o=mk('option','',l);o.value=v;return o}));sel.value=s.till||'';sel.onchange=()=>go('status',{s:s.s,till:sel.value});
-const l=mk('label','f','언제부터 볼 수 있나요?');l.htmlFor='till';return sec('지금 내 상태',chips(...['재판 중','상담 중','학폭위 참석 중'].map(k=>bt('',k,()=>go('status',{s:s.s==k?'':k}),s.s==k))),...(s.s?[l,sel,mk('p','note','모든 사건의 의뢰인께 보입니다. 버튼을 한 번 더 누르면 지워집니다.')]:[]))}
+function statSec(){return sec('지금 내 상태',chips(...['재판 중','상담 중','학폭위 참석 중'].map(k=>bt('',k,()=>{my=my==k?'':k;draw()},my==k))),my?smsCard({t:'안녕하세요 김혜리 변호사입니다. 지금 '+my+'입니다. 마치는 대로 확인하도록 하겠습니다.'},()=>{my='';draw()}):null)}
 function phoneSec(x){const g=mk('div','',chips(bt('','전화 시간 알리기',()=>{ask=!ask;draw()},ask||x&&x.at),bt('','가능한 시간 물어보기',()=>go('call',{c:cur},()=>{ask=false;act='';say('전화로 말씀드릴 게 있는데, 언제 통화 괜찮으신가요? 편하신 시간을 아래에서 골라주세요.',1)}),!ask&&x&&!x.at)));
 if(ask){const sel=mk('select'),H=[];sel.id='tel';for(const d of[iso(new Date()),...work(3)]){const k=new Date(d).getUTCDay();if(k%6&&!isOff(d))for(let h=10;h<18;h++)if(hour(d,h)>new Date())H.push(kor(d)+' '+hm(hour(d,h)))}sel.append(...H.map(v=>mk('option','',v)));const l=mk('label','f','언제 전화하시나요?');l.htmlFor='tel';g.append(l,sel,bt('btn','의뢰인께 알리기',()=>{const v=sel.value;go('call',{c:cur,at:v},()=>{ask=false;act='';say(v+'에 전화드리려고 하는데 괜찮으신가요? 아래에서 눌러주세요.',1)})}))}
 else if(x&&!x.ok&&!x.s.length){const t=x.at?['의뢰인께 알렸습니다',x.at+'\n의뢰인의 확인을 기다립니다.']:x.other?['의뢰인이 다른 시간을 원하십니다','의뢰인이 가능한 시간을 고르고 있습니다.']:['의뢰인께 물었습니다','의뢰인이 시간을 고르시면 여기에 나옵니다.'];g.append(mk('div','card w',mk('b','t',t[0]),mk('p','',t[1]),bt('ln','취소하기',()=>go('drop',{id:x.id}))))}return g}
