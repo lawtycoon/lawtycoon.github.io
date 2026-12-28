@@ -2,340 +2,283 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>도전! 컴퓨터왕</title>
-<meta name="claude:search" content="아이가 뚜껑을 연 컴퓨터에 칩, 메모리, 저장장치, 그래픽카드, 선풍기, 파워를 하나씩 끼워 보며 하는 일을 배우고, 마지막에 동전 10개로 원하는 컴퓨터를 고르는 놀이. 노란 바탕의 어린이 컴퓨터 부품 학습 게임.">
-<meta name="author" content="꼬마 로타이쿤">
-<meta name="description" content="컴퓨터 부품을 하나씩 배우고, 내가 원하는 컴퓨터를 직접 고르는 놀이">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI PC, 알고 사기</title>
+<meta name="claude:search" content="집에서 Ollama로 로컬 AI를 돌릴 컴퓨터를 사려는 초보자를 위한 학습 도구. AI 모델 크기, 그래픽카드 메모리(VRAM), RAM, SSD, CPU, 파워를 배우고, 필요한 사양을 정하고, 상품 설명을 붙여 넣어 점검한다. 초록색 회로 기판 모양의 구매 가이드.">
+<meta name="description" content="Ollama로 로컬 AI를 돌릴 컴퓨터, 처음 사는 분을 위한 안내">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
-@font-face{font-family:Jua;src:url(jua.woff2) format("woff2");font-display:swap}
-@font-face{font-family:JuaAll;src:url(jua-all.woff2) format("woff2");font-display:swap;unicode-range:U+AC00-D7A3}
-:root{color-scheme:light;--sun:#ffc72c;--gold:#f7a900;--ink:#1f2b5f;--red:#d6332a;--pale:#fff3c9;--board:#17806f}
-*{box-sizing:border-box}
+:root{color-scheme:light;--pcb:#0e5445;--deep:#093c32;--gold:#f2bd3d;--ink:#14211d;--mute:#50605a;--line:#cfd9d4;--soft:#eef3f0;--bad:#b3261e;--ok:#0e6b4f}
+*{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--sun);color:var(--ink);font-family:Jua,JuaAll,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button:active{transform:scale(.97)}
-button:disabled{cursor:default;transform:none}
-:focus-visible{outline:4px solid #2f7de1;outline-offset:3px}
-svg{display:block}
-h1,h2,p{margin:0;font-weight:400}
-mark{color:inherit;background:linear-gradient(transparent 52%,#ffd03c 52% 94%,transparent 94%);padding:0 .08em}
-.red{background:var(--red);color:#fff;border-radius:99px;min-height:68px;font-size:26px;padding:8px 24px}
-.white{background:#fff;border-radius:99px;min-height:68px;font-size:22px;padding:8px 20px}
-
-/* 첫 화면 */
-#title{min-height:100%;display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;overflow:hidden;background:linear-gradient(var(--sun) 0 58%,#fff 58% 64%,var(--gold) 64%)}
-.logo{align-self:end;font-size:min(8vw,5vh,44px);line-height:1;padding:24px 16px 0}
-.logo b{display:block;font-weight:400;font-size:2.4em;margin-top:.1em;white-space:nowrap}
-#title .hero{width:min(82vw,46vh,440px);margin-top:3vh}
-#title .foot{align-self:center;display:grid;gap:14px;justify-items:center;padding:16px}
-#begin{min-width:min(72vw,320px);font-size:32px;min-height:76px}
-
-/* 놀이 화면 */
-#app{height:100%;min-height:560px;max-width:620px;margin:auto;display:flex;flex-direction:column;gap:12px;
- padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px}
-header h1{font-size:24px;text-align:center;flex:1}
-header button{background:#fff;border-radius:14px;min-height:48px;min-width:64px;padding:0 14px;font-size:18px}
-#sound[aria-pressed=false]{background:var(--pale);text-decoration:line-through}
-#say{background:#fff;border-radius:6px 22px 22px 22px;padding:14px 18px;font-size:22px;line-height:1.4;min-height:90px;display:flex;align-items:center}
-#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-#stage>svg{width:100%;height:100%}
-#coins{display:flex;justify-content:center;gap:5px;font-size:18px;align-items:center}
-#coins i{flex:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
-#coins i.off{background:none;border-style:dashed;opacity:.45}
-#coins span{margin-left:4px;white-space:nowrap}
-#act{min-height:68px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#act>.wide{grid-column:1/-1}
-.opt{background:#fff;border-radius:20px;padding:12px 10px;display:grid;justify-items:center;gap:4px;align-content:center;font-size:21px;line-height:1.25;border:5px solid #fff}
-.opt svg{height:62px;width:100%;margin-bottom:2px}
-.opt small{font-size:17px;line-height:1.3}
-.opt[aria-pressed=true]{border-color:var(--ink)}
-.opt:disabled{opacity:.5}
-.price{display:flex;gap:4px;min-height:18px}
-.price i{width:16px;height:16px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
-.pots{display:flex;justify-content:center;gap:12px}
-.pots button{width:52px;height:52px;border-radius:50%;border:4px solid var(--ink)}
-.pots [aria-pressed=true]{box-shadow:0 0 0 5px #fff}
-.spot{cursor:pointer}.spot[aria-disabled=true]{cursor:default}
-.spot:focus-visible{outline:none}.spot:focus-visible .hit{stroke:#fff;stroke-width:5}
-.next .hit{animation:want .8s infinite alternate}
-@keyframes want{from{fill:rgba(255,199,44,.25)}to{fill:rgba(255,199,44,.9)}}
-.spin{animation:spin .7s linear infinite;transform-box:fill-box;transform-origin:center}
-@keyframes spin{to{transform:rotate(360deg)}}
-.drop{animation:drop .35s cubic-bezier(.3,1.5,.5,1)}
-@keyframes drop{from{transform:translateY(60px)}}
-
-/* 부모님 안내 */
-dialog{border:0;border-radius:22px;padding:22px;width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.65}
-dialog::backdrop{background:rgba(31,43,95,.6)}
-dialog h2{font-weight:700;font-size:20px;margin:0 0 6px}
-dialog p+h2,dialog table+h2{margin-top:18px}
-dialog table{width:100%;border-collapse:collapse;font-size:16px}
-dialog td,dialog th{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid #d5d9e8;vertical-align:top}
-dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-dialog .row button{min-height:52px;border-radius:14px;background:var(--pale)}
-dialog .row .close{background:var(--ink);color:#fff}
-.link{background:none;text-decoration:underline;min-height:44px;font-size:18px}
-
-/* 가로 화면: 그림은 왼쪽, 할 일은 오른쪽 */
-@media (orientation:landscape) and (min-width:640px){
- #title{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;column-gap:20px;background:linear-gradient(var(--sun) 0 70%,#fff 70% 78%,var(--gold) 78%)}
- .logo{grid-area:1/1;font-size:min(4vw,8vh,50px)}
- #title .hero{grid-area:1/2/3/3;align-self:center;width:min(42vw,74vh);margin:0}
- #title .foot{grid-area:2/1}
- #app{max-width:1080px;min-height:340px;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:22px}
- header{grid-column:1/-1}
- #stage{grid-area:2/1/5/2}
- #say{grid-area:2/2}#coins{grid-area:3/2;align-self:center}#act{grid-area:4/2}
-}
-@media (orientation:landscape) and (max-height:480px){
- #app{gap:8px;padding-top:8px;padding-bottom:8px}
- #say{font-size:18px;min-height:60px;padding:8px 14px}
- .opt{padding:6px;font-size:18px;border-width:4px}.opt svg{height:38px}.opt small{font-size:15px}
- .red,.white{min-height:52px;font-size:20px}
- #begin{min-height:60px}
-}
-@media (orientation:landscape) and (min-width:640px) and (min-height:600px){
- #app{grid-template-rows:auto 1fr auto 1fr;row-gap:20px}#say{align-self:end;font-size:26px;padding:20px 24px}#act{align-self:start}
-}
-@media (max-width:380px),(max-height:680px) and (orientation:portrait){#say{font-size:19px;min-height:76px;padding:10px 14px}.opt{font-size:19px}.opt small{font-size:16px}.opt svg{height:46px}.red,.white{min-height:58px;font-size:20px;padding:6px 12px}}
-@media (prefers-reduced-motion:reduce){.spin,.drop,.next .hit{animation:none}.next .hit{fill:rgba(255,199,44,.7)}}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2467c9;outline-offset:2px}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.2;letter-spacing:-.02em}
+h2{font-size:23px;line-height:1.35;margin-top:40px}
+h1+p{margin-top:12px;font-size:19px}
+nav{background:var(--deep);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;padding:0 max(18px,calc((100vw - 1200px)/2))}
+nav b{font-size:18px;margin-right:auto;padding:12px 0}
+nav div{display:flex;gap:22px}
+nav a{color:#fff;text-decoration:none;padding:14px 0 10px;border-bottom:4px solid transparent}
+nav a[aria-current]{border-color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:calc(100vh - 56px)}
+#side{background:var(--pcb);color:#fff;padding:28px}
+#side svg{display:block;width:100%;max-width:520px;max-height:calc(100vh - 160px);margin:auto}
+#stick{position:sticky;top:28px}
+#side p{max-width:520px;margin:14px auto 0}
+#view{padding:44px clamp(18px,4vw,56px) 72px;max-width:760px;width:100%}
+.spot{cursor:pointer;outline:none}
+.spot rect.b{fill:transparent;stroke:#fff;stroke-width:2.5}
+.spot text{fill:#fff;font-size:17px;font-weight:500;text-anchor:middle}
+.spot .art{stroke:#fff;fill:none;stroke-width:2}
+.spot.done rect.b{fill:var(--gold);stroke:var(--gold)}.spot.done text{fill:var(--deep)}.spot.done .art{stroke:var(--deep)}
+.spot.on rect.b{stroke-width:6}.spot.on.done rect.b{stroke:#fff}
+.spot:hover rect.b{stroke-width:5}.spot:focus-visible rect.b{stroke:#9cc8ff;stroke-width:6}
+.main{background:var(--pcb);color:#fff;border:0;border-radius:6px;padding:13px 22px;font-weight:700;min-height:48px}
+.main:hover{background:var(--deep)}
+.sub{background:#fff;border:2px solid var(--pcb);color:var(--pcb);border-radius:6px;padding:11px 20px;font-weight:700;min-height:48px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.parts{list-style:none;padding:0;margin-top:28px;border-top:2px solid var(--ink)}
+.parts button{width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;text-align:left;display:grid;grid-template-columns:7.5em 1fr auto;gap:12px;align-items:baseline}
+.parts button:hover{background:var(--soft)}
+.parts b{font-size:19px}.parts i{font-style:normal;color:var(--ok);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.seg button,.seg label{border:2px solid var(--line);background:#fff;border-radius:6px;padding:9px 15px;min-height:46px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.seg [aria-pressed=true],.seg label:has(:checked){border-color:var(--pcb);background:var(--pcb);color:#fff}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}.seg label:has(:focus-visible){outline:3px solid #2467c9;outline-offset:2px}
+.fit{margin-top:16px;display:grid;gap:9px}
+.fit div{display:grid;grid-template-columns:10.5em 1fr 6em;gap:12px;align-items:center}
+.fit u{display:block;height:16px;background:var(--soft);border-radius:3px;overflow:hidden;text-decoration:none}
+.fit s{display:block;height:100%;background:var(--ok);transition:width .25s}
+.fit .bad s{background:var(--bad)}.fit .bad em{color:var(--bad)}
+.fit em{font-style:normal;font-weight:700}
+.note{color:var(--mute);font-size:15px;margin-top:10px}
+dl{margin:14px 0 0;display:grid;grid-template-columns:minmax(7.5em,auto) 1fr;gap:0 18px}
+dt,dd{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}dt{font-weight:700}
+.quiz button{display:block;width:100%;text-align:left;margin-top:10px;background:#fff;border:2px solid var(--line);border-radius:6px;padding:12px 16px}
+.quiz .r{border-color:var(--ok);background:#e5f3ec}.quiz .w{border-color:var(--bad);background:#fbeceb}
+.say{margin-top:14px;font-weight:500}
+table{width:100%;border-collapse:collapse;margin-top:16px}
+th,td{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-bottom:1px solid var(--line)}
+thead th{border-bottom:2px solid var(--ink)}
+td.big{font-weight:700}
+ul.ck{padding-left:1.2em;margin-top:12px}ul.ck li{margin:7px 0}
+textarea{width:100%;min-height:170px;border:2px solid var(--line);border-radius:6px;padding:14px;margin-top:14px;resize:vertical}
+input[type=number]{width:8em;min-height:46px;border:2px solid var(--line);border-radius:6px;padding:6px 12px;margin-right:8px}
+.st{font-weight:700;white-space:nowrap}.st.bad{color:var(--bad)}.st.ok{color:var(--ok)}.st.q{color:#8a5a00}
+@media(max-width:860px){main{display:block}#side{padding:18px}#stick{position:static}#side svg{max-width:400px}#side.mini{display:none}#view{padding-top:28px;max-width:none}
+ nav b{width:100%;padding-bottom:0}nav div{gap:16px;font-size:16px}}
+@media(max-width:480px){body{font-size:16px}.fit div{grid-template-columns:8.6em 1fr 4.6em;gap:8px;font-size:15px}.parts button{grid-template-columns:5.6em 1fr auto}th,td{font-size:15px;padding-right:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main id="title">
- <h1 class="logo">도전!<b>컴퓨터왕</b></h1>
- <div class="hero" id="hero"></div>
- <div class="foot"><button class="red" id="begin">시작!</button><p>만든 곳 꼬마 로타이쿤</p></div>
-</main>
-<main id="app" hidden>
- <header><button id="back">처음</button><h1 id="head"></h1><button id="sound" aria-pressed="true">소리</button></header>
- <p id="say" aria-live="polite"></p>
- <div id="stage"></div>
- <div id="coins" hidden></div>
- <div id="act"></div>
-</main>
-<dialog id="parent">
- <h2>부모님께</h2>
- <p>부품 여섯 가지가 하는 일을 하나씩 실험하고, 마지막에 동전 10개로 원하는 컴퓨터를 고릅니다. 배우는 핵심은 “비싼 컴퓨터보다 내가 할 일에 맞는 컴퓨터가 좋다”입니다.</p>
- <h2>놀이 속 부품을 실제로 보면</h2>
- <table id="real"></table>
- <p>동전과 빠르기 숫자는 차이가 잘 보이도록 정한 값이며, 실제 가격이나 성능이 아닙니다. 위 규격도 어림한 예시입니다. 기록은 이 기기에만 저장됩니다.</p>
- <div class="row"><button id="openall">모든 부품 열기</button><button class="close" id="pclose">닫기</button></div>
-</dialog>
+<nav><b>AI PC, 알고 사기</b><div><a href="#parts">부품 배우기</a><a href="#pick">내 사양 정하기</a><a href="#check">제품 점검</a><a href="#setup">설치하기</a></div></nav>
+<main><aside id="side"><div id="stick"><div id="board"></div><p id="prog"></p></div></aside><section id="view" tabindex="-1" style="outline:none"></section></main>
 <script>
-const $=s=>document.querySelector(s), INK='#1f2b5f';
-/* ---------- 그림 ---------- */
-const nest=(w,h,body)=>(x,y,W,H,c='')=>`<svg x="${x}" y="${y}" width="${W}" height="${H}" viewBox="0 0 ${w} ${h}"><g class="${c}">${body}</g></svg>`;
-const range=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-const S=`stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
-const blades=(x,y,r,spin)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#26356f" ${S}/><g class="${spin?'spin':''}"><circle cx="${x}" cy="${y}" r="${r-3}" fill="none"/>${range(5,i=>`<path transform="rotate(${i*72} ${x} ${y})" d="M${x} ${y}q${r*.1} ${-r*.75} ${r*.6} ${-r*.62}q${-r*.05} ${r*.45} ${-r*.6} ${r*.62}" fill="#9fd4f5"/>`)}</g><circle cx="${x}" cy="${y}" r="${r*.2}" fill="#fff" ${S}/>`;
-const chipBody=f=>range(5,i=>`<path d="M${20+i*10} 4v72M4 ${20+i*10}h72" stroke="#e9a800" stroke-width="4"/>`)+`<rect x="10" y="10" width="60" height="60" rx="6" fill="${f?'#e0463c':'#7d8ab5'}" ${S}/><rect x="20" y="20" width="40" height="40" rx="4" fill="#eef1f8" ${S}/>`+(f?`<path d="M43 23L29 43h10l-3 14 15-20H41z" fill="#ffc72c" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`:`<path d="M30 34h20M30 41h20M30 48h12" ${S}/>`);
-const stick=x=>`<rect x="${x}" y="3" width="26" height="104" rx="4" fill="#3b82e0" ${S}/>`+range(4,i=>`<rect x="${x+6}" y="${11+i*21}" width="14" height="15" rx="2" fill="${INK}"/>`)+`<path d="M${x+5} 100h16" stroke="#ffc72c" stroke-width="6"/>`;
-const ssd=big=>`<rect x="3" y="3" width="114" height="64" rx="8" fill="#8a55cf" ${S}/><rect x="14" y="13" width="92" height="${big?18:40}" rx="4" fill="#fff" ${S}/><path d="M50 ${big?22:33}h20" ${S}/>`+(big?`<rect x="14" y="38" width="92" height="18" rx="4" fill="#fff" ${S}/><path d="M50 47h20" ${S}/>`:'');
-const psu=big=>`<rect x="3" y="3" width="144" height="64" rx="8" fill="${big?'#f0803a':'#9aa5c4'}" ${S}/><rect x="104" y="18" width="30" height="34" rx="5" fill="${INK}"/><path d="M113 28v8M125 28v8" stroke="#fff" stroke-width="4"/>`+range(big?5:3,i=>`<path d="M${17+i*17+(big?0:17)} 18l-7 18h7l-3 16 10-21h-7l4-13z" fill="#ffc72c" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`);
-const ART={
- chip0:nest(80,80,chipBody(0)), chip1:nest(80,80,chipBody(1)),
- mem1:nest(64,110,stick(19)), mem2:nest(64,110,stick(3)+stick(35)),
- store1:nest(120,70,ssd(0)), store2:nest(120,70,ssd(1)),
- gfx:nest(280,60,`<path d="M40 52h110" stroke="#ffc72c" stroke-width="10"/><rect x="3" y="3" width="274" height="46" rx="10" fill="#e0463c" ${S}/>${blades(70,26,19)}${blades(210,26,19)}<path d="M112 26h56M112 16h56M112 36h56" ${S}/>`),
- gfxOn:nest(280,60,`<path d="M40 52h110" stroke="#ffc72c" stroke-width="10"/><rect x="3" y="3" width="274" height="46" rx="10" fill="#e0463c" ${S}/>${blades(70,26,19,1)}${blades(210,26,19,1)}<path d="M112 26h56M112 16h56M112 36h56" ${S}/>`),
- fan:nest(80,80,`<rect x="3" y="3" width="74" height="74" rx="10" fill="#fff" ${S}/>${blades(40,40,31)}`),
- fanOn:nest(80,80,`<rect x="3" y="3" width="74" height="74" rx="10" fill="#fff" ${S}/>${blades(40,40,31,1)}`),
- pow0:nest(150,70,psu(0)), pow1:nest(150,70,psu(1)),
- none:nest(80,60,`<rect x="6" y="6" width="68" height="48" rx="10" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="9 8"/>`)
+{
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let S={done:[],use:'day',form:'desk',have:[],budget:'',text:''};
+try{const o=JSON.parse(localStorage.getItem('ai-pc'));if(o&&Array.isArray(o.done)&&typeof o.use==='string'&&Array.isArray(o.have))S={...S,...o}}catch(e){}
+const save=()=>{try{localStorage.setItem('ai-pc',JSON.stringify(S))}catch(e){}};
+
+/* 하고 싶은 일별 [최소, 권장] 단계. 배우기 화면과 추천, 점검이 모두 이 표를 쓴다 */
+const USE={lite:'맛보기: 짧은 질문, 간단한 번역',day:'일상용: 문서 요약, 글 초안',deep:'본격 사용: 긴 문서, 까다로운 글',max:'최대: 가장 큰 모델까지'};
+const MODEL={lite:'8B급',day:'14B~20B급',deep:'30B급',max:'70B급'};
+const LV={
+ gpu:{n:['8GB','12GB','16GB','24GB','32GB','48GB 이상'],need:{lite:[0,1],day:[2,2],deep:[3,4],max:[5,5]}},
+ ram:{n:['16GB','32GB','64GB','128GB'],need:{lite:[0,1],day:[1,1],deep:[1,2],max:[2,3]}},
+ ssd:{n:['512GB','1TB','2TB','4TB'],need:{lite:[0,1],day:[1,1],deep:[1,2],max:[2,2]}},
+ cpu:{n:['3급','5급','7급','9급'],need:{lite:[1,1],day:[1,1],deep:[1,2],max:[1,2]}},
+ mac:{n:['16GB','24GB','32GB','48GB','64GB','96GB 이상'],need:{lite:[0,1],day:[1,2],deep:[2,3],max:[4,5]}}
 };
-const icon=(k)=>{const d={chip0:[80,80],chip1:[80,80],mem1:[64,110],mem2:[64,110],store1:[120,70],store2:[120,70],gfx:[280,60],fan:[80,80],pow0:[150,70],pow1:[150,70],none:[80,60]}[k];return `<svg viewBox="0 0 ${d[0]} ${d[1]}" aria-hidden="true">${ART[k](0,0,d[0],d[1])}</svg>`};
-const car=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 22q2-10 18-11l12-11h26l14 12q16 1 18 10v8H0z" fill="#e8622a" ${S}/><path d="M34 4h9v8H25zM48 4h7l9 8H48z" fill="#bfe6fb"/><circle cx="20" cy="31" r="9" fill="${INK}"/><circle cx="68" cy="31" r="9" fill="${INK}"/><circle cx="20" cy="31" r="3.5" fill="#ffc72c"/><circle cx="68" cy="31" r="3.5" fill="#ffc72c"/></g>`;
-const flower=(x,y,p=1)=>{const a=n=>Math.max(0,Math.min(1,p*3-n));return `<g transform="translate(${x} ${y})"><path d="M0 20v${50*a(0)}" stroke="#2c9b5b" stroke-width="7" stroke-linecap="round" opacity="${a(0)?1:0}"/>${range(6,i=>a(1)*6>i?`<circle cx="${22*Math.cos(i*1.047)}" cy="${22*Math.sin(i*1.047)}" r="13" fill="#ee5a87"/>`:'')}${a(2)?'<circle r="13" fill="#ffc72c"/>':''}</g>`};
-const photo=(x,y,w,h,i)=>{const c=['#8fd0f5','#ffd98a','#f7b1c6','#bfe3a5'][i%4],g=['#2c9b5b','#d9772b','#8a55cf','#2f7de1'][(i*3+1)%4];return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}"/><circle cx="${x+w*(i%2?.25:.72)}" cy="${y+h*.32}" r="${h*.14}" fill="#fff"/><path d="M${x} ${y+h-5}V${y+h*.75}l${w*.3} ${-h*.25} ${w*.25} ${h*.2} ${w*.2} ${-h*.12} ${w*.25} ${h*.17}V${y+h-5}q0 5-5 5H${x+5}q-5 0-5-5z" fill="${g}"/></g>`};
-/* 화면 속 자동차 게임. 뚝뚝 끊길 때는 그림을 드문드문 바꾼다 */
-const game=(sec,choppy)=>{const t=choppy?Math.floor(sec*2)/2:sec,o=t*110;return `<rect width="300" height="170" fill="#a9dcf8"/><path d="M0 112q40-45 80 0t80 0 80 0 80 0v60H0z" fill="#7cc67a"/>${range(5,i=>{const x=((i*90-o)%450+450)%450-60;return `<path d="M${x+14} 112V88" stroke="#8a5a2b" stroke-width="7"/><circle cx="${x+14}" cy="76" r="19" fill="#2c9b5b"/>`})}<rect y="112" width="300" height="58" fill="#56618c"/>${range(6,i=>`<rect x="${((i*70-o*1.4)%420+420)%420-60}" y="138" width="34" height="6" rx="3" fill="#fff"/>`)}${car(96,104+(choppy?0:Math.sin(sec*14)*1.2),1.1)}`};
-const monitor=(inner,on=1)=>`<rect x="20" y="6" width="320" height="196" rx="16" fill="${INK}"/><svg x="30" y="16" width="300" height="170" viewBox="0 0 300 170"><rect width="300" height="170" fill="${on?'#eaf5fd':'#0d1433'}"/>${inner}</svg><path d="M160 202h40l6 22h-52z" fill="${INK}"/>`;
-/* 바깥 모습 */
-const outside=(shape,col,inner)=>shape==='lap'
- ?`<svg viewBox="0 0 360 300" role="img" aria-label="내 노트북"><rect x="50" y="34" width="260" height="176" rx="14" fill="${col}" ${S}/><svg x="64" y="48" width="232" height="146" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#eaf5fd"/>${inner}</svg><path d="M50 212h260l34 46q3 10-8 10H24q-11 0-8-10z" fill="${col}" ${S}/><path d="M66 222h228l14 20H52z" fill="#fff" ${S}/><path d="M62 232h236" stroke="${INK}" stroke-width="2"/><rect x="146" y="248" width="68" height="13" rx="4" fill="#fff" ${S}/></svg>`
- :`<svg viewBox="0 0 360 300" role="img" aria-label="내 책상 컴퓨터"><rect x="8" y="50" width="236" height="160" rx="14" fill="${col}" ${S}/><svg x="20" y="62" width="212" height="126" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#eaf5fd"/>${inner}</svg><path d="M108 210h36l5 26h-46z" fill="${INK}"/><rect x="18" y="246" width="176" height="26" rx="7" fill="#fff" ${S}/><path d="M32 259h148" stroke="${INK}" stroke-width="5" stroke-dasharray="9 6"/><rect x="206" y="246" width="26" height="30" rx="12" fill="#fff" ${S}/><path d="M219 248v9" ${S}/><rect x="258" y="50" width="94" height="224" rx="12" fill="${col}" ${S}/><circle cx="305" cy="82" r="11" fill="#fff" ${S}/>${blades(305,142,32,1)}${blades(305,218,32,1)}</svg>`;
-/* 뚜껑을 연 컴퓨터: 배운 부품이 하나씩 채워지는 차림표 */
-const SPOT={chip:[42,40,84,84],mem:[146,34,62,100],fan:[236,40,84,84],gfx:[40,166,280,60],pow:[34,274,146,68],store:[206,274,120,68]};
-const NAME={chip:'칩',mem:'메모리',store:'저장장치',gfx:'그래픽카드',fan:'선풍기',pow:'파워'};
-const inside=(parts,o={})=>`<svg viewBox="0 0 360 366" ${o.menu?'':'role="img" aria-label="뚜껑을 연 컴퓨터"'}><rect x="6" y="6" width="348" height="354" rx="20" fill="#fff" stroke="${INK}" stroke-width="5"/><rect x="20" y="20" width="320" height="240" rx="12" fill="#17806f"/><path d="M126 82h20M208 82h28M84 124v42M178 134v32M280 124v42" stroke="#ffc72c" stroke-width="4"/>`+Object.entries(SPOT).map(([k,[x,y,w,h]])=>{
-  const a=parts[k],st=o.next===k?'next':'',lock=o.menu&&!a&&!st,inBoard=y<260;
-  const body=a?ART[a](x,y,w,h,o.drop===k?'drop':''):`<text x="${x+w/2}" y="${y+h/2+6}" text-anchor="middle" font-size="${k==='gfx'?20:17}" fill="${inBoard&&!st?'#fff':INK}">${o.menu?(k==='store'?'저장장치':NAME[k]):''}</text>`;
-  return `<g class="spot ${st}" ${o.menu?`data-l="${k}" role="button" tabindex="${lock?-1:0}" aria-disabled="${lock}" aria-label="${NAME[k]}${a?' 다시 배우기':lock?' 아직 잠김':' 배우기'}"`:''}><rect class="hit" x="${x-5}" y="${y-5}" width="${w+10}" height="${h+10}" rx="10" fill="rgba(255,255,255,0)" stroke="${a?'none':inBoard?'#fff':INK}" stroke-width="3" stroke-dasharray="8 7"/>${body}</g>`}).join('')+`</svg>`;
+const P={
+ llm:{n:'AI 모델',one:'내 컴퓨터에 내려받아 쓰는 AI의 두뇌 파일',
+  body:'Ollama(올라마)는 AI 모델을 내려받아 내 컴퓨터에서 돌려 주는 무료 프로그램입니다. 모델이 클수록 대체로 똑똑하지만 더 큰 메모리가 필요합니다. 그래서 컴퓨터보다 “어느 크기의 모델을 쓸까”를 먼저 정합니다.',
+  read:[['8B, 14B, 70B','모델의 크기입니다. B는 10억 개라는 뜻이고, 숫자가 클수록 큰 모델입니다.'],['Q4, 4bit','모델을 압축한 정도입니다. 집에서는 보통 4비트로 줄인 것을 씁니다.'],['cloud','Ollama에서 이름에 cloud가 붙은 모델은 내 컴퓨터가 아니라 외부 서버에서 돌아갑니다. 자료를 밖으로 보내지 않으려면 피하세요.']],
+  extra:'집에서 돌리는 모델은 유료 AI 서비스보다 답이 덜 정확한 경우가 많고, 없는 내용을 지어낼 수도 있습니다. 대신 내려받은 뒤에는 인터넷 없이도 쓸 수 있습니다.',
+  q:['컴퓨터를 사기 전에 먼저 해 볼 만한 일은?',['가장 비싼 컴퓨터를 예약한다','지금 컴퓨터에 Ollama를 깔고 작은 모델을 써 본다'],1,'작은 모델은 보통 컴퓨터에서도 느리게나마 돌아갑니다. 무료로 답의 수준을 먼저 확인하면 헛돈을 쓰지 않습니다.']},
+ gpu:{n:'그래픽카드',one:'AI PC에서 가장 중요한 부품. 메모리(VRAM)부터 보세요',
+  body:'AI 모델은 그래픽카드 안의 메모리인 VRAM에 통째로 올라갈 때 빠릅니다. 넘치면 나머지를 RAM에 두고 돌리는데, 되기는 해도 많이 느려집니다. 그래서 카드의 등급보다 VRAM이 몇 GB인지가 먼저입니다.',
+  read:[['RTX 5060 Ti 16GB','뒤의 16GB가 VRAM입니다. 같은 5060 Ti라도 8GB 제품이 따로 있으니 반드시 확인하세요.'],['RTX (엔비디아)','Ollama를 쓸 때 안내 글이 가장 많고 설정이 쉬운 쪽입니다. 처음이라면 엔비디아가 무난합니다.'],['내장 그래픽','전용 VRAM이 없습니다. 작은 모델만 느리게 돌아갑니다.']],
+  extra:'2026년 12월 해외 가격으로 16GB인 RTX 5060 Ti는 760~830달러, 32GB인 RTX 5090은 7,000달러 안팎이었습니다. 16GB에서 한 단계 올릴 때 값이 크게 뛰므로, 처음에는 16GB가 알맞은 출발점입니다. 국내 가격은 사는 날 확인하세요.',
+  q:['값이 비슷한 두 제품이 있습니다. AI용으로 나은 쪽은?',['RTX 5070 (VRAM 12GB)','RTX 5060 Ti (VRAM 16GB)'],1,'게임은 5070이 빠르지만, 14B~20B급 모델을 통째로 올리려면 16GB가 유리합니다. AI에서는 VRAM 용량이 먼저입니다.']},
+ ram:{n:'RAM',one:'컴퓨터가 일할 때 펼쳐 두는 작업 공간',
+  body:'그래픽카드의 VRAM과는 다른 부품입니다. 모델이 VRAM에 다 안 들어갈 때 나머지를 받아 주고, 인터넷 창이나 문서도 여기에서 돌아갑니다. 32GB면 AI와 다른 일을 함께 하기에 무난합니다.',
+  read:[['DDR5 32GB','앞은 규격, 뒤가 용량입니다. 먼저 볼 것은 용량입니다.'],['16GB x 2','16GB 두 개로 32GB입니다.'],['통합 메모리','맥에서 쓰는 말입니다. RAM과 VRAM을 하나로 같이 쓰고, 나중에 늘릴 수 없습니다.']],
+  extra:'2026년 12월 검색 기준으로 DDR5 32GB는 65만~79만 원 정도로 비싼 시기입니다. RAM을 64GB로 늘릴 돈이 있다면 VRAM이 충분한지부터 보세요.',
+  q:['“RAM 64GB, 그래픽카드 VRAM 8GB”인 PC로 14B 모델을 돌리면?',['RAM이 크니 빠르다','돌아가지만 느리다'],1,'모델이 VRAM 8GB에 다 안 들어가 일부를 RAM에서 돌립니다. RAM이 아무리 커도 VRAM을 대신해 빨라지지는 않습니다.']},
+ ssd:{n:'SSD',one:'내려받은 AI 모델과 파일을 보관하는 곳',
+  body:'전원을 꺼도 남습니다. 모델 파일은 하나에 5GB에서 40GB가 넘기도 하고, 여러 개를 받아 비교하게 됩니다. 1TB면 여유 있게 시작할 수 있습니다.',
+  read:[['NVMe, M.2','요즘 표준인 빠른 SSD입니다. 모델을 불러오는 시간이 짧아집니다.'],['HDD','느린 저장장치입니다. 보관용이면 몰라도 윈도우와 모델은 SSD에 두세요.'],['1TB','1,000GB 정도입니다. GB보다 큰 단위입니다.']],
+  q:['14B급 모델 파일은 대략 9GB입니다. 어디에 저장될까요?',['SSD','RAM'],0,'평소에는 SSD에 있다가, 쓸 때 VRAM으로 올라갑니다.']},
+ cpu:{n:'CPU',one:'컴퓨터 전체를 지휘하는 부품',
+  body:'모델이 VRAM에 다 들어가면 계산은 그래픽카드가 하므로 CPU는 5급이면 충분합니다. 가게에서 7급이나 9급을 권하면, 그 돈으로 VRAM을 늘릴 수 있는지 물어보세요.',
+  read:[['Core 5, i5, Ryzen 5','숫자가 급입니다. 3은 보급, 5는 표준, 7은 고성능, 9는 최상급입니다.'],['i5-14400','하이픈 뒤 앞자리 14가 세대입니다. 숫자가 클수록 새것입니다.'],['NPU, AI PC','노트북 광고에 자주 나오는 말입니다. Ollama를 빠르게 돌려 준다는 뜻이 아니니 VRAM을 확인하세요.']],
+  q:['같은 값이라면 AI용으로 어느 쪽이 나을까요?',['CPU 9급 + VRAM 8GB','CPU 5급 + VRAM 16GB'],1,'AI에서는 VRAM이 먼저입니다. CPU 등급을 낮추고 그래픽카드에 돈을 쓰세요.']},
+ pow:{n:'파워·쿨러',one:'전기를 나눠 주고 열을 식히는 부품',
+  body:'AI가 답을 쓰는 동안 그래픽카드가 전기를 많이 쓰고 뜨거워집니다. 파워가 모자라면 컴퓨터가 꺼지고, 너무 뜨거우면 느려집니다. 싼 제품으로 줄이기 쉬운 곳이니 꼭 확인하세요.',
+  read:[['정격 750W','계속 낼 수 있는 출력입니다. “최대”가 아니라 “정격”을 보세요.'],['권장 파워','그래픽카드 제조사가 적어 둔 용량입니다. 여기에 맞추면 됩니다.'],['80PLUS','전기를 얼마나 덜 낭비하는지 나타내는 인증입니다.']],
+  q:['견적서에 파워가 “600W”라고만 적혀 있습니다. 어떻게 할까요?',['그대로 산다','제품명과 정격 출력을 물어본다'],1,'제조사, 제품명, 정격 출력을 밝히는 곳에서 사는 것이 안전합니다.']}
+};
+const IDS=Object.keys(P);
 
-/* ---------- 소리 ---------- */
-let ac,snd=true;
-const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
-function beep(f,d=.08,at=0){if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
-const good=()=>[523,659,784].forEach((f,i)=>beep(f,.16,i*.1)), hush=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};
-function say(t){$('#say').innerHTML='<span>'+t.replace(/\[(.+?)\]/g,'<mark>$1</mark>')+'</span>';hush();
- if(snd&&'speechSynthesis'in window){const u=new SpeechSynthesisUtterance(t.replace(/[\[\]]/g,''));u.lang='ko-KR';u.rate=.95;speechSynthesis.speak(u)}}
+/* 기판 그림이 곧 차례다 */
+const SP=[['cpu',40,44,116,116,'CPU'],['ram',186,44,70,150,'RAM'],['pow',286,44,116,116,'쿨러'],['gpu',40,226,362,76,'그래픽카드(VRAM)'],['llm',40,336,104,62,'AI 모델'],['ssd',160,336,104,62,'SSD'],['pow',280,336,122,62,'파워']];
+const pins=(x,y,w,h)=>{let d='';for(let i=1;i<8;i++){const a=x+w*i/8,b=y+h*i/8;d+=`M${a} ${y}v-9M${a} ${y+h}v9M${x} ${b}h-9M${x+w} ${b}h9`}return `<path d="${d}" stroke="#f2bd3d" stroke-width="3"/>`};
+function board(on){
+ $('#board').innerHTML=`<svg viewBox="0 0 442 440" role="group" aria-label="컴퓨터 속 부품. 눌러서 배웁니다"><rect x="8" y="8" width="426" height="424" rx="10" fill="#0b483b" stroke="#fff" stroke-width="2"/><path d="M156 102h30M256 102h30M98 169v57M221 194v32M344 160v66M92 302v34M212 302v34M341 302v34" stroke="#f2bd3d" stroke-width="2.5"/>${pins(40,44,116,116)}${[[22,22],[420,22],[22,418],[420,418]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="6" fill="#fff"/>`).join('')}`+
+ SP.map(([k,x,y,w,h,t])=>{const art=t==='CPU'?`<rect class="art" x="${x+16}" y="${y+16}" width="${w-32}" height="${h-32}"/>`:t==='RAM'?`<path class="art" d="M${x+w/2} ${y+8}v42M${x+w/2} ${y+h-50}v42"/>`:t==='쿨러'?`<circle class="art" cx="${x+w/2}" cy="${y+h/2}" r="48"/>`:k==='gpu'?`<circle class="art" cx="${x+46}" cy="${y+h/2}" r="27"/><circle class="art" cx="${x+w-46}" cy="${y+h/2}" r="27"/>`:'';
+  return `<g class="spot ${S.done.includes(k)?'done':''} ${on===k?'on':''}" data-k="${k}" tabindex="0" role="link" aria-label="${t} 배우기"><rect class="b" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>${art}<text x="${x+w/2}" y="${y+h/2+6}">${t}</text></g>`}).join('')+'</svg>';
+ $('#prog').textContent=S.done.length?`${IDS.length}가지 중 ${S.done.length}가지를 배웠습니다. 배운 부품은 금색입니다.`:'부품을 누르면 설명이 열립니다.';
+}
+$('#board').onclick=e=>{const g=e.target.closest('[data-k]');if(g)location.hash=g.dataset.k};
+$('#board').onkeydown=e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=g.dataset.k}};
 
-/* ---------- 기록 ---------- */
-let mem={done:[],mine:null};
-try{const o=JSON.parse(localStorage.getItem('computer'));if(o&&Array.isArray(o.done))mem=o}catch(e){}
-const save=()=>{try{localStorage.setItem('computer',JSON.stringify(mem))}catch(e){}};
-
-/* ---------- 부품 배우기 ---------- */
-const bar=(sec,all)=>`<rect x="20" y="146" width="260" height="12" rx="6" fill="#cfd8ee"/><rect x="20" y="146" width="${260*Math.min(1,sec/all)}" height="12" rx="6" fill="#d6332a"/>`;
-const L=[
- {k:'chip',art:'chip1',ask:'칩은 컴퓨터에서 [생각하는 부품]이야. 3초 안에 문제 10개를 풀려면 어떤 칩이 좋을까?',sec:3,
-  opt:[{a:'chip0',n:'보통 칩',d:'1초에 문제 2개',no:'3초 동안 6개만 풀었어. 문제가 많을 때는 [더 빠른 칩]이 필요해.'},
-       {a:'chip1',n:'빠른 칩',d:'1초에 문제 4개',ok:'문제 10개를 다 풀었어! 칩이 빠르면 [생각할 일이 많아도] 금방 끝나.'}],
-  draw:(s,i)=>{const n=Math.min(10,Math.floor(s*(i?4:2)+.001));return range(10,j=>{const x=22+j%5*53,y=18+(j/5|0)*60;return `<rect x="${x}" y="${y}" width="44" height="48" rx="8" fill="${j<n?'#2c9b5b':'#fff'}" stroke="${INK}" stroke-width="2"/>`+(j<n?`<path d="M${x+12} ${y+25}l8 9 13-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`:`<text x="${x+22}" y="${y+33}" text-anchor="middle" font-size="24" fill="${INK}">?</text>`)})+bar(s,3)}},
- {k:'mem',art:'mem2',ask:'메모리는 [펼쳐 놓는 책상]이야. 사진 8장을 한꺼번에 펼치려면 메모리가 몇 개 있어야 할까?',sec:3,
-  opt:[{a:'mem1',n:'메모리 1개',d:'사진 4장을 펼쳐',no:'4장만 펼치고 자리가 꽉 찼어. [책상이 더 넓어야] 해.'},
-       {a:'mem2',n:'메모리 2개',d:'사진 8장을 펼쳐',ok:'8장을 다 펼쳤어! 메모리가 많으면 [한꺼번에 여러 가지]를 할 수 있어.'}],
-  draw:(s,i)=>{const n=Math.min(i?8:4,Math.floor(s*3.2));return range(8,j=>{const x=16+j%4*69,y=16+(j/4|0)*72;return j<n?photo(x,y,60,62,j):`<rect x="${x}" y="${y}" width="60" height="62" rx="5" fill="none" stroke="#8391bd" stroke-width="2.5" stroke-dasharray="6 5"/>`})}},
- {k:'store',art:'store2',ask:'꽃 그림을 그리고 컴퓨터를 껐다 켤 거야. 그림이 [안 없어지게] 하려면 무엇이 필요할까?',sec:5,
-  opt:[{a:'mem1',n:'메모리 하나 더',d:'일할 때 펼쳐 놓는 책상',no:'그림이 없어졌어! 메모리는 [컴퓨터를 끄면 텅 비어].'},
-       {a:'store1',n:'저장장치',d:'넣어 두는 서랍',ok:'그림이 그대로 있어! 저장장치에 넣어 두면 [컴퓨터를 꺼도] 안 없어져.'}],
-  draw:(s,i)=>s<2?flower(150,55,s/1.7):s<3.2?`<rect width="300" height="170" fill="#0d1433"/>`:i?flower(150,55):''},
- {k:'gfx',art:'gfx',ask:'자동차 게임이 뚝뚝 끊겨. [매끄럽게] 움직이려면 무엇을 끼울까?',sec:4,
-  opt:[{a:'store1',n:'저장장치 하나 더',d:'넣어 두는 서랍',no:'아직도 뚝뚝 끊겨. 서랍이 커져도 [그림을 빨리 그리지는] 못해.'},
-       {a:'gfx',n:'그래픽카드',d:'화면 그림을 빨리 그려',ok:'매끄럽게 달려! 그래픽카드는 [움직이는 그림]을 아주 빨리 그려.'}],
-  draw:(s,i)=>game(s,!i)},
- {k:'fan',art:'fan',ask:'칩은 오래 일하면 뜨거워지고, 뜨거우면 느려져. [시원하게] 하려면 무엇을 끼울까?',sec:5,
-  opt:[{a:'mem1',n:'메모리 하나 더',d:'펼쳐 놓는 책상',no:'칩이 뜨거워져서 게임이 느려졌어. 메모리는 [칩을 식히지] 못해.'},
-       {a:'fan',n:'선풍기',d:'뜨거운 칩을 식혀',ok:'끝까지 잘 달려! 선풍기가 [칩을 식혀 줘서] 오래 해도 안 느려져.'}],
-  draw:(s,i)=>{const h=i?.35+.08*Math.sin(s*2):Math.min(1,.3+s*.28),hot=h>.85;return game(s,hot)+`<rect x="262" y="12" width="22" height="96" rx="11" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="267" y="${103-86*h}" width="12" height="${86*h}" rx="6" fill="${hot?'#d6332a':'#2f7de1'}"/>`}},
- {k:'pow',art:'pow1',ask:'파워는 부품들에게 [전기를 나눠 줘]. 부품 5개를 모두 켜려면 어떤 파워가 좋을까?',sec:4,
-  opt:[{a:'pow0',n:'작은 파워',d:'부품 3개까지 켜',no:'전기가 모자라서 컴퓨터가 꺼졌어. [부품이 많으면] 큰 파워가 필요해.'},
-       {a:'pow1',n:'큰 파워',d:'부품 5개까지 켜',ok:'5개가 모두 켜졌어! 파워는 [부품 수에 맞게] 고르면 돼.'}],
-  draw:(s,i)=>{const n=Math.min(5,Math.floor(s/.6));if(!i&&n>3)return '<rect width="300" height="170" fill="#0d1433"/>';return ['chip1','mem1','store1','gfx','fan'].map((a,j)=>{const x=12+j*57;return `<rect x="${x}" y="40" width="48" height="90" rx="10" fill="${j<n?'#ffe27a':'#d5dbea'}" stroke="${INK}" stroke-width="2.5"/><g opacity="${j<n?1:.35}">${ART[a](x+5,60,38,50)}</g>`}).join('')}}
-];
-let run=0,timer=0,onBack=home;
-const btn=(t,c,f)=>{const b=document.createElement('button');b.className=c;b.innerHTML=t;b.onclick=()=>{audio();f(b)};return b};
-const act=(...b)=>$('#act').replaceChildren(...b);
-const optBtn=(o,f,extra='')=>btn(`${icon(o.a)}<span>${o.n}</span><small>${o.d}</small>${extra}`,'opt',f);
-function screen(head,back,label='이전'){cancelAnimationFrame(run);clearTimeout(timer);$('#head').textContent=head;onBack=back;$('#back').textContent=label;$('#coins').hidden=true}
-
+const fit=(k,l)=>Object.keys(USE).map(u=>{const [a,b]=LV[k].need[u],t=l<a?(k==='gpu'?'넘침':'부족'):l<b?'최소':l===b?'알맞음':'여유';return `<div class="${l<a?'bad':''}"><span>${USE[u].split(':')[0]} ${MODEL[u]}</span><u><s style="width:${k==='gpu'&&l>=0?Math.min(100,l<a?100:(b+1)/(l+1)*100):Math.min(100,(l+1)/(b+1)*100)}%"></s></u><em>${t}</em></div>`}).join('');
+/* 4비트 모델이 차지하는 메모리 어림값. 대화에 쓰는 여유분 포함 */
+const SIZE=[['8B급',6],['14B급',11],['30B급',22],['70B급',46]];
+const sizes=l=>[8,16,24,32,48].map(v=>{const g=SIZE[l][1],ok=g<=v;return `<div class="${ok?'':'bad'}"><span>VRAM ${v}GB</span><u><s style="width:${Math.min(100,g/v*100)}%"></s></u><em>${ok?'들어감':'넘침'}</em></div>`}).join('');
 function home(){
- const d=mem.done,nx=L.find(l=>!d.includes(l.k)),parts={};
- for(const l of L)if(d.includes(l.k))parts[l.k]=l.art;
- screen('컴퓨터 속 부품',()=>{hush();$('#app').hidden=true;$('#title').hidden=false},'처음');
- $('#stage').innerHTML=inside(parts,{menu:1,next:nx&&nx.k});
- $('#stage').querySelectorAll('[data-l]').forEach(g=>{const go=()=>{const l=L.find(x=>x.k===g.dataset.l);if(g.getAttribute('aria-disabled')==='true'){beep(220,.1);return}audio();lesson(l)};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
- const p=btn('부모님께','link wide',()=>real());
- if(nx){say(d.length?`부품을 ${d.length}개 배웠어! 다음은 [${NAME[nx.k]}] 차례야.`:'컴퓨터 뚜껑을 열었어. 부품을 하나씩 배우고 [내 컴퓨터]를 골라 보자!');
-  act(btn(`${NAME[nx.k]} 배우기`,'red wide',()=>lesson(nx)),p)}
- else{say('부품을 모두 배웠어! 이제 [내가 원하는 컴퓨터]를 골라 보자.');
-  const b=[btn('내 컴퓨터 고르기','red wide',()=>shop())];if(mem.mine)b.push(btn('내 컴퓨터 보기','white wide',()=>card()));act(...b,p)}
+ const nx=IDS.find(k=>!S.done.includes(k));
+ $('#view').innerHTML=`<h1>로컬 AI를 돌릴 컴퓨터, 이것만 알면 됩니다</h1><p>Ollama용 컴퓨터는 그래픽카드 메모리(VRAM)가 가장 중요합니다. 여섯 가지를 차례로 배우고, 내 사양을 정한 뒤, 사려는 제품을 점검하세요.</p>
+ <ul class="parts">${IDS.map(k=>`<li><button data-go="${k}"><b>${P[k].n}</b><span>${P[k].one}</span><i>${S.done.includes(k)?'배움':''}</i></button></li>`).join('')}</ul>
+ <div class="row"><button class="main" data-go="${nx||'pick'}">${nx?`${P[nx].n} 배우기`:'내 사양 정하기'}</button>${nx?'<button class="sub" data-go="pick">바로 사양 정하기</button>':''}</div>`;
 }
-const lessonStage=(l,i,s)=>`<svg viewBox="0 0 360 306" aria-hidden="true">${monitor(s===null?(l.k==='gfx'?game(0,1):l.k==='store'?'':l.draw(0,0)):l.draw(s,i))}<rect x="60" y="224" width="240" height="76" rx="14" fill="#fff" stroke="${INK}" stroke-width="4"/>${i===null?`<rect x="110" y="234" width="140" height="56" rx="10" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="8 7"/>`:ART[s!==null&&ART[l.opt[i].a+'On']?l.opt[i].a+'On':l.opt[i].a](76,232,208,60,s===null?'drop':'')}</svg>`;
-function lesson(l){
- screen(NAME[l.k],home);say(l.ask);$('#stage').innerHTML=lessonStage(l,null,null);
- act(...l.opt.map((o,i)=>optBtn(o,()=>guess(l,i))));
-}
-function guess(l,i){
- beep(420,.06);beep(620,.08,.07);$('#stage').innerHTML=lessonStage(l,i,null);
- onBack=()=>lesson(l);$('#back').textContent='이전';
- say(`${l.opt[i].n}! 켜면 어떻게 될까? [맞혀 봐].`);
- act(btn('잘될 거야','white',()=>play(l,i,true)),btn('안될 거야','white',()=>play(l,i,false)));
-}
-function play(l,i,yes){
- act();say('컴퓨터를 켰어. [화면을 잘 봐]!');const t0=performance.now();
- const st=$('#stage');st.innerHTML=lessonStage(l,i,0);const scr=st.querySelector('svg svg');
- const tick=now=>{const s=Math.min(l.sec,(now-t0)/1000);scr.innerHTML='<rect width="300" height="170" fill="#eaf5fd"/>'+l.draw(s,i);
-  if(s<l.sec)run=requestAnimationFrame(tick);else timer=setTimeout(()=>result(l,i,yes),500)};
- run=requestAnimationFrame(tick);
-}
-function result(l,i,yes){
- const o=l.opt[i],win=!!o.ok;
- say((yes===win?'맞혔어! ':'생각과 달랐지? 괜찮아. ')+(o.ok||o.no));
- if(win){good();if(!mem.done.includes(l.k)){mem.done.push(l.k);save()}act(btn('컴퓨터에 끼우기','red wide',()=>{home();const g=document.querySelector(`[data-l=${l.k}] svg g`);g&&g.classList.add('drop')}))}
- else{beep(330,.15);act(btn('다른 부품 끼우기','red wide',()=>lesson(l)))}
+function part(k){
+ const p=P[k],i=IDS.indexOf(k),nx=IDS[i+1];
+ $('#view').innerHTML=`<h1>${p.n}</h1><p>${p.one}</p><p style="margin-top:18px">${p.body}</p>${p.extra?`<p style="margin-top:14px">${p.extra}</p>`:''}
+ ${LV[k]||k==='llm'?`<h2>${k==='llm'?'모델 크기를 바꿔 보세요':k==='gpu'?'VRAM을 바꿔 보세요':'용량이나 급을 바꿔 보세요'}</h2><div class="seg" id="lv">${(LV[k]?LV[k].n:SIZE.map(x=>x[0])).map((n,j)=>`<button data-l="${j}">${n}</button>`).join('')}</div><div class="fit" id="fit" aria-live="polite"></div><p class="note">${k==='llm'?'막대는 그래픽카드 메모리를 얼마나 채우는지 나타냅니다. 4비트 모델의 어림값이며, 긴 글을 넣으면 더 필요합니다.':'어림한 기준입니다. 같은 크기라도 모델과 글의 길이에 따라 다릅니다.'}</p>`:''}
+ <h2>상품 설명에서 이렇게 읽습니다</h2><dl>${p.read.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>
+ <h2>사기 전에 한 문제</h2><div class="quiz"><p>${p.q[0]}</p>${p.q[1].map((a,j)=>`<button data-a="${j}">${a}</button>`).join('')}<p class="say" aria-live="polite"></p></div>
+ <div class="row"><button class="main" data-go="${nx||'pick'}">${nx?`다음: ${P[nx].n}`:'내 사양 정하기'}</button><button class="sub" data-go="parts">부품 목록</button></div>`;
+ if($('#lv')){const set=l=>{$('#fit').innerHTML=LV[k]?fit(k,l):sizes(l);document.querySelectorAll('#lv button').forEach((b,j)=>b.setAttribute('aria-pressed',j===l))};$('#lv').onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.l)};set(k==='gpu'?2:1)}
+ $('.quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=+b.dataset.a===p.q[2];
+  document.querySelectorAll('.quiz button').forEach((x,j)=>x.className=j===p.q[2]?'r':x===b?'w':'');
+  $('.say').textContent=(ok?'맞습니다. ':'다시 볼 만한 부분입니다. ')+p.q[3];if(!S.done.includes(k)){S.done.push(k);save();board(k)}};
 }
 
-/* ---------- 내 컴퓨터 고르기 ---------- */
-const COIN=10;
-const WISH={
- draw:{n:'그림 그리기',need:{mem:1},pic:()=>flower(150,60)},
- photo:{n:'사진 모으기',need:{store:1},pic:()=>range(8,j=>photo(16+j%4*69,16+(j/4|0)*72,60,62,j))},
- game:{n:'3D 게임 하기',need:{chip:1,mem:1,gfx:1},pic:()=>game(1,0)},
- carry:{n:'들고 다니기',need:{shape:1},pic:()=>`<rect width="300" height="170" fill="#a9dcf8"/><path d="M0 170V110q70-50 150 0t150 0v60z" fill="#7cc67a"/><path d="M118 78q0-34 32-34t32 34" fill="none" ${S}/><rect x="98" y="72" width="104" height="80" rx="18" fill="#e0463c" ${S}/><rect x="116" y="104" width="68" height="36" rx="8" fill="#ffc72c" ${S}/>`}
-};
-const STEP=[
- {k:'shape',ask:'어떤 [모양]이 좋아?',opt:[{n:'책상 컴퓨터',d:'책상에 두고 써',c:1},{n:'노트북',d:'들고 다닐 수 있어',c:2}]},
- {k:'chip',ask:'[칩]을 골라 봐. 생각하는 부품이야.',opt:[{a:'chip0',n:'보통 칩',d:'그림, 사진, 영상에 좋아',c:1},{a:'chip1',n:'빠른 칩',d:'3D 게임에 좋아',c:3}]},
- {k:'mem',ask:'[메모리]를 골라 봐. 펼쳐 놓는 책상이야.',opt:[{a:'mem1',n:'메모리 1개',d:'한 가지씩 할 때',c:1},{a:'mem2',n:'메모리 2개',d:'여러 가지를 펼칠 때',c:2}]},
- {k:'store',ask:'[저장장치]를 골라 봐. 넣어 두는 서랍이야.',opt:[{a:'store1',n:'작은 서랍',d:'조금만 넣어 둘 때',c:1},{a:'store2',n:'큰 서랍',d:'사진을 많이 모을 때',c:2}]},
- {k:'gfx',ask:'[그래픽카드]를 끼울까? 움직이는 그림을 빨리 그려.',opt:[{a:'none',n:'안 끼우기',d:'3D 게임을 안 할 때',c:0},{a:'gfx',n:'그래픽카드',d:'3D 게임이 매끄러워',c:3}]}
-];
-const WHY={chip:'3D 게임은 생각할 일이 많아서 [빠른 칩]이 좋아.',mem:{draw:'큰 그림을 펼치려면 [메모리 2개]가 좋아.',game:'게임은 펼쳐 놓을 것이 많아서 [메모리 2개]가 좋아.'},store:'사진을 많이 모으려면 [큰 서랍]이 좋아.',gfx:'3D 게임을 매끄럽게 하려면 [그래픽카드]가 있어야 해.',shape:'들고 다니려면 [노트북]이 좋아.'};
-const LESS={shape:'책상 컴퓨터',chip:'보통 칩',mem:'메모리 1개',store:'작은 서랍',gfx:'그래픽카드 없이'};
-let my={};
-const step=k=>STEP.find(s=>s.k===k), cost=(k,i)=>step(k).opt[i].c;
-const spent=skip=>STEP.reduce((n,s)=>n+(s.k!==skip&&my[s.k]!=null?cost(s.k,my[s.k]):0),0);
-const coins=()=>{const left=COIN-spent();$('#coins').hidden=false;$('#coins').innerHTML=range(COIN,i=>`<i class="${i<left?'':'off'}"></i>`)+`<span>${left}개 남음</span>`};
-const myParts=()=>{const p={fan:'fan',pow:my.gfx?'pow1':'pow0'};for(const k of['chip','mem','store','gfx'])if(my[k]!=null){const a=step(k).opt[my[k]].a;if(a!=='none')p[k]=a}return p};
-function shop(){
- my={};screen('내 컴퓨터 고르기',home);say('컴퓨터로 [무엇을 하고 싶어]? 하나만 골라 봐.');
- $('#stage').innerHTML=outside('desk','#fff','');
- act(...Object.entries(WISH).map(([k,w])=>btn(`<svg viewBox="0 0 300 170" aria-hidden="true"><svg width="300" height="170"><rect width="300" height="170" fill="#eaf5fd"/>${w.pic()}</svg></svg><span>${w.n}</span>`,'opt',()=>{beep(520,.08);my.wish=k;pick(0)})));
+/* 사양 정하기 */
+const need=(k,j)=>LV[k].need[S.use][j],watt=()=>need('gpu',1)>=3?1000:need('gpu',1)>=2?650:600;
+const CPUN=['3급','5급 (Core 5, i5, Ryzen 5)','7급 (Core 7, i7, Ryzen 7)','9급'];
+const CARD=['','RTX 5070 등','RTX 5060 Ti 16GB, RTX 5070 Ti','RTX 3090(중고), RTX 4090','RTX 5090','전문가용 카드, 또는 카드 두 장'];
+const WHYP={gpu:'모델이 통째로 들어가야 빠릅니다',ram:'윈도우와 다른 창까지 함께 씁니다',ssd:'모델 파일을 여러 개 보관합니다',cpu:'계산은 주로 그래픽카드가 합니다',mac:'RAM과 VRAM을 하나로 같이 씁니다'};
+const rowsOf=()=>S.form==='mac'?['mac','ssd']:['gpu','ram','ssd','cpu'];
+const label=k=>k==='gpu'?'그래픽카드 메모리(VRAM)':k==='mac'?'통합 메모리':P[k].n;
+const spec=()=>rowsOf().map(k=>{const f=k==='cpu'?CPUN:LV[k].n;return {k,n:label(k),min:f[need(k,0)],rec:f[need(k,1)],why:WHYP[k]}});
+const checks=()=>{const c=[];
+ if(S.form==='desk'){c.push('그래픽카드 이름만 보지 말고 VRAM이 몇 GB인지 확인하세요. RTX 5060 Ti는 8GB와 16GB가 따로 있습니다.',`파워는 정격 ${watt()}W 이상을 기준으로 하되, 그래픽카드 제조사의 권장 용량에 맞추세요.`);
+  if(!S.have.includes('win'))c.push('윈도우 11이 설치된 상태로 오는지 확인하세요. “OS 미포함”이면 켜도 바로 쓸 수 없습니다.');c.push('조립과 작동 시험을 마친 완제품인지, 방문 수리가 되는지 물어보세요.','인터넷 선을 꽂을 수 없는 자리라면 와이파이가 되는지 확인하세요.');
+  if(S.use==='deep')c.push('24GB인 RTX 3090은 중고로 많이 거래됩니다. 보증이 없을 수 있으니 처음 사는 분께는 새 제품을 권합니다.')}
+ else c.push('맥의 메모리는 나중에 늘릴 수 없습니다. 살 때 정해야 합니다.','같은 용량의 VRAM을 단 그래픽카드보다 답이 느릴 수 있지만, 조용하고 설치가 간단합니다.','평소 쓰는 프로그램과 은행·관공서 사이트가 맥에서 되는지 확인하세요.');
+ if(!S.have.includes('mon'))c.push('모니터는 따로 사야 하는 경우가 많습니다. 예산에 넣으세요.');if(!S.have.includes('key'))c.push('키보드와 마우스가 들어 있는지 확인하세요.');
+ return c};
+const ask=()=>`안녕하세요. 집에서 Ollama로 로컬 AI를 돌릴 ${S.form==='mac'?'맥을':'데스크톱 PC를'} 찾고 있습니다. 컴퓨터를 잘 몰라 아래 조건에 맞는 제품을 추천받고 싶습니다.\n\n쓸 AI 모델: ${MODEL[S.use]}\n${spec().map(r=>`${r.n}: ${r.rec}${r.min!==r.rec?` (최소 ${r.min})`:''}`).join('\n')}\n${S.form==='desk'?`파워: 정격 ${watt()}W 이상, 제품명 표기\n그래픽카드: 엔비디아\n${S.have.includes('win')?'윈도우: 있음':'윈도우 11 설치 포함'}\n`:''}모니터: ${S.have.includes('mon')?'있음':'필요'}, 키보드·마우스: ${S.have.includes('key')?'있음':'필요'}\n${S.budget?`예산: ${S.budget}만 원\n`:''}\n그래픽카드의 정확한 제품명과 VRAM 용량, 전체 금액, 보증 기간을 함께 알려 주세요.`;
+function pick(){
+ const box=(g,k,t,type='checkbox')=>`<label><input type="${type}" name="${g}" value="${k}" ${(type==='radio'?S[g]===k:S[g].includes(k))?'checked':''}>${t}</label>`;
+ $('#view').innerHTML=`<h1>내 사양 정하기</h1><p>잘 모르겠으면 그대로 두세요. 처음 사는 분께 무난한 조건으로 맞춰 두었습니다.</p>
+ <h2>AI를 어느 정도로 쓸까요?</h2><div class="seg">${Object.entries(USE).map(([k,t])=>box('use',k,t,'radio')).join('')}</div>
+ <h2>어떤 컴퓨터로 할까요?</h2><div class="seg">${box('form','desk','윈도우 데스크톱: 빠르고 부품 교체 가능','radio')}${box('form','mac','맥: 조용하고 간단함','radio')}</div>
+ <p class="note">노트북은 같은 값이면 VRAM이 작고 뜨거워지기 쉬워, 들고 다닐 일이 없다면 권하지 않습니다.</p>
+ <h2>이미 있는 것</h2><div class="seg">${box('have','mon','모니터')}${box('have','key','키보드·마우스')}${box('have','win','옮겨 쓸 윈도우')}</div>
+ <h2><label for="bud">예산 (선택)</label></h2><p style="margin-top:12px"><input type="number" id="bud" min="0" step="10" inputmode="numeric" value="${esc(S.budget)}">만 원</p>
+ <div id="out"></div>`;
+ const out=()=>{
+  $('#out').innerHTML=`<h2>찾아야 할 ${S.form==='desk'?'데스크톱':'맥'}</h2><table><thead><tr><th>부품</th><th>최소</th><th>권장</th><th>이유</th></tr></thead><tbody>${spec().map(r=>`<tr><td>${r.n}</td><td>${r.min}</td><td class="big">${r.rec}</td><td>${r.why}</td></tr>`).join('')}</tbody></table>
+  ${S.form==='desk'?`<p style="margin-top:14px"><b>이 VRAM을 가진 그래픽카드 예:</b> ${CARD[need('gpu',1)]}</p>`:''}
+  ${S.use==='max'?'<p class="say">이 단계는 값이 아주 비쌉니다. 일상용으로 시작해 부족한지 확인한 뒤 올리는 것을 권합니다.</p>':''}
+  <h2>살 때 확인할 것</h2><ul class="ck">${checks().map(c=>`<li>${c}</li>`).join('')}</ul>
+  <h2>가게에 이렇게 물어보세요</h2><textarea id="msg" readonly aria-label="가게에 보낼 문의 글" style="min-height:330px">${esc(ask())}</textarea>
+  <div class="row"><button class="main" id="copy">문의 글 복사하기</button><button class="sub" data-go="check">추천받은 제품 점검하기</button></div>`;
+  $('#copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(ask());b.textContent='복사했습니다'}catch(x){$('#msg').select();b.textContent='글을 선택했습니다. 직접 복사하세요'}}};
+ $('#view').onchange=e=>{const t=e.target;if(t.name==='form'||t.name==='use')S[t.name]=t.value;else if(t.name==='have')S.have=t.checked?[...S.have,t.value]:S.have.filter(x=>x!==t.value);else return;save();out()};
+ $('#bud').oninput=e=>{S.budget=e.target.value;save();$('#msg').value=ask()};out();
 }
-function pick(n,last){
- const s=STEP[n];screen(WISH[my.wish].n,()=>n?pick(n-1):shop(),'이전');coins();
- $('#stage').innerHTML=s.k==='shape'?outside(my.shape?'lap':'desk','#fff',WISH[my.wish].pic()):inside(myParts(),{drop:last});
- const room=COIN-spent(s.k),poor=s.opt.some(o=>o.c>room);
- say(s.ask+(n===1&&my.chip==null?' 선풍기와 파워는 알맞게 넣어 뒀어.':'')+(poor?' 동전이 모자라면 [이전]으로 가서 바꿔 봐.':''));
- act(...s.opt.map((o,i)=>{const price=`<span class="price" aria-label="동전 ${o.c}개">${range(o.c,()=>'<i></i>')}</span>`;
-  const f=()=>{beep(420,.06);beep(620,.08,.07);my[s.k]=i;n+1<STEP.length?pick(n+1,s.k):check()};
-  const b=s.k==='shape'?btn(outside(i?'lap':'desk','#ffc72c','')+`<span>${o.n}</span><small>${o.d}</small>${price}`,'opt',f):optBtn(o,f,price);
-  b.setAttribute('aria-pressed',my[s.k]===i);b.disabled=o.c>room;return b}));
+function setup(){
+ $('#view').innerHTML=`<h1>컴퓨터가 온 뒤 설치하기</h1><p>이 순서로 하면 됩니다.</p>
+ <h2>1. 그래픽카드를 확인합니다</h2><p>키보드에서 Ctrl, Shift, Esc를 함께 누르면 작업 관리자가 열립니다. “성능”에서 “GPU”를 눌러 이름과 전용 GPU 메모리가 주문한 것과 같은지 보세요. 다르면 바로 판매처에 알리세요.</p>
+ <h2>2. Ollama를 설치합니다</h2><p>인터넷 창에 ollama.com을 직접 입력해 들어가 Download를 누르고, 받은 파일을 실행합니다. 비슷한 이름의 다른 사이트에서 받지 마세요.</p>
+ <h2>3. 작은 모델부터 써 봅니다</h2><p>Ollama 창에서 모델을 고르고 질문을 적으면 모델을 내려받은 뒤 답합니다. 처음에는 8B급 이하로 잘 되는지 본 다음 ${MODEL[S.use]}으로 올리세요. 이름에 cloud가 붙은 모델은 외부 서버에서 돌아갑니다.</p>
+ <h2>4. 그래픽카드로 돌아가는지 봅니다</h2><p>답이 너무 느리면 시작 단추를 누르고 “터미널”을 열어 <b>ollama ps</b>라고 적고 Enter를 누르세요. 100% GPU라고 나오면 정상입니다. CPU가 섞여 있으면 모델이 VRAM보다 큰 것이니 더 작은 모델을 고르세요.</p>
+ <h2>기억할 점</h2><ul class="ck"><li>AI가 쓴 사실, 숫자, 인용은 원문과 맞춰 보세요.</li><li>중요한 자료는 다른 저장장치에도 한 벌 두세요.</li><li>화면 구성은 Ollama가 업데이트되면 바뀔 수 있습니다.</li></ul>
+ <div class="row"><button class="main" data-go="parts">부품 목록으로</button></div>`;
 }
+
+/* 상품 설명 읽기 */
+const VR={'5090':32,'4090':24,'3090':24,'5080':16,'4080':16,'5070 TI':16,'4070 TI SUPER':16,'4070 TI':12,'5070':12,'4070':12,'5060':8,'4060':8,'9070':16,'9070 XT':16,'7900 XTX':24};
+function parse(raw){
+ const r={},t=raw.replace(/\s+/g,' ');let m;
+ r.mac=/맥북|맥\s?미니|맥\s?스튜디오|아이맥|\bi?Mac|Apple|애플/i.test(t);r.lap=/노트북|Laptop|맥북|MacBook/i.test(t);
+ if(m=t.match(/\bi([3579])[-\s]?(\d{4,5})([A-Z]*)/i)){r.cpu=(m[1]-3)/2;r.cpuT=m[0];r.gen=m[2].length===5||m[2][0]==='1'?+m[2].slice(0,2):+m[2][0]}
+ else if(m=t.match(/(?:Core|코어)\s*(?:Ultra|울트라)?\s*([3579])(?!\d)(?:[-\s]\d{3}[A-Z]*)?|(?:Ryzen|라이젠)\s*(?:AI\s*)?(?:Max\+?\s*)?([3579])(?!\d)(?:[-\s]\d{4}\w*)?|\bi([3579])\b/i)){r.cpu=((m[1]||m[2]||m[3])-3)/2;r.cpuT=m[0].trim()}
+ else if(m=t.match(/\bN\d{2,3}\b|셀러론|Celeron|펜티엄|Pentium/i)){r.cpu=-1;r.cpuT=m[0]}
+ /* 그래픽카드와 VRAM. RAM으로 잘못 읽지 않게 찾은 자리는 지운다 */
+ let u=t;const take=re=>{const x=u.match(re);if(x)u=u.replace(x[0],' ; ');return x};
+ if(m=u.match(/(RTX|GTX|RX)\s*(\d{4})\s*(Ti\s*SUPER|Ti|SUPER|XTX|XT)?/i)){
+  r.card=(m[1]+' '+m[2]+(m[3]?' '+m[3]:'')).toUpperCase().replace(/\bTI\b/,'Ti');r.amd=/^RX/i.test(m[1]);
+  const x=take(/(?:RTX|GTX|RX)\s*\d{4}\s*(?:Ti\s*SUPER|Ti|SUPER|XTX|XT)?\s*[(,/]?\s*(?:(?:GDDR\w*|D[67]X?|VRAM)\s*)?(\d{1,2})\s*GB?\b\)?(?:\s*(?:GDDR\w*|VRAM))?/i);
+  if(x)r.v=+x[1]}
+ if(m=take(/(\d{1,2})\s*GB?\s*(?:GDDR\w*|VRAM)/i)||take(/(?:GDDR\w*|VRAM)\s*:?\s*(\d{1,2})\s*GB?/i))r.v=r.v||+m[1];
+ if(r.card&&!r.v&&!r.lap){r.v=VR[r.card.replace(/^\w+ /,'').toUpperCase()];r.guess=!!r.v}
+ if(!r.card&&!r.v&&/내장\s*그래픽|Iris|UHD|Radeon\s*Graphics|라데온\s*그래픽|Intel\s*(?:Arc\s*)?Graphics|인텔\s*(?:아크\s*)?그래픽/i.test(t))r.v=0;
+ const RAM=[4,8,12,16,18,24,32,36,48,64,96,128,192],size=(n,x)=>/T/i.test(x)?n*1024:+n;
+ const A=/(\d+)\s*GB?\s*(?:LPDDR\w*|DDR\w*|RAM|램|메모리|통합)/i,B=/(?:LPDDR\w*|DDR\d\w*|RAM|램|메모리)(?:-\d+)?[^\d;]{0,12}(\d+)\s*GB?\b/i;
+ if(m=take(/(\d+)\s*GB?\s*[x×*]\s*(\d)\b/i))r.ramG=m[1]*m[2];
+ else for(const re of[A,B]){const x=u.match(re);if(x&&RAM.includes(+x[1])){r.ramG=+x[1];take(re);break}}
+ if((!r.ramG)&&(m=u.match(/\b(\d{1,3})\s*GB?\s*[\/,+]\s*(\d{3}|[1248])\s*(GB|TB|G|T)\b/i))&&RAM.includes(+m[1])){r.ramG=+m[1];r.ssdG=size(m[2],m[3])}
+ if(!r.ssdG&&((m=u.match(/(\d{3,4})\s*(GB|G)\s*(?:M\.2|NVMe|PCIe|SSD)/i)||u.match(/(\d{1,2})\s*(TB|T)\s*(?:M\.2|NVMe|PCIe|SSD)/i))||(m=u.match(/(?:SSD|NVMe|M\.2|저장\s*(?:장치|용량)?)[^\d;]{0,16}(\d+)\s*(GB|TB|G|T)\b/i)))){r.ssdG=size(m[1],m[2]);u=u.replace(m[0],' ; ')}
+ if(!r.ramG&&(m=[...u.matchAll(/\b(\d{1,3})\s*GB\b/gi)].filter(x=>RAM.includes(+x[1])))&&m.length===1)r.ramG=+m[0][1];
+ const lv=(g,a)=>{let l=-1;a.forEach((x,i)=>{if(g>=x)l=i});return l};
+ if(r.v!=null)r.gpu=lv(r.v,[8,12,16,24,32,48]);if(r.ramG){r.ram=lv(r.ramG,[16,32,64,128]);r.macL=lv(r.ramG,[16,24,32,48,64,96])}if(r.ssdG)r.ssd=lv(r.ssdG,[480,960,1900,3800]);
+ r.hdd=/HDD|하드디스크/i.test(t)&&!r.ssdG;
+ r.os=/FreeDOS|프리도스|리눅스|OS\s*(?:미포함|없음|미설치)|(?:윈도우|운영체제|Windows)\s*(?:미포함|없음|미설치|별도)/i.test(t)?0:r.mac||/윈도우|Windows|Win\s?1[01]|macOS/i.test(t)?1:null;
+ const w=[...t.matchAll(/(\d{3,4})\s*W\b/gi)].map(x=>+x[1]);if(w.length)r.w=Math.max(...w);
+ if(m=t.match(/([\d,]{5,})\s*원/))r.won=+m[1].replace(/,/g,'');else if(m=t.match(/(\d{2,4})\s*만\s*(\d{1,4})?\s*원/))r.won=m[1]*1e4+ +(m[2]||0);
+ return r}
+const EX='AI 게이밍 PC 라이젠7 9700X, RTX 5060 Ti 8GB, DDR5 32GB, SSD 1TB NVMe, 정격 600W 파워, 운영체제 미포함';
 function check(){
- const w=WISH[my.wish],shape=my.shape?'lap':'desk';
- screen(w.n,()=>pick(STEP.length-1),'이전');coins();
- $('#stage').innerHTML=outside(shape,'#fff',w.pic());
- const miss=STEP.map(s=>s.k).filter(k=>w.need[k]&&!my[k]);
- const extra=STEP.map(s=>s.k).filter(k=>!w.need[k]&&my[k]);
- const keep=btn('이대로 좋아','white',paint),to=k=>pick(STEP.findIndex(s=>s.k===k));
- if(miss.length){beep(330,.15);
-  const k=miss[0],short=cost(k,1)>COIN-spent(k)&&extra.length;
-  const e=short?extra.sort((a,b)=>(cost(b,1)-cost(b,0))-(cost(a,1)-cost(a,0)))[0]:k;
-  const why=typeof WHY[k]==='string'?WHY[k]:WHY[k][my.wish];
-  say(short?`${why} 동전이 모자라니까 [${LESS[e]}]${e==='gfx'?'':'로'} 바꿔 볼까?`.replace('칩]로','칩]으로').replace('서랍]로','서랍]으로'):why);
-  act(btn('바꿔 볼래','red',()=>to(e)),keep)}
- else{good();
-  say(extra.length?`${w.n}에 딱 필요한 것이 다 있어! [${step(extra[0]).opt[1].n}]${/칩|랍|북/.test(step(extra[0]).opt[1].n)?'은':'는'} 없어도 되지만, 네가 좋으면 그대로 해도 돼.`:`${w.n}에 [딱 맞는 컴퓨터]야! 필요한 것만 골라서 동전도 ${COIN-spent()?'남았어.':'알맞게 썼어.'}`);
-  act(btn('색칠하기','red',paint),btn('바꿔 볼래','white',()=>pick(0)))}
+ $('#view').innerHTML=`<h1>제품 점검</h1><p>쇼핑몰의 상품명이나 상세 사양을 붙여 넣으면 “${USE[S.use].split(':')[0]}” 기준으로 비교합니다. 가게에서 받은 견적서도 됩니다.</p>
+ <textarea id="tx" aria-label="상품 설명" placeholder="상품명과 사양을 붙여 넣으세요">${esc(S.text)}</textarea>
+ <div class="row" style="margin-top:12px"><button class="main" id="go">점검하기</button><button class="sub" id="ex">예시로 해 보기</button><button class="sub" data-go="pick">용도 바꾸기</button></div><div id="res" aria-live="polite"></div>
+ <p class="note">붙여 넣은 글은 이 기기에만 저장됩니다. 글자에서 규격을 찾아 읽는 방식이라 잘못 읽을 수 있으니, 읽은 값을 상품 설명과 맞춰 보세요.</p>`;
+ $('#tx').oninput=e=>{S.text=e.target.value;save()};
+ const run=()=>{const t=$('#tx').value;if(!t.trim()){$('#res').innerHTML='<p class="say">상품 설명을 먼저 붙여 넣으세요.</p>';return}
+  const r=parse(t),w=[],fmt=g=>g>=1000?`${Math.round(g/1000)}TB`:`${g}GB`,sp=spec();let bad=0,un=0;
+  const val={gpu:r.gpu,ram:r.ram,ssd:r.ssd,cpu:r.cpu,mac:r.macL};
+  const txt={cpu:r.cpuT,gpu:r.card?`${r.card}${r.v?`, ${r.v}GB`:''}`:r.v===0?'내장 그래픽':r.v?`${r.v}GB`:'',ram:r.ramG&&fmt(r.ramG),mac:r.ramG&&fmt(r.ramG),ssd:r.ssdG&&fmt(r.ssdG)};
+  const rows=sp.map(x=>{const v=val[x.k];let c='q',s='확인 필요';
+   if(v!=null){const a=need(x.k,0),b=need(x.k,1);if(v<a){c='bad';s='부족';bad++}else{c='ok';s=v<b?'최소 충족':v===b?'알맞음':'여유'}}else un++;
+   return `<tr><td>${x.n}</td><td class="big">${txt[x.k]?esc(txt[x.k]):'적혀 있지 않음'}</td><td>${x.rec}</td><td class="st ${c}">${s}</td></tr>`});
+  if(S.form==='desk'){
+   if(r.mac)w.push('맥으로 보입니다. “내 사양 정하기”에서 맥을 고른 뒤 다시 점검하세요.');
+   else{if(r.gpu!=null&&r.gpu<need('gpu',0))w.push(`VRAM이 모자라 ${MODEL[S.use]} 모델은 많이 느려집니다. VRAM ${LV.gpu.n[need('gpu',0)]} 이상인 제품을 찾으세요.`);
+    if(r.card&&r.v==null)w.push('그래픽카드의 VRAM이 적혀 있지 않습니다. 같은 이름이라도 용량이 다를 수 있으니 꼭 물어보세요.');if(!r.card&&r.v==null)w.push('그래픽카드가 보이지 않습니다. 내장 그래픽뿐이라면 이 용도에 맞지 않습니다.');
+    if(r.guess)w.push(`VRAM ${r.v}GB는 카드 이름으로 짐작한 값입니다. 판매처에 확인하세요.`);if(r.amd)w.push('AMD 그래픽카드입니다. Ollama가 지원하는 모델인지 공식 목록을 먼저 확인하세요. 처음이라면 엔비디아가 쉽습니다.');
+    if(r.w==null)w.push('파워 용량이 적혀 있지 않습니다. 제품명과 정격 출력을 물어보세요.');else if(r.w<watt())w.push(`파워가 ${r.w}W로 보입니다. ${watt()}W 이상이 안전하니 그래픽카드 권장 용량과 비교하세요.`);
+    if(r.lap)w.push('노트북입니다. 노트북용 그래픽카드는 이름이 같아도 데스크톱용보다 VRAM이 작을 수 있습니다.');
+    if(r.gen&&r.gen<12)w.push(`인텔 ${r.gen}세대 CPU로 보입니다. 나온 지 오래된 제품입니다.${r.gen<8?' 윈도우 11도 공식 지원하지 않습니다.':''}`);
+    if(r.os===0&&!S.have.includes('win'))w.push('윈도우가 들어 있지 않습니다. 설치까지 해 주는지, 얼마가 더 드는지 물어보세요.');if(r.os===null)w.push('윈도우가 들어 있는지 적혀 있지 않습니다. 물어보세요.')}
+  }else if(!r.mac)w.push('맥이 아닌 제품으로 보입니다. “내 사양 정하기”에서 윈도우 데스크톱을 고른 뒤 다시 점검하세요.');
+  if(r.hdd)w.push('SSD가 보이지 않고 HDD가 있습니다. SSD가 있는 제품을 고르세요.');
+  if(r.won&&+S.budget)w.push(r.won>S.budget*1e4?`예산보다 ${Math.round(r.won/1e4-S.budget).toLocaleString()}만 원 비쌉니다.`:'예산 안에 들어옵니다.');
+  if(!S.have.includes('mon'))w.push('모니터가 들어 있는 가격인지 확인하세요.');
+  $('#res').innerHTML=`<h2>${bad?`부족한 부품이 ${bad}가지 있습니다`:un?`${un}가지를 더 확인해야 합니다`:'용도에 맞는 사양입니다'}</h2><table><thead><tr><th>부품</th><th>이 제품</th><th>권장</th><th>판정</th></tr></thead><tbody>${rows.join('')}</tbody></table>${w.length?`<h2>사기 전에 확인하세요</h2><ul class="ck">${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`};
+ $('#go').onclick=run;$('#ex').onclick=()=>{$('#tx').value=EX;S.text=EX;save();run()};
 }
-const POT=['#e0463c','#ffc72c','#3b82e0','#2c9b5b','#ee7fa5'],POTN=['빨강','노랑','파랑','초록','분홍'];
-function paint(){
- screen('색칠하기',check,'이전');if(my.col==null)my.col=0;say('어떤 [색]이 좋아?');
- const draw=()=>{$('#stage').innerHTML=outside(my.shape?'lap':'desk',POT[my.col],WISH[my.wish].pic())};draw();
- const pots=document.createElement('div');pots.className='pots wide';
- POT.forEach((c,i)=>{const b=btn('','',()=>{my.col=i;beep(480+i*60,.08);draw();[...pots.children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j))});b.style.background=c;b.setAttribute('aria-label',POTN[i]);b.setAttribute('aria-pressed',i===my.col);pots.append(b)});
- act(pots,btn('완성!','red wide',()=>{mem.mine={...my};save();good();card()}));
+$('#view').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
+let first=true;
+function route(){
+ const h=location.hash.slice(1),v=P[h]||h==='pick'||h==='check'||h==='setup'?h:'parts';$('#view').onchange=null;
+ board(P[v]?v:'');$('#side').classList.toggle('mini',v!=='parts');
+ v==='parts'?home():v==='pick'?pick():v==='check'?check():v==='setup'?setup():part(v);
+ document.querySelectorAll('nav a').forEach(a=>{const on=a.hash===(P[v]?'#parts':'#'+v);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ scrollTo(0,0);if(!first)$('#view').focus({preventScroll:true});first=false;
 }
-function card(){
- my={...mem.mine};screen('내 컴퓨터',home);
- $('#stage').innerHTML=outside(my.shape?'lap':'desk',POT[my.col],WISH[my.wish].pic());
- const names=STEP.filter(s=>s.k!=='gfx'||my.gfx).map(s=>s.opt[my[s.k]].n);
- say(`내가 고른 컴퓨터야! [${WISH[my.wish].n}] 컴퓨터. ${names.join(', ')}.`);
- act(btn('다시 고르기','red',shop),btn('부모님께','white',()=>real(true)));
+addEventListener('hashchange',route);route();window.__parse=parse;
 }
-/* 놀이에서 고른 것을 실제 규격으로 풀어 준다 */
-const REAL={shape:['데스크톱 (본체와 모니터)','노트북'],chip:['보급형 CPU','중급 이상 CPU'],mem:['메모리(RAM) 8GB','메모리(RAM) 16GB 이상'],store:['SSD 512GB','SSD 1TB 이상'],gfx:['내장 그래픽','외장 그래픽카드']};
-const TITLE={shape:'모양',chip:'칩',mem:'메모리',store:'저장장치',gfx:'그래픽카드'};
-function real(mine){
- $('#real').innerHTML=mine?`<tr><th>부품</th><th>아이가 고른 것</th><th>실제 예시</th></tr>`+STEP.map(s=>`<tr><td>${TITLE[s.k]}</td><td>${s.opt[my[s.k]].n}</td><td>${REAL[s.k][my[s.k]]}</td></tr>`).join('')
-  :`<tr><th>부품</th><th>실제 예시</th></tr>`+STEP.slice(1).map(s=>`<tr><td>${TITLE[s.k]}</td><td>${REAL[s.k][0]} 또는 ${REAL[s.k][1]}</td></tr>`).join('')+'<tr><td>선풍기</td><td>냉각 팬(쿨러)</td></tr><tr><td>파워</td><td>전원 공급 장치</td></tr>';
- hush();$('#openall').hidden=!!mine;$('#parent .row').style.gridTemplateColumns=mine?'1fr':'';
- if(!$('#parent').open)$('#parent').showModal();
-}
-/* ---------- 시작 ---------- */
-$('#hero').innerHTML=outside('desk','#e0463c',game(1,0));
-$('#begin').onclick=()=>{audio();beep(520,.08);beep(780,.12,.08);$('#title').hidden=true;$('#app').hidden=false;home()};
-$('#back').onclick=()=>{audio();beep(380,.05);onBack()};
-$('#sound').onclick=e=>{snd=!snd;e.currentTarget.setAttribute('aria-pressed',snd);if(!snd)hush()};
-$('#pclose').onclick=()=>$('#parent').close();
-$('#openall').onclick=()=>{mem.done=L.map(l=>l.k);save();$('#parent').close();home()};
 </script>
 </body>
 </html>
