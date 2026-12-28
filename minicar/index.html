@@ -6,7 +6,11 @@
 <title>도전! 미니카왕</title>
 <meta name="claude:search" content="아이가 미니카를 원하는 색으로 칠하고, 모터와 댐퍼를 끌어다 끼운 뒤 기본, 점프, 오르막 세 트랙을 달려 보는 놀이. 카메라 세 대로 보고, 무게와 힘과 속도를 칸과 숫자로 비교한다. 속도와 무게, 힘의 관계를 배우는 미니카 과학 게임.">
 <meta name="author" content="꼬마 로타이쿤">
-<meta name="description" content="모터와 댐퍼를 갈아 끼우며 속도와 무게를 배우는 놀이">
+<meta name="description" content="빠른 모터를 달면 왜 튕겨 나갈까? 부품을 직접 바꿔 달리며 이유를 찾는 어린이 자동차 과학 놀이. 진짜 물리 공식으로 계산하고, 트랙 여섯 개에서 관성, 충격, 중력, 마찰, 탄성을 배웁니다. 로그인과 광고가 없습니다.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://lawtycoon.github.io/minicar/"><meta property="og:title" content="도전! 미니카왕: 우리 아이 첫 자동차 과학">
+<meta property="og:description" content="빠른 모터를 달면 왜 튕겨 나갈까? 부품을 직접 바꿔 달리며 이유를 찾는 우리 아이 첫 자동차 과학. 진짜 물리 계산, 광고 없음"><meta property="og:image" content="https://lawtycoon.github.io/minicar/share.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="theme-color" content="#ffc72c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="미니카왕">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 @font-face{font-family:Jua;src:url(jua.woff2) format("woff2");font-display:swap}
 /* 아이가 지은 이름에 화면 글꼴에 없는 글자가 있을 때만 받아 온다 */
@@ -187,7 +191,7 @@ h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:bloc
 #title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(5vh,40px);padding:16px;background:#ffc72c;overflow:hidden}
 #title[hidden]{display:none}#title>*{position:relative}
 .logo{z-index:1;margin:0;color:var(--ink);font-size:min(8vw,5vh,46px);line-height:1;text-align:left}.logo b{display:block;font-weight:400;font-size:2.7em;letter-spacing:-.02em;margin-top:.1em}.logo i{font-style:normal;position:relative}
-.logo .crown{position:absolute;left:50%;bottom:.9em;width:.86em;margin-left:-.36em;transform:rotate(11deg);transform-origin:50% 100%;animation:crown .8s .35s cubic-bezier(.3,1.5,.5,1) both}.logo .crown svg{display:block;width:100%}@keyframes crown{from{transform:translateY(-70vh) rotate(-25deg)}}
+.logo .crown{position:absolute;left:50%;bottom:.9em;width:.86em;margin-left:-.46em;transform:rotate(8deg);transform-origin:50% 100%;animation:crown .8s .35s cubic-bezier(.3,1.5,.5,1) both}.logo .crown svg{display:block;width:100%}@keyframes crown{from{transform:translateY(-70vh) rotate(-25deg)}}
 #hero{width:min(88vw,60vh,560px);overflow:visible;margin-bottom:min(7vh,56px)}#hero .sun{animation:sun 1.1s cubic-bezier(.2,.8,.3,1) both}@keyframes sun{from{transform:translateY(260px)}}#hero .roll{animation:roll .6s linear infinite}@keyframes roll{to{transform:translateX(-180px)}}#hero .bob2{animation:bob2 .3s ease-in-out infinite alternate}@keyframes bob2{to{transform:translateY(-3px)}}
 #begin{z-index:1;display:flex;align-items:center;justify-content:center;gap:.4em;min-height:68px;width:min(72vw,300px);border-radius:99px;background:#d6332a;color:#fff;font-size:30px}#begin svg{width:.72em}#begin:active{transform:scale(.96)}
 @media(max-height:480px){#title{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5vh 0;justify-items:center}.logo{grid-area:1/1;align-self:end;font-size:10vh}#begin{grid-area:2/1;align-self:end;min-height:58px;width:230px}#hero{grid-area:1/2/3/3;align-self:center;width:min(46vw,96vh);margin:0}}
@@ -196,11 +200,13 @@ h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:bloc
 /* 세로 화면: 자동차, 시작, 만든 곳을 아래에 한 묶음으로 붙이고 남는 하늘 한가운데에 제목을 크게 둔다 */
 @media(min-height:481px){#title{gap:0;padding:0 0 max(4.5vh,env(safe-area-inset-bottom))}.logo{margin:auto 0;padding-top:4vh}#hero{margin-bottom:min(6vh,64px)}#by{position:relative;bottom:auto;margin-top:min(3.4vh,32px)}}
 @media(min-height:481px) and (max-width:599px){.logo{font-size:min(10vw,6.4vh)}#hero{width:min(97vw,62vh)}#begin{min-height:min(11vh,84px);width:min(76vw,340px);font-size:34px}}
-#about{order:4;min-height:50px;border-radius:14px;background:#fff;color:var(--ink);font-size:19px;display:flex;align-items:center;justify-content:center;gap:9px}#about svg{width:52px}.big #about{min-height:66px;font-size:24px}.wide #about{grid-column:1/-1}body:not([data-view=fix]) #about,body:not([data-step="1"]) #about,.on #about,.quest #about{display:none}@media(max-height:700px){.pick{gap:5px}.pick button{padding-top:4px!important;padding-bottom:3px!important}.pick i{min-height:52px}#about{min-height:44px}}@media(max-height:640px){#about{min-height:44px;font-size:17px}#about svg{width:44px}.pick{gap:4px}.pick button{padding-top:4px!important;padding-bottom:3px!important}.pick i{min-height:46px!important}}@media(max-height:480px){.wide #about{min-height:44px;height:44px;margin-top:-6px}}
+#more{order:4;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}#more button{min-height:50px;padding:0 6px;border-radius:14px;background:#fff;color:var(--ink);font-size:19px;display:flex;align-items:center;justify-content:center;gap:9px}#more [hidden]{display:none}#inst svg{width:24px;flex:none}#about svg{width:52px;flex:none}.big #more button{min-height:66px;font-size:24px}.wide #more{grid-column:1/-1}body:not([data-view=fix]) #more,body:not([data-step="1"]) #more,.on #more,.quest #more{display:none}@media(max-height:700px){.pick{gap:5px}.pick button{padding-top:4px!important;padding-bottom:3px!important}.pick i{min-height:52px}#more button{min-height:44px}}@media(max-height:640px){#more button{min-height:44px;font-size:17px}#about svg{width:44px}.pick{gap:4px}.pick button{padding-top:4px!important;padding-bottom:3px!important}.pick i{min-height:46px!important}}@media(max-height:480px){.wide #more{margin-top:-6px}.wide #more button{height:44px}}
+#how ol{margin:10px 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:8px}#how li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;background:#e4f1fc;border-radius:12px;padding:10px 12px;font-size:18px}#how li::before{content:counter(n);width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}#hown{font-size:16px}#hown:empty{display:none}#chrome{display:grid;place-items:center;min-height:52px;border-radius:14px;background:var(--sun);color:var(--ink);text-decoration:none;font-size:19px;margin-bottom:10px}#chrome[hidden]{display:none}#chrome:not([hidden])+.row button{background:#e4f1fc}
 /* 소개 화면: 그림 한 장에 한두 문장 */
 #ipic svg{display:block;width:100%;height:auto;max-height:42vh;border-radius:14px;background:#eef7fe;margin:10px 0 14px}#intro #itext{min-height:4.3em;font-size:22px}#intro #inote{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#fff3c4;font-size:17px}#inote:empty{display:none}#idots{display:flex;justify-content:center;gap:9px;margin:4px 0 10px}#idots i{width:11px;height:11px;border-radius:50%;background:#cfe0f0}#idots i.on{background:#d6332a}
 #intro #iprev{background:#e4f1fc}#intro #inext{background:var(--sun);color:var(--ink)}#intro #inext:first-child,#iprev[hidden]+#inext{grid-column:1/-1}.big #intro #itext{font-size:27px}.big #intro #inote{font-size:20px}
-@media(max-height:480px){#intro{width:min(760px,96vw)}#ipic{float:left;width:48%;margin-right:4%}#intro #itext{min-height:0;font-size:20px}#intro .row,#idots{clear:both}#ipic svg{margin:4px 0 8px;max-height:36vh}#intro #inote{font-size:15px;padding:6px 10px;line-height:1.3;margin:0 0 4px 52%}}
+@media(max-height:480px){#intro{width:min(760px,96vw)}#ipic{float:left;width:48%;margin-right:4%}#intro #itext{min-height:0;font-size:20px;display:flow-root}#intro .row,#idots{clear:both}#ipic svg{margin:4px 0 8px;max-height:36vh}#intro #inote{font-size:15px;padding:6px 10px;line-height:1.3;margin:0 0 4px 52%}}
+@media(max-height:640px) and (min-height:481px){#ipic svg{max-height:19vh;margin:6px 0 8px}}
 /* 이겼을 때 아래쪽에서 친구들이 뛰며 환호한다 */
 #win .fans{position:absolute;left:0;right:0;bottom:-2vh;display:flex;justify-content:center}#win .fans i{width:min(19vw,19vh,190px);aspect-ratio:216/306;margin:0 max(-3.4vw,-3.4vh,-34px);background:url(kids.webp) var(--x) 50%/800% 300%;animation:fan .5s var(--t) cubic-bezier(.3,.6,.6,1) infinite alternate}@keyframes fan{to{transform:translateY(-22%)}}@media(prefers-reduced-motion:reduce){#win .fans i{animation:none}}
 /* 반짝이: 모양은 네 갈래 별 하나로 통일한다 */
@@ -214,7 +220,7 @@ h1{display:flex;align-items:center;gap:8px}h1 .crown svg{width:44px;display:bloc
 #begin{animation:glow 1.8s ease-in-out infinite}@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,246,207,.9)}50%{box-shadow:0 0 0 7px rgba(255,246,207,.5)}}
 @media(prefers-reduced-motion:reduce){.logo .crown,.logo b,#hero :is(g,path),#title .st,#begin{animation:none!important}#hero .dust{display:none}.logo b{color:var(--ink)}}
 /* ---- 글자와 여백: 낱말 중간에서 줄을 끊지 않고, 끝줄에 한 낱말만 남기지 않는다 ---- */
-body{word-break:keep-all;overflow-wrap:break-word}p,li,h2,figcaption,#say{text-wrap:pretty}button,#tip,.lesson-star,#lq{text-wrap:balance}
+body{word-break:keep-all;overflow-wrap:break-word}p,li,h2,figcaption,#say{text-wrap:pretty}#lq,#tip{text-wrap:pretty}button,.lesson-star{text-wrap:balance}
 b,summary{font-weight:400}dialog p b{color:#d6332a}details :is(b,th){font-weight:700}
 summary{font-family:Jua,JuaAll,sans-serif;font-size:18px}details{padding:4px 16px}details[open]{padding-bottom:12px}details ul{margin:4px 0 12px;padding-left:20px}details li{margin:0 0 10px}details p{margin:0 0 10px}
 body:not(.big) dialog{padding:18px 16px 16px}body:not(.big) dialog h2{margin:0 0 8px}body:not(.big) dialog p{line-height:1.5;margin:0 0 10px}body:not(.big) dialog :is(.duo,#arena,#steps,.tabs){margin:0 0 12px}body:not(.big) dialog .row{margin-top:4px}
@@ -248,7 +254,7 @@ body:not(.quest)[data-step="2"] #learn,body:not(.quest)[data-step="3"] #learn,.o
 @media(prefers-reduced-motion:reduce){#bcar .ring{animation:none}}
 /* 글 편집: 형광펜, 문장마다 새 줄, 고른 여백 */
 mark{color:inherit;background:linear-gradient(transparent 52%,#ffe169 52% 94%,transparent 94%);padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.nb{white-space:nowrap}.ln{display:block;text-wrap:balance}.ln+.ln{margin-top:.22em}
+.nb{white-space:nowrap}.ln{display:block;text-wrap:pretty}.ln+.ln{margin-top:.22em}
 dialog svg text:not([fill]){fill:var(--ink)}
 #book :is(#blist,#btext,#bdemo){margin-top:14px;margin-bottom:0}#book #btext{min-height:0}#book #bmore button{margin-top:14px}#book .row{margin-top:14px}
 #energy #lq{margin:0 0 12px}#mtalk{margin:0 0 14px}
@@ -273,7 +279,7 @@ body:not(.wide) .pick{grid-template-columns:1fr 1fr;max-height:none}body:not(.wi
 .big .pick em{font-size:20px;padding:7px 13px 8px}.big:not(.wide) .pick button{font-size:28px}.big:not(.wide) .pick small{font-size:20px}
 .slot.off,.part[hidden]{display:none}body:not([data-view=fix]) .slot{pointer-events:none}[data-course=king] #vsgo{display:none}
 #whygo{background:#fff;color:var(--ink);grid-column:1/-1}.vs #whygo{display:none}.on .go #whygo{min-height:50px}
-#sdemo svg{display:block;width:100%;height:auto;border-radius:12px;background:#eef7fe;margin:12px 0}#sci .tabs{margin:0}#stext{margin:0 0 12px}#shome{background:#fff3c4;border-radius:14px;padding:10px 14px}#shome b{font-size:19px;color:#a84300}#shome p{margin:3px 0 0!important}#shome mark{background:linear-gradient(transparent 52%,#ffd03c 52% 94%,transparent 94%)}#sci .row{margin-top:14px}
+#sdemo svg{display:block;width:100%;height:auto;border-radius:12px;background:#eef7fe;margin:12px 0}#sci .tabs{margin:0}#stext{margin:0 0 12px;display:flow-root}#shome{background:#fff3c4;border-radius:14px;padding:10px 14px}#shome b{font-size:19px;color:#a84300}#shome p{margin:3px 0 0!important}#shome mark{background:linear-gradient(transparent 52%,#ffd03c 52% 94%,transparent 94%)}#sci .row{margin-top:14px}
 body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;text-align:center}
 #vtabs,#tabs,#sci .tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}:is(#sci .tabs,#vtabs,#tabs) button{min-height:46px;padding:0;font-size:17px}
 .wide:not(.big) .pick{grid-template-columns:repeat(6,1fr)}.wide:not(.big) .pick button{font-size:16px;padding:4px 3px 6px}.wide:not(.big) .pick i{aspect-ratio:1/1}.wide:not(.big) .pick small{font-size:13px}.wide:not(.big) .pick em{font-size:13px;left:3px;top:3px}
@@ -289,7 +295,7 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
 <div id="talk"><button id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>뒤로</button><p id="say" role="status">모터를 끌어서 자동차에 끼워 봐!</p><button id="learn">같이 배우기</button></div>
 <nav id="flow" aria-label="정비 순서"></nav>
 <div class="col">
- <div class="pick" id="pick" role="radiogroup" aria-label="트랙 고르기"></div><button id="about"><svg viewBox="0 60 640 206" aria-hidden="true"><use href="#car-me"/></svg>미니카가 뭐야?</button>
+ <div class="pick" id="pick" role="radiogroup" aria-label="트랙 고르기"></div><div id="more"><button id="about"><svg viewBox="0 60 640 206" aria-hidden="true"><use href="#car-me"/></svg>게임 소개</button><button id="inst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>홈 화면에 추가</button></div>
  <div class="track"><canvas id="track" width="1280" height="800" role="img" aria-label="입체 경주 트랙"></canvas><output id="hud"></output></div>
  <section class="board"><h2 id="btitle"></h2>
   <p id="found"></p><button id="next"></button><div id="album"></div>
@@ -331,6 +337,7 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
 <div id="arena"></div><p id="mtalk"></p><div id="lpick"></div><div class="row" id="mrow"><button id="mrun">다시 출발!</button><button id="eok">알았어!</button></div></dialog>
 <dialog id="book" aria-labelledby="bookh"><h2 id="bookh">부품 도감</h2><svg id="bcar" viewBox="-34 44 716 232" role="img" aria-label="미니카 그림"></svg><div id="blist"></div><p id="btext" role="status"></p><div id="bdemo"></div><div id="bmore"><button id="what">쿵! 떨어뜨려 보기</button><button id="power">모터 대결 보기</button></div><div class="row" style="grid-template-columns:1fr"><button id="bquiz"></button></div></dialog>
 <dialog id="wipeall" aria-labelledby="wipeallh"><h2 id="wipeallh">정말 처음부터 할까?</h2><p>달린 기록, 열린 트랙, 얻은 부품, 색칠, 차 이름이 [모두 지워져]. 지우면 되돌릴 수 없어!</p><div class="row"><button id="keepall">그대로 둘래</button><button id="doreset">모두 지우기</button></div></dialog>
+<dialog id="how" aria-labelledby="howh"><h2 id="howh">홈 화면에 추가</h2><p>휴대폰 첫 화면에 미니카왕 그림이 생겨서 바로 열 수 있습니다.</p><ol id="howl"></ol><p id="hown"></p><a id="chrome" hidden>크롬으로 열기</a><div class="row" style="grid-template-columns:1fr"><button id="howok">알겠어요</button></div></dialog>
 <dialog id="intro" aria-labelledby="introh"><h2 id="introh"></h2><div id="ipic"></div><p id="itext" role="status"></p><p id="inote"></p><div id="idots" aria-hidden="true"></div><div class="row"><button id="iprev">이전</button><button id="inext"></button></div></dialog>
 <dialog id="sci" aria-labelledby="scih"><h2 id="scih">왜 그럴까?</h2><div class="tabs" id="stabs" role="radiogroup" aria-label="과학 원리"></div><div id="sdemo"></div><p id="stext" role="status"></p><div id="shome"><b>집에서 해 봐!</b><p id="stry"></p></div><div class="row" style="grid-template-columns:1fr"><button id="sok">알았어!</button></div></dialog>
 <dialog id="naming" aria-labelledby="namingh"><h2 id="namingh">내 차 이름 짓기</h2><p>마음에 드는 이름을 누르거나 직접 써 봐!</p><input id="nin" maxlength="6" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="차 이름" placeholder="여섯 글자까지"><div id="nlist"></div><div class="row" style="grid-template-columns:1fr"><button id="nok">이 이름으로 할래!</button></div></dialog>
@@ -523,7 +530,7 @@ function calc(b,m){
   <p><b>코너</b>: 쏠림 = 속도² ÷ (반지름 × 9.8)<br>${f1(m.v,2)}² ÷ (${f1(BEND,2)} × 9.8) = <b>${f1(m.v**2/BEND/G,2)}</b>, 버티는 한계 = 버티는 폭(바퀴 폭의 반${b.half>HALF?' + 롤러':''}) ÷ 무게중심 높이 = ${f1(b.half*1000,0)} ÷ ${f1(b.h*1000,0)} mm = <b>${f1(b.K,2)}</b> → ${m.v**2/BEND/G<b.K?'버팁니다':'넘어집니다'}</p>`:'')+`
   <p><b>착지</b>: 튀어 오르는 비율 = (차 ${b.own} × 0.75 − 댐퍼 ${DAMPG*b.n}) ÷ ${b.g} = <b>${f1(b.e,2)}</b><br>차가 튀어 오를 때 댐퍼가 내려오며 부딪쳐 힘을 덜어 줍니다. 초속 ${HOP} m보다 세게 튀면 뒤집힙니다.</p>
   <p><b>얼음 언덕</b>: 바퀴가 미는 힘은 마찰(마찰 계수 × 무게 × cos)을 넘지 못합니다. 마찰 계수는 기본 타이어 ${GRIP[0]}, 말랑 타이어 ${GRIP[1]}로 정했고, 올라가려면 가장 가파른 곳에서 ${f1(Math.tan(Math.asin(ICESIN)),2)}보다 커야 합니다.</p>
-  <p><b>덜컹 코너</b>: 기본 범퍼는 휘어서 버티는 한계가 ${FLEX*100}%로 줄어든다고 정했습니다.</p>
+  <p><b>덜컹 코너</b>: 기본 범퍼는 휘어서 버티는 한계가 ${Math.round(FLEX*100)}%로 줄어든다고 정했습니다.</p>
   <p>댐퍼는 무게를 낮은 곳에 더하므로 코너에서 유리하지만, 그만큼 오르막에서는 불리합니다.</p>`}
 /* ---- 폰 화면: 정비 / 색칠 / 스티커, 달리는 동안(on)은 트랙만 ---- */
 const VIEWS={fix:'정비',paint:'색칠',log:'앨범'};let view='fix',VH=800,step3=1;
@@ -564,6 +571,52 @@ const rich=t=>esc(t).replace(PAIR,'$1<span class="nb">$2</span>').replace(/\[/g,
 function setText(e,t){const a=[];for(const q of t.match(/.+?(?:[!?.]+(?=\s|$)\s*|$)/g)||[]){if(a.length&&a[a.length-1].length<9)a[a.length-1]+=q;else a.push(q)}$(e).innerHTML=a.map(q=>`<span class="ln">${rich(q)}</span>`).join('')}
 /* 안내 글만 보여 준다(소리 내어 읽지 않는다). 다른 곳에 전체 글이 있으면 둘째 값에 짧은 글을 준다 */
 function say(t,shown=t){$('#say').innerHTML=rich(shown)}
+/* ---- 줄바꿈 ----
+   줄 수는 되도록 적게 하고, 문장 끝 > 쉼표 > 뜻이 나뉘는 곳 차례로 줄을 바꾼다.
+   브라우저에 맡기면 자리가 남는데 끊기거나 "정말 / 그런지"처럼 말뜻이 끊긴다 */
+const TEXTS='#say,#tip,#found,#rule,#why2,.part small,dialog p,dialog li,.board p,details p,details li,.lesson-star',wrapped=new WeakMap();
+const END=/[.!?…]["'”’)]*$/;
+function breakCost(a,b,alone,tail){ // a 뒤에서 줄을 바꿀 때 어색한 정도
+  if(END.test(a))return 0;
+  let c=/[,:;]$/.test(a)?(a.length<5?17:3):/(면|서|고|니까|지만|는데|도록|며|때|려고)$/.test(a)&&a.length>1&&!/(화면|순서|방면)$/.test(a)?7:/(에서|으로|까지|부터|처럼|보다|에게|은|는|을|를|이|가|에|로|와|과|도)$/.test(a)&&a.length>1?13:/^[=→]/.test(b)?6:28;
+  if(/^(수|것|거|데|때|줄|건|게|뿐|개|번|대)([은는을를이가도만에]|에서|야|입니다)?[.!?,]*$/.test(b))c+=45;
+  if(/^(안|못|더|덜|잘|꾹|꽉|딱|또|이|그|저|한|두|세|네|몇|어느|어떤|무슨|정말|이제|다시|먼저|훨씬|서로|그때|그래서|그래야|하지만|진짜)$/.test(a))c+=35;
+  if(/^(봐|줘|볼까|보자|돼|해|거야|있어|있을까|없어|않게)[.!?,]*$/.test(b))c+=30;
+  if(/[을를]$/.test(a))c+=10;
+  if(/‘[^’]*$/.test(a)||/^[^‘]*’/.test(b))c+=50;
+  if(/^(g|m|N|kg|m\/s²?|mN·m)[.,]?$/.test(b))c+=60;
+  if(/[×÷+−=]$/.test(a)||/^[×÷+−]/.test(b))c+=12;
+  return c+(alone?26:0)+(tail?22:0)}
+function wrapText(e){
+  if(!e.offsetWidth||e.querySelector('svg,button,input'))return;
+  const st=getComputedStyle(e),key=e.clientWidth+'|'+st.fontSize+'|'+st.fontFamily.length+'|'+e.textContent+'|'+e.children.length;
+  if(wrapped.get(e)===key)return;
+  e.querySelectorAll('br.wb').forEach(b=>{const q=b.parentNode;b.remove();q.normalize()});
+  /* 낱말을 모은다. 블록이나 원래 있던 줄바꿈을 만나면 새 묶음 */
+  const segs=[];let seg=null,glue=false;const cut=box=>{seg={box,w:[]};segs.push(seg);glue=false};
+  const walk=(n,box)=>{for(const c of n.childNodes){if(c.nodeType===3){for(const m of c.data.matchAll(/\s+|\S+/g)){if(/\s/.test(m[0])){glue=false;continue}
+        const g=document.createRange();g.setStart(c,m.index);g.setEnd(c,m.index+m[0].length);const qs=[...g.getClientRects()],w=qs.reduce((a,q)=>a+q.width,0),y=qs.length?qs[qs.length-1].bottom:0,L=seg.w[seg.w.length-1];
+        if(glue&&L){L.t+=m[0];L.w+=w}else seg.w.push({t:m[0],w,y,node:c,at:m.index,nb:c.parentElement.closest('.nb')});glue=true}}
+      else if(c.nodeName==='BR')cut(box);
+      else if(c.nodeType===1){const d=getComputedStyle(c).display;if(d==='none')continue;if(d.startsWith('inline'))walk(c,box);else{cut(c);walk(c,c);cut(box)}}}};
+  cut(e);walk(e,e);const put=[];
+  for(const g of segs){const n=g.w.length;if(n<2||g.w.every(q=>Math.abs(q.y-g.w[0].y)<6))continue;/* 한 줄에 다 들어가면 그대로 */const cs=getComputedStyle(g.box);if(cs.whiteSpace==='nowrap')continue;const fs=parseFloat(cs.fontSize),W=g.box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-fs*.2;
+    cx.save();cx.font=`${fs}px Jua,JuaAll,sans-serif`;const sp=cx.measureText('가 가').width-cx.measureText('가가').width;cx.restore();
+    const best=Array(n+1).fill(null);best[n]=[0,n];
+    for(let i=n-1;i>=0;i--){let w=0;for(let j=i+1;j<=n;j++){w+=g.w[j-1].w+(j>i+1?sp:0);if(w>W&&j>i+1)break;if(!best[j])continue;let c=80+best[j][0];
+        if(j<n){const a=g.w[j-1],b=g.w[j];
+          const alone=j-1>i&&END.test(g.w[j-2].t)&&!END.test(a.t),tail=(j===n-1||END.test(b.t))&&b.t.length<6;
+          c+=breakCost(a.t,b.t,alone,tail)+(a.nb&&a.nb===b.nb?60:0)+(!END.test(a.t)&&g.w.slice(i,j-1).some(q=>END.test(q.t))?12:0)+45*Math.max(0,1-w/W)**2}
+        if(!best[i]||c<best[i][0])best[i]=[c,j]}}
+    for(let i=best[0][1];i<n;i=best[i][1])put.push(g.w[i])}
+  /* 뒤에서부터 넣어야 앞쪽 글자 위치가 안 밀린다 */
+  for(const q of put.reverse()){const br=document.createElement('br');br.className='wb';const at=q.at?q.node.splitText(q.at):q.node;let ref=at;while(!ref.previousSibling&&ref.parentNode!==e&&getComputedStyle(ref.parentNode).display.startsWith('inline'))ref=ref.parentNode;ref.parentNode.insertBefore(br,ref)}
+  wrapped.set(e,e.clientWidth+'|'+st.fontSize+'|'+st.fontFamily.length+'|'+e.textContent+'|'+e.children.length)}
+{const ro=new ResizeObserver(l=>{for(const x of l)wrapText(x.target);mo.takeRecords()}),seen=new WeakSet(),add=e=>{if(!seen.has(e)){seen.add(e);ro.observe(e)}};
+ const mo=new MutationObserver(l=>{const s=new Set();for(const m of l){const t=m.target.nodeType===1?m.target:m.target.parentElement;if(!t)continue;const u=t.closest(TEXTS);if(u)s.add(u);for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches(TEXTS))s.add(n);n.querySelectorAll(TEXTS).forEach(x=>s.add(x))}}s.forEach(e=>{add(e);wrapText(e)});mo.takeRecords()});
+ document.querySelectorAll(TEXTS).forEach(add);mo.observe(document.body,{childList:true,characterData:true,subtree:true});
+ document.fonts?.ready.then(()=>document.querySelectorAll(TEXTS).forEach(e=>{wrapped.delete(e);wrapText(e)}));
+ addEventListener('resize',()=>document.querySelectorAll(TEXTS).forEach(e=>{wrapped.delete(e);wrapText(e)}))}
 /* ---- 끼우기 ---- */
 let spinV=0,spinT=0,ang=0;
 function install(p,s,from){
@@ -1082,10 +1135,27 @@ resetCar();draw();layout();document.querySelector('.app').inert=true;
 /* ---- 소개 화면 ---- */
 const LOOP='M110 48H370A56 56 0 01370 160H110A56 56 0 01110 48z',miniTop=`<rect x="-20" y="-11" width="40" height="22" rx="8" fill="#ff6a1f" stroke="${INK}" stroke-width="3"/><rect x="-5" y="-7" width="13" height="14" rx="4" fill="#8fd3ee"/>${[[-22,-19],[14,-19],[-22,11],[14,11]].map(([x,y],i)=>`<circle cx="${x+4}" cy="${y+4}" r="5.5" fill="#ffd23c" stroke="${INK}" stroke-width="2.5"/>`).join('')}`;
 const INTRO=[
+ {h:'도전! 미니카왕',t:'부품을 끼우고 달리는 [미니카 놀이]야! 왜 튕겨 나갈까? 왜 못 올라갈까? [직접 달려 보며] 알아보자!',n:'부모님께: 부품을 바꾸면 진짜 물리 공식으로 결과가 달라집니다. 트랙마다 배우는 원리도 다릅니다. 로그인과 광고는 없습니다.',d:()=>`<svg viewBox="0 0 640 290" style="background:linear-gradient(#ffc72c 81%,#fff 81%)" role="img" aria-label="친구들이 응원하는 미니카"><path d="M0 0h640v296H0z" fill="#ffc72c"/><circle cx="320" cy="250" r="250" fill="#ffd654"/><circle cx="320" cy="250" r="180" fill="#ffe28a"/>${[6,1,0,3,4,7].map((k,i)=>`<svg x="${14+i*103}" y="${i%2?14:2}" width="100" height="142" viewBox="${k*216} 306 216 306"><image href="kids.webp" width="1728" height="918"/></svg>`).join('')}<path d="M0 238h640v58H0z" fill="#fff"/><g transform="translate(52 40) scale(.84)"><use href="#car-me"/></g></svg>`},
  {h:'미니카가 뭐야?',t:'[건전지로 달리는] 작은 자동차야! 모터가 빙글빙글 돌아서 바퀴를 굴려 줘.',d:()=>`<svg viewBox="-34 -14 716 310" role="img" aria-label="모터와 건전지가 보이는 미니카"><path d="M-34 272H682" stroke="#8fb0d8" stroke-width="8"/><use href="#car-me"/>${insides()}</svg>`},
  {h:'핸들이 없어!',t:'미니카는 핸들이 없어서 혼자 달려. 벽에 [롤러가 또르르] 굴러서 코너를 돌아!',d:()=>`<svg viewBox="0 0 480 208" role="img" aria-label="벽 사이를 따라 도는 미니카"><path d="${LOOP}" fill="none" stroke="${INK}" stroke-width="58"/><path d="${LOOP}" fill="none" stroke="#fff" stroke-width="50"/><path d="${LOOP}" fill="none" stroke="#cfe0f0" stroke-width="3" stroke-dasharray="12 11"/><g ${calm?'transform="translate(240 48)"':''}><g transform="scale(1.2)">${miniTop}</g>${calm?'':`<animateMotion path="${LOOP}" dur="4.2s" rotate="auto" repeatCount="indefinite"/>`}</g><text x="240" y="112" font-size="22" text-anchor="middle">노란 동그라미가 롤러야!</text></svg>`},
  {h:'부품을 바꿔 봐!',t:'부품을 바꾸면 [달리는 모습이 달라져]. 모터는 힘과 속도, 댐퍼와 롤러는 안 넘어지게!',d:()=>`<svg viewBox="0 0 480 208" role="img" aria-label="모터, 롤러, 댐퍼, 타이어">${[['m3','모터'],['r','롤러'],['w','댐퍼'],['t','타이어']].map(([k,n],i)=>`<g transform="translate(${16+i%2*232} ${8+(i>>1)*98})"><rect width="216" height="90" rx="14" fill="#fff"/><svg x="10" y="12" width="104" height="66" viewBox="-2 -4 104 66">${art(k)}</svg><text x="124" y="54" font-size="26">${n}</text></g>`).join('')}</svg>`},
- {h:'미니카왕이 되자!',t:'트랙 여섯 개를 끝까지 달리면 [미니카왕]이야! 튕겨 나가도 괜찮아. 부품을 바꿔서 또 달려 봐!',n:'부모님께: 힘, 속도, 무게가 서로 어떻게 이어지는지 놀이로 배우는 앱입니다. 자세한 설명은 앨범 화면 아래에 있습니다.',d:()=>`<svg viewBox="-34 -46 716 332" role="img" aria-label="왕관을 쓴 미니카"><path d="M-34 272H682" stroke="#8fb0d8" stroke-width="8"/><use href="#car-me"/><svg x="258" y="-34" width="130" height="104">${CROWN_SVG}</svg>${[[60,10,2],[560,0,2.4],[150,-20,1.2],[640,80,1.4]].map(([x,y,k],i)=>`<path transform="translate(${x} ${y}) scale(${k})" d="${STAR}" fill="#ffc72c"/>`).join('')}</svg>`}];
+ {h:'미니카왕이 되자!',t:'트랙 여섯 개를 끝까지 달리면 [미니카왕]이야! 튕겨 나가도 괜찮아. 부품을 바꿔서 또 달려 봐!',n:'부모님께: 자세한 원리와 놀이 방법은 앨범 화면 아래에 있습니다.',d:()=>`<svg viewBox="-34 -46 716 332" role="img" aria-label="왕관을 쓴 미니카"><path d="M-34 272H682" stroke="#8fb0d8" stroke-width="8"/><use href="#car-me"/><svg x="258" y="-34" width="130" height="104">${CROWN_SVG}</svg>${[[60,10,2],[560,0,2.4],[150,-20,1.2],[640,80,1.4]].map(([x,y,k],i)=>`<path transform="translate(${x} ${y}) scale(${k})" d="${STAR}" fill="#ffc72c"/>`).join('')}</svg>`}];
+/* 홈 화면에 추가: 브라우저가 설치 창을 띄울 수 있으면 바로 띄우고, 아니면 기기에 맞는 방법을 알려 준다 */
+let askInstall=null;{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1,droid=/Android/.test(ua),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua),sam=/SamsungBrowser/.test(ua);
+ const installed=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+ $('#inst').hidden=installed||window.top!==window||!/^https?:$/.test(location.protocol);
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e});
+ addEventListener('appinstalled',()=>{askInstall=null;$('#inst').hidden=true;if($('#how').open)$('#how').close();say('홈 화면에 미니카왕이 생겼어!')});
+ const HOW=ios?['화면의 공유 단추를 누릅니다. 네모에서 화살표가 위로 나온 그림입니다.','목록을 내려 ‘홈 화면에 추가’를 누릅니다.','오른쪽 위 ‘추가’를 누릅니다.']
+  :sam?['오른쪽 아래 줄 세 개 단추를 누릅니다.','‘현재 페이지 추가’에서 ‘홈 화면’을 누릅니다.','‘추가’를 누릅니다.']
+  :droid?['오른쪽 위 점 세 개 단추를 누릅니다.','‘홈 화면에 추가’나 ‘앱 설치’를 누릅니다.','‘추가’나 ‘설치’를 누릅니다.']
+  :['주소창 오른쪽의 설치 그림이나 브라우저 메뉴를 누릅니다.','‘설치’나 ‘홈 화면에 추가’를 누릅니다.'];
+ $('#inst').onclick=async()=>{if(race)return;audio();beep(620,.06);if(askInstall){const q=askInstall;askInstall=null;q.prompt();return}
+  $('#howl').innerHTML=HOW.map(t=>`<li><span>${t}</span></li>`).join('');
+  $('#hown').textContent=ios?(inapp||/CriOS|FxiOS/.test(ua)?'목록에 없으면 이 주소를 사파리에서 열어 주세요.':''):droid&&!sam?'목록에 없으면 아래 단추로 크롬에서 연 다음 다시 해 주세요.':'';
+  const c=$('#chrome');c.hidden=!droid||sam;c.href=`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+  $('#how').showModal();$('#how').scrollTop=0};
+ $('#howok').onclick=()=>$('#how').close()}
 let ipage=0;function openIntro(i){ipage=i;const q=INTRO[i],end=i===INTRO.length-1;$('#introh').textContent=q.h;$('#ipic').innerHTML=q.d();setText('#itext',q.t);$('#inote').textContent=q.n||'';$('#idots').innerHTML=INTRO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');$('#iprev').hidden=!i;$('#inext').textContent=end?'달리러 가기!':'다음';if(!$('#intro').open)$('#intro').showModal();$('#intro').scrollTop=0;say(`${q.h} ${q.t}`)}
 $('#about').onclick=()=>{if(race)return;audio();beep(620,.06);openIntro(0)};$('#iprev').onclick=()=>{beep(420,.05);openIntro(ipage-1)};
 $('#inext').onclick=()=>{beep(560,.06);if(ipage<INTRO.length-1)return openIntro(ipage+1);$('#intro').close();say(HINT[0])};
