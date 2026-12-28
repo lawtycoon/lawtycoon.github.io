@@ -131,6 +131,7 @@ body:not(.on):not(.wide) .go{flex:1;margin:0;align-content:space-evenly}body:not
 @media(max-height:700px){.part.extra small.g{margin-top:1px;padding:0 7px}.tray .part.extra svg{width:min(44%,48px)!important}.tray .part{padding:3px 2px;line-height:1.12}.tray .extra small{font-size:13px}body:not(.wide)[data-step="2"] .shop{gap:5px}body:not(.wide)[data-step="2"] #bench{width:86%;margin:auto}body:not(.wide):not(.on)[data-step="3"] #bench{width:84%;margin:0;align-self:center}}
 body:not(.wide):not(.on)[data-view=fix][data-step="3"] .shop{flex:1;justify-content:space-evenly}body:not(.wide):not(.on)[data-step="3"] #bench{flex:none}
 @media(max-height:480px){.tray .extra small.g{padding:0 5px;margin-top:0;font-size:12px}.tray .extra svg{width:32px!important}.tray .part svg{width:36px!important}.tray .part.extra svg{width:26px!important}.wide[data-step="2"] #duty button{min-height:42px!important}.tray .part{line-height:1.08}}
+#wt{position:absolute;left:15px;top:12px;z-index:2;padding:3px 10px;border-radius:12px;background:#fff;font-size:15px;line-height:1.3;transform-origin:0 0;pointer-events:none}#wt.up{background:#ffe3a3}#wt.dn{background:#bfe6ff}.big #wt{font-size:20px;padding:6px 14px}body:not([data-step="2"]) #wt,body:not([data-view=fix]) #wt,.on #wt{display:none}
 /* 큰 화면 */
 .big .app{gap:14px;padding-top:14px}.big #talk{min-height:72px;font-size:23px;padding:8px 18px}.big #views button,.big #sound,.big #flow button{min-height:54px;font-size:21px}.big .pick button{font-size:30px}.big .pick small{font-size:21px}.big .part{font-size:22px}.big .part small{font-size:18px}.big .part svg{width:min(80%,170px)}.big .tray{max-height:600px}.big .pick{max-height:none}.big #tip{font-size:23px}.big .go p{font-size:30px}.big #vsgo{font-size:23px!important;min-height:66px!important}.big .part.extra svg{width:min(56%,170px)}.big #duty button{min-height:72px;font-size:23px}.big .go button{min-height:92px;font-size:28px}.big.on .go button{min-height:70px;font-size:22px}.big #cams button{font-size:18px}.big #learn,.big #back{min-height:52px;font-size:20px}
 /* 가로 화면: 왼쪽 그림, 오른쪽 단추 */
@@ -283,7 +284,7 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
   <div class="foot"><button id="mate">한눈에 보는 표</button><button id="scigo">과학 원리 보기</button><button id="wipe">앨범 비우기</button><button id="allopen">트랙 모두 열기</button></div></section>
 </div>
 <div class="col">
- <section class="bench shop" aria-label="자동차 정비대"><button id="nick"></button>
+ <section class="bench shop" aria-label="자동차 정비대"><div id="wt"></div><button id="nick"></button>
   <svg id="bench" viewBox="-44 -22 728 324" preserveAspectRatio="xMidYMax slice"></svg>
   <div id="gauge"></div><p id="tip"></p><div class="tray" id="tray"></div><div id="duty"><button id="bookgo">부품 도감</button><button id="ready">다 끼웠어!</button></div>
  </section>
@@ -398,7 +399,7 @@ $('#bench').innerHTML=`<path d="M-44 271H684" stroke="#bfd8ef" stroke-width="6"/
  ${wheel(154.8)}${wheel(478.2)}
  <g transform="translate(224 204) scale(.62)"><g class="spin" fill="#ffd23c" stroke="${INK}" stroke-width="3">${teeth}<circle r="21"/><circle r="6" fill="${INK}"/></g></g>
  ${slot('motor',283,228,.84,'모터 자리')}${slot('back',BACK[0],BACK[1],.66,'뒤 범퍼 댐퍼 자리')}${slot('front',FRONT[0],FRONT[1],.66,'앞 범퍼 댐퍼 자리')}${slot('roll1',RB[0],RB[1],.6,'뒤 롤러 자리')}${slot('roll2',RF[0],RF[1],.6,'앞 롤러 자리')}${slot('tyre1',154.8,218,1,'뒷바퀴 타이어 자리')}${slot('tyre2',478.2,218,1,'앞바퀴 타이어 자리')}${slot('xbar1',68,252,.62,'뒤 범퍼 자리')}${slot('xbar2',574,256,.62,'앞 범퍼 자리')}${slot('cbody',330,164,1.9,'차체 자리')}`;
-$('#tray').innerHTML=['m1','m2','m3','r','w','t','b','c'].map(p=>{const q={w:['댐퍼','쿵 내려와도 안 튀어',`${cells(DAMPG)}칸 무거워`],r:['2층 롤러','코너에서 안 넘어져','무게 그대로'],t:['말랑 타이어','얼음에서 안 미끄러져','무게 그대로'],b:['튼튼 범퍼','덜컹거려도 안 휘어',`${cells(BUMPG)}칸 무거워`],c:['가벼운 차체','언덕을 쑥쑥 올라가',`${cells(LITEG)}칸 가벼워`]}[p]||[M[p].n,`힘 ${cells(M[p].lift)}칸`,`속도 1초에 ${M[p].v.toFixed(1)} m`];return `<button class="part ${p[1]?'':'extra'}" data-part="${p}"><svg viewBox="${p[1]?'0 0 100 56':'-4 -5 108 66'}">${art(p)}</svg><span>${q[0]}${q.slice(1).map((t,i)=>`<small${i&&!p[1]?` class="g ${/무거/.test(t)?'up':/가벼/.test(t)?'dn':''}"`:''}>${t}</small>`).join('')}</span></button>`}).join('');
+$('#tray').innerHTML=['m1','m2','m3','r','w','t','b','c'].map(p=>{const q={w:['댐퍼','쿵 내려와도 안 튀어','무거워져'],r:['2층 롤러','코너에서 안 넘어져','무게 그대로'],t:['말랑 타이어','얼음에서 안 미끄러져','무게 그대로'],b:['튼튼 범퍼','덜컹거려도 안 휘어','조금 무거워'],c:['가벼운 차체','언덕을 쑥쑥 올라가','가벼워져']}[p]||[M[p].n,`힘 ${cells(M[p].lift)}칸`,`속도 1초에 ${M[p].v.toFixed(1)} m`];return `<button class="part ${p[1]?'':'extra'}" data-part="${p}"><svg viewBox="${p[1]?'0 0 100 56':'-4 -5 108 66'}">${art(p)}</svg><span>${q[0]}${q.slice(1).map((t,i)=>`<small${i&&!p[1]?` class="g ${/무거/.test(t)?'up':/가벼/.test(t)?'dn':''}"`:''}>${t}</small>`).join('')}</span></button>`}).join('');
 $('#pick').innerHTML=Object.keys(TR).map(k=>`<button role="radio" data-track="${k}"><i style="background-image:url(track-${k}-near.png)"><em>${TR[k].tag}</em><svg class="lk" viewBox="0 0 40 44" aria-hidden="true"><path d="M11 20V13a9 9 0 0118 0v7" fill="none" stroke="#1f2b5f" stroke-width="5"/><rect x="5" y="19" width="30" height="22" rx="6" fill="#ffd23c" stroke="#1f2b5f" stroke-width="4"/><circle cx="20" cy="30" r="3.6" fill="#1f2b5f"/></svg></i><span>${TR[k].n}</span><small>${TR[k].s}</small></button>`).join('');
 /* 카메라 단추: 같은 차를 돋보기로, 위에서, 옆에서 본 모습 */
 const icoCar='<path d="M5 3h4v7H5z" fill="#1f2b5f"/><path d="M1 0h11v4H1z" fill="#d6332a"/><path d="M2 14V8l12-2 6-5h9l6 6 9 3v4z" fill="#f26522"/><path d="M21 6l3-3h5l3 3z" fill="#bfe5ff"/><g fill="#1f2b5f"><circle cx="11" cy="14" r="5"/><circle cx="35" cy="14" r="5"/></g><g fill="#ffd23c"><circle cx="11" cy="14" r="2"/><circle cx="35" cy="14" r="2"/></g>';
@@ -447,7 +448,7 @@ const slotKind=k=>({m:'m',r:'r',t:'t',x:'b',c:'c'})[k[0]]||'w',partKind=p=>p[1]?
 function draw(){
   document.body.classList.toggle('fitted',!!motor);
   document.querySelectorAll('.slot').forEach(s=>{const k=s.dataset.slot,p=has(k);s.classList.toggle('full',!!p);s.classList.toggle('off',!p&&!mine(slotKind(k)));s.querySelector('.in').innerHTML=p?art(p,1):''});
-  document.querySelectorAll('.part').forEach(b=>{const p=b.dataset.part;b.hidden=!mine(partKind(p));b.classList.toggle('out',{w:count()===2,r:roll,t:soft,b:firm,c:lite}[p]??p===motor)});$('#tray').dataset.n=trayOf(track).length;document.body.classList.toggle('lite',lite);
+  document.querySelectorAll('.part').forEach(b=>{const p=b.dataset.part;b.hidden=!mine(partKind(p));b.classList.toggle('out',{w:count()===2,r:roll,t:soft,b:firm,c:lite}[p]??p===motor)});weigh();$('#tray').dataset.n=trayOf(track).length;document.body.classList.toggle('lite',lite);
   dirty=true;document.body.dataset.course=track;
   $('#btitle').textContent=TR[track].n+' 앨범';$('#no').textContent=TR[track].no;
   document.querySelectorAll('[data-track]').forEach(b=>{const t=b.dataset.track,o=isOpen(t)||t===track&&quest;b.setAttribute('aria-checked',t===track);b.classList.toggle('lock',!o);b.classList.toggle('fresh',t===fresh);b.setAttribute('aria-disabled',!o);b.lastChild.textContent=o?TR[t].s:'아직 잠겼어'});
@@ -482,6 +483,8 @@ $('#album').onclick=e=>{const b=e.target.closest('.card');if(!b||race)return;aud
 $('#next').onclick=()=>{const t=todo();if(!t||race)return;audio();motor=t[0];setKit(t[1]);beep(520,.05);beep(780,.08,.06);home(3);draw();say(`${nameOf(...t)}! 끝까지 갈 수 있을까?`)};
 /* ---- 계기판: 무게와 힘은 같은 칸(10 g)으로 그려서 길이로 비교한다 ---- */
 const f1=(v,k=1)=>v.toFixed(k);
+/* 부품을 끼우고 뺄 때 차 무게가 얼마나 변했는지 정비대에 보여 준다. 색은 기본 차보다 무거우면 노랑, 가벼우면 하늘 */
+let wtWas=0;function weigh(){const g=body().g;if(g===wtWas)return;const e=$('#wt');e.className=g>CARG?'up':g<CARG?'dn':'';e.innerHTML=`차 무게 <b>${g} g</b>${g>CARG?' ▲':g<CARG?' ▼':''}`;if(wtWas&&!calm)e.animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],400);wtWas=g}
 function gauge(){
   if(vs)return scoreboard();
   const b=body(),m=M[motor],X=104,hill=track==='hill',ice=track==='ice',row=(y,t,on)=>`<rect x="0" y="${y}" width="640" height="54" rx="12" fill="${on?'#fff0b8':'#eef7fe'}"/><text x="12" y="${y+35}" font-size="27">${t}</text>`;
@@ -550,14 +553,14 @@ let spinV=0,spinT=0,ang=0;
 function install(p,s,from){
   if(p==='r'){roll=true;say('2층 롤러를 달았어! 차가 기울면 벽을 짚어 줘!')}
   else if(p==='t'){soft=true;say('말랑 타이어를 끼웠어! 땅을 꽉 붙잡아 줘!')}
-  else if(p==='b'){firm=true;say('튼튼 범퍼를 달았어! 덜컹거려도 안 휘어! 무게는 1칸 늘어.')}
-  else if(p==='c'){lite=true;say('가벼운 차체를 씌웠어! 무게가 3칸 줄어서 언덕을 잘 올라가!')}
+  else if(p==='b'){firm=true;say('튼튼 범퍼를 달았어! 덜컹거려도 안 휘어! 차는 조금 무거워졌어.')}
+  else if(p==='c'){lite=true;say('가벼운 차체를 씌웠어! 차가 가벼워져서 언덕을 잘 올라가!')}
   else if(p==='w'&&track==='king'){damp={back:true,front:true};say('앞뒤 모두 댐퍼를 달았어!')}
   else if(p==='w'){if(from)damp[from]=false;damp[s]=true;say(count()===2?'앞뒤 모두 댐퍼를 달았어!':s==='front'?'앞 범퍼에 댐퍼를 달았어!':'뒤 범퍼에 댐퍼를 달았어!')}
   else{motor=p;spinV=M[p].v/2.25;spinT=1.4;say('딸깍! '+M[p].n+'를 끼웠어!'+(quest?' 올라갈 수 있을까? ‘다 끼웠어’를 눌러 봐!':p==='m1'?' 느리지만 힘이 제일 세!':''))}
   beep(520,.05);beep(780,.08,.06);resetCar();draw();
 }
-function remove(s){const k=slotKind(s);if(k==='m')motor=null;else if(k==='r')roll=false;else if(k==='t')soft=false;else if(k==='b')firm=false;else if(k==='c')lite=false;else if(track==='king')damp={back:false,front:false};else damp[s]=false;beep(300,.08);resetCar();draw();say(k==='m'?'모터를 뺐어! 다른 모터를 끼워 봐.':k==='r'?'기본 롤러로 바꿨어!':k==='t'?'기본 타이어로 바꿨어!':k==='b'?'기본 범퍼로 바꿨어!':k==='c'?'기본 차체로 바꿨어! 무게가 3칸 늘었어.':'댐퍼를 뗐어!')}
+function remove(s){const k=slotKind(s);if(k==='m')motor=null;else if(k==='r')roll=false;else if(k==='t')soft=false;else if(k==='b')firm=false;else if(k==='c')lite=false;else if(track==='king')damp={back:false,front:false};else damp[s]=false;beep(300,.08);resetCar();draw();say(k==='m'?'모터를 뺐어! 다른 모터를 끼워 봐.':k==='r'?'기본 롤러로 바꿨어!':k==='t'?'기본 타이어로 바꿨어!':k==='b'?'기본 범퍼로 바꿨어!':k==='c'?'기본 차체로 바꿨어! 차가 다시 무거워졌어.':'댐퍼를 뗐어!')}
 function tapPart(p){
   /* 다시 누르면 기본 부품으로 돌아간다 */
   const q={r:[roll,'roll1'],t:[soft,'tyre1'],b:[firm,'xbar1'],c:[lite,'cbody']}[p];if(q)return q[0]?remove(q[1]):install(p,q[1]);
