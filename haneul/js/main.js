@@ -21,10 +21,12 @@ const ICON = { rain: '<svg viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1 .5-8 5 5
 const glyph = (c, col = '#33281f') => `<svg class="g" viewBox="0 0 1024 1024" role="img" aria-label="${HUN[c][0]} ${HUN[c][1]}"><g transform="translate(0 900) scale(1 -1)" fill="${col}">${STROKES[c][0].map(d => `<path d="${d}"/>`).join('')}</g></svg>`;
 
 /* ---------- 화면 ---------- */
+const ARROW = $('back').innerHTML, HOUSE = '<svg viewBox="0 0 24 24"><path d="M4 11.5L12 4.5l8 7M6.5 9.8V19.5h11V9.8M10.2 19.5v-5h3.6v5"/></svg>';
 let view = '', acts = {}, spots = [], backTo = null, job = null, session = { ground: false };
+const settle = () => { Scene.desk = (view === 'grind' || view === 'write') && innerHeight >= innerWidth ? $('panel').offsetTop : 0; Scene.size(); putSpots(); }; // 쓰는 동안은 마루 끝이 책상에 맞닿게
 function show(v, head, foot, o = {}) {
-  $('say').classList.remove('on'); view = v; app.dataset.view = v; $('head').innerHTML = head || ''; $('foot').innerHTML = foot || ''; $('head').scrollTop = 0; acts = o.do || {}; backTo = o.back || null; $('back').hidden = !backTo; spots = o.spots || []; $('spots').innerHTML = spots.map((s, i) => `<button data-spot="${i}" class="${s.hot ? 'hot' : ''}${s.bare ? ' bare' : ''}"${s.bare ? ` style="width:${s.w || 90}px;height:${s.h || s.w || 90}px" aria-label="${s.t}"` : ''}>${s.bare ? '' : s.t}</button>`).join('');
-  $('sky').hidden = !!o.nosky; $('gear').hidden = !o.gear; Scene.size(); putSpots();
+  $('say').classList.remove('on'); view = v; app.dataset.view = v; $('head').innerHTML = head || ''; $('foot').innerHTML = foot || ''; $('head').scrollTop = 0; acts = o.do || {}; backTo = o.back || (v === 'home' ? cover : null); $('back').hidden = !backTo; $('back').innerHTML = v === 'home' ? HOUSE : ARROW; $('back').ariaLabel = v === 'home' ? '첫 화면으로' : '뒤로'; spots = o.spots || []; $('spots').innerHTML = spots.map((s, i) => `<button data-spot="${i}" class="${s.hot ? 'hot' : ''}${s.bare ? ' bare' : ''}"${s.bare ? ` style="width:${s.w || 90}px;height:${s.h || s.w || 90}px" aria-label="${s.t}"` : ''}>${s.bare ? '' : s.t}</button>`).join('');
+  $('sky').hidden = !!o.nosky; $('gear').hidden = !o.gear; settle();
 }
 const hung = () => works.flatMap(w => w.chars.map(q => q.u)).slice(-3).map(pic); // 가장 나중에 쓴 글씨 석 장은 처마 밑에
 async function place(p, overlay, focus) { Scene.evening = false; Scene.overlay = overlay || null; Sound.mood(Scene.weather, p); Scene.out = 0; await Scene.show(p, focus); Scene.overlay = overlay || null; }
@@ -38,9 +40,8 @@ const muteFace = () => { $('mute').innerHTML = ICON[S.sound ? 'on' : 'off']; $('
 function setSky(w) { S.wx = Scene.weather = w; $('sky').innerHTML = ICON[w]; if (Scene.place) Sound.mood(w, Scene.place); keep(); }
 
 /* ---------- 표지 ---------- */
-const inOrder = c => { const n = STROKES[c][0].length; let i = 0; return glyph(c).replace(/<path /g, () => `<path style="animation-delay:${(.4 + 2.4 * i++ / n).toFixed(2)}s" `); }; // 두 글자가 함께, 획순대로 스며든다
 function cover() { // 하늘 천, 땅 지. 이름의 뜻부터 보여 준다
-  place('yard', Play.home(S)); show('cover', `<div class="ttl"><div class="cj">${[['天', '하늘 천'], ['地', '땅 지']].map(([c, t]) => `<figure>${inOrder(c)}<figcaption>${t}</figcaption></figure>`).join('')}</div><h1>하늘천따지 서예방</h1><p>할머니 댁 마루에서 배우는 붓글씨</p></div>`, btn('in', '할머니 댁에 들어가기', 'go'), { do: { in: () => { Sound.play('gate', .9); !S.teacher ? arrive(0) : planned() ? home() : welcome(); } } });
+  place('yard'); show('cover', `<div class="ttl"><div class="cj">${[['天', '하늘 천'], ['地', '땅 지']].map(([c, t]) => `<figure>${glyph(c)}<figcaption>${t}</figcaption></figure>`).join('')}</div><h1>하늘천따지 서예방</h1><p>할머니 댁 마루에서 배우는 붓글씨</p></div>`, btn('in', '할머니 댁에 들어가기', 'go'), { do: { in: () => { Sound.play('gate', .9); !S.teacher ? arrive(0) : planned() ? home() : welcome(); } } });
 }
 /* ---------- 처음 온 날 ---------- */
 let guest = ''; function arrive(p) { // 할머니가 맞고, 이름을 묻고, 훈장님을 모신다
@@ -257,7 +258,7 @@ function askReset() {
 let ft = performance.now(); function tick(now) { requestAnimationFrame(tick); const dt = Math.min(.05, (now - ft) / 1000) || .016; ft = now; if (spots.length) putSpots(); if (!ink || view !== 'write') return; if (B) { stroke(dt); if (B) { const r = $('ink').getBoundingClientRect(), k = r.width / N; Brush.move(r.left + B.x * k, r.top + B.y * k, B.r * k, base * k, B.p, B.dx, B.dy, B.v, B.dry, dt); } } if (demo) { runDemo(dt); idle = 0; } else if (!B && S.guide && next() >= 0 && (idle += dt) > 3.5) { idle = -2; hint(); } if (ink.step(3)) ink.render(); }
 let dragX = null, dragged = 0; const stage = $('stage'); stage.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; Sound.start(); stage.setPointerCapture(e.pointerId); dragX = e.clientX; dragged = 0; if (view === 'kite') { const r = stage.getBoundingClientRect(); Play.pull(Scene.at(e.clientX - r.left, e.clientY - r.top)); } });
 stage.addEventListener('pointermove', e => { if (dragX === null) return; if (view === 'kite') { const r = stage.getBoundingClientRect(); Play.pull(Scene.at(e.clientX - r.left, e.clientY - r.top)); return; } Scene.drag(e.clientX - dragX); dragX = e.clientX; }); for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, () => { dragX = null; if (view === 'kite') Play.pull(null); });
-new ResizeObserver(() => { Scene.size(); putSpots(); if (view === 'grind') Grind.size(); }).observe(stage);
+new ResizeObserver(() => { settle(); if (view === 'grind') Grind.size(); }).observe(stage);
 document.addEventListener('visibilitychange', () => { const h = document.hidden; Scene.hide(h); Sound.hide(h); if (h) try { speechSynthesis.cancel(); } catch { } if (view === 'grind') Grind.pause(h); });
 document.addEventListener('gesturestart', e => e.preventDefault()); try { speechSynthesis.getVoices(); } catch { }
 app.classList.toggle('left', S.left); if (!S.sound) Sound.toggle(); muteFace(); Scene.init($('gl'), $('fx')); setSky(S.wx); Brush.init($('hand')); Grind.init($('stone')); requestAnimationFrame(tick);
