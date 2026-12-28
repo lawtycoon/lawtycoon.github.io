@@ -208,8 +208,6 @@ input{border:1px solid #a8957a;border-radius:6px}
 .today span{display:grid;gap:3px}.today b{font:400 clamp(30px,4.6vh,46px)/1.15 'Song Myung','Gowun Batang',serif}.today small{font-size:16px;color:var(--soft)}.today small:first-child{color:var(--red)}
 @media (min-width:600px) and (min-height:600px){.today small{font-size:19px}}
 @media (max-height:520px){.today i,.today img{width:92px}.today{gap:14px;padding:7px 12px 7px 7px}.today small{font-size:14px}}
-.today.soft{animation:inkin 1.5s .7s both ease-in-out}
-@media (prefers-reduced-motion:reduce){.today.soft{animation:none}}
 /* the day's promise, three tries, and the letters gathered */
 .step{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:12px}.step b{font:400 34px/1.2 'Song Myung','Gowun Batang',serif;min-width:5.2em;text-align:center}.step .btn{width:58px;flex:none;font-size:26px;padding:0}
 .slots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}.slots i{aspect-ratio:1;display:grid;place-items:center;font:400 15px/1 'Song Myung',serif;color:#a3906f;background:rgba(255,252,242,.55);border:1px dashed #cdb98f;border-radius:5px;overflow:hidden}
