@@ -274,3 +274,7 @@ input{border:1px solid #a8957a;border-radius:6px}
 @media (max-width:599px) and (max-aspect-ratio:1/1) and (max-height:680px){#app[data-view=home] #head.few{gap:8px}#head.few .line-t{font-size:19px;line-height:1.45}#head.few .talk img{width:72px;height:72px}#app:is([data-view=bye],[data-view=praise]) #head{gap:4px}#app[data-view=home] #head.few .slots i{width:46px}#app[data-view=home] .btn{min-height:44px}}
 .ttl h1{position:relative}.ttl .by{position:absolute;left:calc(100% + .16em);bottom:-.32em;width:.92em;height:.92em;transform:rotate(-2deg);opacity:.92;mix-blend-mode:multiply}.ttl .by canvas{width:100%;height:100%;display:block}#app[data-view=cover] #foot{gap:8px}
 #app[data-view=cover] #head{overflow:visible}
+
+.row.lv{margin-top:10px}.cho{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0}.cho button{min-height:40px;border:1px solid var(--line,#cdbf9f);border-radius:8px;background:rgba(255,252,243,.7);font:inherit;font-size:19px;color:inherit}.cho button[aria-pressed=true]{background:#a3261d;border-color:#a3261d;color:#fff}.cho button:disabled{opacity:.3}
+#find{width:100%;min-height:46px;font-size:17px;box-sizing:border-box}.chars .card span{text-wrap:balance;word-break:keep-all;line-height:1.25}
+@media (min-width:600px) and (min-height:600px){.cho{grid-template-columns:repeat(14,1fr)}}
