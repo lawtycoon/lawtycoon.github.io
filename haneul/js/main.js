@@ -46,7 +46,9 @@ function setSky(w) { S.wx = Scene.weather = w; $('sky').innerHTML = ICON[w]; if 
 
 /* ---------- 표지 ---------- */
 function cover() { // 하늘 천, 땅 지. 이름의 뜻부터 보여 준다
-  place('yard'); show('cover', `<div class="ttl"><div class="cj">${[['天', '하늘 천'], ['地', '땅 지']].map(([c, t]) => `<figure>${glyph(c)}<figcaption>${t}</figcaption></figure>`).join('')}</div><h1>하늘천따지 서예방</h1><p>할머니 댁 마루에서 배우는 붓글씨</p><p class="by">만든 곳 꼬마대군</p></div>`, btn('in', '할머니 댁에 들어가기', 'go'), { do: { in: () => { Sound.play('gate', .9); !S.teacher ? arrive(0) : planned() ? home() : welcome(); } } });
+  place('yard'); show('cover', `<div class="ttl"><div class="cj">${[['天', '하늘 천'], ['地', '땅 지']].map(([c, t]) => `<figure>${glyph(c)}<figcaption>${t}</figcaption></figure>`).join('')}</div><h1>하늘천따지 서예방<i class="by" role="img" aria-label="만든 곳 꼬마대군"></i></h1><p>할머니 댁 마루에서 배우는 붓글씨</p></div>`, btn('in', '할머니 댁에 들어가기', 'go'), { do: { in: () => { Sound.play('gate', .9); !S.teacher ? arrive(0) : planned() ? home() : welcome(); } } });
+  // 만든 곳은 그림 끝의 낙관처럼 찍는다. 왼쪽 위부터 가로로 읽힌다: 꼬마 / 대군
+  const mark = () => document.querySelector('.by')?.replaceChildren(sealArt('name', '마군꼬대', 160)); typed("40px 'Song Myung'", '꼬마대군').then(mark, mark);
 }
 /* ---------- 처음 온 날 ---------- */
 let guest = ''; function arrive(p) { // 할머니가 맞고, 이름을 묻고, 훈장님을 모신다
