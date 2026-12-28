@@ -39,7 +39,7 @@ const Scene = (() => {
     const id = ++next; let L; try { L = await fetchPlace(n); } catch { return false; } if (id !== next) return false;
     if (cur !== n) { if (gl && !lost) { for (const k in tex) if (k !== n) { tex[k].forEach(t => gl.deleteTexture(t)); delete tex[k]; } tex[n] ||= [up(0, L[0]), up(1, L[1])]; } flat = L[0]; cur = n; pan = focus ?? PLACE[n].fx; panTo = null; cast(); } else if (focus !== undefined) panTo = focus; fit(); return true;
   }
-  function fit() { const k = Math.max(vw / W, vh / H); view.k = k; const sw = W * k, sh = H * k; view.x = Math.min(0, Math.max(vw - sw, vw / 2 - pan * sw)); view.y = (vh - sh) * (PLACE[cur]?.still ? .7 : .62); }
+  function fit() { const lap = vh < innerHeight ? 14 : 0, k = Math.max(vw / W, (vh - lap) / H); view.k = k; const sw = W * k, sh = H * k; view.x = Math.min(0, Math.max(vw - sw, vw / 2 - pan * sw)); view.y = (vh - lap - sh) * (PLACE[cur]?.still ? .7 : .62); }
   function size() { const r = glc.parentElement.getBoundingClientRect(); vw = Math.max(1, r.width); vh = Math.max(1, r.height); dpr = Math.min(small ? 1 : 2, devicePixelRatio || 1); for (const c of [glc, fxc]) { c.width = Math.round(vw * dpr); c.height = Math.round(vh * dpr); } fit(); }
 
   /* ---------- what stirs ---------- */
