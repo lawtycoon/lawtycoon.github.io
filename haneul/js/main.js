@@ -88,7 +88,7 @@ function welcome() { // 올 때마다 할머니가 먼저 맞는다. 글자 이�
 function home(how) { // 훈장님이 할머니 댁에 오신다. 할 일은 하나, 다음 글자
   if (!S.teacher) return cover(); if (!planned()) return goal(); try { speechSynthesis.cancel(); } catch { } job = null; place('yard', Play.home(S, hung())); const n = S.name || '우리 강아지', w = sheetOf(), k = wrote(), left = S.plan.goal - k, c = coming(1)[0], last = w?.chars.at(-1);
   const row = `<div class="row three">${btn('pick', '글자 고르기', 'sm')}${btn('learn', '오늘 배운 글', 'sm')}${btn('book', '내 작품', 'sm')}</div>`, acts = { gear: 1, do: { today, pick: chooseText, book, learn: learned, fair: market, bye, seal: () => sealing(w), eat: snack } };
-  if (left > 0) return show('home', talk(how === 'sit' ? `좋다, ${num(S.plan.goal)}! 숨을 고르고 이 글자부터 써 보자.` : how === 'next' ? `옳지! ‘${HUN[last.c][0]}\u00a0${HUN[last.c][1]}’, 잘 썼다. 이제 ${num(left)} 남았구나.` : k ? `${n}, ${num(k)}를 썼구나. 이제 ${num(left)} 남았다.` : `${n}, 이 글자부터 써 보자.`) + slots() + `<button class="today${how === 'sit' ? ' soft' : ''}" data-do="today"><i>${glyph(c)}</i><span><small>${k ? '다음 글자' : '오늘의 첫 글자'}</small><b>${HUN[c][0]} ${HUN[c][1]}</b><small>${STROKES[c][1].length}획, 세 번 써요</small></span></button>`, btn('today', session.ground ? '이어서 쓰기' : '먹 갈고 글씨 쓰기', 'go') + row, acts);
+  if (left > 0) return show('home', talk(how === 'sit' ? `좋다, ${num(S.plan.goal)}! 숨을 고르고 이 글자부터 써 보자.` : how === 'next' ? `옳지! ‘${HUN[last.c][0]}\u00a0${HUN[last.c][1]}’, 잘 썼다. 이제 ${num(left)} 남았구나.` : k ? `${n}, ${num(k)}를 썼구나. 이제 ${num(left)} 남았다.` : `${n}, 이 글자부터 써 보자.`) + slots() + `<button class="today${how === 'sit' ? ' soft' : ''}" data-do="today"><i>${glyph(c)}</i><span><small>${k ? '다음 글자' : '오늘의 첫 글자'}</small><b>${HUN[c][0]} ${HUN[c][1]}</b><small>${STROKES[c][1].length}획, 세 번 써요</small></span></button>`, btn('today', '먹 갈고 글씨 쓰기', 'go') + row, acts);
   if (!w.good) return show('home', talk(`${n}, 약속한 ${num(S.plan.goal)}를 다 썼구나! 이제 도장을 찍자.`) + slots(), btn('seal', '도장 찍으러 가기', 'go') + row, acts);
   if (!S.plan.ate) return show('home', gran(`${n}, 약속을 지켰구나! 할미가 간식을 차려 놨다.`) + slots(), btn('eat', '간식 먹으러 가기', 'go') + row, acts);
   show('home', gran(marketDay() ? `${n}, 약속을 지켰으니 할미랑 장에 가자!` : `${n}, 오늘은 글씨도 쓰고 장에도 다녀왔구나.`) + slots(), (marketDay() ? btn('fair', '할머니랑 장에 가기', 'go') : btn('bye', '집에 갈래요', 'go') + btn('today', '한 글자 더 쓰기', 'sm')) + row, acts);
@@ -100,14 +100,14 @@ let tab = 0; function chooseText() {
 
 /* ---------- 먹 갈기 ---------- */
 let level = .8; function grind() {
-  if (session.ground) return write(); place('yard', Play.home(S, hung())); let told = false;
-  show('grind', talk('벼루에 맑은 물부터 붓자. 잠깐 기다리렴.') + '<h3 id="gt">물 붓는 중</h3><div class="bar" role="progressbar" aria-label="먹빛" aria-valuemin="0" aria-valuemax="100"><i id="gb"></i></div>', `<div class="row">${btn('auto', '저절로 갈기', 'sm')}${btn('ok', '종이 펴기', 'go')}</div>`, { back: () => { Grind.close(); home(); }, do: { ok: () => { if (Grind.level < .18) return; level = Grind.level; session.ground = true; Grind.close(); write(); }, auto: () => Grind.auto() } });
+  place('yard', Play.home(S, hung())); const left = session.ground ? Math.max(.3, level * .7) : 0; // 갈아 둔 먹은 조금 줄어 있을 뿐, 바로 써도 된다
+  show('grind', talk(left ? '갈아 둔 먹이 남았구나. 더 갈아도 좋고, 바로 써도 좋다.' : '벼루에 맑은 물부터 붓자. 잠깐 기다리렴.') + '<h3 id="gt">' + (left ? '남은 먹' : '물 붓는 중') + '</h3><div class="bar" role="progressbar" aria-label="먹빛" aria-valuemin="0" aria-valuemax="100"><i id="gb"></i></div>', `<div class="row">${btn('auto', '저절로 갈기', 'sm')}${btn('ok', '종이 펴기', 'go')}</div>`, { back: () => { Grind.close(); home(); }, do: { ok: () => { if (Grind.level < .18) return; level = Grind.level; session.ground = true; Grind.close(); write(); }, auto: () => Grind.auto() } });
   // the bar, the names of the ink and the pace are those of 묵향 서예방
   let was = ''; const ok = document.querySelector('[data-do=ok]'), au = document.querySelector('[data-do=auto]'), SAY = { pour: ['물 붓는 중', '벼루에 맑은 물부터 붓자. 잠깐 기다리렴.'], fast: ['너무 빠름', '살살, 천천히. 급하면 먹물이 튄단다.'], g0: ['맑은 물', '먹을 잡고 둥글게, 둥글게 갈아 보자.'], g1: ['흐린 물', '아직 물 같구나. 조금 더 갈아 볼까?'], g2: ['옅은 먹', '먹빛이 나기 시작했다. 더 갈면 더 까매진단다.'], g3: ['알맞은 먹', '딱 좋다! 이제 종이를 펴도 되겠구나.'], g4: ['짙은 먹', '아주 까맣게 잘 갈았구나!'] };
   Grind.open({ stone: 1, stick: 1 }, (l, fast, pour) => {
     if (view !== 'grind') return; $('gb').style.width = l * 100 + '%'; $('gb').parentNode.setAttribute('aria-valuenow', Math.round(l * 100)); au.setAttribute('aria-pressed', Grind.isAuto); ok.disabled = l < .18; ok.classList.toggle('ring', l >= .5);
-    const k = pour < 1 ? 'pour' : fast ? 'fast' : l < .02 ? 'g0' : l < .18 ? 'g1' : l < .5 ? 'g2' : l < .85 ? 'g3' : 'g4'; if (was !== k) { was = k; $('gt').textContent = SAY[k][0]; document.querySelector('#head .line-t').innerHTML = esc(SAY[k][1]); }
-  });
+    const k = pour < 1 ? 'pour' : fast ? 'fast' : l < .02 ? 'g0' : l < .18 ? 'g1' : l < .5 ? 'g2' : l < .85 ? 'g3' : 'g4'; if (left && !was) was = k; if (was !== k) { was = k; $('gt').textContent = SAY[k][0]; document.querySelector('#head .line-t').innerHTML = esc(SAY[k][1]); }
+  }, left);
 }
 
 /* ---------- 글씨 쓰기 ---------- */

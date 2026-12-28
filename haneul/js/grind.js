@@ -4,7 +4,7 @@ const Grind = (() => {
   const N = 72, M = 104, S = N * M, at = (i, j) => i + j * N, F = () => new Float32Array(S);
   function cvs(w, h) { const k = document.createElement('canvas'); k.width = w; k.height = h; return k; }
   let c, g, W, H, dpr, geo, stoneImg, u, v, d, p, dv, h, hv, th, t0, t1, pool, pack = new Float32Array(S * 4);
-  let level = 0, auto = false, run = false, raf, last, tier = { stone: 0, stick: 0 }, S0, aim = null, sp = 0, cb, pour = 0, wetted = false, drops = [], T = 0, fast = 0, ph = 0, gl, glc = cvs(8, 8), U, tex = [];
+  let rub = 0, level = 0, auto = false, run = false, raf, last, tier = { stone: 0, stick: 0 }, S0, aim = null, sp = 0, cb, pour = 0, wetted = false, drops = [], T = 0, fast = 0, ph = 0, gl, glc = cvs(8, 8), U, tex = [];
   const clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   function reset() { u = F(); v = F(); d = F(); p = F(); dv = F(); h = F(); hv = F(); th = F(); t0 = F(); t1 = F(); level = 0; pour = 0; wetted = false; drops = []; aim = null; auto = false; ph = -.6; sp = 0; fast = 0; S0 = { x: 0, y: 0, vx: 0, vy: 0, lx: 0, ly: 0, yaw: -.12 }; }
   // where water lies if left alone: level, so its shore follows the carved floor
@@ -57,8 +57,9 @@ void main(){
   }
 
   function frame(now) {
-    if (!run) return; raf = requestAnimationFrame(frame); const dt = Math.min(.033, (now - (last || now)) / 1000 || .016); last = now; T += dt; const [bx, by, bw, bh] = geo.b, s = geo.s;
-    if (pour < 1) { pour = Math.min(1, pour + dt / 3.4); if (pour < .62) for (let i = Math.random() < dt * 34 ? 1 : 0; i--;) drops.push({ x: bx + bw * (.5 + Math.sin(T * 3) * .006 + (Math.random() - .5) * .008), y: by - 40, z: by + bh * (.36 + Math.random() * .03), v: 90 }); } // a thin thread of water from the dropper
+    if (!run) return; raf = requestAnimationFrame(frame); const real = Math.min(.3, (now - (last || now)) / 1000 || .016), dt = Math.min(.033, real); last = now; // 느린 기기에서도 먹은 문지른 시간만큼 갈린다
+    T += dt; const [bx, by, bw, bh] = geo.b, s = geo.s;
+    if (pour < 1) { pour = Math.min(1, pour + real / (aim || auto ? .7 : 2.6)); if (pour < .62) for (let i = Math.random() < dt * 34 ? 1 : 0; i--;) drops.push({ x: bx + bw * (.5 + Math.sin(T * 3) * .006 + (Math.random() - .5) * .008), y: by - 40, z: by + bh * (.36 + Math.random() * .03), v: 90 }); } // a thin thread of water from the dropper
     let tx, ty; const m = s * .16;
     if (auto) { // an unhurried hand: pulls a little quicker towards the body, wanders, and now and then slows for a breath
       const breath = .72 + .28 * Math.min(1, 1.35 + Math.sin(T * .52)); ph += dt * (2.75 + .55 * Math.sin(ph + .5) + .22 * Math.sin(T * 1.3)) * breath; const r = 1 + .13 * Math.sin(T * .37) + .06 * Math.sin(T * .91 + 2);
@@ -76,7 +77,7 @@ void main(){
         const a = Math.abs(i * ca + j * sa) - hw, b = Math.abs(-i * sa + j * ca) - hd, out = Math.max(a, b), foot = 1 - ss(-1, 1.4, out), lip = Math.exp(-Math.pow((out - 1.8) / 1.5, 2)), lead = Math.max(0, (i * ux + j * uy) / (hw + 3)); // pressed thin beneath, piled up in front
         th[n] += (.008 - th[n]) * foot * (.3 + .55 * mv); if (mv > .02) { th[n] = Math.min(1.2, th[n] + lip * lead * mv * .05 / steps * (th[n] > .02 ? 1 : 0)); u[n] += (dx / dt - u[n]) * w * .26; v[n] += (dy / dt - v[n]) * w * .26; d[n] += (foot + lip * .8) * mv * dt * (1.5 + level) * (.45 + .55 * Math.sin(i * 1.7 + j * .8 + T * 3)) / steps; h[n] += (lip * lead * .05 - foot * .03) * mv / steps; }
       }); }
-      if (mv > .02) { level = Math.min(1, level + mv * dt / 26); }
+      const go = Math.max(mv, Math.min(1, rub / bw / real / 1.5)); rub = 0; if (go > .02) level = Math.min(1, level + go * real / 13); // 손가락이 실제로 움직인 만큼
       fast = sp > 3.4 ? fast + dt : Math.max(0, fast - dt * 2); const goal = level * 1.15; for (let i = 0; i < S; i++) d[i] += (goal - d[i]) * dt * .30; // slowly evens out
     }
     fluid(dt); Sound.grind(pour > .6 ? Math.min(1, sp / 2.6) : 0); draw(dt); cb && cb(level, fast > .7, pour);
@@ -94,11 +95,15 @@ void main(){
     init(canvas) { c = canvas; g = c.getContext('2d'); reset(); initGL(); let off = [0, 0]; const pos = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
       // take hold of the stick where the finger lands on it; elsewhere it comes to the finger
       c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); auto = false; const [x, y] = pos(e), s = geo.s, near = Math.abs(x - S0.x) < s * .3 && y < S0.y + s * .15 && y > S0.y - s * .75; off = near ? [S0.x - x, S0.y - y] : [0, s * .3]; aim = { x: x + off[0], y: y + off[1] }; cb && cb(level, false, pour); });
-      c.addEventListener('pointermove', e => { if (aim) { const [x, y] = pos(e); aim = { x: x + off[0], y: y + off[1] }; } }); for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => { aim = null; }); },
+      c.addEventListener('pointermove', e => { if (aim) { const [x, y] = pos(e); rub += Math.hypot(x + off[0] - aim.x, y + off[1] - aim.y); aim = { x: x + off[0], y: y + off[1] }; } }); for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => { aim = null; });
+      // 화면을 담은 앱이 손짓을 가로채 창을 끌거나 새로 고치지 못하게
+      for (const k of ['touchstart', 'touchmove']) c.addEventListener(k, e => e.preventDefault(), { passive: false }); c.addEventListener('contextmenu', e => e.preventDefault());
+      let sz = ''; new ResizeObserver(() => { const q = c.clientWidth + 'x' + c.clientHeight; if (run && c.clientHeight > 40 && q !== sz) this.size(); sz = q; }).observe(c); },
     size() { W = c.clientWidth; H = c.clientHeight; if (!W) return; dpr = Math.min(2, devicePixelRatio || 1); c.width = W * dpr; c.height = H * dpr; const w = Math.min(W * .7, H * .62, W > 560 ? 480 : 360), hh = Math.min(w * 1.32, H * .86), x = (W - w) / 2, y = (H - hh) * .62; stoneImg = cvs(c.width, c.height); const q = stoneImg.getContext('2d'); q.scale(dpr, dpr); const o = Tools.stone(q, x, y, w, hh, tier.stone); geo = { ...o, s: w * .70 }; lay(); S0.x = x + w * .56; S0.y = y + hh * .58;
       const [bx, by, bw, bh] = geo.b; glc.width = Math.round(bw * dpr); glc.height = Math.round(bh * dpr); if (gl) { const k = cvs(glc.width, glc.height); k.getContext('2d').drawImage(stoneImg, bx * dpr, by * dpr, bw * dpr, bh * dpr, 0, 0, k.width, k.height); gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, k); } },
-    open(t, f) { tier = t; cb = f; reset(); this.size(); run = true; last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); },
-    close() { run = false; Sound.grind(0); }, pause(b) { if (b) { this._r = run; run = false; Sound.grind(0); } else if (this._r) { run = true; last = 0; raf = requestAnimationFrame(frame); } },
+    open(t, f, left = 0) { tier = t; cb = f; reset(); this.size(); if (left > 0) { level = left; pour = 1; wetted = true; th.set(pool); d.fill(left * 1.15); } // 쓰고 남은 먹이 있으면 물은 다시 붓지 않는다
+      run = true; last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); },
+    close() { run = false; this._r = false; Sound.grind(0); }, pause(b) { if (b) { this._r = run || this._r; run = false; Sound.grind(0); } else if (this._r) { this._r = false; run = true; cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(frame); } },
     auto(b) { auto = b === undefined ? !auto : b; return auto; }, get isAuto() { return auto; }, get level() { return level; }, set level(x) { level = x; }
   };
 })();
