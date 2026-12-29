@@ -3,7 +3,7 @@
 const DAYS=['월','화','수','목','금','토','일'];
 const DAYC=['#e2566b','#f0813f','#dc9a22','#3f9a74','#3f7fce','#5170c4','#d8578c'];
 const DAYB=['#fdebed','#fef0e6','#fdf5de','#e7f4ee','#e7f0fb','#eaeefa','#fceaf2'];
-const SUBJ={'한글':'#e2773f','수학':'#3b6fb6','영어':'#d14f78','가베':'#3d8468','과학':'#7a5cc0','한자':'#8b5e3c','미술':'#c2549c','음악':'#2f8fa3'};
+const SUBJ={'한글':'#e2773f','국어':'#d9653b','사회':'#7f7a2c','글쓰기':'#5a7d2a','코딩':'#4e6a9e','수학':'#3b6fb6','영어':'#d14f78','가베':'#3d8468','과학':'#7a5cc0','한자':'#8b5e3c','미술':'#c2549c','음악':'#2f8fa3'};
 const subjColor=s=>SUBJ[s]||['#5a7d2a','#a0563a','#4e6a9e','#8a4f9e'][[...(s||' ')].reduce((a,c)=>a+c.charCodeAt(0),0)%4];
 const THEMES={
  yi:{pick:'이순신 장군',hero:'이순신 장군',role:'장군',accent:'#d14b52',main:'#2f66ad',soft:'#e3edf9',sub:'용감하고 씩씩하게, 포기하지 않고 끝까지 도전해요',yell:'돌격! 끝까지 해내자!'},
@@ -47,7 +47,24 @@ const PROMISES=[
  ['모르면 물어보기','어려울 땐 "도와주세요!" 하고 말해요.','🙋'],
  ['끝나면 스스로 정리','연필과 책을 제자리에 쏙 넣어요!','✏️'],
  ['천천히 또박또박','빨리보다 예쁘게, 한 칸씩 써요!','🐢'],
- ['틀려도 괜찮아','다시 하면 돼요. 한 번 더 해 봐요!','💪']];
+ ['틀려도 괜찮아','다시 하면 돼요. 한 번 더 해 봐요!','💪'],
+ /* 여기부터 초등 3~6학년용 (8번~) */
+ ['그날 할 일은 그날','미루지 않고 자기 전까지 끝내요.','✅'],
+ ['틀린 문제 다시 풀기','이유를 적고 한 번 더 풀어요.','🔁'],
+ ['공부할 땐 휴대폰 멀리','한 과목이 끝날 때까지 꺼내지 않아요.','📵'],
+ ['매일 20분 책 읽기','재미있는 책으로 꾸준히 읽어요.','📖'],
+ ['준비물 전날 챙기기','자기 전에 가방을 확인해요.','🎒'],
+ ['어려운 것부터 하기','집중이 잘될 때 먼저 끝내요.','⛰️'],
+ ['질문 하나 적기','모르는 것은 적어 두고 물어봐요.','❓'],
+ ['목표를 이루면','할 일 {n}개를 끝내면 {r}','🎁']];
+/* 나이별 모드: max 하루 공부 개수, each 할 일마다 완료 표시 */
+const AGE={
+ kid:{name:'유아',label:'유아 (5~7세)',desc:'어른이 적고 아이가 골라요. 하루 공부를 끝내면 스티커 하나!',max:4,s1:()=>`1단계 (${S.cheerBy}${josa(S.cheerBy)} 함께) 지면 공부`,s2:'2단계 (밤 20분) 잠자리 책읽기',read:'잠자리 책읽기',goal:'목표 스티커',promise:m=>`씩씩한 꼬마 ${roleOf(m)}의 약속`,praise:()=>`멋진 ${S.cheerBy}의 이번 주 칭찬 한마디`,rest:'쿨쿨',make:'아이와 함께 만들기',tab:'스티커',ps:[0,1,2,3,4,5,6,7],def:[0,1,2]},
+ low:{name:'초등 1~2',label:'초등 1~2학년',desc:'아이가 적고 어른이 도와요. 공부 하나를 끝낼 때마다 스티커!',max:5,each:true,s1:()=>'오늘의 공부',s2:'독서와 준비물',read:'독서',note:'준비물',goal:'목표 스티커',promise:()=>'나의 약속',praise:()=>`${S.cheerBy}의 응원 한마디`,rest:'쉬는 날',make:'내 계획표 만들기',tab:'스티커',ps:[0,1,2,3,4,5,6,7],def:[0,4,2]},
+ high:{name:'초등 3~6',label:'초등 3~6학년',desc:'스스로 계획하고 체크해요. 얼마나 했는지 퍼센트로 보여요.',max:7,each:true,check:true,s1:()=>'오늘 할 일',s2:'독서와 복습',read:'독서',note:'복습·메모',goal:'끝낸 할 일',promise:()=>'이번 주 목표',praise:()=>'이번 주 돌아보기',rest:'쉬는 날',make:'계획표 만들기',tab:'체크',ps:[8,9,10,11,12,13,14,15],def:[8,9,15]}};
+const AG=()=>AGE[S.age]||AGE.kid;
+const proms=mon=>{const l=W(mon,'promises').filter(p=>p&&p.t||AG().ps.includes(p));return l.length?l:AG().def};
+
 
 let S;
 const KEY='planner-v1';
@@ -85,9 +102,15 @@ const prog=e=>e.q&&e.b.total?`${e.z}/${e.b.total}`:'';
 const fixed=iso=>(S.days[iso]||{}).f||S.fixed[wd(iso)];
 const reading=iso=>(S.days[iso]||{}).off==='rest'?['오늘은 푹 쉬어요',1]:(S.days[iso]||{}).r||S.read[wd(iso)];
 const hasS=iso=>tasks(iso).length>0, hasR=iso=>!!reading(iso)[0]&&!reading(iso)[1];
-const spots=days=>days.reduce((n,d)=>n+hasS(d)+hasR(d),0);
-const got=days=>days.reduce((n,d)=>n+(hasS(d)&&!!S.st[d+'s'])+(hasR(d)&&!!S.st[d+'r']),0);
-const goal=days=>{const s=spots(days);return days.length===7&&S.goal?Math.min(S.goal,s):days.length===7?Math.max(s-1,Math.min(s,1)):Math.ceil(s*.85)};
+/* 완료 표시: 날짜+'s' 하루 공부 전체, 날짜+'t:교재' 할 일 하나, 날짜+'r' 책. 모드를 바꿔도 서로 이어진다. */
+const val=k=>{const d=k.slice(0,10),t=k[10];if(t==='r')return S.st[k];if(t==='t')return S.st[k]||S.st[d+'s'];const ts=tasks(d);return S.st[d+'s']||(ts.length&&ts.every(e=>S.st[d+'t:'+e.b.id])?S.st[d+'t:'+ts[0].b.id]:undefined)};
+function mark(k,v){const d=k.slice(0,10),t=k[10];if(v){S.st[k]=v;return}
+ if(t==='t'&&S.st[d+'s'])for(const e of tasks(d))S.st[d+'t:'+e.b.id]=S.st[d+'t:'+e.b.id]||S.st[d+'s'];
+ if(t!=='r')delete S.st[d+'s'];if(t==='s')for(const x in S.st)if(x.startsWith(d+'t:'))delete S.st[x];delete S.st[k]}
+const keysOf=d=>[...(AG().each?tasks(d).map(e=>d+'t:'+e.b.id):hasS(d)?[d+'s']:[]),...(hasR(d)?[d+'r']:[])];
+const spots=days=>days.reduce((n,d)=>n+keysOf(d).length,0);
+const got=days=>days.reduce((n,d)=>n+keysOf(d).filter(val).length,0);
+const goal=days=>{const s=spots(days);return days.length===7&&S.goal?Math.min(S.goal,s):days.length===7&&!AG().each?Math.max(s-1,Math.min(s,1)):Math.ceil(s*.85)};
 const promise=(p,mon)=>p&&p.t?[p.t,p.b||'']:[PROMISES[p]?.[0]||'',(PROMISES[p]?.[1]||'').replace('{n}',goal(week(mon))).replace('{r}',W(mon,'reward')?`${W(mon,'reward')}!`:'멋진 선물이 기다려요!')];
 
 /* 그림 */
@@ -106,7 +129,7 @@ function sticker(c,kind,x,y,r,im){
  c.save();c.translate(x,y);c.scale(r/50,r/50);c.lineJoin='round';c.lineCap='round';
  const P=new Path2D();let col='#ffcf3f',fy=4;
  const ngon=(n,a,b)=>{for(let i=0;i<n*2;i++){const q=i%2?b:a,t=Math.PI*i/n-Math.PI/2;P[i?'lineTo':'moveTo'](Math.cos(t)*q,Math.sin(t)*q)}P.closePath()};
- if(kind==='mine'&&!im)kind='star';
+ if(!STICKERS[kind]||(kind==='mine'&&!im))kind='star';
  if(kind==='mine'){P.arc(0,0,42,0,7);col='#fff'}
  else if(kind==='star')ngon(5,46,26);
  else if(kind==='heart'){P.addPath(new Path2D('M0 40C-60 2-44-38-20-38C-8-38 0-28 0-22C0-28 8-38 20-38C44-38 60 2 0 40z'));col='#ff7b8c';fy=-4}
@@ -141,15 +164,19 @@ function pen(c){
   im(i,x,y,w,h){if(!i)return;const k=Math.min(w/i.width,h/i.height),a=i.width*k,b=i.height*k;c.drawImage(i,x+(w-a)/2,y+(h-b)/2,a,b)},
   dot(x1,x2,y,col){c.save();c.strokeStyle=col;c.setLineDash([3,3]);c.lineWidth=1;c.beginPath();c.moveTo(x1,y);c.lineTo(x2,y);c.stroke();c.restore()},
   spot(x,y,r){c.save();c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#a9b1c2';c.lineWidth=1.1;c.setLineDash([3,2.5]);c.stroke();c.restore();c.beginPath();for(let i=0;i<10;i++){const q=i%2?r*.18:r*.4,t=Math.PI*i/5-Math.PI/2;c[i?'lineTo':'moveTo'](x+Math.cos(t)*q,y+Math.sin(t)*q)}c.closePath();c.fillStyle='#d9dde6';c.fill()},
+  box(x,y,r,on,col){c.beginPath();c.roundRect(x-r,y-r,r*2,r*2,r*.4);c.fillStyle=on?col:'#fff';c.fill();c.strokeStyle=on?col:'#8d96a8';c.lineWidth=1.3;c.stroke();if(on){c.beginPath();c.moveTo(x-r*.5,y);c.lineTo(x-r*.1,y+r*.42);c.lineTo(x+r*.55,y-r*.42);c.strokeStyle='#fff';c.lineWidth=r*.28;c.lineCap='round';c.lineJoin='round';c.stroke()}},
   tag(s,x,y,z=11.5){const w=Math.max(z*2.9,o.w(s,z,1)+z*1.1);o.rr(x,y-z*1.12,w,z*1.55,z*.8,subjColor(s));o.t(s,x+w/2,y,z,{b:1,col:'#fff',al:'center'});return w}
  };return o;
 }
 /* 붙인 스티커는 날짜마다 조금씩 기울어진다 */
 const tilt=k=>((k.charCodeAt(9)*7+k.charCodeAt(8)*3+k.charCodeAt(10))%9-4)*.06;
-function putSticker(c,k,x,y,r,mine){c.save();c.translate(x,y);c.rotate(tilt(k));sticker(c,S.st[k],0,0,r,mine);c.restore()}
+function putSticker(c,k,x,y,r,mine){c.save();c.translate(x,y);c.rotate(tilt(k));sticker(c,val(k),0,0,r,mine);c.restore()}
 
 function head(c,p,mon,pill,wide,hh){
  const T=THEMES[W(mon,'theme')],a=artOf(mon);
+ if(AG().check&&hh===150){/* 고학년 주간표는 머리 부분을 줄이고 표를 키운다 */
+  p.im(img(a.hero),44,14,74,100);const w=p.w(pill,13.5,1)+30;p.rr(130,24,w,25,12.5,T.main);p.t(pill,130+w/2,41.5,13.5,{b:1,col:'#fff',al:'center'});
+  const n=picOf(W(mon,'pic'))?.name||T.hero;let x=130;x+=p.t('나는 ',x,88,28,{j:1});x+=p.t(n,x,88,28,{j:1,col:T.accent});x+=p.t('처럼 ',x,88,28,{j:1});p.t(W(mon,'motto')+'!',x,88,28,{j:1,max:820-x});return T}
  p.im(img(a.hero),44,16,104,hh);
  const pw=p.w(pill,14,1)+34;p.rr(166,28,pw,27,14,T.main);p.t(pill,166+pw/2,46.5,14,{b:1,col:'#fff',al:'center'});
  const mot=W(mon,'motto')+'!';let z=37;const A='나는 ',B=picOf(W(mon,'pic'))?.name||T.hero,C='처럼 ',tot=()=>p.w(A+B+C+mot,z,0,1);while(tot()>wide)z-=.5;
@@ -159,41 +186,58 @@ function head(c,p,mon,pill,wide,hh){
  return T;
 }
 function drawWeek(c,mon,withSt){
- const p=pen(c),ds=week(mon),a=artOf(mon),mine=img(a.mine),hits=[];
+ const p=pen(c),ds=week(mon),a=artOf(mon),mine=img(a.mine),hits=[],A=AG(),up=A.check;
  c.fillStyle='#fff';c.fillRect(0,0,PW,PH);
  const T=head(c,p,mon,`주간 일정  ${weekName(mon)} (${md(mon)} ~ ${md(ds[6])})`,650,150);
- const who='꼬마 '+roleOf(mon);
- p.rr(842,48,241,86,14,'#fff6dc','#e3c983',[4,3]);p.t(who+' 이름',858,81,14,{b:1});
- const nx=858+p.w(who+' 이름',14,1)+10;p.dot(nx,1068,86,'#9a8a5a');p.t(S.child,(nx+1068)/2,80,17,{j:1,al:'center',max:1064-nx});
- const G=goal(ds);p.t('목표 스티커',858,116,14,{b:1});p.dot(938,1000,120,'#9a8a5a');p.t(`/ ${G}개`,1008,116,14,{b:1});if(withSt&&got(ds))p.t(got(ds),969,116,17,{j:1,al:'center',col:T.accent});
- hits.push({x:842,y:48,w:241,h:86,k:'set',l:'이름과 목표 고치기'});
- p.t('요일',50,179,12.5,{col:MUTE});p.t('오늘 일정',150,179,12.5,{col:MUTE});
- p.rr(384,162,400,25,12.5,T.soft);p.t(`1단계 (${S.cheerBy}${josa(S.cheerBy)} 함께) 지면 공부`,584,179,13.5,{b:1,col:T.main,al:'center'});
- p.rr(794,162,289,25,12.5,'#e2f2ea');p.t('2단계 (밤 20분) 잠자리 책읽기',938,179,13.5,{b:1,col:'#2f7d5b',al:'center'});
+ const nm=A.each?'이름':`꼬마 ${roleOf(mon)} 이름`,G=goal(ds),by=up?24:48;
+ p.rr(842,by,241,86,14,'#fff6dc','#e3c983',[4,3]);p.t(nm,858,by+33,14,{b:1});
+ const nx=858+p.w(nm,14,1)+10;p.dot(nx,1068,by+38,'#9a8a5a');p.t(S.child,(nx+1068)/2,by+32,17,{j:1,al:'center',max:1064-nx});
+ p.t(A.goal,858,by+68,14,{b:1});p.dot(938,1000,by+72,'#9a8a5a');p.t(`/ ${G}개`,1008,by+68,14,{b:1});if(withSt&&got(ds))p.t(got(ds),969,by+68,17,{j:1,al:'center',col:T.accent});
+ hits.push({x:842,y:by,w:241,h:86,k:'set',l:'이름과 목표 고치기'});
+ const hy=up?122:162,sx=A.each?306:384,y0=up?153:193,step=up?71:65,h=step-5;
+ p.t('요일',50,hy+17,12.5,{col:MUTE});p.t('오늘 일정',150,hy+17,12.5,{col:MUTE});
+ p.rr(sx,hy,784-sx,25,12.5,T.soft);p.t(A.s1(),(sx+784)/2,hy+17,13.5,{b:1,col:T.main,al:'center'});
+ p.rr(794,hy,289,25,12.5,'#e2f2ea');p.t(A.s2,938,hy+17,13.5,{b:1,col:'#2f7d5b',al:'center'});
+ const cap=A.each?8:4,sw=A.each?146:222;
  ds.forEach((d,i)=>{
-  const y=193+i*65,h=60,m=y+h/2,ts=tasks(d),off=(S.days[d]||{}).off,[ft,fs]=fixed(d),[rt,rest]=reading(d);
+  const y=y0+i*step,m=y+h/2,ts=tasks(d),o=S.days[d]||{},off=o.off,[ft,fs]=fixed(d),[rt,rest]=reading(d),spot=[];
   p.rr(40,y,1043,h,13,DAYB[i]);c.beginPath();c.arc(71,m,24,0,7);c.fillStyle=DAYC[i];c.fill();p.t(DAYS[i],71,m+8,23,{j:1,col:'#fff',al:'center'});
   p.t(md(d),103,m+5,13.5,{b:1,col:DAYC[i]});
-  p.t(ft,150,fs?m-2:m+6,16,{b:1,max:222});if(fs)p.t(fs,150,m+17,12.5,{col:MUTE,max:222});
-  if(off)p.t(off==='missed'?'다음 공부 날로 미뤘어요. 괜찮아요!':'쉬는 날이에요. 푹 쉬어요!',394,m+6,15.5,{col:MUTE});
-  else if(!ts.length)p.t(S.books.length?'마음껏 노는 날!':'',394,m+6,15.5,{col:MUTE});
-  else{const n=Math.min(ts.length,4),z=[0,16.5,15.5,13,10.5][n],st=[0,0,26,18.5,14][n];
-   ts.slice(0,4).forEach((e,j)=>{const ty=m+z*.36+(j-(n-1)/2)*st,tw=p.tag(e.b.subj,394,ty-(z-z*.75)*.2,z*.76),pr=prog(e);
-    p.t(`${e.b.name} ${amount(e)}`,394+tw+9,ty,z,{max:(pr?282:326)-tw});if(pr)p.t(pr,722,ty,z*.76,{col:MUTE,al:'right'})});}
-  p.t(rt,804,m+6,15.5,{max:220});if(rest)p.t('쿨쿨',1053,m+6,14,{j:1,col:DAYC[i],al:'center'});
-  hits.push({x:40,y,w:700,h,k:'day',d,l:`${md(d)} ${DAYS[i]}요일 고치기`});
-  for(const[k,x,ok,l]of[['s',756,ts.length,'공부'],['r',1053,hasR(d),'책 읽기']])if(ok){p.spot(x,m,22);if(withSt&&S.st[d+k])putSticker(c,d+k,x,m,26,mine);hits.push({x:x-28,y,w:56,h,k:'st',d:d+k,l:`${DAYS[i]}요일 ${l} 스티커`})}
+  p.t(ft,150,fs?m-2:m+6,A.each?15:16,{b:1,max:sw});if(fs)p.t(fs,150,m+17,12.5,{col:MUTE,max:sw});
+  const more=ts.length>cap?ts.length-cap+1:0,show=more?ts.slice(0,cap-1):ts;
+  if(off)p.t(off==='missed'?'다음 공부 날로 미뤘어요. 괜찮아요!':'쉬는 날이에요. 푹 쉬어요!',sx+10,m+6,15.5,{col:MUTE});
+  else if(!ts.length)p.t(S.books.length?(A.each?'할 일이 없는 날':'마음껏 노는 날!'):'',sx+10,m+6,15.5,{col:MUTE});
+  else if(A.each){
+   /* 두 줄로 나눠 할 일마다 완료 칸을 둔다 */
+   const n=show.length+(more?1:0),two=n>2,rows=two?Math.ceil(n/2):n,z=[0,15.5,15,13.5,11.5][rows],st=[0,0,26,19.5,15.2][rows]*(h/60),r=Math.min(11.5,st?st*.47:11.5),cw=(784-sx-14)/(two?2:1);
+   show.forEach((e,j)=>{const cx=sx+8+(two?(j/rows|0)*cw:0),my=m+((two?j%rows:j)-(rows-1)/2)*st,ty=my+z*.36,k=d+'t:'+e.b.id;
+    if(up)p.box(cx+r,my,r*.86,withSt&&!!val(k),T.main);else{p.spot(cx+r,my,r);if(withSt&&val(k))putSticker(c,k,cx+r,my,r*1.25,mine)}
+    hits.push({x:cx-3,y:my-Math.max(st,24)/2,w:r*2+6,h:Math.max(st,24),k:'st',d:k,l:`${DAYS[i]}요일 ${e.b.name} ${up?'체크':'스티커'}`});
+    let x=cx+r*2+6;if(e.b.subj)x+=p.tag(e.b.subj,x,ty-z*.05,z*.76)+6;const am=amount(e),aw=am?p.w(am,z)+5:0,left=cx+cw-8-x;
+    x+=p.t(e.b.name,x,ty,z,{b:1,max:Math.max(40,left-aw)});p.t(am,x+5,ty,z,{col:'#4a5160',max:Math.max(30,cx+cw-8-x-5)})});
+   if(more)p.t(`외 ${more}개`,sx+8+cw+r*2+6,m+(rows-1)/2*st+z*.36,z,{col:MUTE});
+  }else{const n=Math.min(ts.length,4),z=[0,16.5,15.5,13,10.5][n],st=[0,0,26,18.5,14][n];
+   show.forEach((e,j)=>{const ty=m+z*.36+(j-(n-1)/2)*st,tw=e.b.subj?p.tag(e.b.subj,394,ty-(z-z*.75)*.2,z*.76)+9:0,pr=prog(e);
+    p.t(`${e.b.name} ${amount(e)}`,394+tw,ty,z,{max:(pr?291:335)-tw});if(pr)p.t(pr,722,ty,z*.76,{col:MUTE,al:'right'})});
+   if(more)p.t(`외 ${more}개`,394,m+z*.36+(n-1)/2*st,z,{col:MUTE});spot.push(['s',756,'공부'])}
+  const nt=A.note&&off!=='rest';p.t(rt,804,nt?m-5:m+6,nt?14.5:15.5,{max:rest?200:220});
+  if(nt){p.t(A.note,804,m+18,11.5,{col:MUTE});const q=804+p.w(A.note,11.5)+7;if(o.n)p.t(o.n,q,m+18,12.5,{b:1,max:1022-q});else p.dot(q,1022,m+20,'#9aa3b5')}
+  if(rest)p.t(A.rest,1053,m+6,A.each?12.5:14,{j:1,col:DAYC[i],al:'center'});
+  hits.unshift({x:40,y,w:1043,h,k:'day',d,l:`${md(d)} ${DAYS[i]}요일 고치기`});
+  if(hasR(d))spot.push(['r',1053,'책 읽기']);
+  for(const[k,x,l]of spot){if(up)p.box(x,m,13,withSt&&!!val(d+k),T.main);else{p.spot(x,m,A.each?19:22);if(withSt&&val(d+k))putSticker(c,d+k,x,m,A.each?23:26,mine)}hits.push({x:x-28,y,w:56,h,k:'st',d:d+k,l:`${DAYS[i]}요일 ${l} ${up?'체크':'스티커'}`})}
  });
- const y=654,h=112;
- p.rr(40,y,544,h,15,T.soft);p.t(`씩씩한 ${who}의 약속`,58,y+27,17,{j:1,col:T.main});
- W(mon,'promises').slice(0,3).forEach((q,i)=>{const[t,b]=promise(q,mon),ty=y+51+i*23;c.beginPath();c.arc(66,ty-4.5,9,0,7);c.fillStyle=T.main;c.fill();p.t(i+1,66,ty,12,{b:1,col:'#fff',al:'center'});
-  const w=p.t(t+(b?':':''),83,ty,13.5,{b:1,max:200});p.t(b,83+w+6,ty,13.5,{max:480-w})});
- hits.push({x:40,y,w:544,h,k:'kid',l:'약속 고르기'});
- p.rr(598,y,260,h,15,'#fdebf0');p.t(`멋진 ${S.cheerBy}의 이번 주 칭찬 한마디`,612,y+27,15.5,{j:1,col:'#c4466f',max:234});
- const pr=W(mon,'praise');if(pr)p.lines(pr,14,0,232).slice(0,3).forEach((l,i)=>p.t(l,612,y+53+i*22,14));else for(const q of[58,88])p.dot(614,842,y+q,'#d59bb0');
- hits.push({x:598,y,w:260,h,k:'praise',l:'칭찬 한마디 쓰기'});
- p.im(img(a.foot),872,y-2,211,h+4);hits.push({x:872,y,w:211,h,k:'draw',l:'그림 고르기'});
- p.t('우리 아이 주간 학습 계획표',PW/2,785,10,{col:MUTE,al:'center'});
+ const y=654,h2=112;
+ p.rr(40,y,544,h2,15,T.soft);p.t(A.promise(mon),58,y+27,17,{j:1,col:T.main});
+ proms(mon).slice(0,3).forEach((q,i)=>{const[t,b]=promise(q,mon),ty=y+51+i*23;c.beginPath();c.arc(66,ty-4.5,9,0,7);c.fillStyle=T.main;c.fill();p.t(i+1,66,ty,12,{b:1,col:'#fff',al:'center'});
+  const w=p.t(t+(b?':':''),83,ty,13.5,{b:1,max:b?200:485});p.t(b,83+w+6,ty,13.5,{max:480-w})});
+ hits.push({x:40,y,w:544,h:h2,k:'kid',l:'약속 고르기'});
+ const pw=up?366:260;p.rr(598,y,pw,h2,15,'#fdebf0');p.t(A.praise(),612,y+27,15.5,{j:1,col:'#c4466f',max:pw-26});
+ const pr=W(mon,'praise');if(pr)p.lines(pr,14,0,pw-28).slice(0,3).forEach((l,i)=>p.t(l,612,y+53+i*22,14));
+ else[58,88].forEach((q,i)=>{const lb=up?['잘한 점','바꿀 점'][i]:'';if(lb)p.t(lb,612,y+q-3,12.5,{b:1,col:'#8d4a63'});p.dot(lb?664:614,582+pw,y+q,'#d59bb0')});
+ hits.push({x:598,y,w:pw,h:h2,k:'praise',l:A.praise()+' 쓰기'});
+ const fx=612+pw;p.im(img(a.foot),fx,y-2,1083-fx,h2+4);hits.push({x:fx,y,w:1083-fx,h:h2,k:'draw',l:'그림 고르기'});
+ p.t(A.each?'주간 학습 계획표':'우리 아이 주간 학습 계획표',PW/2,785,10,{col:MUTE,al:'center'});
  return hits;
 }
 function drawMonth(c,ym,withSt){
@@ -206,7 +250,7 @@ function drawMonth(c,ym,withSt){
   const d=add(first,i),w=i%7,x=x0+w*cw,y=y0+(i/7|0)*ch,cw2=cw-5,h=ch-5;if(!d.startsWith(ym))continue;
   p.rr(x,y,cw2,h,9,DAYB[w]);p.t(+d.slice(8),x+8,y+19,16,{j:1,col:DAYC[w]});
   const off=(S.days[d]||{}).off;let px=x+cw2-12;
-  for(const[k,ok]of[['r',hasR(d)],['s',hasS(d)]])if(ok){p.spot(px,y+13,8.5);if(withSt&&S.st[d+k])putSticker(c,d+k,px,y+13,10.5,img(artOf(monday(d)).mine));px-=21}
+  for(const[k,ok]of[['r',hasR(d)],['s',hasS(d)]])if(ok&&AG().check){p.box(px,y+13,6.5,withSt&&!!val(d+k),T.main);px-=19}else if(ok){p.spot(px,y+13,8.5);if(withSt&&val(d+k))putSticker(c,d+k,px,y+13,10.5,img(artOf(monday(d)).mine));px-=21}
   p.t(fixed(d)[0],x+8,y+35,11,{b:1,max:cw2-14,min:.85});
   const room=Math.floor((h-43)/15);
   if(off)p.t(off==='missed'?'다음으로 미룸':'쉬는 날',x+8,y+52,11.5,{col:MUTE});
@@ -218,11 +262,11 @@ function drawMonth(c,ym,withSt){
  const bh=Math.min(340,46+act.length*42);p.rr(rx,152,rw,bh,14,T.soft);p.t('이달의 교재 진도',rx+16,177,16.5,{j:1,col:T.main});
  act.forEach((o,i)=>{const y=200+i*42,b=o.b,tot=o.a&&b.total,lab=tot?`${o.z}/${tot}${b.unit}`:o.a?`${o.z-o.a+1}${b.unit}`:`${o.c}번`,tw=p.tag(b.subj,rx+16,y,10);p.t(b.name,rx+22+tw,y,12.5,{b:1,max:rw-tw-104});p.t(lab,rx+rw-16,y,12,{al:'right',col:MUTE});
   p.rr(rx+16,y+8,rw-32,9,4.5,'#fff');const f=tot?Math.min(1,o.z/tot):1,s=tot?Math.min(1,(o.a-1)/tot):0;c.save();c.beginPath();c.roundRect(rx+16,y+8,rw-32,9,4.5);c.clip();c.fillStyle=subjColor(b.subj);c.globalAlpha=.3;c.fillRect(rx+16,y+8,(rw-32)*s,9);c.globalAlpha=1;c.fillRect(rx+16+(rw-32)*s,y+8,(rw-32)*(f-s),9);c.restore()});
- let y=152+bh+10;p.rr(rx,y,rw,58,14,'#fff6dc','#e3c983',[4,3]);p.t('이달의 목표 스티커',rx+16,y+24,13.5,{b:1});p.t(`${withSt&&got(ds)?got(ds):'____'} / ${goal(ds)}개`,rx+rw-16,y+45,18,{j:1,al:'right',col:T.accent});p.t(S.child?S.child:'이름 ________',rx+16,y+45,14,{max:110});
+ let y=152+bh+10;p.rr(rx,y,rw,58,14,'#fff6dc','#e3c983',[4,3]);p.t(AG().check?'이달에 끝낼 할 일':'이달의 목표 스티커',rx+16,y+24,13.5,{b:1});p.t(`${withSt&&got(ds)?got(ds):'____'} / ${goal(ds)}개`,rx+rw-16,y+45,18,{j:1,al:'right',col:T.accent});p.t(S.child?S.child:'이름 ________',rx+16,y+45,14,{max:110});
  y+=68;const ah=766-5-y,note=ah>170;
  if(note){p.rr(rx,y,rw,ah-124,14,'#fdebf0');p.t('이달에 꼭 해보고 싶은 것',rx+16,y+24,14.5,{j:1,col:'#c4466f'});for(let q=y+50;q<y+ah-134;q+=26)p.dot(rx+16,rx+rw-16,q,'#d59bb0');y+=ah-120}
  p.im(img(artOf(mon).foot),rx+10,y,rw-20,761-y);
- p.t('우리 아이 월간 학습 계획표',PW/2,785,10,{col:MUTE,al:'center'});
+ p.t(AG().each?'월간 학습 계획표':'우리 아이 월간 학습 계획표',PW/2,785,10,{col:MUTE,al:'center'});
  return hits;
 }
 async function page(kind,key,scale,withSt){
