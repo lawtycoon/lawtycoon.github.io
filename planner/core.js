@@ -26,15 +26,19 @@ const md=iso=>+iso.slice(5,7)+'/'+ +iso.slice(8);
 const weekName=mon=>{const t=D(add(mon,3));return (t.getMonth()+1)+'월 '+Math.ceil(t.getDate()/7)+'주차'};
 const monthDays=ym=>{const a=[];let d=ym+'-01';while(d.startsWith(ym)){a.push(d);d=add(d,1)}return a};
 
-/* 처음 보여 줄 예시 */
+/* 처음 상태: 수업과 학습지는 비워 두고 직접 적게 한다 */
 function sample(){
- const m=monday(today()),bk=(id,name,subj,days,total,mode='daily',amount='1DAY')=>({id,name,subj,total,mode,amount,start:m,pat:[{from:'0000',days}]});
  return {v:1,child:'',cheerBy:'엄마',goal:0,voice:true,theme:'yi',motto:MOTTOS[0],promises:[0,1,2],reward:'',sticker:'star',pics:[],pic:'',foot:'',
-  books:[bk('b1','한글 따라 쓰기','한글',[0,2,5,6],20),bk('b2','하루 한 장 계산','수학',[0,3,5,6],30),bk('b3','시계와 달력','수학',[1,4],12),bk('b4','낱말 카드 놀이','한글',[1],10),bk('b5','영어 쓰기 숙제','영어',[3,4],0,'weekly',''),bk('b6','블록 만들기 집중!','가베',[2],0,'weekly','')],
-  fixed:[['태권도',''],['영어 수업',''],['태권도 + 블록 놀이',''],['영어 수업','숙제 받는 날'],['태권도',''],['신나는 주말 놀이 타임!','공부 끝내고 마음껏 놀기'],['주말 마무리 & 충전','푹 쉬고 내일 만나요!']],
-  read:[['한글책 2~3권 읽기',0],['영어책 + 한글책 읽기',0],['한글책 1~2권 읽기',0],['영어책 + 한글책 읽기',0],['그림책 자유 2권 읽기',0],['읽고 싶은 책 1권 읽기',0],['푹 자고 충전하기 (휴식)',1]],
-  days:{},weeks:{},st:{}};
+  books:[],fixed:DAYS.map(()=>['','']),read:DAYS.map((_,i)=>i<6?['책 읽기',0]:['푹 자고 충전하기 (휴식)',1]),days:{},weeks:{},st:{}};
 }
+const newBook=()=>({id:'b'+Date.now()+Math.random().toString(36).slice(2,5),name:'',subj:'',mode:'daily',per:1,unit:'쪽',from:1,total:0,times:3,start:monday(today()),pat:[{from:'0000',days:[]}]});
+/* 예전에 저장한 "1DAY × 며칠" 형식을 분량 형식으로 바꾼다 */
+function norm(o){
+ for(const b of o.books){
+  if(b.per===undefined){const m=/^(\d+)\s*(.*)$/.exec(b.amount||'');b.per=m?+m[1]:0;b.unit=m?m[2]:'';b.total=(+b.total||0)*(b.per||1);b.from=1;delete b.amount}
+  if(b.times===undefined)b.times=b.pat[b.pat.length-1].days.length;
+  for(const k of['per','from','total','times'])b[k]=Math.max(0,Math.min(9999,Math.round(+b[k])||0));b.from=b.from||1;b.unit=String(b.unit||'').slice(0,5);
+ }return o}
 const PROMISES=[
  ['좋아하는 것부터 시작','힘들 땐 재미있는 것부터 먼저 풀고 시작해요!','🧩'],
  ['귀로 듣는 즐거운 독서','직접 읽지 않아도 끝까지 들으면 성공!','👂'],
@@ -48,7 +52,7 @@ const PROMISES=[
 let S;
 const KEY='planner-v1';
 function valid(o){return o&&o.v===1&&Array.isArray(o.books)&&Array.isArray(o.fixed)&&o.fixed.length===7&&Array.isArray(o.read)&&o.read.length===7&&o.days&&o.weeks&&o.st&&THEMES[o.theme]&&o.books.every(b=>b.id&&Array.isArray(b.pat)&&b.pat.length&&/^\d{4}-\d\d-\d\d$/.test(b.start))}
-function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=valid(o)?Object.assign(sample(),o):sample();cache=null}
+function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=norm(valid(o)?Object.assign(sample(),o):sample());cache=null}
 function save(){cache=null;try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
 const W=(mon,k)=>{const w=S.weeks[mon];return w&&w[k]!==undefined?w[k]:S[k]};
 const setW=(mon,k,v)=>{(S.weeks[mon]=S.weeks[mon]||{})[k]=v};
@@ -57,23 +61,27 @@ const setD=(iso,k,v)=>{const d=S.days[iso]=S.days[iso]||{};if(v===undefined)dele
 /* 교재 진도: 시작일부터 하루씩 세므로, 쉬거나 미룬 날이 생기면 남은 분량이 저절로 뒤로 간다. */
 let cache=null;
 const patDays=(b,iso)=>{let r=b.pat[0].days;for(const p of b.pat)if(p.from<=iso)r=p.days;return r};
+const ended=(b,c)=>b.mode==='daily'&&b.per>0&&b.total>0&&b.from-1+(c||0)>=b.total;
 function build(end){
- const map={},cnt={},ks=[...S.books.map(b=>b.start),...Object.keys(S.days)].sort();
+ const map={},cnt={},cum={},ks=[...S.books.map(b=>b.start),...Object.keys(S.days)].sort();
  for(let d=ks[0]||end;d<=end;d=add(d,1)){
   const o=S.days[d]||{},w=wd(d);let t=[];
   if(!o.off){
    if(o.t)t=o.t.map(id=>S.books.find(b=>b.id===id)).filter(Boolean);
-   else t=S.books.filter(b=>d>=b.start&&patDays(b,d).includes(w)&&!(b.mode==='daily'&&b.total&&(cnt[b.id]||0)>=b.total));
+   else t=S.books.filter(b=>d>=b.start&&patDays(b,d).includes(w)&&!ended(b,cum[b.id]));
   }
-  map[d]=t.map(b=>({b,n:cnt[b.id]=(cnt[b.id]||0)+1}));
+  map[d]=t.map(b=>{const n=cnt[b.id]=(cnt[b.id]||0)+1,a=b.from+(cum[b.id]||0),over=ended(b,cum[b.id]);
+   let q=o.q&&o.q[b.id]!==undefined?o.q[b.id]:b.per;if(b.mode!=='daily'||over)q=0;else if(b.total)q=Math.min(q,b.total-a+1);
+   cum[b.id]=(cum[b.id]||0)+q;return{b,n,q,a,z:a+q-1}});
  }
  for(const d in map)for(const e of map[d])if(e.b.mode==='weekly'){
   const wk=week(monday(d)).filter(x=>map[x]&&map[x].some(z=>z.b===e.b));e.k=wk.indexOf(d)+1;e.of=wk.length}
  return {end,map};
 }
 function tasks(iso){const need=add(iso,8);if(!cache||cache.end<need)cache=build(add(need,45));return cache.map[iso]||[]}
-const amount=e=>e.b.mode==='weekly'?(e.of>1?`(${e.k}/${e.of})`:''):(e.b.amount?`(${e.b.amount})`:'');
-const prog=e=>e.b.mode==='daily'&&e.b.total&&e.n<=e.b.total?`${e.n}/${e.b.total}`:'';
+const RANGE=['쪽','단원','호'];
+const amount=e=>e.b.mode==='weekly'?(e.of>1?`(${e.k}/${e.of})`:''):!e.q?'':RANGE.includes(e.b.unit)&&(e.b.total||e.b.from>1)?`(${e.a===e.z?e.a:e.a+'~'+e.z}${e.b.unit})`:`(${e.q}${e.b.unit})`;
+const prog=e=>e.q&&e.b.total?`${e.z}/${e.b.total}`:'';
 const fixed=iso=>(S.days[iso]||{}).f||S.fixed[wd(iso)];
 const reading=iso=>(S.days[iso]||{}).off==='rest'?['오늘은 푹 쉬어요',1]:(S.days[iso]||{}).r||S.read[wd(iso)];
 const hasS=iso=>tasks(iso).length>0, hasR=iso=>!!reading(iso)[0]&&!reading(iso)[1];
@@ -168,7 +176,7 @@ function drawWeek(c,mon,withSt){
   p.t(md(d),103,m+5,13.5,{b:1,col:DAYC[i]});
   p.t(ft,150,fs?m-2:m+6,16,{b:1,max:222});if(fs)p.t(fs,150,m+17,12.5,{col:MUTE,max:222});
   if(off)p.t(off==='missed'?'다음 공부 날로 미뤘어요. 괜찮아요!':'쉬는 날이에요. 푹 쉬어요!',394,m+6,15.5,{col:MUTE});
-  else if(!ts.length)p.t('마음껏 노는 날!',394,m+6,15.5,{col:MUTE});
+  else if(!ts.length)p.t(S.books.length?'마음껏 노는 날!':'',394,m+6,15.5,{col:MUTE});
   else{const n=Math.min(ts.length,4),z=[0,16.5,15.5,13,10.5][n],st=[0,0,26,18.5,14][n];
    ts.slice(0,4).forEach((e,j)=>{const ty=m+z*.36+(j-(n-1)/2)*st,tw=p.tag(e.b.subj,394,ty-(z-z*.75)*.2,z*.76),pr=prog(e);
     p.t(`${e.b.name} ${amount(e)}`,394+tw+9,ty,z,{max:(pr?282:326)-tw});if(pr)p.t(pr,722,ty,z*.76,{col:MUTE,al:'right'})});}
@@ -206,9 +214,9 @@ function drawMonth(c,ym,withSt){
   hits.push({x,y,w:cw2,h,k:'day',d,l:`${md(d)} 고치기`});
  }
  const rx=828,rw=255;
- const act=S.books.map(b=>{let a=0,z=0;for(const d of ds)for(const e of tasks(d))if(e.b===b){a=a||e.n;z=e.n}return{b,a,z}}).filter(o=>o.a).slice(0,7);
+ const act=S.books.map(b=>{let a=0,z=0,c=0;for(const d of ds)for(const e of tasks(d))if(e.b===b){c++;if(e.q){a=a||e.a;z=e.z}}return{b,a,z,c}}).filter(o=>o.c).slice(0,7);
  const bh=Math.min(340,46+act.length*42);p.rr(rx,152,rw,bh,14,T.soft);p.t('이달의 교재 진도',rx+16,177,16.5,{j:1,col:T.main});
- act.forEach((o,i)=>{const y=200+i*42,b=o.b,tot=b.mode==='daily'&&b.total,lab=tot?`${Math.min(o.z,tot)}/${tot}`:`${o.z-o.a+1}번`,tw=p.tag(b.subj,rx+16,y,10);p.t(b.name,rx+22+tw,y,12.5,{b:1,max:rw-tw-86});p.t(lab,rx+rw-16,y,12,{al:'right',col:MUTE});
+ act.forEach((o,i)=>{const y=200+i*42,b=o.b,tot=o.a&&b.total,lab=tot?`${o.z}/${tot}${b.unit}`:o.a?`${o.z-o.a+1}${b.unit}`:`${o.c}번`,tw=p.tag(b.subj,rx+16,y,10);p.t(b.name,rx+22+tw,y,12.5,{b:1,max:rw-tw-104});p.t(lab,rx+rw-16,y,12,{al:'right',col:MUTE});
   p.rr(rx+16,y+8,rw-32,9,4.5,'#fff');const f=tot?Math.min(1,o.z/tot):1,s=tot?Math.min(1,(o.a-1)/tot):0;c.save();c.beginPath();c.roundRect(rx+16,y+8,rw-32,9,4.5);c.clip();c.fillStyle=subjColor(b.subj);c.globalAlpha=.3;c.fillRect(rx+16,y+8,(rw-32)*s,9);c.globalAlpha=1;c.fillRect(rx+16+(rw-32)*s,y+8,(rw-32)*(f-s),9);c.restore()});
  let y=152+bh+10;p.rr(rx,y,rw,58,14,'#fff6dc','#e3c983',[4,3]);p.t('이달의 목표 스티커',rx+16,y+24,13.5,{b:1});p.t(`${withSt&&got(ds)?got(ds):'____'} / ${goal(ds)}개`,rx+rw-16,y+45,18,{j:1,al:'right',col:T.accent});p.t(S.child?S.child:'이름 ________',rx+16,y+45,14,{max:110});
  y+=68;const ah=766-5-y,note=ah>170;
