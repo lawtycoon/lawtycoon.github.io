@@ -277,7 +277,9 @@ li(c.open?'사건 닫기':'사건 다시 열기',c.open?'닫으면 의뢰인이 
 const UA=navigator.userAgent,KAKAO=/KAKAOTALK/i.test(UA),IOS=/iPhone|iPad|iPod/.test(UA)||/Mac/.test(UA)&&navigator.maxTouchPoints>1;let ask1=null;
 const canAdd=()=>!GAS&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone;
 const ext=()=>{const a=mk('a','btn','인터넷 앱으로 열기');a.href='kakaotalk://web/openExternal?url='+encodeURIComponent(GAS?S.url:location.href.split(/[?#]/)[0]+'#'+raw);a.target='_top';return a};
-function addHome(box){if(ask1){ask1.prompt();ask1=null;return}box.replaceChildren(mk('div','card',mk('b','t','홈 화면에 추가하는 방법'),...(KAKAO?[mk('p','','카톡 안에서는 추가할 수 없습니다. 아래를 눌러 인터넷 앱에서 연 뒤 다시 눌러주세요.'),ext()]:IOS?[mk('p','','1. 화면 아래나 위의 공유 버튼(네모에서 화살표가 나오는 모양)을 누릅니다.\n2. “홈 화면에 추가”를 누릅니다.\n3. “추가”를 누릅니다.')]:[mk('p','','1. 인터넷 앱의 메뉴 버튼(줄 세 개 또는 점 세 개)을 누릅니다.\n2. “홈 화면에 추가”를 누릅니다.\n3. “추가”를 누릅니다.')])));box.scrollIntoView({block:'nearest'})}
+function addHome(box){if(!GAS&&CASE)LS('sotong-last',CASE);if(ask1){ask1.prompt();ask1=null;return}box.replaceChildren(mk('div','card',mk('b','t','홈 화면에 추가하는 방법'),...(KAKAO?[mk('p','','카톡 안에서는 추가할 수 없습니다. 아래를 눌러 인터넷 앱에서 연 뒤 다시 눌러주세요.'),ext()]:IOS?[mk('p','','1. 화면 아래나 위의 공유 버튼(네모에서 화살표가 나오는 모양)을 누릅니다.\n2. “홈 화면에 추가”를 누릅니다.\n3. “추가”를 누릅니다.')]:[mk('p','','1. 인터넷 앱의 메뉴 버튼(줄 세 개 또는 점 세 개)을 누릅니다.\n2. “홈 화면에 추가”를 누릅니다.\n3. “추가”를 누릅니다.')])));box.scrollIntoView({block:'nearest'})}
+/* 비밀번호를 넣기 전에 홈 화면에 추가해도 아이콘이 그 의뢰인 페이지로 열리게 */
+if(!GAS&&CASE&&!LS('sotong-last'))LS('sotong-last',CASE);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask1=e});
 if(!GAS){if(!IOS){const l=mk('link');l.rel='manifest';l.href=LAW?'manifest-l.json':'manifest.json';document.head.append(l)}if(LAW){document.title='변호사 화면';document.querySelector('[rel=apple-touch-icon]').href='icon-l-180.png';document.querySelector('[name=apple-mobile-web-app-title]').content='변호사 화면'}addEventListener('hashchange',()=>location.reload())}
 $('enter').onclick=()=>view('login');$('add').hidden=!canAdd();$('add').onclick=()=>addHome($('how'));$('addl').hidden=!LAW||!canAdd();$('addl').onclick=()=>addHome($('howl'));
