@@ -28,12 +28,14 @@ const monthDays=ym=>{const a=[];let d=ym+'-01';while(d.startsWith(ym)){a.push(d)
 
 /* 처음 상태: 수업과 학습지는 비워 두고 직접 적게 한다 */
 function sample(){
- return {v:1,child:'',cheerBy:'엄마',goal:0,voice:true,theme:'yi',motto:MOTTOS[0],promises:[0,1,2],reward:'',sticker:'star',pics:[],pic:'',foot:'',
+ return {v:1,child:'',cheerBy:'엄마',goal:0,voice:true,theme:'yi',like:'',motto:MOTTOS[0],promises:[0,1,2],reward:'',sticker:'star',pics:[],pic:'',foot:'',
   books:[],fixed:DAYS.map(()=>['','']),read:DAYS.map((_,i)=>i<6?['책 읽기',0]:['푹 자고 충전하기 (휴식)',1]),days:{},weeks:{},st:{}};
 }
 const newBook=()=>({id:'b'+Date.now()+Math.random().toString(36).slice(2,5),name:'',subj:'',mode:'daily',per:1,unit:'쪽',from:1,total:0,times:3,byDue:false,due:'',born:today(),start:monday(today()),pat:[{from:'0000',days:[]}]});
 /* 예전에 저장한 "1DAY × 며칠" 형식을 분량 형식으로 바꾼다 */
 function norm(o){
+ /* like 는 "나는 ○○처럼"의 ○○. 비어 있으면 고른 캐릭터 이름을 쓴다. 예전에 만든 주는 캐릭터 이름 그대로 둔다 */
+ o.like=String(o.like||'').slice(0,12);for(const m in o.weeks){const w=o.weeks[m];if(!w)continue;if(w.like!==undefined)w.like=String(w.like||'').slice(0,12);else if(w.motto!==undefined)w.like=''}
  for(const b of o.books){
   if(b.per===undefined){const m=/^(\d+)\s*(.*)$/.exec(b.amount||'');b.per=m?+m[1]:0;b.unit=m?m[2]:'';b.total=(+b.total||0)*(b.per||1);b.from=1;delete b.amount}
   if(b.times===undefined)b.times=b.pat[b.pat.length-1].days.length;
@@ -124,7 +126,7 @@ function late(){return S.books.filter(b=>b.byDue&&b.mode==='daily'&&b.due>=today
 const isMade=m=>{const w=S.weeks[m];return !!w&&(!!w.made||w.motto!==undefined)};
 const lastMade=m=>Object.keys(S.weeks).filter(x=>x<m&&isMade(x)).sort().pop();
 function copyWeek(from,m){
- for(const k of['theme','pic','motto','promises','reward','draw','foot'])if(S.weeks[from][k]!==undefined)setW(m,k,JSON.parse(JSON.stringify(S.weeks[from][k])));
+ for(const k of['theme','pic','like','motto','promises','reward','draw','foot'])if(S.weeks[from][k]!==undefined)setW(m,k,JSON.parse(JSON.stringify(S.weeks[from][k])));
  const a=week(from),b=week(m);a.forEach((d,i)=>{const o=S.days[d],n=S.days[b[i]]||{};if(!o||n.off)return;if(o.t&&!o.off&&!n.t)setD(b[i],'t',o.t.filter(id=>{const k=S.books.find(x=>x.id===id);return k&&!finished(k,m)}));if(o.r&&!o.off&&!n.r)setD(b[i],'r',[...o.r])});cache=null}
 const ended=(b,c)=>b.mode==='daily'&&b.per>0&&b.total>0&&b.from-1+(c||0)>=b.total;
 function build(end){
@@ -220,14 +222,15 @@ function pen(c){
 const tilt=k=>((k.charCodeAt(9)*7+k.charCodeAt(8)*3+k.charCodeAt(10))%9-4)*.06;
 function putSticker(c,k,x,y,r,mine){c.save();c.translate(x,y);c.rotate(tilt(k));sticker(c,val(k),0,0,r,mine);c.restore()}
 
+const likeOf=mon=>W(mon,'like')||picOf(W(mon,'pic'))?.name||THEMES[W(mon,'theme')].hero;
 function head(c,p,mon,pill,wide,hh){
  const T=THEMES[W(mon,'theme')],a=artOf(mon);
  if(AG().check&&hh===150){/* 고학년 주간표는 머리 부분을 줄이고 표를 키운다 */
   p.im(img(a.hero),44,14,74,100);const w=p.w(pill,13.5,1)+30;p.rr(130,24,w,25,12.5,T.main);p.t(pill,130+w/2,41.5,13.5,{b:1,col:'#fff',al:'center'});
-  const n=picOf(W(mon,'pic'))?.name||T.hero;let x=130;x+=p.t('나는 ',x,88,28,{j:1});x+=p.t(n,x,88,28,{j:1,col:T.accent});x+=p.t('처럼 ',x,88,28,{j:1});p.t(W(mon,'motto')+'!',x,88,28,{j:1,max:820-x});return T}
+  const n=likeOf(mon),mt=W(mon,'motto')+'!';let q=28,x=130;while(p.w('나는 '+n+'처럼 '+mt,q,0,1)>690)q-=.5;x+=p.t('나는 ',x,88,q,{j:1});x+=p.t(n,x,88,q,{j:1,col:T.accent});x+=p.t('처럼 ',x,88,q,{j:1});p.t(mt,x,88,q,{j:1});return T}
  p.im(img(a.hero),44,16,104,hh);
  const pw=p.w(pill,14,1)+34;p.rr(166,28,pw,27,14,T.main);p.t(pill,166+pw/2,46.5,14,{b:1,col:'#fff',al:'center'});
- const mot=W(mon,'motto')+'!';let z=37;const A='나는 ',B=picOf(W(mon,'pic'))?.name||T.hero,C='처럼 ',tot=()=>p.w(A+B+C+mot,z,0,1);while(tot()>wide)z-=.5;
+ const mot=W(mon,'motto')+'!';let z=37;const A='나는 ',B=likeOf(mon),C='처럼 ',tot=()=>p.w(A+B+C+mot,z,0,1);while(tot()>wide)z-=.5;
  let x=166;x+=p.t(A,x,102,z,{j:1});x+=p.t(B,x,102,z,{j:1,col:T.accent});x+=p.t(C,x,102,z,{j:1});
  p.rr(x-3,91,p.w(mot,z,0,1)+6,14,3,'#ffdf8c');p.t(mot,x,102,z,{j:1});
  p.t(T.sub,167,130,15.5,{col:T.main,max:wide});
@@ -284,7 +287,7 @@ function drawWeek(c,mon,withSt){
  const pr=W(mon,'praise');if(pr)p.lines(pr,14,0,pw-28).slice(0,3).forEach((l,i)=>p.t(l,612,y+53+i*22,14));
  else[58,88].forEach((q,i)=>{const lb=up?['잘한 점','바꿀 점'][i]:'';if(lb)p.t(lb,612,y+q-3,12.5,{b:1,col:'#8d4a63'});p.dot(lb?664:614,582+pw,y+q,'#d59bb0')});
  hits.push({x:598,y,w:pw,h:h2,k:'praise',l:A.praise()+' 쓰기'});
- const fx=612+pw;p.im(img(a.foot),fx,y-2,1083-fx,h2+4);hits.push({x:fx,y,w:1083-fx,h:h2,k:'draw',l:'그림 고르기'});
+ const fx=612+pw;p.im(img(a.foot),fx,y-2,1083-fx,h2+4);hits.push({x:fx,y,w:1083-fx,h:h2,k:'draw',l:'그림 고르기'});hits.push({x:up?126:160,y:58,w:up?700:660,h:up?44:56,k:'motto',l:'다짐 고치기'});
  p.t(A.each?'주간 학습 계획표':'우리 아이 주간 학습 계획표',PW/2,785,10,{col:MUTE,al:'center'});
  return hits;
 }
