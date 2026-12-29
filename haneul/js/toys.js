@@ -3,7 +3,7 @@
 const TOYS = {
   top: ['팽이 치기', '팽이를 옆으로 휙 쳐 보렴. 자꾸 쳐 주면 쓰러지지 않는단다.'], wheel: ['바람개비', '바람개비를 들고 이리저리 달려 보렴.'],
   marble: ['구슬치기', '앞에 있는 구슬을 위로 튕겨서 동그라미 안의 구슬을 맞혀 보렴.'], shoe: ['고무신 날리기', '고무신을 휙 날려서 저기 세워 둔 돌을 쓰러뜨려 보렴.'],
-  pop: ['뻥튀기 나눠 먹기', '마당을 누르면 뻥튀기를 뿌린단다. 병아리도 좀 주렴.'], kwa: ['꽈배기 나눠 먹기', '마당을 누르면 꽈배기를 떼어 준단다. 병아리도 좀 주렴.']
+  pop: ['뻥튀기 나눠 먹기', '마당을 누르면 뻥튀기를 뿌린단다. 닭이랑 병아리도 좀 주렴.'], kwa: ['꽈배기 나눠 먹기', '마당을 누르면 꽈배기를 떼어 준단다. 닭이랑 병아리도 좀 주렴.']
 };
 const Toys = (() => {
   const TAU = Math.PI * 2, R = Math.random, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, I = n => Scene.img(n), ok = i => i.complete && i.naturalWidth;
@@ -13,6 +13,9 @@ const Toys = (() => {
   const shade = (g, x, y, w, a = .2) => { g.fillStyle = `rgba(60,44,28,${a})`; g.beginPath(); g.ellipse(x, y, w, w * .24, 0, 0, TAU); g.fill(); };
   const put = (g, n, x, y, h, d = 1) => { const i = I(n); if (!ok(i)) return; const w = h * i.naturalWidth / i.naturalHeight; g.save(); g.translate(x, y); g.scale(d, 1); g.drawImage(i, -w / 2, -h, w, h); g.restore(); };
   const cut = (g, i, P) => { g.beginPath(); P.forEach(p => g.lineTo(...p)); g.closePath(); g.clip(); g.drawImage(i, 0, 0); };
+
+  // 뜯은 조각: 뻥튀기는 튀긴 쌀알이 뭉친 모양, 꽈배기는 설탕 묻은 도톰한 조각
+  const crumb = (g, z) => { const P = key === 'pop', B = P ? [[-.5, .1, .5], [.1, -.35, .55], [.55, .15, .48], [0, .35, .5]] : [[-.45, .05, .55], [.3, -.05, .62]]; g.fillStyle = P ? '#a98a5a' : '#7d4a1e'; for (const [x, y, r] of B) { g.beginPath(); g.arc(x * z, y * z, r * z + 2, 0, TAU); g.fill(); } g.fillStyle = P ? '#f6e6c2' : '#cf8840'; for (const [x, y, r] of B) { g.beginPath(); g.arc(x * z, y * z, r * z, 0, TAU); g.fill(); } g.fillStyle = P ? 'rgba(190,150,92,.55)' : 'rgba(255,244,220,.85)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(Math.cos(i * 2.4) * z * .55, Math.sin(i * 2.4) * z * .4, z * (P ? .13 : .07), 0, TAU); g.fill(); } };
 
   const K = {
     top: {
@@ -61,19 +64,39 @@ const Toys = (() => {
         const D = [...s.L.map(o => [o.z, () => K.shoe.stone(g, o)]), [s.z - .04, me]]; D.sort((a, b) => b[0] - a[0]).forEach(q => q[1]());
       }
     },
-    food: {
-      init() { const c = mid(); s = { bits: [], C: [-210, 40, 230].map((d, i) => ({ x: c + d, y: 800 + i * 45, d: 1, t: R() * 2, tx: c + d, ty: 800 + i * 45 })), ate: 0 }; },
-      up(x, y) { const [a, b] = span(); if (Math.hypot(x - (a + 150), y - 880) < 130) { Sound.play('page2', .3, 1.4); return word('eat' + T, '냠냠, 너도 많이 먹으렴.'); } y = cl(y, 775, 945); for (let i = 0; i < 4 && s.bits.length < 24; i++) s.bits.push({ x: cl(x + (R() - .5) * 110, a + 40, b - 40), y: cl(y + (R() - .5) * 60, 770, 950), t: -i * .06, n: 1, a: R() * 6 }); Sound.play('page1', .3, 1.7); },
+    food: { // 어미 닭이 먼저 알아채고 부르면 병아리들이 종종걸음으로 따라온다
+      init() { const [l, r] = span(), at = Math.min(r - 170, 1180); s = { bits: [], C: [[1, 0, 850], [0, -150, 905], [0, -70, 835], [0, 105, 915]].map(([hen, d, y], i) => ({ hen, i, x: at + d, y, tx: at + d, ty: y, v: 0, d: -1, f: -1, ph: i, t: 1 + i * .9, see: 0, bow: 0, nod: 0, pk: 0, look: 0 })), ate: 0, peep: 1.5 + R(), cluck: 0 }; Sound.play('chick', .5); },
+      up(x, y) { const [a, b] = span(); if (Math.hypot(x - (a + 150), y - 880) < 130) { Sound.play('page2', .3, 1.4); return word('eat' + T, '냠냠, 너도 많이 먹으렴.'); } y = cl(y, 800, 945); const fresh = !s.bits.length; for (let i = 0; i < 4 && s.bits.length < 16; i++) s.bits.push({ x: cl(x + (i - 1.5) * 74 + (R() - .5) * 30, a + 60, b - 60), y: cl(y + [16, -24, 26, -12][i] + (R() - .5) * 16, 795, 955), t: -i * .06, n: 1, a: R() * 6 }); Sound.play('page1', .3, 1.7); if (fresh) { for (const c of s.C) c.see = c.hen ? .25 : .55 + R() * .7; if (T > s.cluck) { s.cluck = T + 6; setTimeout(() => view === 'play' && Sound.play('hen', .4), 250); } setTimeout(() => view === 'play' && Sound.play('chick', .9, 1.04), 700); s.peep = 3.4; } },
+      bird(g, c, dt) {
+        const hen = c.hen, im = I(hen ? 'hen-r' : 'chick1-r'), w = hen ? 462 : 253, h = hen ? 560 : 320, cut = hen ? 440 : 236, hip = hen ? [[204 + 76, cut], [204, cut]] : [[137, cut], [89, cut]], neck = hen ? [360, 172] : [163, 116], H = (hen ? 235 : 118) * (.8 + (c.y - 780) / 700), k = H / h; if (!ok(im)) return;
+        const go = cl(c.v / (hen ? 90 : 60)), leg = i => { const a = c.ph + i * Math.PI, sw = Math.cos(a), up = Math.max(0, Math.sin(a)); return [-.52 * sw * go, up * go * (hen ? 34 : 24)]; }, bob = Math.abs(Math.sin(c.ph)) * go * (hen ? 9 : 8), thrust = Math.sin(c.ph * 2) * go * (hen ? 10 : 5), roll = Math.sin(c.ph) * .035 * go;
+        g.save(); g.translate(c.x, c.y); g.scale(k * Math.sign(c.f || 1) * Math.max(.45, Math.abs(c.f)), k); g.translate(-w * .47, -h * .985);
+        const part = (n, px, py, a, dx, dy) => { g.save(); g.translate(px + dx, py + dy); g.rotate(a); g.drawImage(im, n * w, 0, w, h, -px, -py, w, h); g.restore(); };
+        [0, 1].forEach(i => { const [a, u] = leg(i); part(i, hip[i][0], hip[i][1], a, 0, -u - bob * .5); });
+        const lean = c.bow * (hen ? .95 : .88) + .07 * go + roll, cx = (hip[0][0] + hip[1][0]) / 2, cy = cut - (hen ? 60 : 40), by = -bob + Math.sin(T * 2.6 + c.i) * 1.2 + c.bow * (hen ? 16 : 10); g.translate(cx, cy + by); g.rotate(lean); g.translate(-cx, -cy); part(2, 0, 0, 0, 0, 0); part(3, neck[0], neck[1], c.bow * (hen ? .85 : .72) + c.nod * .25 + c.look, thrust + c.bow * (hen ? 16 : 10), c.bow * (hen ? 26 : 14)); g.restore();
+      },
       draw(g, dt) {
-        const [l] = span(); shade(g, l + 150, 958, 90); put(g, 'g-' + key, l + 150, 965, 210); for (const b of s.bits) { b.t += dt; const q = cl(b.t / .35), y = b.y - 150 * Math.sin(q * Math.PI) * (1 - q * .4), r = (key === 'pop' ? 15 : 12) * (.4 + .6 * b.n); if (b.t < 0) continue; shade(g, b.x, b.y + 6, r, .16); g.save(); g.translate(b.x, y); g.rotate(b.a); g.fillStyle = key === 'pop' ? '#fff3d6' : '#d58b3f'; g.strokeStyle = 'rgba(120,78,36,.75)'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(0, 0, r, r * .72, 0, 0, TAU); g.fill(); g.stroke(); g.restore(); }
-        for (const c of s.C.slice().sort((a, b) => a.y - b.y)) { let b = null, m = 1e9; for (const q of s.bits) if (q.t > .35 && (!q.by || q.by === c)) { const d = Math.hypot(q.x - c.x, q.y - c.y); if (d < m) { m = d; b = q; } } let peck = 0, walk = 0; c.t -= dt; if (b) { b.by = c; c.tx = b.x - c.d * 46; c.ty = b.y + 6; } else if (c.t < 0) { c.t = 2 + R() * 4; c.tx = cl(c.x + (R() - .5) * 260, l + 280, span()[1] - 80); c.ty = 785 + R() * 140; } const dx = c.tx - c.x, dy = c.ty - c.y, D = Math.hypot(dx, dy); if (D > 7) { const v = Math.min(D, (b ? 250 : 80) * dt); c.x += dx / D * v; c.y += dy / D * v; if (Math.abs(b ? b.x - c.x : dx) > 12) c.d = (b ? b.x - c.x : dx) > 0 ? 1 : -1; walk = Math.sin(T * 15 + c.ty); } else if (b) { peck = Math.max(0, Math.sin(T * 9)); b.n -= dt * .9; if (b.n <= 0) { s.bits.splice(s.bits.indexOf(b), 1); if (++s.ate % 4 === 1) Sound.play('chick', .4); if (s.ate === 3) word('c', '삐악삐악, 고맙다고 하는구나.'); } }
-          const im = I(peck > .3 ? 'chick2' : 'chick1'), h = 128 * (peck > .3 ? .86 : 1) * (.8 + (c.y - 730) / 900); shade(g, c.x, c.y, h * .34); if (ok(im)) { const w = h * im.naturalWidth / im.naturalHeight; g.save(); g.translate(c.x, c.y - Math.abs(walk) * 5); g.scale(c.d, 1); g.rotate(walk * .045); g.drawImage(im, -w / 2, -h, w, h); g.restore(); } }
+        const [l, r] = span(); s.peep -= dt; if (s.peep < 0) { const busy = s.bits.length; s.peep = busy ? 2.6 + R() * 1.4 : 5 + R() * 5; Sound.play('chick', busy ? .75 : .35, .96 + R() * .14); }
+        for (const c of s.C) shade(g, c.x, c.y - 2, (c.hen ? 235 : 118) * .28, .24);
+        for (const b of s.bits) { b.t += dt; b.by = b.by && s.C.includes(b.by) ? b.by : null; if (b.t < 0) continue; const q = cl(b.t / .35), y = b.y - 150 * Math.sin(q * Math.PI) * (1 - q * .4), z = (key === 'pop' ? 15 : 12) * (.45 + .55 * b.n); shade(g, b.x, b.y + 6, z, .16); g.save(); g.translate(b.x + (b.j || 0), y); g.rotate(b.a); crumb(g, z); g.restore(); }
+        for (const c of s.C) {
+          c.see -= dt; c.t -= dt; const H = c.hen ? 235 : 118, reach = H * (c.hen ? .57 : .37); let b = c.b && s.bits.includes(c.b) ? c.b : null;
+          if (!b && c.see <= 0) { let m = 1e9; for (const q of s.bits) if (q.t > .3 && !q.by) { const d = Math.hypot(q.x - c.x, (q.y - c.y) * 1.6); if (d < m) { m = d; b = q; } } if (b) { b.by = c; c.side = c.x < b.x ? 1 : -1; if (b.x - reach < l + 40) c.side = -1; if (b.x + reach > r - 40) c.side = 1; } } c.b = b;
+          if (b) { c.tx = b.x - c.side * reach; c.ty = b.y + 4; } else if (c.t < 0) { c.t = 2.5 + R() * 4; if (R() < .55) { const o = s.C[0]; c.tx = cl(o.x + (R() - .5) * (c.hen ? 340 : 420), l + 320, r - 110); c.ty = cl(o.y + (R() - .5) * 110, 805, 940); } else c.pk = 1 + R() * 1.4; }
+          for (const o of s.C) if (o !== c) { const X = c.x - o.x, Y = (c.y - o.y) * 2, D = Math.hypot(X, Y) || 1, m = (c.hen || o.hen ? 105 : 72) - D; if (m > 0 && !c.b) { c.x += X / D * m * dt * 2.4; c.y += Y / D * m * dt * 1.2; } } // 서로 겹치지 않게 비켜 선다
+          const dx = c.tx - c.x, dy = c.ty - c.y, D = Math.hypot(dx, dy), near = D < 9, top = b ? (c.hen ? 235 : 215) : c.hen ? 62 : 80, want = near || c.bow > .3 ? 0 : Math.min(top, 30 + D * 2.6); c.v += (want - c.v) * Math.min(1, dt * (want > c.v ? 5 : 9)); if (!near) { const m = Math.min(D, c.v * dt); c.x += dx / D * m; c.y += dy / D * m; c.ph += m / (H * (c.hen ? .115 : .13)) * Math.PI / 1.9; } else if (c.v < 12) c.ph += (Math.round(c.ph / Math.PI) * Math.PI - c.ph) * Math.min(1, dt * 8);
+          if (near && b) c.d = c.side; else if (Math.abs(dx) > 14 && c.v > 14) c.d = dx > 0 ? 1 : -1; c.f += (c.d - c.f) * Math.min(1, dt * 20);
+          // 쪼기: 고개를 콕 숙였다가 들고 잠깐 삼킨다
+          const eat = near && b && Math.abs(c.f - c.d) < .2; if (eat || (c.pk > 0 && c.v < 10)) { if (!eat) c.pk -= dt; c.q = (c.q || 0) + dt * (c.hen ? 1.5 : 2) * (eat ? 1 : .7); const e = c.q % 1, to = e < .16 ? e / .16 : e < .34 ? 1 - .22 * Math.sin((e - .16) / .18 * Math.PI * 2) ** 2 : e < .44 ? 1 : e < .62 ? 1 - (e - .44) / .18 : 0; c.bow += (to - c.bow) * Math.min(1, dt * 26); if (eat && c.last < .16 && e >= .16) { b.n -= c.hen ? .5 : .36; b.a += .7; b.j = c.side * 4; Sound.play('page2', .12, 2.1); if (b.n <= 0) { s.bits.splice(s.bits.indexOf(b), 1); c.b = null; c.see = .25 + R() * .35; if (++s.ate === 3) word('c', '삐악삐악, 고맙다고 하는구나.'); if (s.ate === 9) word('h', '어미 닭이 새끼들부터 먹이는구나.'); } } c.last = e; } else { c.bow += (0 - c.bow) * Math.min(1, dt * 12); c.q = 0; c.last = 0; }
+          const want2 = c.v < 10 && c.bow < .1 ? [0, .16, -.14, .05][Math.floor(T * .8 + c.i * 1.7) % 4] : 0; c.look += (want2 - c.look) * Math.min(1, dt * 16); // 두리번거림은 뚝뚝 끊어 움직인다
+        }
+        const L = [[958, () => { shade(g, l + 150, 958, 90); put(g, 'g-' + key, l + 150, 965, 210); }], ...s.C.map(c => [c.y, () => K.food.bird(g, c, dt)])]; L.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
       }
     }
   };
   const at = () => K[key] || K.food;
   return {
-    start(k, on) { key = k; tell = on; said = ''; hold = null; T = 0; let set = 0; for (const n of ['g-' + k, 'g-wheel-b', 'g-wheel-s', 'chick1', 'chick2']) I(n); return (g, dt) => { if (!set) { set = 1; at().init(); } T += dt; at().draw(g, Math.min(dt, .05)); }; },
+    start(k, on) { key = k; tell = on; said = ''; hold = null; T = 0; let set = 0; for (const n of ['g-' + k, 'g-wheel-b', 'g-wheel-s', 'chick1-r', 'hen-r']) I(n); return (g, dt) => { if (!set) { set = 1; at().init(); } T += dt; at().draw(g, Math.min(dt, .05)); }; },
     press(x, y) { hold = { x, y, x0: x, y0: y }; at().down?.(x, y); at().move?.(x, y); }, move(x, y) { if (hold) { hold.x = x; hold.y = y; at().move?.(x, y); } }, up() { const h = hold; hold = null; if (h) at().up?.(h.x, h.y, h.x - h.x0, h.y - h.y0); },
     get s() { return s; }
   };

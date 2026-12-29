@@ -306,3 +306,4 @@ input{border:1px solid #a8957a;border-radius:6px}
 .finds.toys img{width:48px;height:48px;object-fit:contain;border-radius:0}
 @media (max-width:599px) and (max-aspect-ratio:1/1) and (max-height:680px){#goal .slots:has(>:nth-child(7)) i{width:calc(10% - 5px);font-size:13px}#goal .slots:has(>:nth-child(7)){gap:4px}}
 @media (min-width:600px) and (max-aspect-ratio:1/1){.finds.toys img{width:80px;height:80px}}@media (min-aspect-ratio:1/1) and (max-height:520px){.finds.toys img{width:36px;height:36px}}
+.mine{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent}.mine .slots{flex:1;min-width:0}#head.few .mine .slots{flex:0 1 auto}#head:not(.few) .mine>b,.mine:not(:has(.ok))>b{display:none}.mine>b{font:400 26px/1 'Song Myung',serif;color:#a3906f}.mine:focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:6px}
