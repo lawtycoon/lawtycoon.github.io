@@ -11,6 +11,7 @@ const Alive = (() => {
     雪: { p: 'snow', air: ['wind', 'yard'], w: '마당에 눈이 내리는구나!' }, 冬: { p: 'snow', air: ['wind', 'yard'], w: '마당에 겨울이 왔구나. 눈이 내린다!' }, 春: { p: 'petals', w: '마당에 봄이 왔구나. 꽃잎이 날린다!' }, 秋: { p: 'maple', s: 'leaves2', w: '마당에 가을이 왔구나. 단풍잎이 날린다!' },
     明: { p: 'sun', w: '해와 달이 만나니 마당이 환해졌구나.' }, 晴: { p: 'sun', w: '날이 활짝 개었구나. 저기 해 좀 보렴.' }, 花: { p: 'petals', w: '네 글씨에서 꽃이 피었구나. 꽃잎이 날린다!' }, 鳴: { p: 'burst', s: 'cuckoo', w: '네 글씨를 보고 새들이 노래하는구나.' }, 休: { p: 'leaves', wx: 'wind', s: 'leaves1', w: '나무 그늘에서 바람이 부는구나. 조금 쉬었다 하자.' },
     海: { air: ['wind', 'sea'], ear: 1, w: '가만히 들어 보렴. 바닷소리가 들리는구나.' }, 洋: { air: ['wind', 'sea'], ear: 1, w: '가만히 들어 보렴. 큰 바다 소리가 들리는구나.' }, 淸: { air: ['wind', 'paddy'], ear: 1, w: '가만히 들어 보렴. 맑은 냇물 소리가 들리는구나.' },
+    蟲: { p: 'flies', air: ['bugs', 'yard'], g: 1, w: '네 엄마도 어릴 적에 반딧불이를 쫓아 마당을 뛰어다녔단다.' }, 光: { p: 'sun', w: '네 글씨에서 빛이 나는 것 같구나.' }, 鷄: { s: 'rooster', ear: 1, g: 1, w: '꼬끼오! 제 이름을 쓴 줄 아나 보다.' }, 卵: { s: 'hen', ear: 1, g: 1, w: '암탉이 꼬꼬댁 하고 알 자랑을 하는구나.' }, 門: { s: 'gate', ear: 1, g: 1, w: '대문이 삐걱하면 네가 왔나 하고 내다본단다.' },
     牛: { s: 'cow', ear: 1, w: '외양간에서 소가 대답하는구나.' }, 山: { s: 'cuckoo', ear: 1, w: '앞산에서 뻐꾸기가 대답하는구나.' }, 川: { air: ['wind', 'paddy'], ear: 1, w: '가만히 들어 보렴. 냇물 소리가 들리는구나.' }, 火: { air: ['wind', 'fire'], ear: 1, g: 1, w: '할미가 아궁이에 불을 지폈다. 타닥타닥 소리 들리지?' },
     父: { g: 1, w: '네 할아버지 생각이 나는구나. 글씨를 참 좋아하셨지.' }, 母: { g: 1, w: '네 엄마도 어릴 적에 이 마루에서 글씨를 썼단다.' }, 友: { g: 1, w: '다음에는 동무도 데려오렴. 마루에 나란히 앉아 쓰자.' }
   };
@@ -36,6 +37,7 @@ const Alive = (() => {
     burst(g) { yard(g); for (let i = 0; i < 12; i++) { const b = bits[i], q = (t - b[0] * 1.3) / (3.6 + 1.4 * b[1]); if (q <= 0 || q >= 1) continue; const e = q * q * .6 + q * .4; wing(g, 1170 + b[1] * 230 - (820 + 260 * b[2]) * e, 540 - b[3] * 120 - (330 + 130 * b[0]) * e + 20 * Math.sin(q * 15 + i), 16 + 8 * b[2], t * 22 + i, .78 * cl(q * 12)); } },
     sun: g => disc(g, true), moon(g) { night(g); disc(g, false); },
     stars(g) { night(g); sky(g); g.clip(); const a = dark(); for (let i = 0; i < 96; i++) { const b = bits[i], x = 280 + b[0] * 1440, y = 172 + b[1] * 235, r = 2 + 2.8 * b[2] ** 3; if (x > 735 && x < 1095 && y < 285) continue; g.globalAlpha = a * (.62 + .38 * Math.sin(t * (1.4 + 2 * b[3]) + i)); g.fillStyle = '#fff6d8'; g.beginPath(); if (b[2] > .8) { for (let j = 0; j < 8; j++) { const c = j / 8 * TAU, q = j % 2 ? r * .7 : r * 2.4; g.lineTo(x + Math.cos(c) * q, y + Math.sin(c) * q); } } else g.arc(x, y, r, 0, TAU); g.fill(); } },
+    flies(g) { night(g); const a = dark(); for (let i = 0; i < 26; i++) { const b = bits[i], x = 300 + b[0] * 1400 + 60 * Math.sin(t * .5 + i), y = 470 + b[1] * 500 + 36 * Math.sin(t * .7 + i * 2), q = a * (.25 + .75 * ss(.5 + .7 * Math.sin(t * 2.4 + i * 1.7))), G = g.createRadialGradient(x, y, 0, x, y, 42); G.addColorStop(0, `rgba(255,255,214,${q})`); G.addColorStop(.18, `rgba(226,240,120,${q * .75})`); G.addColorStop(1, 'rgba(226,240,120,0)'); g.fillStyle = G; g.fillRect(x - 42, y - 42, 84, 84); } },
     snow(g) { yard(g); for (let i = 0; i < 220; i++) { const b = bits[i], at = b[0] * 5.4, q = t - at; if (q < 0) continue; const land = 780 + 215 * b[3], v = 215 + 110 * b[2], y = Math.min(land, 150 + v * q), down = y >= land, x = 255 + b[1] * 1490 + (down ? 0 : 18 * Math.sin(q * 1.7 + i) * cl((land - y) / 90)), r = (3.6 + 4.6 * b[2]) * (down ? 1 - ss((t - LEN + 1.2) / 1.1) : 1) * cl((LEN - t) * 3); if (r < .2) continue; g.fillStyle = 'rgba(255,255,255,.95)'; g.strokeStyle = 'rgba(120,138,156,.42)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, r, down ? r * .5 : r, 0, 0, TAU); g.fill(); g.stroke(); } },
     leaves: blown(['#8ea06a', '#a9b27c', '#c2b374', '#7f9560'], 60, leaf), petals: blown(['#f3cdd0', '#eab4ba', '#f8e2df'], 84, petal), maple: blown(['#c9542f', '#d98a35', '#b23a34'], 60, star5)
   };
@@ -43,6 +45,6 @@ const Alive = (() => {
     of: (c, sound) => L[c] && (sound || !L[c].ear) ? L[c] : null,
     wake(o, home) { t = 0; now = o; o.end = home; if (o.p || o.wx) Scene.weather = o.wx || 'calm'; Sound.mood(...(o.air || [o.wx || 'wind', 'yard'])); if (o.s) Sound.play(o.s, { cow: .4, rooster: .22, cuckoo: .6 }[o.s] || .6); },
     stop() { if (!now) return; const f = now.end; now = null; f(); },
-    draw(g, dt, last) { if (!now || last !== (now.p === 'moon' || now.p === 'stars')) return; t += dt; if (t > LEN) return this.stop(); if (P[now.p]) { g.save(); P[now.p](g); g.restore(); } }, get on() { return !!now; }, set t(v) { t = v; }, L
+    draw(g, dt, last) { if (!now || last !== ['moon', 'stars', 'flies'].includes(now.p)) return; t += dt; if (t > LEN) return this.stop(); if (P[now.p]) { g.save(); P[now.p](g); g.restore(); } }, get on() { return !!now; }, set t(v) { t = v; }, L
   };
 })();
