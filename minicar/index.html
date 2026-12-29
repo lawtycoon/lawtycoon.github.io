@@ -92,11 +92,11 @@ header{gap:7px}#views{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;f
 #flow button+button::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--ink);border-right:0}
 #flow [aria-current]{background:var(--sun);color:var(--ink)}#flow [aria-current] b{background:var(--ink);color:var(--sun)}
 /* 무엇을 보일지 */
-.on :is(header,#flow,.pick,.paint,.board,.box,#bench,#tip,#tray,#duty,#nick,#ask,#yes,#no,#vsgo),body:not(.on) :is(.track,#cams,#whygo,#fix,#again),
+.on :is(header,#flow,.pick,.paint,.board,.box,#bench,#tip,#tray,#duty,#nick,#ask,#yes,#no,#vsgo),body:not(.on) :is(.track,#cams,#whygo,#nextt,#fix,#again),
 body:not([data-view=fix]):not(.on) :is(#flow,.pick,.go,#gauge,#tip,#tray,#duty),
 [data-view=fix] :is(.paint,.board,.box),[data-view=paint] :is(.board,.box),[data-view=log] :is(.shop,.paint),
 [data-view=fix][data-step="1"] :is(.shop,.go),[data-view=fix][data-step="2"] :is(.pick,.go,#gauge,#tip),[data-view=fix][data-step="3"] :is(.pick,#tray,#duty,#nick),
-.on:not(.vs) .shop,.on.racing :is(#whygo,#fix,#again),.on:not(.racing) #cams{display:none}
+.on:not(.vs) .shop,.on.racing :is(#whygo,#nextt,#fix,#again),.on:not(.racing) #cams{display:none}
 body.on.vs .shop{display:block}.on .bench{opacity:1}
 [data-step="3"] .slot{pointer-events:none}
 /* 1 트랙 */
@@ -293,7 +293,7 @@ details li b{display:table;background:linear-gradient(transparent 52%,#ffe169 52
 body:not(.wide) .pick{grid-template-columns:1fr 1fr;max-height:none}body:not(.wide) .pick button{display:flex;flex-direction:column;text-align:center;align-items:stretch;padding:5px 5px 9px;font-size:20px;min-width:0}body:not(.wide) .pick i{flex:1;height:auto;min-height:74px;margin-bottom:7px}body:not(.wide) .pick small{font-size:14.5px}body:not(.wide) .pick button>span{align-self:auto}
 .big .pick em{font-size:20px;padding:7px 13px 8px}.big:not(.wide) .pick button{font-size:28px}.big:not(.wide) .pick small{font-size:20px}
 .slot.off,.part[hidden]{display:none}body:not([data-view=fix]) .slot{pointer-events:none}[data-course=king] #vsgo{display:none}
-#whygo{background:#fff;color:var(--ink);grid-column:1/-1}.vs #whygo{display:none}.on .go #whygo{min-height:50px}
+#whygo{background:#fff;color:var(--ink);grid-column:1/-1}.vs #whygo{display:none}#nextt{grid-column:1/-1;background:#d6332a}.on .go #whygo{min-height:50px}
 #sdemo svg{display:block;width:100%;height:auto;border-radius:12px;background:#eef7fe;margin:12px 0}#sci .tabs{margin:0}#stext{margin:0 0 12px;display:flow-root}#shome{background:#fff3c4;border-radius:14px;padding:10px 14px}#shome b{font-size:19px;color:#a84300}#shome p{margin:3px 0 0!important}#shome mark{background:linear-gradient(transparent 52%,#ffd03c 52% 94%,transparent 94%)}#sci .row{margin-top:14px}
 body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;text-align:center}
 #vtabs,#tabs,#sci .tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}:is(#sci .tabs,#vtabs,#tabs) button{min-height:46px;padding:0;font-size:17px}
@@ -324,7 +324,7 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
   <svg id="bench" viewBox="-44 -22 728 324" preserveAspectRatio="xMidYMax slice"></svg>
   <div id="gauge"></div><p id="tip"></p><div class="tray" id="tray"></div><div id="duty"><button id="bookgo">부품 도감</button><button id="ready">다 끼웠어!</button></div>
  </section>
- <div class="go"><p id="ask">이 차는 어떻게 될까?</p><button id="yes">끝까지 간다!</button><button id="no">튕겨 나간다!</button><button id="vsgo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 3V28" stroke="#1f2a5c" stroke-width="3" stroke-linecap="round"/><path d="M6 4h21v15H6z" fill="#fff" stroke="#1f2a5c" stroke-width="2"/><path d="M6 4h7v5H6zM20 4h7v5h-7zM13 9h7v5h-7zM6 14h7v5H6zM20 14h7v5h-7z" fill="#1f2a5c"/></svg>친구 차와 경주하기</button><div id="cams" role="radiogroup" aria-label="카메라 고르기"></div><button id="whygo">왜 그럴까?</button><button id="fix">고치러 가기</button><button id="again">한 번 더</button></div>
+ <div class="go"><p id="ask">이 차는 어떻게 될까?</p><button id="yes">끝까지 간다!</button><button id="no">튕겨 나간다!</button><button id="vsgo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 3V28" stroke="#1f2a5c" stroke-width="3" stroke-linecap="round"/><path d="M6 4h21v15H6z" fill="#fff" stroke="#1f2a5c" stroke-width="2"/><path d="M6 4h7v5H6zM20 4h7v5h-7zM13 9h7v5h-7zM6 14h7v5H6zM20 14h7v5h-7z" fill="#1f2a5c"/></svg>친구 차와 경주하기</button><div id="cams" role="radiogroup" aria-label="카메라 고르기"></div><button id="whygo">왜 그럴까?</button><button id="nextt" hidden></button><button id="fix">고치러 가기</button><button id="again">한 번 더</button></div>
  <section class="bench paint" role="group" aria-label="색칠하기"><h2><i>1</i>어디를 칠할까?</h2><div class="areas" id="areas"></div><div class="hue"><h2><i>2</i>무슨 색으로 칠할까?</h2><button id="repaint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h9a5.5 5.5 0 0 1 0 11H9M9 4L4 9l5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>처음 색으로</button></div><div class="pots" id="pots"></div></section>
  <section class="box parents" aria-labelledby="parh"><h2 id="parh">부모님께</h2>
  <details><summary>숫자로 계산해 보기</summary><div id="calc"></div></details>
@@ -861,7 +861,7 @@ const pitchAt=d=>Math.atan2(ground(d+9*U)-ground(d-9*U),18*U);
 /* 친구 차는 안쪽 차선(lane)으로 달린다 */
 let lane=0;const spot=s=>{const q=at(s);return{...q,x:q.x+Math.sin(q.h)*lane,y:q.y-Math.cos(q.h)*lane}};
 function onRoad(d,e={},snap){const q=spot(d/U),g=ground(d)/U+3;put({x:q.x,y:q.y,h:q.h,g,z:g,p:pitchAt(d),...e},snap)}
-function resetCar(){party=0;$('#win').hidden=true;vs=null;document.body.classList.remove('vs');$('#fix').textContent='고치러 가기';if(oldCam){cam=oldCam;oldCam=null;layout();draw()}onRoad(START*PM,{},1)}
+function resetCar(){party=0;$('#nextt').hidden=true;$('#win').hidden=true;vs=null;document.body.classList.remove('vs');$('#fix').textContent='고치러 가기';if(oldCam){cam=oldCam;oldCam=null;layout();draw()}onRoad(START*PM,{},1)}
 function start(guess){
   lastGuess=guess;  audio();if(!motor){step3=2;layout();return noMotor()}
   want(null);resetCar();draw();
@@ -1027,7 +1027,7 @@ function startVs(guess){
   resetCar();dressFoe();if(cam==='near'){oldCam=cam;cam='top'}
   const car=(m,k,b)=>({n:b.n,k,b,mo:M[m],m,goal:(LAP*TR[track].laps+12)*U/PM,d:START,v:0,y:0,vy:0,ang:0,l:0,bob:0,t:0});
   foe.n=Math.min(kits().length-1,foe.n);const fb=kbody(foe.n);race=car(motor,kit(),body());vs={guess,o:{race:car(foe.m,foe.n,fb),pose:null,pose0:null,poseNow:null,sway:{...sway},damp:{back:fb.n>0,front:fb.n>1},roll:fb.ro,soft:fb.so,firm:fb.fi,lite:fb.li,ang:0,lane:20}};
-  swap();onRoad(START*PM,{},1);swap();document.body.classList.add('racing','on','vs');$('#fix').textContent='차 바꾸기';layout();draw();follow(1);say('준비, 출발!');humOn();
+  swap();onRoad(START*PM,{},1);swap();document.body.classList.add('racing','on','vs');$('#nextt').hidden=true;$('#fix').textContent='차 바꾸기';layout();draw();follow(1);say('준비, 출발!');humOn();
   scrollTo(0,0)}
 const cars2=()=>[['me',race],['foe',vs.o.race]];
 /* 이긴 차: 끝까지 간 차 가운데 먼저 들어온 차 */
@@ -1045,7 +1045,10 @@ function reason(w,a,b){
 function endVs(){
   const [[,a],[,b]]=vs.end=cars2(),w=winner(a,b);for(const c of[a,b])log[key(c.m,c.k)]=c.ok?1:0;save();
   humOff();race=null;document.body.classList.remove('racing');draw();follow(0);say((vs.guess===w?'맞혔어! ':'')+reason(w,a,b));
-  if(w!=='none'){[523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));if(!calm)party=2.6;const won=w==='me'?unlock():'';if(w==='me'||w==='foe')cheer(w,won||'1등!');draw()}}
+  if(w!=='none'){[523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));if(!calm)party=2.6;const won=a.ok?unlock():'';if(w==='me'||w==='foe')cheer(w,w==='me'&&won||'1등!');if(won&&w!=='me')say($('#say').textContent+' '+won);draw()}
+  const t=ROAD[ROAD.indexOf(track)+1];if(t&&(isOpen(t)||a.ok&&t!=='king')){$('#nextt').textContent=`다음은 ${TR[t].n}!`;$('#nextt').hidden=false;layout();draw()}}
+/* 경주가 끝나면 다음 트랙에서 바로 이어 경주한다. 왕중왕 트랙은 혼자 달리므로 정비 화면으로 간다 */
+$('#nextt').onclick=()=>{const t=ROAD[ROAD.indexOf(track)+1];if(race||!t)return;audio();beep(620,.08);beep(930,.14,.08);fresh=null;home(t==='king'?2:3);enter(t);resetCar();draw();if(t==='king'){goStep(2,1);return say('왕중왕 트랙은 혼자 도전해! 부품을 모두 골라 봐!')}openVs();say(`${TR[t].n}이야! 누가 이길지 맞혀 봐!`)};
 function vsCars(){
   $('#vme').textContent=NAME.me+'!';
   $('#vcars').innerHTML=['me','foe'].map(w=>{const m=w==='me'?motor:foe.m,n=w==='me'?kit():foe.n;return `<figure>${carPic(w,m,n)}<figcaption>${esc(NAME[w])}</figcaption><div class="kit" role="group" aria-label="${esc(NAME[w])} 모터">${Object.keys(M).map((k,i)=>`<button data-w="${w}" data-m="${k}" aria-pressed="${k===m}" aria-label="${M[k].n}"><img src="${ART.motors[i]}" alt=""></button>`).join('')}</div><p>${M[m].n}</p><div class="kit" role="group" aria-label="${esc(NAME[w])} 둘째 부품" style="grid-template-columns:repeat(${kits().length},1fr)">${kits().map(k=>`<button data-w="${w}" data-n="${k}" aria-pressed="${k===(n&15)}" aria-label="${kitName(k)}">${kind()==='w'?k:k?`<svg viewBox="0 -3 100 60">${art(kind())}</svg>`:'기본'}</button>`).join('')}</div><p>${kitName(n)}</p></figure>`}).join('');
