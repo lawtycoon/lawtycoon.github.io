@@ -69,8 +69,28 @@ const proms=mon=>{const l=W(mon,'promises').filter(p=>p&&p.t||AG().ps.includes(p
 let S;
 const KEY='planner-v1';
 function valid(o){return o&&o.v===1&&Array.isArray(o.books)&&Array.isArray(o.fixed)&&o.fixed.length===7&&Array.isArray(o.read)&&o.read.length===7&&o.days&&o.weeks&&o.st&&THEMES[o.theme]&&o.books.every(b=>b.id&&Array.isArray(b.pat)&&b.pat.length&&/^\d{4}-\d\d-\d\d$/.test(b.start))}
-function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=norm(valid(o)?Object.assign(sample(),o):sample());cache=null}
-function save(){cache=null;try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
+/* 아이마다 따로 저장한다. 첫째 아이(k1)는 예전 저장 자리를 그대로 써서 전에 적은 내용이 이어진다. */
+const KIDS='planner-kids',MAXK=6,ALL={};
+let kids={cur:'k1',list:[{id:'k1'}]};
+const canStore=(()=>{try{localStorage.setItem('planner-t','1');localStorage.removeItem('planner-t');return true}catch(e){return false}})();
+const keyOf=id=>id==='k1'?KEY:KEY+':'+id;
+const readKey=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const dropKey=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const tidy=o=>{if(!AGE[o.age])delete o.age;return norm(Object.assign(sample(),o))};
+function stateOf(id){if(!ALL[id]){const o=readKey(keyOf(id));ALL[id]=tidy(valid(o)?o:sample())}return ALL[id]}
+function use(id){kids.cur=id;S=stateOf(id);cache=null}
+function load(){const k=readKey(KIDS);if(k&&Array.isArray(k.list)){const l=k.list.filter(x=>x&&/^k\w+$/.test(x.id)).slice(0,MAXK);if(l.length)kids={cur:l.some(x=>x.id===k.cur)?k.cur:l[0].id,list:l}}use(kids.cur)}
+/* 이름표에 쓸 요약만 목록에 같이 둔다 */
+function save(){cache=null;const k=kids.list.find(x=>x.id===kids.cur);if(k){k.name=S.child;k.theme=S.theme}
+ try{localStorage.setItem(keyOf(kids.cur),JSON.stringify(S));localStorage.setItem(KIDS,JSON.stringify(kids));return true}catch(e){return false}}
+const setS=o=>{S=ALL[kids.cur]=o;cache=null};
+const newId=()=>kids.list.length?'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5):'k1';
+/* 저장 공간이 모자라면 넣지 않고 원래 아이로 돌아간다 */
+function addKid(o){const id=newId(),was=kids.cur;kids.list.push({id});ALL[id]=o;use(id);if(save()||!canStore)return true;
+ dropKey(keyOf(id));kids.list.pop();delete ALL[id];if(kids.list.length){use(was);save()}return false}
+function dropKid(id){kids.list=kids.list.filter(x=>x.id!==id);delete ALL[id];dropKey(keyOf(id));use(kids.list[0].id);save()}
+const kidName=(k,i)=>k.name||`아이 ${i+1}`;
+const curName=()=>kidName({name:S.child},kids.list.findIndex(k=>k.id===kids.cur));
 const W=(mon,k)=>{const w=S.weeks[mon];return w&&w[k]!==undefined?w[k]:S[k]};
 const setW=(mon,k,v)=>{(S.weeks[mon]=S.weeks[mon]||{})[k]=v};
 const setD=(iso,k,v)=>{const d=S.days[iso]=S.days[iso]||{};if(v===undefined)delete d[k];else d[k]=v;if(!Object.keys(d).length)delete S.days[iso]};

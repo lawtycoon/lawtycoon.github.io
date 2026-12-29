@@ -5,8 +5,8 @@ const main=$('#main'),dlg=$('#dlg'),wiz=$('#wiz');
 let tab='week',cur=today(),sday=today(),run=0;
 const mon=()=>monday(cur),ym=()=>cur.slice(0,7);
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
-const store=(()=>{try{localStorage.setItem('planner-t','1');localStorage.removeItem('planner-t');return true}catch(e){return false}})();let warned=false;
-function keep(){if(!save()&&(store||!warned)&&(warned=true))toast('이 기기에 저장하지 못했어요. 저장 공간이나 비공개 모드를 확인해 주세요.')}
+let warned=false;
+function keep(){if(!save()&&(canStore||!warned)&&(warned=true))toast('이 기기에 저장하지 못했어요. 저장 공간이나 비공개 모드를 확인해 주세요.');kidBar()}
 
 /* 소리 */
 let ac;function chime(n){if(!S.voice)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36)})}catch(e){}}
@@ -29,9 +29,28 @@ async function addPic(f){
  const a=x.getImageData(0,0,w,h).data;let l=w,t=h,r=-1,b=-1;for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){const q=(Y*w+X)*4;if(Math.min(a[q],a[q+1],a[q+2])<238){if(X<l)l=X;if(X>r)r=X;if(Y<t)t=Y;if(Y>b)b=Y}}if(r<0){l=t=0;r=w-1;b=h-1}
  const W2=r-l+1,H2=b-t+1,z=Math.min(1,640/Math.max(W2,H2)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(W2*z));o.height=Math.max(1,Math.round(H2*z));const y=o.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,o.width,o.height);y.imageSmoothingQuality='high';y.drawImage(c,l,t,W2,H2,0,0,o.width,o.height);
  const p={id:'g'+Date.now()+Math.random().toString(36).slice(2,6),name:'내 친구',url:o.toDataURL('image/jpeg',.88)};S.pics.push(p);
- if(!save()&&store){S.pics.pop();save();throw new Error('full')}await need([p.url]);return p}
-function open_(h){dlg.innerHTML=h;$$('[data-x]',dlg).forEach(b=>b.onclick=()=>dlg.close());if(!dlg.open)dlg.showModal()}
+ if(!save()&&canStore){S.pics.pop();save();throw new Error('full')}await need([p.url]);return p}
+function open_(h){dlg.onchange=null;dlg.innerHTML=h;$$('[data-x]',dlg).forEach(b=>b.onclick=()=>dlg.close());if(!dlg.open)dlg.showModal()}
 dlg.addEventListener('click',e=>{if(e.target===dlg&&!$('input,textarea,canvas',dlg))dlg.close()});
+
+/* 아이 바꾸기 */
+let barKey='';
+function kidBar(){
+ const h=kids.list.map((k,i)=>{const on=k.id===kids.cur,t=on?S.theme:k.theme;return `<button data-kidid="${k.id}" aria-pressed="${on}"><img alt="" src="${art('hero-'+(THEMES[t]?t:'yi'))}"><span>${esc(on?curName():kidName(k,i))}</span></button>`}).join('')+(kids.list.length<MAXK?'<button class="plus" data-addkid>+ 아이 추가</button>':'');
+ if(h===barKey)return;barKey=h;$('#kids').innerHTML=h;
+ $$('[data-kidid]').forEach(b=>b.onclick=()=>{if(b.dataset.kidid===kids.cur)return renameKid();switchKid(b.dataset.kidid);$('#kids [aria-pressed=true]').focus()});
+ const a=$('[data-addkid]');if(a)a.onclick=newKid;
+}
+function renameKid(){
+ open_(`<h2>${esc(curName())}</h2><label class="f">이름<input id="kn" maxlength="10" value="${esc(S.child)}" placeholder="예: 별이"></label><div class="acts"><button class="btn pri" id="ok">저장</button><button class="btn" id="kag">나이 바꾸기 (${AG().name})</button><button class="btn" data-x>닫기</button></div>`);
+ const put=()=>{S.child=$('#kn').value.trim();keep()};$('#ok').onclick=()=>{put();dlg.close();render()};$('#kag').onclick=()=>{put();pickAge()};
+}
+function switchKid(id){save();use(id);save();window.speechSynthesis?.cancel();render();toast(curName()+' 계획표예요')}
+function newKid(){
+ open_(`<h2>아이 추가</h2><label class="f">이름<input id="kn" maxlength="10" placeholder="예: 별이"></label><p style="font-weight:700;margin:14px 0 6px">나이</p><div class="ages">${Object.entries(AGE).map(([k,a])=>`<button data-age="${k}"><b>${a.label}</b><span>${a.desc}</span></button>`).join('')}</div><div class="acts"><button class="btn" data-x>닫기</button></div><p class="hint">이름을 적고 나이를 누르면 새 계획표가 생겨요. 지금 계획표는 그대로 있어요.</p>`);$('#kn').focus();
+ $$('[data-age]',dlg).forEach(b=>b.onclick=()=>{const n=$('#kn').value.trim();if(!n){toast('이름을 먼저 적어 주세요.');return $('#kn').focus()}
+  save();const o=sample();o.child=n;o.age=b.dataset.age;if(!addKid(o))return toast('저장 공간이 부족해서 추가하지 못했어요.');dlg.close();cur=sday=today();go('week')});
+}
 
 /* 화면 */
 function go(t){tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();scrollTo(0,0)}
@@ -39,6 +58,7 @@ $$('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 const nav=(l,isM)=>`<div class="go"><button class="btn sq" data-mv="-1" aria-label="이전 ${isM?'달':'주'}">‹</button><b>${l}</b><button class="btn sq" data-mv="1" aria-label="다음 ${isM?'달':'주'}">›</button></div>`;
 function bindNav(isM){$$('[data-mv]',main).forEach(b=>b.onclick=()=>{const n=+b.dataset.mv;if(isM){const d=D(ym()+'-15');d.setMonth(d.getMonth()+n);cur=I(d).slice(0,7)===today().slice(0,7)?today():I(d)}else cur=add(cur,n*7);sday=add(mon(),wd(sday));render()});const t=$('[data-now]',main);if(t)t.onclick=()=>{cur=sday=today();render()}}
 async function render(){
+ kidBar();
  $$('[data-tab]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===tab));$('[data-tab=stick]').textContent=AG().tab;const id=++run;
  if(tab==='set')return settings();if(tab==='stick')return stick();
  const isM=tab==='month',y=scrollY;
@@ -90,16 +110,16 @@ const make=n=>S.age?kid(n):pickAge(()=>kid(n));
 /* 내려받기 */
 function download(isM){
  const m=mon(),y=ym(),ws=[...new Set(monthDays(y).map(monday))];
- open_(`<h2>A4로 내려받기</h2>${[['week',`${weekName(m)} 주간표 (1장)`],['month',`${+y.slice(5)}월 월간표 (1장)`],['all',`${+y.slice(5)}월 월간표와 주간표 모두 (${ws.length+1}장)`]].map(([v,l])=>`<label class="ck"><input type="radio" name="w" value="${v}" ${v===(isM?'month':'week')?'checked':''}>${l}</label>`).join('')}
+ open_(`<h2>A4로 내려받기</h2>${[['week',`${weekName(m)} 주간표 (1장)`],['month',`${+y.slice(5)}월 월간표 (1장)`],['all',`${+y.slice(5)}월 월간표와 주간표 모두 (${ws.length+1}장)`],...(kids.list.length>1?[['kids',`모든 아이의 ${weekName(m)} 주간표 (${kids.list.length}장)`]]:[])].map(([v,l])=>`<label class="ck"><input type="radio" name="w" value="${v}" ${v===(isM?'month':'week')?'checked':''}>${l}</label>`).join('')}
  <label class="ck" style="border-top:1.5px solid var(--line);margin-top:6px"><input type="checkbox" id="wst">${AG().check?'화면에서 체크한 표시도 넣기':'화면에서 붙인 스티커도 넣기'}</label>
  <div class="acts"><button class="btn pri" data-o="pdf">PDF 내려받기</button><button class="btn" data-o="png">그림(PNG)</button><button class="btn" data-o="print" ${inClaude?'hidden':''}>바로 인쇄</button><button class="btn" data-o="share" hidden>보내기</button><button class="btn" data-x>닫기</button></div><p class="hint" id="dm">용지는 A4 가로 방향이에요.</p>`);
  try{$('[data-o=share]').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){}
- dlg.onchange=()=>{$('[data-o=png]').disabled=$('[name=w]:checked').value==='all'};
+ dlg.onchange=()=>{$('[data-o=png]').disabled=['all','kids'].includes($('[name=w]:checked').value)};
  $$('[data-o]').forEach(b=>b.onclick=async()=>{
   const o=b.dataset.o,v=$('[name=w]:checked').value,st=$('#wst').checked,bs=$$('[data-o]');bs.forEach(x=>x.disabled=true);$('#dm').textContent='A4 종이에 맞춰 그리는 중이에요.';
-  const jobs=v==='week'?[['week',m]]:v==='month'?[['month',y]]:[['month',y],...ws.map(w=>['week',w])],name='학습계획표_'+(v==='week'?weekName(m).replace(' ','_'):`${y}${v==='all'?'_전체':'_월간'}`);
+  const me=kids.cur,jobs=v==='kids'?kids.list.map(k=>['week',m,k.id]):v==='week'?[['week',m]]:v==='month'?[['month',y]]:[['month',y],...ws.map(w=>['week',w])],name=(v==='kids'?'모든아이_':S.child?fileName(S.child)+'_':'')+'학습계획표_'+(v==='week'||v==='kids'?weekName(m).replace(' ','_'):`${y}${v==='all'?'_전체':'_월간'}`);
   try{
-   const pages=[];for(const[k,key]of jobs){const{canvas:c}=await page(k,key,3,st);if(o==='png'){await give(await blobOf(c,'image/png'),name+'.png')}else{const bl=await blobOf(c,'image/jpeg',.93);pages.push({w:c.width,h:c.height,bl,data:new Uint8Array(await bl.arrayBuffer())})}c.width=c.height=0}
+   const pages=[];for(const[k,key,kid]of jobs){let c;try{if(kid)use(kid);c=(await page(k,key,3,st)).canvas}finally{if(kid)use(me)}if(o==='png'){await give(await blobOf(c,'image/png'),name+'.png')}else{const bl=await blobOf(c,'image/jpeg',.93);pages.push({w:c.width,h:c.height,bl,data:new Uint8Array(await bl.arrayBuffer())})}c.width=c.height=0}
    if(o==='pdf')await give(await pdf(pages),name+'.pdf');
    if(o==='share')await navigator.share({files:[new File([await pdf(pages)],name+'.pdf',{type:'application/pdf'})]}).catch(e=>{if(e.name!=='AbortError')throw e});
    if(o==='print'){const p=$('#print');p.replaceChildren(...pages.map(g=>{const i=new Image();i.src=URL.createObjectURL(g.bl);return i}));await Promise.all([...p.children].map(i=>i.decode()));dlg.close();window.print();return}
@@ -143,15 +163,27 @@ function settings(){
  <section class="card"><h2>매주 가는 수업과 일정</h2><p class="hint">학원, 운동처럼 매주 반복되는 일이에요.</p>${fixedForm()}</section>
  <section class="card"><h2>${AG().read}</h2><p class="hint">쉬는 날로 표시하면 표시할 자리 대신 "${AG().rest}"이 나와요.</p>${S.read.map((r,i)=>`<div class="r8"><b style="color:${DAYC[i]}">${DAYS[i]}</b><input data-r="${i}" maxlength="26" aria-label="${DAYS[i]} 책읽기" value="${esc(r[0])}"><label class="ck"><input type="checkbox" data-rr="${i}" ${r[1]?'checked':''}>쉬는 날</label></div>`).join('')}</section>
  <section class="card"><h2>우리 아이</h2><div class="f"><b>나이별 모드</b><div><button class="btn" id="ag">${AG().label} · 바꾸기</button></div></div><label class="f">이름<input data-s="child" maxlength="10" value="${esc(S.child)}" placeholder="비워 두면 손으로 쓰는 줄이 인쇄돼요"></label><label class="f">함께 공부하는 사람<input data-s="cheerBy" maxlength="6" value="${esc(S.cheerBy)}"></label><label class="f">한 주 목표 개수<input data-s="goal" type="number" min="0" max="60" value="${S.goal||''}" placeholder="비워 두면 알맞게 정해져요"></label><label class="ck"><input type="checkbox" data-s="voice" ${S.voice?'checked':''}>효과음과 읽어 주는 목소리 켜기</label></section>
- <section class="card"><h2>백업</h2><p class="hint">입력한 내용은 이 기기의 브라우저에만 저장돼요. 다른 기기로 옮기거나 보관하려면 파일로 저장하세요.</p><div class="acts" style="margin-top:0"><button class="btn" id="bko">백업 파일 저장</button><button class="btn" id="bki">백업 파일 불러오기</button><input type="file" id="bkf" accept=".json,application/json" hidden><button class="btn red" id="rst">모두 지우고 처음부터</button></div></section></div>`;
+ <section class="card"><h2>백업</h2><p class="hint">지금 보고 있는 계획표: <b>${esc(curName())}</b>. 입력한 내용은 이 기기의 브라우저에만 저장돼요. 다른 기기로 옮기거나 보관하려면 파일로 저장하세요.</p><div class="acts" style="margin-top:0"><button class="btn" id="bko">${kids.list.length>1?esc(curName())+' 것만 저장':'백업 파일 저장'}</button>${kids.list.length>1?'<button class="btn" id="bka">모든 아이 저장</button>':''}<button class="btn" id="bki">백업 파일 불러오기</button><input type="file" id="bkf" accept=".json,application/json" hidden><button class="btn red" id="rst">${kids.list.length>1?esc(curName())+' 내용 비우기':'모두 지우고 처음부터'}</button>${kids.list.length>1?`<button class="btn red" id="rmk">${esc(curName())} 지우기</button>`:''}</div></section></div>`;
  main.onchange=e=>{if(tab!=='set')return;const t=e.target,k=t.dataset;if(k.k)return bookChange(t,settings);
   if(k.f){const[i,j]=k.f.split(',');S.fixed[i][j]=t.value.trim()}else if(k.r)S.read[k.r][0]=t.value.trim();else if(k.rr)S.read[k.rr][1]=t.checked?1:0;else if(k.s)S[k.s]=k.s==='voice'?t.checked:k.s==='goal'?Math.max(0,Math.min(60,+t.value|0)):t.value.trim()||(k.s==='cheerBy'?(t.value='엄마'):'');else return;keep();toast('저장했어요')};
  bindBooks(main,()=>{const y=scrollY;settings();scrollTo(0,y)});
  $('#ag').onclick=()=>pickAge();
- $('#bko').onclick=()=>Promise.resolve(give(new Blob([JSON.stringify(S)],{type:'application/json'}),`학습계획표_백업_${today()}.json`)).catch(()=>toast('백업 파일을 저장하지 못했어요.'));$('#bki').onclick=()=>$('#bkf').click();
- $('#bkf').onchange=async e=>{const el=e.target,f=el.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(x){}el.value='';if(!valid(o))return toast('학습계획표 백업 파일이 아니에요.');if(!await ask('지금 내용을 백업 파일 내용으로 바꿀까요?'))return;
-  for(const m in o.weeks)if(o.weeks[m].draw&&!/^data:image\/png;base64,/.test(o.weeks[m].draw))delete o.weeks[m].draw;o.pics=(Array.isArray(o.pics)?o.pics:[]).filter(p=>p&&/^g\w+$/.test(p.id)&&/^data:image\/jpeg;base64,/.test(p.url));if(!AGE[o.age])delete o.age;S=norm(Object.assign(sample(),o));keep();go('week');toast('백업을 불러왔어요')};
- $('#rst').onclick=async()=>{if(await ask('교재, 스티커, 그림이 모두 지워지고 되돌릴 수 없어요. 처음부터 할까요?')){S=sample();keep();go('week')}};
+ const out=(o,n)=>Promise.resolve(give(new Blob([JSON.stringify(o)],{type:'application/json'}),n)).catch(()=>toast('백업 파일을 저장하지 못했어요.'));
+ $('#bko').onclick=()=>out(S,`학습계획표_백업_${fileName(curName())}_${today()}.json`);$('#bki').onclick=()=>$('#bkf').click();
+ const ba=$('#bka');if(ba)ba.onclick=()=>out({v:2,kids:kids.list.map(k=>stateOf(k.id))},`학습계획표_백업_모두_${today()}.json`);
+ $('#bkf').onchange=async e=>{const el=e.target,f=el.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(x){}el.value='';const l=o&&o.v===2&&Array.isArray(o.kids)?o.kids.slice(0,MAXK):[o];if(!l.length||!l.every(valid))return toast('학습계획표 백업 파일이 아니에요.');bring(l.map(safe))};
+ $('#rst').onclick=async()=>{if(await ask(`${curName()}의 교재, 스티커, 그림이 모두 지워지고 되돌릴 수 없어요. 비울까요?`,'비우기')){const o=sample();if(kids.list.length>1){o.child=S.child;o.age=S.age}setS(o);keep();go('week')}};
+ const rm=$('#rmk');if(rm)rm.onclick=async()=>{const n=curName();if(await ask(`${n}의 계획표를 통째로 지울까요? 되돌릴 수 없어요. 다른 아이 것은 그대로 있어요.`,'지우기')){dropKid(kids.cur);go('week');toast(n+' 계획표를 지웠어요')}};
+}
+const fileName=t=>t.replace(/[\\/:*?"<>|]/g,'');
+/* 백업 파일 안의 그림은 정해진 형식만 받는다 */
+function safe(o){for(const m in o.weeks){const w=o.weeks[m];if(w&&w.draw&&!/^data:image\/png;base64,/.test(w.draw))delete w.draw}o.pics=(Array.isArray(o.pics)?o.pics:[]).filter(p=>p&&/^g\w+$/.test(p.id)&&/^data:image\/jpeg;base64,/.test(p.url));return tidy(o)}
+function bring(l){
+ const one=l.length===1,room=MAXK-kids.list.length,ns=l.map((o,i)=>esc(o.child||(one?'이름 없음':`아이 ${i+1}`))).join(', '),full='저장 공간이 부족해서 불러오지 못했어요.';
+ const fin=t=>{dlg.close();cur=sday=today();go('week');toast(t)};
+ open_(`<h2>백업 불러오기</h2><p>파일에 든 계획표: <b>${ns}</b></p><div class="acts" style="flex-direction:column;align-items:stretch">${one?`<button class="btn pri" id="b1">${esc(curName())} 계획표를 이 내용으로 바꾸기</button>`:''}${l.length<=room?`<button class="btn ${one?'':'pri'}" id="b2">새 아이로 추가하기</button>`:''}<button class="btn" data-x>닫기</button></div>${l.length>room?`<p class="hint">아이는 ${MAXK}명까지예요. 추가하려면 안 쓰는 아이를 먼저 지워 주세요.</p>`:''}`);
+ if($('#b1'))$('#b1').onclick=()=>{const old=S,o=l[0];o.child=o.child||S.child;if(!o.age&&S.age)o.age=S.age;setS(o);if(!save()&&canStore){setS(old);save();return toast(full)}fin('백업을 불러왔어요')};
+ if($('#b2'))$('#b2').onclick=()=>{save();let n=0;for(const o of l){if(!addKid(o))break;n++}fin(n===l.length?'새 아이로 추가했어요':n?`저장 공간이 부족해서 ${n}명만 추가했어요.`:full)};
 }
 /* 요일이 바뀌어도 지난주 계획표는 그대로 둔다 */
 function newPat(b,days,from){const f=b.pat.filter(p=>p.from<from);b.pat=f.length&&b.start<from?[...f,{from,days}]:[{from:'0000',days}]}
@@ -256,6 +288,6 @@ function kid(start){
  show(true);
 }
 
-load();if(['week','month','stick','set'].includes(location.hash.slice(1)))tab=location.hash.slice(1);
+load();kidBar();if(['week','month','stick','set'].includes(location.hash.slice(1)))tab=location.hash.slice(1);
 const fonts=()=>Promise.all(['24px Jua','14px Pretendard','700 14px Pretendard'].map(f=>document.fonts.load(f,'가A1')));
 Promise.race([fonts(),new Promise(r=>setTimeout(r,8000))]).catch(()=>{}).then(()=>{render();fonts().then(render).catch(()=>{});need(Object.values(S.weeks).map(w=>w.draw).filter(Boolean)).then(()=>tab==='stick'&&stick())});
