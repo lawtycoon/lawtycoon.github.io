@@ -29,7 +29,7 @@ const monthDays=ym=>{const a=[];let d=ym+'-01';while(d.startsWith(ym)){a.push(d)
 /* 처음 보여 줄 예시 */
 function sample(){
  const m=monday(today()),bk=(id,name,subj,days,total,mode='daily',amount='1DAY')=>({id,name,subj,total,mode,amount,start:m,pat:[{from:'0000',days}]});
- return {v:1,child:'',cheerBy:'엄마',goal:0,voice:true,theme:'yi',motto:MOTTOS[0],promises:[0,1,2],reward:'',sticker:'star',
+ return {v:1,child:'',cheerBy:'엄마',goal:0,voice:true,theme:'yi',motto:MOTTOS[0],promises:[0,1,2],reward:'',sticker:'star',pics:[],pic:'',foot:'',
   books:[bk('b1','한글 따라 쓰기','한글',[0,2,5,6],20),bk('b2','하루 한 장 계산','수학',[0,3,5,6],30),bk('b3','시계와 달력','수학',[1,4],12),bk('b4','낱말 카드 놀이','한글',[1],10),bk('b5','영어 쓰기 숙제','영어',[3,4],0,'weekly',''),bk('b6','블록 만들기 집중!','가베',[2],0,'weekly','')],
   fixed:[['태권도',''],['영어 수업',''],['태권도 + 블록 놀이',''],['영어 수업','숙제 받는 날'],['태권도',''],['신나는 주말 놀이 타임!','공부 끝내고 마음껏 놀기'],['주말 마무리 & 충전','푹 쉬고 내일 만나요!']],
   read:[['한글책 2~3권 읽기',0],['영어책 + 한글책 읽기',0],['한글책 1~2권 읽기',0],['영어책 + 한글책 읽기',0],['그림책 자유 2권 읽기',0],['읽고 싶은 책 1권 읽기',0],['푹 자고 충전하기 (휴식)',1]],
@@ -86,7 +86,12 @@ const promise=(p,mon)=>p&&p.t?[p.t,p.b||'']:[PROMISES[p]?.[0]||'',(PROMISES[p]?.
 const imgs={};
 function img(src,cb){if(!src)return null;let i=imgs[src];if(!i){i=imgs[src]=new Image();i.ready=new Promise(r=>{i.onload=()=>{i.ok=1;r()};i.onerror=()=>r()});i.src=src}return i.ok?i:null}
 const need=async srcs=>{srcs.forEach(s=>img(s));await Promise.all(srcs.map(s=>imgs[s]&&imgs[s].ready))};
-const artOf=mon=>{const t=W(mon,'theme');return {hero:`art/hero-${t}.svg`,foot:W(mon,'draw')||`art/foot-${t}.svg`,mine:W(mon,'draw')}};
+const art=n=>(window.ART||{})[n]||`art/${n}.svg`;
+const picOf=id=>S.pics.find(p=>p.id===id);
+/* 등장인물(pic)과 꾸밈 그림(foot)은 따로 고른다. 비어 있으면 테마 그림을 쓴다. */
+const footUrl=(f,t,draw)=>f==='draw'&&draw?draw:THEMES[f]?art('foot-'+f):picOf(f)?.url||art('foot-'+t);
+const artOf=mon=>{const t=W(mon,'theme'),d=W(mon,'draw');return {hero:picOf(W(mon,'pic'))?.url||art('hero-'+t),foot:footUrl(W(mon,'foot'),t,d),mine:d}};
+const roleOf=mon=>picOf(W(mon,'pic'))?'대장':THEMES[W(mon,'theme')].role;
 
 const STICKERS={star:'별',heart:'하트',flower:'꽃',sun:'해',crown:'왕관',cat:'고양이',bear:'곰',cloud:'구름',mine:'내 그림'};
 function sticker(c,kind,x,y,r,im){
@@ -139,7 +144,7 @@ function head(c,p,mon,pill,wide,hh){
  const T=THEMES[W(mon,'theme')],a=artOf(mon);
  p.im(img(a.hero),44,16,104,hh);
  const pw=p.w(pill,14,1)+34;p.rr(166,28,pw,27,14,T.main);p.t(pill,166+pw/2,46.5,14,{b:1,col:'#fff',al:'center'});
- const mot=W(mon,'motto')+'!';let z=37;const A='나는 ',B=T.hero,C='처럼 ',tot=()=>p.w(A+B+C+mot,z,0,1);while(tot()>wide)z-=.5;
+ const mot=W(mon,'motto')+'!';let z=37;const A='나는 ',B=picOf(W(mon,'pic'))?.name||T.hero,C='처럼 ',tot=()=>p.w(A+B+C+mot,z,0,1);while(tot()>wide)z-=.5;
  let x=166;x+=p.t(A,x,102,z,{j:1});x+=p.t(B,x,102,z,{j:1,col:T.accent});x+=p.t(C,x,102,z,{j:1});
  p.rr(x-3,91,p.w(mot,z,0,1)+6,14,3,'#ffdf8c');p.t(mot,x,102,z,{j:1});
  p.t(T.sub,167,130,15.5,{col:T.main,max:wide});
@@ -149,7 +154,7 @@ function drawWeek(c,mon,withSt){
  const p=pen(c),ds=week(mon),a=artOf(mon),mine=img(a.mine),hits=[];
  c.fillStyle='#fff';c.fillRect(0,0,PW,PH);
  const T=head(c,p,mon,`주간 일정  ${weekName(mon)} (${md(mon)} ~ ${md(ds[6])})`,650,150);
- const who='꼬마 '+T.role;
+ const who='꼬마 '+roleOf(mon);
  p.rr(842,48,241,86,14,'#fff6dc','#e3c983',[4,3]);p.t(who+' 이름',858,81,14,{b:1});
  const nx=858+p.w(who+' 이름',14,1)+10;p.dot(nx,1068,86,'#9a8a5a');p.t(S.child,(nx+1068)/2,80,17,{j:1,al:'center',max:1064-nx});
  const G=goal(ds);p.t('목표 스티커',858,116,14,{b:1});p.dot(938,1000,120,'#9a8a5a');p.t(`/ ${G}개`,1008,116,14,{b:1});if(withSt&&got(ds))p.t(got(ds),969,116,17,{j:1,al:'center',col:T.accent});
@@ -179,7 +184,7 @@ function drawWeek(c,mon,withSt){
  p.rr(598,y,260,h,15,'#fdebf0');p.t(`멋진 ${S.cheerBy}의 이번 주 칭찬 한마디`,612,y+27,15.5,{j:1,col:'#c4466f',max:234});
  const pr=W(mon,'praise');if(pr)p.lines(pr,14,0,232).slice(0,3).forEach((l,i)=>p.t(l,612,y+53+i*22,14));else for(const q of[58,88])p.dot(614,842,y+q,'#d59bb0');
  hits.push({x:598,y,w:260,h,k:'praise',l:'칭찬 한마디 쓰기'});
- p.im(img(a.foot),872,y-2,211,h+4);hits.push({x:872,y,w:211,h,k:'draw',l:'그림 그리기'});
+ p.im(img(a.foot),872,y-2,211,h+4);hits.push({x:872,y,w:211,h,k:'draw',l:'그림 고르기'});
  p.t('우리 아이 주간 학습 계획표',PW/2,785,10,{col:MUTE,al:'center'});
  return hits;
 }
