@@ -1047,8 +1047,8 @@ function endVs(){
   humOff();race=null;document.body.classList.remove('racing');draw();follow(0);say((vs.guess===w?'맞혔어! ':'')+reason(w,a,b));
   if(w!=='none'){[523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));if(!calm)party=2.6;const won=a.ok?unlock():'';if(w==='me'||w==='foe')cheer(w,w==='me'&&won||'1등!');if(won&&w!=='me')say($('#say').textContent+' '+won);draw()}
   const t=ROAD[ROAD.indexOf(track)+1];if(t&&(isOpen(t)||a.ok&&t!=='king')){$('#nextt').textContent=`다음은 ${TR[t].n}!`;$('#nextt').hidden=false;layout();draw()}}
-/* 경주가 끝나면 다음 트랙에서 바로 이어 경주한다. 왕중왕 트랙은 혼자 달리므로 정비 화면으로 간다 */
-$('#nextt').onclick=()=>{const t=ROAD[ROAD.indexOf(track)+1];if(race||!t)return;audio();beep(620,.08);beep(930,.14,.08);fresh=null;home(t==='king'?2:3);enter(t);resetCar();draw();if(t==='king'){goStep(2,1);return say('왕중왕 트랙은 혼자 도전해! 부품을 모두 골라 봐!')}openVs();say(`${TR[t].n}이야! 누가 이길지 맞혀 봐!`)};
+/* 경주가 끝나면 다음 트랙으로 넘어가 부품부터 다시 고른다 */
+$('#nextt').onclick=()=>{const t=ROAD[ROAD.indexOf(track)+1];if(race||!t)return;audio();beep(620,.08);beep(930,.14,.08);fresh=null;home(2);enter(t);resetCar();draw();goStep(2,1);say(t==='king'?'왕중왕 트랙은 혼자 도전해! 부품을 모두 골라 봐!':`${TR[t].n}이야! 어떤 부품을 달까?`)};
 function vsCars(){
   $('#vme').textContent=NAME.me+'!';
   $('#vcars').innerHTML=['me','foe'].map(w=>{const m=w==='me'?motor:foe.m,n=w==='me'?kit():foe.n;return `<figure>${carPic(w,m,n)}<figcaption>${esc(NAME[w])}</figcaption><div class="kit" role="group" aria-label="${esc(NAME[w])} 모터">${Object.keys(M).map((k,i)=>`<button data-w="${w}" data-m="${k}" aria-pressed="${k===m}" aria-label="${M[k].n}"><img src="${ART.motors[i]}" alt=""></button>`).join('')}</div><p>${M[m].n}</p><div class="kit" role="group" aria-label="${esc(NAME[w])} 둘째 부품" style="grid-template-columns:repeat(${kits().length},1fr)">${kits().map(k=>`<button data-w="${w}" data-n="${k}" aria-pressed="${k===(n&15)}" aria-label="${kitName(k)}">${kind()==='w'?k:k?`<svg viewBox="0 -3 100 60">${art(kind())}</svg>`:'기본'}</button>`).join('')}</div><p>${kitName(n)}</p></figure>`}).join('');
