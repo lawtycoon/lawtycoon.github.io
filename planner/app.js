@@ -63,14 +63,21 @@ async function render(){
  if(tab==='set')return settings();if(tab==='stick')return stick();
  const isM=tab==='month',y=scrollY;
  const {canvas,hits}=await page(tab,isM?ym():mon(),2,true);if(id!==run)return;
- main.innerHTML=`<div class="bar">${nav(isM?`${+ym().slice(0,4)}년 ${+ym().slice(5)}월`:weekName(mon()),isM)}<button class="btn" data-now>${isM?'이번 달':'이번 주'}</button><span class="sp"></span>${isM?'':`<button class="btn" data-ages>${AG().name}</button><button class="btn sun" data-kid>${AG().make}</button>`}<button class="btn pri" data-dl>A4 내려받기</button></div><div class="sheet"></div>${isM?'<p class="hint">날짜를 누르면 그날 공부를 바꾸거나 쉬는 날로 정할 수 있어요.</p>':(S.books.length?'':'<section class="card" style="margin-top:14px"><h2>수업과 학습지부터 적어 볼까요?</h2><p>이름과 하루 분량을 적으면 계획표에 바로 들어가요.</p><button class="btn sun" data-first>수업·학습지 적기</button></section>')+(AG().check?'':tray(mon()))+'<p class="hint">'+(AG().check?'네모 칸을 누르면 체크돼요.':'스티커를 고르고 별 자리를 누르면 붙어요.')+' 요일 줄이나 칭찬 칸을 누르면 내용을 고칠 수 있어요.</p>'}`;
+ main.innerHTML=`<div class="bar">${nav(isM?`${+ym().slice(0,4)}년 ${+ym().slice(5)}월`:weekName(mon()),isM)}<button class="btn" data-now>${isM?'이번 달':'이번 주'}</button><span class="sp"></span>${isM?'':`<button class="btn" data-ages>${AG().name}</button><button class="btn sun" data-kid>${AG().make}</button>`}<button class="btn pri" data-dl>A4 내려받기</button></div><div class="sheet"></div>${isM?'<p class="hint">날짜를 누르면 그날 공부를 바꾸거나 쉬는 날로 정할 수 있어요.</p>':notes()+(S.books.length?'':'<section class="card" style="margin-top:14px"><h2>수업과 학습지부터 적어 볼까요?</h2><p>이름과 하루 분량을 적으면 계획표에 바로 들어가요.</p><button class="btn sun" data-first>수업·학습지 적기</button></section>')+(AG().check?'':tray(mon()))+'<p class="hint">'+(AG().check?'네모 칸을 누르면 체크돼요.':'스티커를 고르고 별 자리를 누르면 붙어요.')+' 요일 줄이나 칭찬 칸을 누르면 내용을 고칠 수 있어요.</p>'}`;
  const sh=$('.sheet',main);canvas.setAttribute('role','img');canvas.setAttribute('aria-label',(isM?'월간':'주간')+' 학습계획표');sh.append(canvas);
  for(const h of hits){const b=document.createElement('button');b.setAttribute('aria-label',h.l);b.style.cssText=`left:${h.x/PW*100}%;top:${h.y/PH*100}%;width:${h.w/PW*100}%;height:${h.h/PH*100}%`;b.onclick=()=>hit(h);sh.append(b)}
- bindNav(isM);if(!isM){bindTray(render);$('[data-kid]').onclick=()=>make(0);$('[data-ages]').onclick=()=>pickAge();const f=$('[data-first]');if(f)f.onclick=()=>make(0)}$('[data-dl]').onclick=()=>download(isM);scrollTo(0,y);
+ bindNav(isM);if(!isM){bindTray(render);$('[data-kid]').onclick=()=>make(0);$('[data-ages]').onclick=()=>pickAge();const f=$('[data-first]');if(f)f.onclick=()=>make(0);bindNotes()}$('[data-dl]').onclick=()=>download(isM);scrollTo(0,y);
 }
+/* 주간표 아래 알림: 지난주처럼 만들기, 끝낼 날짜를 넘길 교재 */
+function notes(){
+ const m=mon();let h='';
+ if(S.books.length&&m>=monday(today())&&!isMade(m)&&lastMade(m))h+=`<section class="card note"><div><h2>이 주도 지난번처럼 만들까요?</h2><p>그대로 쓰거나, 바꾸고 싶은 것만 골라 바꿔요.</p></div><button class="btn sun" data-again>지난번처럼 만들기</button></section>`;
+ for(const o of late().slice(0,3))h+=`<section class="card note"><div><h2>${esc(o.b.name)}</h2><p>이대로면 ${korDate(o.b.due)}까지 ${o.z}${esc(o.b.unit)}까지만 해요. 오늘부터 하루 ${o.p.per}${esc(o.b.unit)}씩 하면 ${o.b.total}${esc(o.b.unit)}까지 끝나요.</p></div><button class="btn" data-fit="${esc(o.b.id)}">하루 ${o.p.per}${esc(o.b.unit)}로 바꾸기</button></section>`;
+ return h}
+function bindNotes(){const a=$('[data-again]');if(a)a.onclick=()=>make(0);$$('[data-fit]').forEach(x=>x.onclick=()=>{const b=S.books.find(y=>y.id===x.dataset.fit);fitDue(b);keep();render();toast('오늘부터 하루 분량을 바꿨어요')})}
 function hit(h){
  if(h.k==='st'){if($('.sheet').clientWidth<760){sday=h.d.slice(0,10);return go('stick')}toggleSt(h.d);return render()}
- if(h.k==='day')return dayDlg(h.d);if(h.k==='set')return go('set');if(h.k==='kid')return make(6);if(h.k==='draw')return make(8);
+ if(h.k==='day')return dayDlg(h.d);if(h.k==='set')return go('set');if(h.k==='kid')return make(6,1);if(h.k==='draw')return make(8,1);
  const m=mon();open_(`<h2>${esc(AG().praise())}</h2><label class="f">${AG().check?'잘한 점과 바꿀 점':esc(S.cheerBy)+'의 말'}<textarea id="pr" rows="4" maxlength="60" placeholder="비워 두면 손으로 쓰는 줄이 인쇄돼요">${esc(W(m,'praise'))}</textarea></label><div class="acts"><button class="btn pri" id="ok">저장</button><button class="btn" data-x>닫기</button></div>`);
  $('#ok').onclick=()=>{setW(m,'praise',$('#pr').value.trim());keep();dlg.close();render()};
 }
@@ -79,12 +86,12 @@ function dayDlg(d){
  open_(`<h2>${md(d)} ${DAYS[wd(d)]}요일</h2><fieldset style="border:0;padding:0;margin:0"><legend class="f" style="font-weight:700">이날은</legend>
  ${[['','공부하는 날'],['rest','쉬는 날 (여행, 아픈 날)'],['missed','못 했어요. 다음으로 미룰래요']].map(([v,l])=>`<label class="ck"><input type="radio" name="off" value="${v}" ${(o.off||'')===v?'checked':''}>${l}</label>`).join('')}</fieldset>
  <p class="hint" style="margin:0 0 8px">쉬거나 미룬 날의 교재 진도는 다음 공부 날로 저절로 넘어가요.</p>
- <div id="bk"><b>공부 (${AG().max}개까지)</b>${S.books.map(b=>`<label class="ck"><input type="checkbox" value="${esc(b.id)}" ${on.includes(b.id)?'checked':''}><span><span class="tg" style="background:${subjColor(b.subj)}">${esc(b.subj)}</span>${esc(b.name)}</span>${b.mode==='daily'&&b.per?`<span class="dq"><input type="number" inputmode="numeric" min="0" max="999" data-q="${esc(b.id)}" aria-label="${esc(b.name)} 이날 분량" value="${o.q&&o.q[b.id]!==undefined?o.q[b.id]:b.per}">${esc(b.unit)}</span>`:''}</label>`).join('')}</div>
+ <div id="bk"><b>공부 (${AG().max}개까지)</b>${S.books.map(b=>`<label class="ck"><input type="checkbox" value="${esc(b.id)}" ${on.includes(b.id)?'checked':''}><span><span class="tg" style="background:${subjColor(b.subj)}">${esc(b.subj)}</span>${esc(b.name)}</span>${b.mode==='daily'&&b.per?`<span class="dq"><input type="number" inputmode="numeric" min="0" max="999" data-q="${esc(b.id)}" aria-label="${esc(b.name)} 이날 분량" value="${o.q&&o.q[b.id]!==undefined?o.q[b.id]:perOn(b,d)}">${esc(b.unit)}</span>`:''}</label>`).join('')}</div>
  <label class="f">일정<input id="f0" maxlength="24" value="${esc(f[0])}"></label><label class="f">시간이나 메모<input id="f1" maxlength="30" value="${esc(f[1])}"></label><label class="f">${AG().read}<input id="r0" maxlength="26" value="${esc(r[0])}"></label>${AG().note?`<label class="f">${AG().note}<input id="n0" maxlength="24" value="${esc(o.n)}"></label>`:''}
  <div class="acts"><button class="btn pri" id="ok">이날만 저장</button><button class="btn" id="un">원래대로</button><button class="btn" data-x>닫기</button></div>`);
  const cs=$$('#bk input[type=checkbox]'),sy=()=>{const off=$('[name=off]:checked').value,n=cs.filter(c=>c.checked).length;cs.forEach(c=>c.disabled=!!off||(!c.checked&&n>=AG().max))};dlg.onchange=sy;sy();const was=on.join();
  $('#ok').onclick=()=>{const off=$('[name=off]:checked').value,t=cs.filter(c=>c.checked).map(c=>c.value);setD(d,'off',off||undefined);if(!off&&[...t].sort().join()!==was.split(',').sort().join())setD(d,'t',t);
-  const q={};$$('[data-q]',dlg).forEach(e=>{const b=S.books.find(x=>x.id===e.dataset.q),v=Math.max(0,Math.min(999,Math.round(+e.value)||0));if(v!==b.per)q[b.id]=v});setD(d,'q',Object.keys(q).length?q:undefined);
+  const q={};$$('[data-q]',dlg).forEach(e=>{const b=S.books.find(x=>x.id===e.dataset.q),v=Math.max(0,Math.min(999,Math.round(+e.value)||0));if(v!==perOn(b,d))q[b.id]=v});setD(d,'q',Object.keys(q).length?q:undefined);
   const nf=[$('#f0').value.trim(),$('#f1').value.trim()];setD(d,'f',nf.join('\n')===S.fixed[wd(d)].join('\n')?undefined:nf);const nr=$('#r0').value.trim();setD(d,'r',nr===S.read[wd(d)][0]?undefined:[nr,nr===r[0]?r[1]:0]);if($('#n0'))setD(d,'n',$('#n0').value.trim()||undefined);if(off)mark(d+'s',0);keep();dlg.close();render()};
  $('#un').onclick=()=>{delete S.days[d];keep();dlg.close();render()};
 }
@@ -105,7 +112,31 @@ function stick(popK){
 }
 /* 나이 고르기 */
 function pickAge(then){open_(`<h2>누가 쓰는 계획표인가요?</h2><div class="ages">${Object.entries(AGE).map(([k,a])=>`<button data-age="${k}" aria-pressed="${S.age===k}"><b>${a.label}</b><span>${a.desc}</span></button>`).join('')}</div><p class="hint">언제든 바꿀 수 있고, 적어 둔 내용과 붙인 표시는 그대로 남아요.</p>`);$$('[data-age]',dlg).forEach(b=>b.onclick=()=>{S.age=b.dataset.age;keep();dlg.close();render();if(then)then()})}
-const make=n=>S.age?kid(n):pickAge(()=>kid(n));
+/* 교재가 있으면 바꿀 것만 고르는 화면부터, 처음이면 차례대로. only 는 한 가지만 고칠 때 */
+const make=(n,only)=>{const f=()=>only&&S.books.length?kid(n,closeWiz):S.books.length?hub():kid(n);S.age?f():pickAge(f)};
+let wizBack=null;
+function openWiz(){if(!wiz.hidden)return;wizBack=document.activeElement;wiz.hidden=false;document.body.style.overflow='hidden';for(const e of[$('header'),main])e.inert=true}
+function closeWiz(){wiz.hidden=true;wiz.innerHTML='';wiz.onkeydown=null;document.body.style.overflow='';for(const e of[$('header'),main])e.inert=false;window.speechSynthesis?.cancel();render();wizBack?.focus?.()}
+const wizHead=(m,h,sub)=>`<div class="wh"><img alt="" src="${artOf(m).hero}"><div class="say" aria-live="polite"><h2>${h}</h2><p>${sub}</p></div><button class="btn" data-say>듣기</button><button class="btn sq" data-q aria-label="닫기">×</button></div>`;
+/* 바꿀 것만 고르기 */
+function hub(back){
+ const m=mon(),ds=week(m),A=AG(),from=lastMade(m),copy=!back&&!isMade(m)&&from;
+ /* 확인하기 전에 닫으면 되돌릴 수 있게 이 주 내용을 떠 둔다 */
+ const snap=back?back.snap:JSON.stringify([S.weeks[m]||null,ds.map(d=>S.days[d]||null)]),st=back||{snap,copied:!!copy,edited:false};
+ if(copy)copyWeek(from,m);
+ const undo=()=>{const[w,l]=JSON.parse(st.snap);if(w)S.weeks[m]=w;else delete S.weeks[m];ds.forEach((d,i)=>{if(l[i])S.days[d]=l[i];else delete S.days[d]});cache=null};
+ const over=S.books.filter(b=>b.name&&finished(b,m)).map(b=>b.name);
+ const h=st.copied?'지난번처럼 준비했어요!':'무엇을 바꿀까요?',sub=st.copied?'그대로 써도 되고, 바꾸고 싶은 것만 눌러도 돼요.':'바꾸고 싶은 것만 눌러요.';
+ openWiz();
+ wiz.innerHTML=wizHead(m,h,sub)+`<div class="wb hub"><div class="sheet"></div><div class="menu">${[[1,'📚','공부와 분량'],[4,'🗓️','공부하는 요일'],[0,'🏫','수업과 일정'],[5,'📖',A.read],[2,'🧑‍🚀',A.check?'표지 그림':'함께할 친구'],[3,'🚩','다짐과 이름'],[6,'🤙',A.check?'이번 주 목표':'약속 세 가지'],[7,'🎁','받고 싶은 선물'],[8,'🎨','꾸밈 그림']].map(([n,e,t])=>`<button class="pick" data-n="${n}"><em>${e}</em>${t}</button>`).join('')}</div>${over.length?`<p class="over">다 끝낸 교재: <b>${over.map(esc).join(', ')}</b>. "공부와 분량"에서 새 교재를 적을 수 있어요.</p>`:''}</div>
+ <div class="wf"><button class="btn" data-all>처음부터 차례대로</button><div class="dots"></div><button class="btn sun" data-ok>이대로 좋아요!</button></div>`;
+ if(!back&&!A.check)speak(h+' '+sub);$('[data-say]',wiz).onclick=()=>speak(h+' '+sub,true);
+ const quit=()=>{if(st.copied&&!st.edited){undo();keep()}closeWiz()};$('[data-q]',wiz).onclick=quit;wiz.onkeydown=e=>{if(e.key==='Escape')quit()};
+ $$('[data-n]',wiz).forEach(b=>b.onclick=()=>kid(+b.dataset.n,ch=>{if(ch)st.edited=true;hub(st)}));
+ $('[data-all]',wiz).onclick=()=>kid(0);
+ $('[data-ok]',wiz).onclick=()=>{setW(m,'made',1);keep();chime([523,659,784]);kid(9)};
+ page('week',m,2,true).then(r=>$('.hub .sheet',wiz)?.append(r.canvas));
+}
 
 /* 내려받기 */
 function download(isM){
@@ -133,24 +164,29 @@ async function give(b,n){if(inClaude){const d=await window.claude.use('downloads
 /* 교재 적기: 설정과 "함께 만들기" 첫 단계가 같이 쓴다 */
 const UNITS=['쪽','장','개','번','분','권','단원','DAY'];
 const lastP=b=>b.pat[b.pat.length-1].days;
-function sayBook(b){if(b.mode==='weekly'||!b.per)return '';const n=b.total?Math.ceil((b.total-b.from+1)/b.per):0;const one=b.per===1||!RANGE.includes(b.unit)||!(b.total||b.from>1);
+const korDate=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일`;
+function sayBook(b){if(b.mode==='weekly')return '';
+ if(b.byDue){if(!b.total)return '어디까지 할지 적어 주세요.';if(!b.due)return '언제까지 끝낼지 골라 주세요.';const p=plan(b);if(p.rest<=0)return '이미 다 끝냈어요.';if(!p.n)return '그날까지 공부하는 날이 없어요. 날짜나 횟수를 바꿔 주세요.';return `${korDate(b.due)}까지 끝내려면 하루 ${p.per}${b.unit}씩, 앞으로 ${Math.ceil(p.rest/p.per)}번`+(p.per>=999?' (너무 많아요)':'')}
+ if(!b.per)return '';const n=b.total?Math.ceil((b.total-b.from+1)/b.per):0;const one=b.per===1||!RANGE.includes(b.unit)||!(b.total||b.from>1);
  return `첫날 ${RANGE.includes(b.unit)&&(b.total||b.from>1)?(one?b.from:b.from+'~'+(b.total?Math.min(b.total,b.from+b.per-1):b.from+b.per-1)):b.per}${b.unit}`+(n>0?`, 모두 ${n}번이면 끝나요${b.times?` (약 ${Math.ceil(n/b.times)}주)`:''}`:'')}
 function bookForms(days){return S.books.map((b,i)=>`<div class="book" data-b="${i}"><label class="f c5 wide">수업·학습지 이름<input data-k="name" maxlength="24" value="${esc(b.name)}" placeholder="예: 계산 문제집 3권"></label><label class="f c3">과목<input data-k="subj" list="sj" maxlength="5" value="${esc(b.subj)}" placeholder="예: 수학"></label>
- <label class="f c4">나누는 방법<select data-k="mode"><option value="daily">하루 분량씩</option><option value="weekly" ${b.mode==='weekly'?'selected':''}>한 주 숙제 나누기</option></select></label>
- ${b.mode==='daily'?`<div class="f c5 wide"><b>하루 분량</b><div class="qty"><input data-k="per" type="number" inputmode="numeric" min="0" max="999" aria-label="하루 분량 숫자" value="${b.per||''}" placeholder="0">${b.cu||(b.unit&&!UNITS.includes(b.unit))?`<input data-k="unit" maxlength="5" aria-label="단위" value="${esc(b.unit)}" placeholder="단위">`:`<select data-k="unit" aria-label="단위">${UNITS.map(u=>`<option ${u===b.unit?'selected':''}>${u}</option>`).join('')}<option value="" ${b.unit?'':'selected'}>단위 없음</option><option value="*">직접 쓰기</option></select>`}</div></div>
- <label class="f c3">어디부터<input data-k="from" type="number" inputmode="numeric" min="1" max="9999" value="${b.from}"></label><label class="f c4">어디까지<input data-k="total" type="number" inputmode="numeric" min="0" max="9999" value="${b.total||''}" placeholder="정하지 않음"></label>`:''}
+ <label class="f c4">나누는 방법<select data-k="mode"><option value="daily">하루 분량 정하기</option><option value="due" ${b.mode==='daily'&&b.byDue?'selected':''}>끝낼 날짜 정하기</option><option value="weekly" ${b.mode==='weekly'?'selected':''}>한 주 숙제 나누기</option></select></label>
+ ${b.mode==='daily'?`<div class="f c5 wide"><b>${b.byDue?'언제까지, 단위':'하루 분량'}</b><div class="qty">${b.byDue?`<input data-k="due" type="date" aria-label="끝낼 날짜" value="${esc(b.due)}" min="${b.start}">`:`<input data-k="per" type="number" inputmode="numeric" min="0" max="999" aria-label="하루 분량 숫자" value="${b.per||''}" placeholder="0">`}${b.cu||(b.unit&&!UNITS.includes(b.unit))?`<input data-k="unit" maxlength="5" aria-label="단위" value="${esc(b.unit)}" placeholder="단위">`:`<select data-k="unit" aria-label="단위">${UNITS.map(u=>`<option ${u===b.unit?'selected':''}>${u}</option>`).join('')}<option value="" ${b.unit?'':'selected'}>단위 없음</option><option value="*">직접 쓰기</option></select>`}</div></div>
+ <label class="f c3">어디부터<input data-k="from" type="number" inputmode="numeric" min="1" max="9999" value="${b.from}"></label><label class="f c4">어디까지<input data-k="total" type="number" inputmode="numeric" min="0" max="9999" value="${b.total||''}" placeholder="${b.byDue?'꼭 적어 주세요':'정하지 않음'}"></label>`:''}
  ${days?`<div class="c5 wide dd" role="group" aria-label="공부하는 요일">${DAYS.map((d,j)=>`<button data-w="${j}" aria-pressed="${lastP(b).includes(j)}" style="${lastP(b).includes(j)?'background:'+DAYC[j]:''}">${d}</button>`).join('')}</div><label class="f c4">시작하는 날<input type="date" data-k="start" value="${b.start}"></label>`:`<label class="f c5">일주일에 몇 번<select data-k="times">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===b.times?'selected':''}>${n}번</option>`).join('')}</select></label><span class="c4 hide"></span>`}
  <button class="btn red c3" data-del aria-label="${esc(b.name||'이름 없는 교재')} 지우기">지우기</button><p class="calc">${esc(sayBook(b))}</p></div>`).join('')+`<datalist id="sj">${Object.keys(SUBJ).map(s=>`<option value="${s}">`).join('')}</datalist><button class="btn pri" data-addb>${S.books.length?'하나 더 적기':'수업·학습지 적기'}</button>`}
 function bookChange(t,re){
  const box=t.closest('[data-b]'),b=S.books[+box.dataset.b],k=t.dataset.k,num={per:[0,999],from:[1,9999],total:[0,9999],times:[1,7]}[k];
  if(k==='start'&&!t.value){t.value=b.start;return}
+ if(k==='mode'){b.mode=t.value==='weekly'?'weekly':'daily';b.byDue=t.value==='due';fitDue(b);keep();return re()}
+ if(k==='per'){setPer(b,+t.value,monday(today()));t.value=b.per||'';keep();$('.calc',box).textContent=sayBook(b);return}
  if(num){b[k]=Math.max(num[0],Math.min(num[1],Math.round(+t.value)||0));t.value=b[k]||''}
  else if(k==='unit'){if(t.value==='*'){b.cu=1;b.unit=''}else b.unit=t.value.trim()}else b[k]=t.value.trim();
  if(b.total&&b.total<b.from){b.total=0;toast('"어디까지"는 "어디부터"보다 커야 해요.');keep();return re()}
- keep();if(k==='mode'||t.value==='*')re();else $('.calc',box).textContent=sayBook(b);
+ fitDue(b);keep();if(t.value==='*')re();else $('.calc',box).textContent=sayBook(b);
 }
 function bindBooks(root,re){
- $$('[data-w]',root).forEach(x=>x.onclick=()=>{const b=S.books[+x.closest('[data-b]').dataset.b],j=+x.dataset.w,s=new Set(lastP(b));s.has(j)?s.delete(j):s.add(j);b.times=s.size;newPat(b,[...s].sort(),monday(today()));keep();re()});
+ $$('[data-w]',root).forEach(x=>x.onclick=()=>{const b=S.books[+x.closest('[data-b]').dataset.b],j=+x.dataset.w,s=new Set(lastP(b));s.has(j)?s.delete(j):s.add(j);b.times=s.size;newPat(b,[...s].sort(),monday(today()));fitDue(b);keep();re()});
  $$('[data-del]',root).forEach(x=>x.onclick=async()=>{const i=+x.closest('[data-b]').dataset.b,b=S.books[i];if(!b.name||await ask(`"${b.name}"을(를) 지울까요? 지난 계획표에서도 사라져요.`,'지우기')){S.books.splice(i,1);keep();re()}});
  $('[data-addb]',root).onclick=()=>{S.books.push(newBook());keep();re();const i=$$('[data-k=name]',root).pop();i.focus();i.scrollIntoView({block:'center'})};
 }
@@ -217,30 +253,29 @@ const STEPS=[
 /* 단계 문구: 초등 모드에서 달라지는 것만 */
 const STEP_AGE={low:{4:['공부 카드를 요일에 나눠요','요일을 누르고 카드를 누르면 들어가요. 넣은 카드를 누르면 빠져요.'],5:['어떤 책을 읽을까요?','요일을 누르고, 읽을 책을 골라요.'],8:['계획표에 넣을 그림을 골라요','그림을 고르거나 직접 그려요.'],9:['내 계획표를 완성했어요!','이제 종이로 뽑아 볼까요?']},
  high:{1:['무슨 공부를 할까요?','문제집, 학습지, 숙제의 이름과 하루 분량을 적어요.'],2:['표지 그림을 골라요','계획표 맨 위에 들어갈 그림이에요.'],3:['이번 주 다짐을 골라요','제목에 들어갈 다짐이에요.'],4:['할 일을 요일에 나눠요','요일을 누르고 할 일을 누르면 들어가요. 수업이 많은 날은 가볍게 잡아요.'],5:['독서 계획을 세워요','요일을 누르고, 할 일을 골라요.'],6:['이번 주 목표 세 가지를 골라요','직접 써도 좋아요.'],7:['목표를 이루면 무엇을 할까요?','하나를 고르거나 직접 적어요.'],8:['계획표에 넣을 그림을 골라요','그림을 고르거나 직접 그려요.'],9:['이번 주 계획표를 완성했어요!','뽑아서 책상 앞에 붙여 두세요.']}};
-function kid(start){
+function kid(start,back){
  const A=AG(),RD=READS[S.age]||READS.kid,GIFTS=A.check?GIFT_H:GIFT_K;
  const m=mon(),ds=week(m),K={step:start,theme:W(m,'theme'),motto:W(m,'motto'),promises:[...proms(m)],reward:W(m,'reward'),orig:'',draw:W(m,'draw')||'',pic:W(m,'pic'),foot:W(m,'foot')||W(m,'theme'),child:S.child,day:0,always:true,
   quota:{},plan:ds.map(d=>tasks(d).map(e=>e.b.id)),read:ds.map(d=>[...reading(d)]),off:ds.map(d=>!!(S.days[d]||{}).off),touched:false,rt:false};
  K.orig=JSON.stringify(K.plan);let p=null;
  /* 카드 수는 "일주일에 몇 번"을 따른다. 다 끝난 교재와 아직 시작 전인 교재는 뺀다. */
- const deal=()=>{K.quota={};for(const b of S.books){if(!b.name||b.start>ds[6])continue;const on=K.plan.flat().filter(x=>x===b.id).length;if(!on&&fin(b))continue;K.quota[b.id]=Math.max(b.times,on)}K.plan=K.plan.map(x=>x.filter(id=>K.quota[id]))};
- const fin=b=>{let z=0;tasks(ds[6]);for(const d in cache.map)if(d<m)for(const e of cache.map[d])if(e.b===b&&e.q)z=e.z;return b.mode==='daily'&&b.total>0&&z>=b.total};
+ const deal=()=>{K.quota={};for(const b of S.books){if(!b.name||b.start>ds[6])continue;const on=K.plan.flat().filter(x=>x===b.id).length;if(!on&&finished(b,m))continue;K.quota[b.id]=Math.max(b.times,on)}K.plan=K.plan.map(x=>x.filter(id=>K.quota[id]))};
  const spread=()=>{for(const id in K.quota)while(left(id)>0){const c=[0,1,2,3,4,5,6].filter(i=>!K.off[i]&&!K.plan[i].includes(id)&&K.plan[i].length<A.max&&ds[i]>=BK(id).start);if(!c.length)break;
   const mine=[0,1,2,3,4,5,6].filter(i=>K.plan[i].includes(id)),gap=i=>Math.min(7,...mine.map(j=>Math.abs(i-j)));c.sort((a,b)=>K.plan[a].length-K.plan[b].length||gap(b)-gap(a)||a-b);K.plan[c[0]].push(id)}};
  const BK=id=>S.books.find(b=>b.id===id),left=id=>K.quota[id]-K.plan.flat().filter(x=>x===id).length;
- const prevF=document.activeElement;wiz.hidden=false;document.body.style.overflow='hidden';for(const e of[$('header'),main])e.inert=true;
- const close=()=>{wiz.hidden=true;wiz.innerHTML='';wiz.onkeydown=null;document.body.style.overflow='';for(const e of[$('header'),main])e.inert=false;window.speechSynthesis?.cancel();render();prevF?.focus?.()};
+ openWiz();const quit=async()=>{if(back)return back(false);if(K.step===9||await ask('만들던 계획표를 그만둘까요? 적어 둔 수업과 학습지는 남고, 아이가 고른 것은 저장되지 않아요.','그만두기','계속 만들기'))closeWiz()};
  wiz.onkeydown=e=>{if(e.key==='Escape')quit()};
- const quit=async()=>{if(K.step===9||await ask('만들던 계획표를 그만둘까요? 적어 둔 수업과 학습지는 남고, 아이가 고른 것은 저장되지 않아요.','그만두기','계속 만들기'))close()};
  const cols=body=>`<div class="cols">${ds.map((d,i)=>`<div class="col ${K.day===i?'on':''}" data-day="${i}" style="background:${DAYB[i]}"><h3 style="color:${DAYC[i]}"><button aria-pressed="${K.day===i}" aria-label="${DAYS[i]}요일">${DAYS[i]}</button></h3><p>${esc(fixed(d)[0])}</p>${K.off[i]?'<p>쉬는 날</p>':body(i)}</div>`).join('')}</div>`;
  const pick=(on,x,inner,n)=>`<button class="pick" data-p="${esc(x)}" aria-pressed="${on}">${n?`<u>${n}</u>`:''}${inner}</button>`;
  const mine=(on,big)=>S.pics.map(g=>pick(on===g.id,g.id,`<img class="${big?'':'low'}" alt="" src="${g.url}">${esc(g.name)}`)).join('')+`<label class="pick add"><em>➕</em>우리 그림 넣기<input type="file" accept="image/*" multiple></label>`;
  function commit(){
-  K.touched=JSON.stringify(K.plan)!==K.orig;
+  K.touched=JSON.stringify(K.plan)!==K.orig;setW(m,'made',1);
   if(K.motto)for(const k of['theme','pic','motto','promises','reward']){setW(m,k,K[k]);S[k]=K[k]}
   setW(m,'draw',K.draw);setW(m,'foot',K.foot);if(K.foot==='draw'&&K.draw)S.sticker='mine';else if(S.sticker==='mine')S.sticker='star';S.child=K.child;
   ds.forEach((d,i)=>{if(K.off[i])return;if(K.touched&&!K.always)setD(d,'t',K.plan[i]);if(K.rt){if(K.always){S.read[i]=K.read[i];setD(d,'r')}else setD(d,'r',K.read[i])}});
   if(K.touched&&K.always){for(const id in K.quota){newPat(BK(id),ds.map((_,i)=>i).filter(i=>K.plan[i].includes(id)||(K.off[i]&&patDays(BK(id),ds[i]).includes(i))),m)}ds.forEach(d=>setD(d,'t'))}
+  /* 요일이 정해졌으니 끝낼 날짜에 맞춘 분량을 실제 횟수로 다시 맞춘다 */
+  cache=null;const L=late().map(o=>o.b);for(const b of S.books)if(b.byDue&&(K.touched||L.includes(b)))fitDue(b);
   keep();
  }
  function show(first){
@@ -255,10 +290,11 @@ function kid(start){
   if(s===5)b=cols(i=>`<div class="chip" style="background:${DAYC[i]}">${esc(K.read[i][0])}</div>`)+`<div class="grid" style="margin-top:14px">${RD.map(([t,e])=>pick(K.read[K.day][0]===t,t,`<em>${e}</em>${t}`)).join('')}</div><div class="qty" style="max-width:460px;margin-top:14px"><input id="rd" maxlength="26" aria-label="책읽기 직접 쓰기" placeholder="${DAYS[K.day]}요일 책 직접 쓰기"><button class="btn" id="rdb">넣기</button></div>`;
   if(s===6)b=`<div class="grid">${A.ps.map(i=>{const[t,,e]=PROMISES[i],n=K.promises.indexOf(i)+1;return pick(!!n,i,`<em>${e}</em>${t}`,n)}).join('')}${K.promises.map((q,i)=>q.t?pick(true,'c'+i,`<em>✍️</em>${esc(q.t)}`,i+1):'').join('')}</div><div class="qty" style="max-width:460px;margin-top:14px"><input id="pq" maxlength="30" aria-label="${A.check?'목표':'약속'} 직접 쓰기" placeholder="${A.check?'목표':'약속'} 직접 쓰기"><button class="btn" id="pqb">넣기</button></div>`;
   if(s===7)b=`<div class="grid">${GIFTS.map(([t,e])=>pick(K.reward===t,t,`<em>${e}</em>${t}`)).join('')}</div><label class="f" style="max-width:420px;margin-top:18px">다른 선물 적기<input id="gf" maxlength="16" value="${esc(GIFTS.some(g=>g[0]===K.reward)?'':K.reward)}"></label>`;
-  if(s===8)b=(K.foot==='draw'?padUI()+'<div style="text-align:center"><button class="btn" id="nodraw">그림 고르기로 돌아가기</button></div>':`<div class="grid">${pick(false,'draw','<em>🖍️</em>직접 그리기')}${Object.keys(THEMES).map((k,i)=>pick(K.foot===k,k,`<img class="low" alt="" src="${art('foot-'+k)}">${['거북선','궁궐과 책','공룡알','로켓'][i]}`)).join('')}${mine(K.foot)}</div>`)+`<label class="ck" style="justify-content:center"><input type="checkbox" id="alw" ${K.always?'checked':''}>고른 공부 요일과 책읽기를 앞으로 매주 똑같이 쓰기</label>`;
+  if(s===8)b=(K.foot==='draw'?padUI()+'<div style="text-align:center"><button class="btn" id="nodraw">그림 고르기로 돌아가기</button></div>':`<div class="grid">${pick(false,'draw','<em>🖍️</em>직접 그리기')}${Object.keys(THEMES).map((k,i)=>pick(K.foot===k,k,`<img class="low" alt="" src="${art('foot-'+k)}">${['거북선','궁궐과 책','공룡알','로켓'][i]}`)).join('')}${mine(K.foot)}</div>`)+(back?'':`<label class="ck" style="justify-content:center"><input type="checkbox" id="alw" ${K.always?'checked':''}>고른 공부 요일과 책읽기를 앞으로 매주 똑같이 쓰기</label>`);
+  if(back&&(s===4||s===5))b+=`<label class="ck" style="justify-content:center"><input type="checkbox" id="alw" ${K.always?'checked':''}>앞으로 매주 똑같이 쓰기</label>`;
   if(s===9)b=`<div class="sheet" style="max-width:min(900px,calc((100dvh - 250px)*1.414));margin:0 auto"></div>`;
   wiz.innerHTML=`<div class="wh"><img alt="" src="${picOf(K.pic)?.url||art('hero-'+K.theme)}"><div class="say" aria-live="polite"><h2>${h}</h2><p>${sub}</p></div><button class="btn" data-say>듣기</button><button class="btn sq" data-q aria-label="닫기">×</button></div><div class="wb">${b}</div>
-  <div class="wf"><button class="btn" data-go="-1" ${s===2||s===9?'style="visibility:hidden"':''}>이전</button><div class="dots" aria-label="${s+1}번째, 모두 ${STEPS.length}개">${STEPS.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>${s===9?`<button class="btn" data-fin="stick">${A.check?'체크하러 가기':'스티커 붙이러 가기'}</button><button class="btn pri" data-fin="dl">A4 내려받기</button>`:`<button class="btn sun" data-go="1">${s===8?'완성!':'다음'}</button>`}</div>`;
+  <div class="wf"><button class="btn" data-go="-1" ${!back&&(s===0||s===9)?'style="visibility:hidden"':''}>${back?'그만두기':'이전'}</button>${back?'<div class="dots"></div>':`<div class="dots" aria-label="${s+1}번째, 모두 ${STEPS.length}개">${STEPS.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`}${s===9?`<button class="btn" data-fin="stick">${A.check?'체크하러 가기':'스티커 붙이러 가기'}</button><button class="btn pri" data-fin="dl">A4 내려받기</button>`:`<button class="btn sun" data-go="1">${back?'바꾸기':s===8?'완성!':'다음'}</button>`}</div>`;
   const all=(q,f)=>$$(q,wiz).forEach(e=>e.onclick=ev=>f(e,ev));const re=()=>{const t=$('.wb',wiz).scrollTop;show();$('.wb',wiz).scrollTop=t};
   if(first&&!A.check)speak(h+' '+sub);$('[data-say]',wiz).onclick=()=>speak(h+' '+sub,true);$('[data-q]',wiz).onclick=quit;
   all('[data-p]',e=>{const v=e.dataset.p;chime([700]);
@@ -276,12 +312,15 @@ function kid(start){
   const up=$('.add input',wiz);if(up)up.onchange=async()=>{let g=null,bad='';for(const f of up.files){try{g=await addPic(f)}catch(e){bad=e.message==='full'?'저장 공간이 가득 찼어요. 안 쓰는 그림을 지워 주세요.':'열 수 없는 그림이에요. JPG나 PNG로 넣어 주세요.'}}if(g){if(s===2)K.pic=g.id;else K.foot=g.id}if(wiz.hidden)return;re();if(bad)toast(bad)};
   const pn=$('#pn',wiz);if(pn){pn.oninput=()=>{const g=picOf(K.pic);g.name=pn.value.trim()||'내 친구';keep()};$('#pd',wiz).onclick=async()=>{if(!await ask('이 그림을 지울까요? 이 그림을 쓴 계획표는 원래 그림으로 바뀌어요.','지우기'))return;S.pics=S.pics.filter(g=>g.id!==K.pic);if(K.foot===K.pic)K.foot=K.theme;K.pic='';keep();re()}}
   const nd=$('#nodraw',wiz);if(nd)nd.onclick=()=>{K.draw=p.url();K.foot=K.theme;re()};
-  p=null;if(s===8){if(K.foot==='draw')p=bindPad(wiz,K.draw);$('#alw',wiz).onchange=e=>K.always=e.target.checked}
-  all('[data-go]',async e=>{const n=+e.dataset.go;if(p){K.draw=p.url();if(K.draw)await need([K.draw]);else if(n>0)K.foot=K.theme}
+  p=null;if(s===8&&K.foot==='draw')p=bindPad(wiz,K.draw);const al=$('#alw',wiz);if(al)al.onchange=()=>K.always=al.checked;
+  all('[data-go]',async e=>{const n=+e.dataset.go;if(back&&n<0)return back(false);if(p){K.draw=p.url();if(K.draw)await need([K.draw]);else if(n>0)K.foot=K.theme}
    if(n>0&&s===1){const e=S.books.findIndex(b=>!b.name);if(e>=0){if(S.books[e].subj||S.books.length===1){toast('이름을 적어 주세요. 필요 없으면 지우기를 눌러요.');$$('[data-k=name]',wiz)[e].focus();return}S.books=S.books.filter(b=>b.name);keep()}}
    if(n>0&&s===4){const l=Object.keys(K.quota).reduce((a,i)=>a+left(i),0);if(l&&!await ask(`아직 안 놓은 카드가 ${l}장 있어요. 이번 주에는 빼고 다음으로 갈까요?`,'빼고 갈래요','더 놓을래요'))return}
+   if(back){/* 한 가지만 고치고 돌아간다. 새로 적은 공부가 있으면 요일까지 정한다 */
+    if(s===1){deal();if(Object.keys(K.quota).some(i=>left(i)>0)){K.step=4;K.day=0;show(true);return toast('새 카드를 요일에 놓아 주세요.')}}
+    commit();chime([523,784]);return back(true)}
    K.step+=n;K.day=0;if(K.step===9){commit();chime([523,659,784])}show(true);$('.wb',wiz).scrollTop=0});
-  all('[data-fin]',e=>{const f=e.dataset.fin;tab=f==='stick'?'stick':'week';if(f==='stick')sday=ds.includes(today())?today():ds[0];close();if(f==='dl')download(false)});
+  all('[data-fin]',e=>{const f=e.dataset.fin;tab=f==='stick'?'stick':'week';if(f==='stick')sday=ds.includes(today())?today():ds[0];closeWiz();if(f==='dl')download(false)});
   $('.wb',wiz).onchange=e=>{const k=e.target.dataset;if(k.k)bookChange(e.target,re);else if(k.f){const[i,j]=k.f.split(',');S.fixed[i][j]=e.target.value.trim();keep()}};
   if(s===9)page('week',m,2,true).then(r=>$('.sheet',wiz)?.append(r.canvas));
  }

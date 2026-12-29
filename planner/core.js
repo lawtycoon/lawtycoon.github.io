@@ -31,13 +31,15 @@ function sample(){
  return {v:1,child:'',cheerBy:'엄마',goal:0,voice:true,theme:'yi',motto:MOTTOS[0],promises:[0,1,2],reward:'',sticker:'star',pics:[],pic:'',foot:'',
   books:[],fixed:DAYS.map(()=>['','']),read:DAYS.map((_,i)=>i<6?['책 읽기',0]:['푹 자고 충전하기 (휴식)',1]),days:{},weeks:{},st:{}};
 }
-const newBook=()=>({id:'b'+Date.now()+Math.random().toString(36).slice(2,5),name:'',subj:'',mode:'daily',per:1,unit:'쪽',from:1,total:0,times:3,start:monday(today()),pat:[{from:'0000',days:[]}]});
+const newBook=()=>({id:'b'+Date.now()+Math.random().toString(36).slice(2,5),name:'',subj:'',mode:'daily',per:1,unit:'쪽',from:1,total:0,times:3,byDue:false,due:'',born:today(),start:monday(today()),pat:[{from:'0000',days:[]}]});
 /* 예전에 저장한 "1DAY × 며칠" 형식을 분량 형식으로 바꾼다 */
 function norm(o){
  for(const b of o.books){
   if(b.per===undefined){const m=/^(\d+)\s*(.*)$/.exec(b.amount||'');b.per=m?+m[1]:0;b.unit=m?m[2]:'';b.total=(+b.total||0)*(b.per||1);b.from=1;delete b.amount}
   if(b.times===undefined)b.times=b.pat[b.pat.length-1].days.length;
   for(const k of['per','from','total','times'])b[k]=Math.max(0,Math.min(9999,Math.round(+b[k])||0));b.from=b.from||1;b.unit=String(b.unit||'').slice(0,5);
+  b.due=/^\d{4}-\d\d-\d\d$/.test(b.due)?b.due:'';b.byDue=!!b.byDue;
+  if(b.pers){b.pers=(Array.isArray(b.pers)?b.pers:[]).filter(p=>p&&typeof p.from==='string'&&p.per>=0);if(!b.pers.length)delete b.pers}
  }return o}
 const PROMISES=[
  ['좋아하는 것부터 시작','힘들 땐 재미있는 것부터 먼저 풀고 시작해요!','🧩'],
@@ -98,6 +100,32 @@ const setD=(iso,k,v)=>{const d=S.days[iso]=S.days[iso]||{};if(v===undefined)dele
 /* 교재 진도: 시작일부터 하루씩 세므로, 쉬거나 미룬 날이 생기면 남은 분량이 저절로 뒤로 간다. */
 let cache=null;
 const patDays=(b,iso)=>{let r=b.pat[0].days;for(const p of b.pat)if(p.from<=iso)r=p.days;return r};
+/* 하루 분량이 중간에 바뀌어도 지난 날짜의 쪽수는 그대로 둔다 */
+const perOn=(b,iso)=>{if(!b.pers)return b.per;let r=b.pers[0].per;for(const p of b.pers)if(p.from<=iso)r=p.per;return r};
+const fresh=b=>!!b.born&&b.born>=monday(today());
+function setPer(b,v,from){v=Math.max(0,Math.min(999,Math.round(v)||0));
+ if(fresh(b)||from<=b.start){delete b.pers;b.per=v;return}
+ const old=(b.pers||[{from:'0000',per:b.per}]).filter(p=>p.from<from);if(old[old.length-1].per!==v)old.push({from,per:v});b.per=v;if(old.length>1)b.pers=old;else delete b.pers}
+/* 그날 전까지 끝낸 마지막 번호 */
+function doneBefore(b,iso){tasks(iso);let z=b.from-1;for(const d in cache.map)if(d<iso)for(const e of cache.map[d])if(e.b===b&&e.q)z=e.z;return z}
+const finished=(b,iso)=>b.mode==='daily'&&b.total>0&&b.per>0&&doneBefore(b,iso)>=b.total;
+/* 끝낼 날짜에 맞추려면 하루에 얼마나 해야 하는지. n 은 남은 공부 횟수 */
+function plan(b){
+ const base=fresh(b)||b.start>today()?b.start:today(),rest=b.total-(base===b.start?b.from-1:doneBefore(b,base));
+ if(!b.due||!b.total||b.due<base)return{base,rest,n:0,per:0};
+ const set=patDays(b,b.due).length===b.times&&b.times>0;let n=0,days=0;
+ for(let d=base;d<=b.due&&days<1500;d=add(d,1),days++){const o=S.days[d]||{};if(o.off)continue;if(o.t?o.t.includes(b.id):set&&patDays(b,d).includes(wd(d)))n++}
+ if(!set)n=Math.floor(days/7)*b.times+Math.min(b.times,days%7);
+ return{base,rest,n,per:n?Math.max(1,Math.ceil(rest/n)):0}}
+function fitDue(b){if(!b.byDue||b.mode!=='daily')return;const p=plan(b);if(p.per&&p.rest>0)setPer(b,p.per,p.base);cache=null}
+/* 이대로면 끝낼 날짜를 넘기는 교재 */
+function late(){return S.books.filter(b=>b.byDue&&b.mode==='daily'&&b.due>=today()&&b.total&&patDays(b,b.due).length).map(b=>{tasks(b.due);return{b,z:doneBefore(b,add(b.due,1)),p:plan(b)}}).filter(o=>o.z<o.b.total&&o.p.per&&o.p.per!==o.b.per)}
+/* 만든 주와, 그보다 앞서 마지막으로 만든 주 */
+const isMade=m=>{const w=S.weeks[m];return !!w&&(!!w.made||w.motto!==undefined)};
+const lastMade=m=>Object.keys(S.weeks).filter(x=>x<m&&isMade(x)).sort().pop();
+function copyWeek(from,m){
+ for(const k of['theme','pic','motto','promises','reward','draw','foot'])if(S.weeks[from][k]!==undefined)setW(m,k,JSON.parse(JSON.stringify(S.weeks[from][k])));
+ const a=week(from),b=week(m);a.forEach((d,i)=>{const o=S.days[d],n=S.days[b[i]]||{};if(!o||n.off)return;if(o.t&&!o.off&&!n.t)setD(b[i],'t',o.t.filter(id=>{const k=S.books.find(x=>x.id===id);return k&&!finished(k,m)}));if(o.r&&!o.off&&!n.r)setD(b[i],'r',[...o.r])});cache=null}
 const ended=(b,c)=>b.mode==='daily'&&b.per>0&&b.total>0&&b.from-1+(c||0)>=b.total;
 function build(end){
  const map={},cnt={},cum={},ks=[...S.books.map(b=>b.start),...Object.keys(S.days)].sort();
@@ -108,7 +136,7 @@ function build(end){
    else t=S.books.filter(b=>d>=b.start&&patDays(b,d).includes(w)&&!ended(b,cum[b.id]));
   }
   map[d]=t.map(b=>{const n=cnt[b.id]=(cnt[b.id]||0)+1,a=b.from+(cum[b.id]||0),over=ended(b,cum[b.id]);
-   let q=o.q&&o.q[b.id]!==undefined?o.q[b.id]:b.per;if(b.mode!=='daily'||over)q=0;else if(b.total)q=Math.min(q,b.total-a+1);
+   let q=o.q&&o.q[b.id]!==undefined?o.q[b.id]:perOn(b,d);if(b.mode!=='daily'||over)q=0;else if(b.total)q=Math.min(q,b.total-a+1);
    cum[b.id]=(cum[b.id]||0)+q;return{b,n,q,a,z:a+q-1}});
  }
  for(const d in map)for(const e of map[d])if(e.b.mode==='weekly'){
