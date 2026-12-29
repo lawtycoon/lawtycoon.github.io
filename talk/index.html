@@ -127,8 +127,8 @@ function draw(){CASE?clientView():lawyerView()}
 function clientView(){const I=S.items,newest=[...I].reverse(),c=newest.find(x=>x.type=='call'),need=I.filter(x=>x.type=='req'&&!x.done),sent=newest.filter(x=>x.type=='file'&&x.n),got=I.find(x=>x.id==mine&&!x.r),docs=newest.filter(x=>x.type=='doc');
 const ans=newest.filter(x=>x.r).sort((a,b)=>a.r.a<b.r.a?1:-1),fresh=ans[0]&&Date.now()-new Date(ans[0].r.a)<3*864e5?ans[0]:null;
 const show=(x,w)=>mk('div','card'+(w?' w':''),mk('b','t',head(x)),x.type=='ask'?mk('small','','전달하신 내용: '+x.text):null,mk('p','',x.r.l));
-const take=i=>{files=[...i.files].slice(0,20);i.value='';want=i.req||null;if(files.length)confirmSend()};
-const up=(cls,req,...x)=>{const i=mk('input');i.type='file';i.multiple=true;i.req=req;i.onchange=()=>take(i);const l=mk('label',cls,i,...x);if(req)i.setAttribute('aria-label',req.text+' 보내기');return l};
+const picked=i=>{files=[...i.files].slice(0,20);i.value='';want=i.req||null;if(files.length)confirmSend()};
+const up=(cls,req,...x)=>{const i=mk('input');i.type='file';i.multiple=true;i.req=req;i.onchange=()=>picked(i);const l=mk('label',cls,i,...x);if(req)i.setAttribute('aria-label',req.text+' 보내기');return l};
 const ta=field('textarea','ask',S.cat?'예: 새 서류를 받았습니다.':'예: 학교에서 전화가 왔습니다.',1000,q);ta.rows=2;ta.setAttribute('aria-label','변호사에게 전달할 내용');const ab=bt('btn','전달하기',()=>go('ask',{text:q},()=>{q='';mine=S.items[S.items.length-1].id}));ab.disabled=!q.trim();ta.oninput=()=>{q=ta.value;ab.disabled=!q.trim()};
 const open=newest.filter(x=>x.type=='ask'&&!x.r&&x.id!=mine);
 $('home').replaceChildren(mk('div','c1',tabs(),S.step?stepBox(S.step):null,c?phoneCard(c):null,...docs.filter(x=>!x.o).map(docCard),got?gotCard(got):null,fresh?show(fresh):null,
