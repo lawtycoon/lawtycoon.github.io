@@ -322,3 +322,5 @@ button.mine{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:fl
 @media (min-aspect-ratio:1/1) and (min-height:521px){.chars.mine:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}.chars.mine:has(>:nth-child(7)) span{font-size:16px}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.chars.mine{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important}.chars.mine .card{padding:3px 0!important}.chars.mine img{width:min(44px,86%)}.chars.mine span{font-size:12px!important}}
 @media (max-width:599px) and (max-height:680px){.chars.mine:not(:has(>:nth-child(7))) img{width:min(58px,86%)}.chars.mine .card{padding-block:5px}.chars.mine span{font-size:15.5px}}
+#app[data-view=learn] #foot .row .btn{white-space:nowrap;padding-inline:8px}
+#hl{margin:0 0 8px;text-align:center;word-break:keep-all;text-wrap:balance}
