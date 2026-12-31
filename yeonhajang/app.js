@@ -113,7 +113,7 @@ function drawBrush(ctx, [x, y, up]) {
 
 /* ---------- 해돋이: 어스름한 새벽에서 지평선이 물들고, 산 너머로 해가 솟으며 온 화면이 밝아짐 ---------- */
 const RIDGE = [596.9, 595.1, 592.2, 589.7, 588.6, 589.3, 591.1, 592.9, 595.8, 594.8, 588.6, 583.6, 580.7, 581.4, 577.1, 570.9, 570.2, 574.2, 580.3, 582.8, 586.4, 587.2, 589.3, 590.1, 592.9, 596.9, 602.3, 605.9, 603.1, 600.5, 601.6, 604.9, 606.7, 609.9, 612.8, 612.8, 610.3, 608.8, 608.8];   // 배경 그림의 산 능선 높이(가로 10칸마다)
-const SUN = { x: W / 2, y: [650, 522], r: [56, 60], rise: [.5, 5.1] }, SY = 360, SH = 290, SK = 1080 / W;   // SY~SY+SH: 해가 다니는 높이
+const SUN = { x: 104, y: [650, 522], r: [56, 60], rise: [.5, 5.1] }, SY = 360, SH = 290, SK = 1080 / W;   // SY~SY+SH: 해가 다니는 높이
 function disc(top, low) {                                                       // 물감이 스민 듯한 해. top: 위쪽 색, low: 아래쪽 색
   const n = 300, c = sheet(n, n), x = c.getContext('2d', { willReadFrequently: true }), d = x.createImageData(n, n);
   for (let py = 0; py < n; py++) for (let px = 0; px < n; px++) {
@@ -159,9 +159,10 @@ function stampOf(name) {                                                        
   c.putImageData(d, 0, 0); stamps.set(text, stamp); return stamp;
 }
 
+const EDGE = W - 30;                                                            // 연도·이름·도장은 오른쪽 아래에 나란히 맞춤
 function yearLine(ctx, y) {                                                    // 이 글꼴은 숫자가 한글보다 작고 낮아서 키를 맞춤
   const parts = [[String(year), 22], [`년 ${ganji}`, 19]], font = z => { ctx.font = `${z}px "Song Myung",serif`; }, w = parts.map(([s, z]) => { font(z); return ctx.measureText(s).width; });
-  let x = W / 2 - (w[0] + w[1]) / 2; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; parts.forEach(([s, z], i) => { font(z); ctx.fillText(s, x, y + 7); x += w[i]; }); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let x = EDGE - w[0] - w[1]; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; parts.forEach(([s, z], i) => { font(z); ctx.fillText(s, x, y + 7); x += w[i]; }); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 }
 
 /* ---------- 한 장면 ---------- */
@@ -187,7 +188,7 @@ function drawFrame(ctx, t, d) {
   }
   if (d.name) {                                                                 // 이름과 도장
     const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 30 * mark.width / 240 : 0, gap = mark ? 9 : 0;
-    ctx.font = face(26); const w0 = ctx.measureText(sign).width, w = Math.min(w0, W - 54 - 2 * (mw + gap)), k = soft(span(t, SIGN, SIGN + .85)), x = (W - w) / 2;
+    ctx.font = face(26); const w0 = ctx.measureText(sign).width, w = Math.min(w0, EDGE - 30 - mw - gap), k = soft(span(t, SIGN, SIGN + .85)), x = EDGE - w - mw - gap;
     if (k > 0) {
       ctx.save(); const e = x - 8 + (w + 20) * k;
       if (k < 1) { ctx.beginPath(); ctx.moveTo(x - 8, 637); ctx.lineTo(e + 7, 637); ctx.lineTo(e - 7, 682); ctx.lineTo(x - 8, 682); ctx.clip(); }
