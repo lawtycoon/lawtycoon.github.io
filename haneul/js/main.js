@@ -4,7 +4,7 @@ const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).p
 const josa = (w, a, b) => { const c = (w || '').charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b); };
 
 /* ---------- 기기 안에만 남는 것 ---------- */
-const FRESH = () => ({ name: '', teacher: '', seal: 'name', days: [], did: {}, chick: '', items: [], market: 0, errand: '', egg: '', snack: 0, hi: 0, plan: null, quiz: '', asked: {}, mixed: '', mix: {}, seek: '', step: 0, found: null, ink: 'red', place: 'yard', wx: 'wind', guide: true, voice: true, left: false, sound: true }), S = Object.assign(FRESH(), (() => { try { return JSON.parse(localStorage.getItem('haneul')) || {}; } catch { return {}; } })());
+const FRESH = () => ({ name: '', teacher: '', seal: 'name', days: [], did: {}, chick: '', items: [], market: 0, errand: '', egg: '', snack: 0, hi: 0, plan: null, ground: '', quiz: '', asked: {}, mixed: '', mix: {}, seek: '', step: 0, found: null, ink: 'red', place: 'yard', wx: 'wind', guide: true, voice: true, left: false, sound: true }), S = Object.assign(FRESH(), (() => { try { return JSON.parse(localStorage.getItem('haneul')) || {}; } catch { return {}; } })());
 const keep = () => { try { localStorage.setItem('haneul', JSON.stringify(S)); } catch { } };
 const DB = (() => { let p; const open = () => p ||= new Promise((ok, no) => { const r = indexedDB.open('haneul', 1); r.onupgradeneeded = () => r.result.createObjectStore('works', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); const run = (m, f) => open().then(d => new Promise((ok, no) => { const q = f(d.transaction('works', m).objectStore('works')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); })); return { all: () => run('readonly', s => s.getAll()), put: w => run('readwrite', s => s.put(w)), del: i => run('readwrite', s => s.delete(i)), clear: () => run('readwrite', s => s.clear()) }; })();
 let works = []; const pics = {}, pic = u => pics[u] ||= Object.assign(new Image(), { src: u });
@@ -34,7 +34,7 @@ const glyph = (c, col = '#33281f') => !STROKES[c] ? (need([c]), `<svg class="g" 
 
 /* ---------- 화면 ---------- */
 const ARROW = $('back').innerHTML, HOUSE = '<svg viewBox="0 0 24 24"><path d="M4 11.5L12 4.5l8 7M6.5 9.8V19.5h11V9.8M10.2 19.5v-5h3.6v5"/></svg>';
-let view = '', acts = {}, spots = [], backTo = null, job = null, session = { ground: false };
+let view = '', acts = {}, spots = [], backTo = null, job = null;
 const settle = () => { Scene.desk = (view === 'grind' || view === 'write') && innerHeight >= innerWidth ? $('panel').offsetTop : 0; Scene.size(); putSpots(); }; // 쓰는 동안은 마루 끝이 책상에 맞닿게
 function show(v, head, foot, o = {}) {
   $('say').classList.remove('on'); view = v; app.dataset.view = v; $('head').innerHTML = head || ''; $('foot').innerHTML = foot || ''; $('head').scrollTop = 0; $('head').classList.toggle('few', !$('head').querySelector('.sheet,.tray,.food,.today,.t3,.card,.step,.set,input,canvas') && ['story', 'home', 'market', 'welcome'].includes(v)); acts = o.do || {}; backTo = o.back || (v === 'home' ? cover : null); $('back').hidden = !backTo; $('back').innerHTML = v === 'home' ? HOUSE : ARROW; $('back').ariaLabel = v === 'home' ? '첫 화면으로' : '뒤로'; spots = o.spots || []; $('spots').innerHTML = spots.map((s, i) => `<button data-spot="${i}" class="${s.hot ? 'hot' : ''}${s.bare ? ' bare' : ''}"${s.bare ? ` style="width:${s.w || 90}px;height:${s.h || s.w || 90}px" aria-label="${s.t}"` : ''}>${s.bare ? '' : s.t}</button>`).join('');
@@ -76,7 +76,7 @@ function intro(ch) {
 const NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'], num = n => NUM[n] ? `${NUM[n]} 글자` : `${n}글자`, TIMES = 3;
 const planned = () => S.plan?.d === day(), sheetOf = () => planned() ? works.find(w => w.id === S.plan.id) : null, wrote = () => sheetOf()?.chars.length || 0;
 const coming = n => { const had = (sheetOf()?.chars || []).map(q => q.c), L = [...GROUPS.flatMap(g => g[1].map(x => x[0])), ...EASY2].filter(c => !had.includes(c)), F = S.found?.d === day() ? S.found.L.filter(c => !had.includes(c)) : []; return [...F, ...L.filter(c => !F.includes(c))].sort((a, b) => F.includes(b) - F.includes(a) || (F.includes(a) ? F.indexOf(a) - F.indexOf(b) : (S.did[a] || 0) - (S.did[b] || 0))).slice(0, n); };
-async function open(j) { if (!await need(j.chars)) return say('글자를 불러오지 못했어요. 인터넷을 확인해 주세요', 3600); job = { ...j, i: 0, imgs: [] }; grind(); } // 획 모양이 와야 쓸 수 있다
+async function open(j) { if (!await need(j.chars)) return say('글자를 불러오지 못했어요. 인터넷을 확인해 주세요', 3600); job = { ...j, i: 0, imgs: [] }; S.ground === day() ? write() : grind(); } // 먹은 하루에 한 번만 갈고, 더 갈고 싶으면 아래 단추로 고른다. // 획 모양이 와야 쓸 수 있다
 const ENOUGH = 10, special = (left = S.plan.goal - wrote(), at = wrote()) => at % 3 === 0 && (!at || left > 2) && S.seek !== day() + ':' + at ? 'seek' : left === 2 && S.mixed !== day() && Object.keys(S.did).length >= ENOUGH ? 'mix' : left === 1 && S.quiz !== day() ? 'quiz' : ''; // 할머니 댁에서 세 글자씩 찾아 쓰고, 마지막은 수수께끼. 열 글자를 배우면 글자 합치기가 열린다
 const scene = () => Object.keys(SEEKS)[S.step % Object.keys(SEEKS).length]; // 고르지 않아도 다음 장면이 차례로 열린다
 const THUMB = { rain: 't-h-rain', market: 't-h-market', river: 't-h-river', lee: 't-h-lee', jang: 't-h-jang', kang: 't-h-kang', coop: 'eggy', barn: 'cow-face', paddy: 'p-paddy', fire: 's-gyul' }, MARK = { seek: HOUSE, mix: '＋', quiz: '？' };
@@ -101,9 +101,9 @@ function welcome() { // 올 때마다 할머니가 먼저 맞는다. 글자 이�
 function home(how) { // 훈장님이 할머니 댁에 오신다. 할 일은 하나, 다음 글자
   if (!S.teacher) return cover(); if (!planned()) return goal(); try { speechSynthesis.cancel(); } catch { } job = null; if (S.plan.goal <= wrote() || special() === 'seek') stay = ''; room(); const n = S.name || '우리 강아지', w = sheetOf(), k = wrote(), left = S.plan.goal - k, c = coming(1)[0], sp = left > 0 ? special(left) : '', last = w?.chars.at(-1), A = how === 'next' && last && !stay && Alive.of(last.c, S.sound), voice = A && A.g ? gran : talk;
   if (A) Alive.wake(A, () => { Scene.weather = S.wx; Sound.mood(S.wx, Scene.place); }); // 쓴 글자가 마당에서 잠깐 살아난다
-  const row = `<div class="row three">${btn('pick', '글자 고르기', 'sm')}${btn('book', '내 작품', 'sm')}</div>`, acts = { gear: 1, do: { today, pick: chooseText, book, learn: learned, fair: market, bye, seal: () => sealing(w), eat: snack } };
+  const inked = S.ground === day(), row = `<div class="row three">${inked && k && left > 0 ? btn('ink', '먹 갈기', 'sm') : ''}${btn('pick', '글자 고르기', 'sm')}${btn('book', '내 작품', 'sm')}</div>`, acts = { gear: 1, do: { today, ink: grind, pick: chooseText, book, learn: learned, fair: market, bye, seal: () => sealing(w), eat: snack } };
   const Z = scene(), CARD = left > 0 ? (sp ? `<button class="today" data-do="today"><i class="mk ${sp === 'seek' ? Z : ''}">${sp === 'seek' ? (THUMB[Z] ? `<img src="img/${THUMB[Z]}.webp" alt="">` : '') : MARK[sp]}</i><span><small>${sp === 'seek' ? `${['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째', '열한째'][S.step % 11]} 이야기` : k ? '다음 글자' : '오늘의 첫 글자'}</small><b>${sp === 'seek' ? SEEKS[Z].name : sp === 'mix' ? '글자 합치기' : '수수께끼'}</b><small>${sp === 'seek' ? SEEKS[Z].sub : sp === 'mix' ? (Object.keys(S.mix).length ? '두 글자를 겹치면 무엇이 될까요?' : '열 글자를 배워서 새로 열렸어요!') : '맞힌 답을 붓으로 써요'}</small></span></button>` : `<button class="today${how === 'sit' ? ' soft' : ''}" data-do="today"><i>${glyph(c)}</i><span><small>${k ? '다음 글자' : '오늘의 첫 글자'}</small><b>${HUN[c][0]} ${HUN[c][1]}</b><small>${STROKES[c]?.[1].length || NST[c]}획, 세 번 써요</small></span></button>`) : '';
-  if (left > 0) return show('home', sp === 'seek' && !A ? gran(SEEKS[Z].call) + slots() + CARD : voice(A ? `${A.w} 이제 ${num(left)} 남았다.` : how === 'sit' ? `좋다, ${num(S.plan.goal)}! 숨을 고르고 이 글자부터 써 보자.` : how === 'next' ? `옳지! ‘${HUN[last.c][0]}\u00a0${HUN[last.c][1]}’, 잘 썼다. 이제 ${num(left)} 남았구나.` : k ? `${n}, ${num(k)}를 썼구나. 이제 ${num(left)} 남았다.` : `${n}, 이 글자부터 써 보자.`) + slots() + CARD, btn('today', sp === 'seek' ? SEEKS[Z].go : sp === 'mix' ? '글자 합치러 가기' : sp ? '수수께끼 풀러 가기' : '먹 갈고 글씨 쓰기', 'go') + row, acts);
+  if (left > 0) return show('home', sp === 'seek' && !A ? gran(SEEKS[Z].call) + slots() + CARD : voice(A ? `${A.w} 이제 ${num(left)} 남았다.` : how === 'sit' ? `좋다, ${num(S.plan.goal)}! 숨을 고르고 이 글자부터 써 보자.` : how === 'next' ? `옳지! ‘${HUN[last.c][0]}\u00a0${HUN[last.c][1]}’, 잘 썼다. 이제 ${num(left)} 남았구나.` : k ? `${n}, ${num(k)}를 썼구나. 이제 ${num(left)} 남았다.` : `${n}, 이 글자부터 써 보자.`) + slots() + CARD, btn('today', sp === 'seek' ? SEEKS[Z].go : sp === 'mix' ? '글자 합치러 가기' : sp ? '수수께끼 풀러 가기' : inked ? '글씨 쓰기' : '먹 갈고 글씨 쓰기', 'go') + row, acts);
   if (!w.good) return show('home', voice(A ? `${A.w} ${num(S.plan.goal)}를 다 썼으니 도장을 찍자.` : `${n}, 약속한 ${num(S.plan.goal)}를 다 썼구나! 이제 도장을 찍자.`) + slots(), btn('seal', '도장 찍으러 가기', 'go') + row, acts);
   if (!S.plan.ate) return show('home', gran(A ? A.w : `${n}, 약속을 지켰구나! 할미가 간식을 차려 놨다.`) + slots(), btn('eat', '간식 먹으러 가기', 'go') + row, acts);
   // 다 쓴 날에는 더 쓰고, 풍경을 더 보고, 장에서 산 것을 갖고 논다
@@ -154,9 +154,9 @@ let tab = 0, lv = 0, cho = 0, find = ''; function chooseText(top) {
 }
 
 /* ---------- 먹 갈기 ---------- */
-let level = .8; function grind() {
-  room(); const left = session.ground ? Math.max(.3, level * .7) : 0; // 갈아 둔 먹은 조금 줄어 있을 뿐, 바로 써도 된다
-  show('grind', talk(left ? '갈아 둔 먹이 남았구나. 더 갈아도 좋고, 바로 써도 좋다.' : '벼루에 맑은 물부터 붓자. 잠깐 기다리렴.') + '<h3 id="gt">' + (left ? '남은 먹' : '물 붓는 중') + '</h3><div class="bar" role="progressbar" aria-label="먹빛" aria-valuemin="0" aria-valuemax="100"><i id="gb"></i></div>', `<div class="row">${btn('auto', '저절로 갈기', 'sm')}${btn('ok', '종이 펴기', 'go')}</div>`, { back: () => { Grind.close(); home(); }, do: { ok: () => { if (Grind.level < .18) return; level = Grind.level; session.ground = true; Grind.close(); write(); }, auto: () => Grind.auto() } });
+let level = .8; function grind() { // 쓸 글자가 없이 들어왔으면 먹만 갈고 돌아간다
+  room(); const left = S.ground === day() ? Math.max(.3, level * .7) : 0; // 갈아 둔 먹은 조금 줄어 있을 뿐, 바로 써도 된다
+  show('grind', talk(left ? '갈아 둔 먹이 남았구나. ' + (job ? '더 갈아도 좋고, 바로 써도 좋다.' : '둥글게, 둥글게 더 갈아 볼까?') : '벼루에 맑은 물부터 붓자. 잠깐 기다리렴.') + '<h3 id="gt">' + (left ? '남은 먹' : '물 붓는 중') + '</h3><div class="bar" role="progressbar" aria-label="먹빛" aria-valuemin="0" aria-valuemax="100"><i id="gb"></i></div>', `<div class="row">${btn('auto', '저절로 갈기', 'sm')}${btn('ok', job ? '종이 펴기' : '다 갈았어요', 'go')}</div>`, { back: () => { Grind.close(); home(); }, do: { ok: () => { if (Grind.level < .18) return; level = Grind.level; S.ground = day(); keep(); Grind.close(); job ? write() : home(); }, auto: () => Grind.auto() } });
   // the bar, the names of the ink and the pace are those of 묵향 서예방
   let was = ''; const ok = document.querySelector('[data-do=ok]'), au = document.querySelector('[data-do=auto]'), SAY = { pour: ['물 붓는 중', '벼루에 맑은 물부터 붓자. 잠깐 기다리렴.'], fast: ['너무 빠름', '살살, 천천히. 급하면 먹물이 튄단다.'], g0: ['맑은 물', '먹을 잡고 둥글게, 둥글게 갈아 보자.'], g1: ['흐린 물', '아직 물 같구나. 조금 더 갈아 볼까?'], g2: ['옅은 먹', '먹빛이 나기 시작했다. 더 갈면 더 까매진단다.'], g3: ['알맞은 먹', '딱 좋다! 이제 종이를 펴도 되겠구나.'], g4: ['짙은 먹', '아주 까맣게 잘 갈았구나!'] };
   Grind.open({ stone: 1, stick: 1 }, (l, fast, pour) => {
@@ -320,7 +320,7 @@ function set() {
 function askReset() {
   const L = works.length; show('reset', `<h2>처음부터 다시 할까요?</h2><p>이름, 글 쓴 날 ${S.days.length}일, 작품 ${L}점, 장에서 고른 물건이 모두 지워져요.</p><p class="sub">지우면 되돌릴 수 없어요. 어른과 함께 눌러 주세요.</p>`, `${btn('no', '그대로 둘래요', 'go')}${btn('yes', '모두 지우기', 'sm')}`, { back: set, do: { no: set, yes: async b => {
     b.disabled = true; try { await DB.clear(); } catch { if (L) { b.disabled = false; say('지우지 못했어요. 한 번 더 눌러 주세요'); return; } }
-    const { sound } = S; for (const k in S) delete S[k]; Object.assign(S, FRESH(), { sound }); works = []; for (const k in pics) delete pics[k]; work = job = null; level = .8; tab = 0; session.ground = false; app.classList.remove('left'); setSky(S.wx); keep(); guest = ''; cover(); say('새로 시작해요!');
+    const { sound } = S; for (const k in S) delete S[k]; Object.assign(S, FRESH(), { sound }); works = []; for (const k in pics) delete pics[k]; work = job = null; level = .8; tab = 0; app.classList.remove('left'); setSky(S.wx); keep(); guest = ''; cover(); say('새로 시작해요!');
   } } });
 }
 
