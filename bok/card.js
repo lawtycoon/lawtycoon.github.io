@@ -20,7 +20,8 @@ const perch = () => ({ x: X, y: B + 3 + lift * DOWN, k: K, face: -1 });
 const rest = o => ({ tilt: 0, face: 1, open: 0, flap: 0, hand: 0, lag: 0, tuck: 0, squash: 0, blink: false, head: 0, tail: 0, sweep: 0, ...o });
 let mode = 'cover', act = null, last = null;
 const bez = (p, k) => [0, 1].map(i => (1 - k) ** 3 * p[0][i] + 3 * (1 - k) ** 2 * k * p[1][i] + 3 * (1 - k) * k * k * p[2][i] + k ** 3 * p[3][i]);
-let phase = 0, clock = 0;
+let phase = 0, clock = 0, reel = -1;                                             // reel: 연하장을 찍는 동안의 시각(0 이상이면 찍는 중)
+const clk = () => reel < 0 ? performance.now() : reel;
 // 날갯짓: 내려칠 때는 활짝 펴서 앞으로, 올릴 때는 손목을 접어 뒤로. fold가 1이면 날개를 몸에 붙임
 function flap(b, amp, mid, fold = 0) {
   const p = phase % 6.2832, w = p < 3.6 ? p / 3.6 * Math.PI : Math.PI + (p - 3.6) / 2.6832 * Math.PI, rise = w > Math.PI ? Math.sin(w - Math.PI) : 0;
@@ -49,7 +50,7 @@ function spring(b, from, s) {
 }
 // 표지 가지에서 뛰어올라 오른쪽 위로 날아 나감
 function depart(from) {
-  const t0 = performance.now(), jump = .34, dur = 1.25; let done; const end = new Promise(r => { done = r; });
+  const t0 = clk(), jump = .34, dur = 1.25; let done; const end = new Promise(r => { done = r; });
   act = now => {
     const s = (now - t0) / 1000, b = rest({}); if (s < jump) return spring(b, from, s);
     const k = clamp((s - jump) / dur); if (k >= 1) { act = null; mode = 'gone'; done(); return null; }
@@ -62,7 +63,7 @@ function depart(from) {
 const bow = (b, k) => { b.tilt = 36 * k; b.head = 15 * k; b.tail = 6 * k; b.squash = .03 * k; return b; };
 // 말린 족자를 물고 오른쪽에서 날아와 앉고, 숙여서 고리를 가지에 걸고, 다시 몸을 세움
 function arrive() {
-  const t0 = performance.now(), dur = 2.1; let done; const end = new Promise(r => { done = r; });
+  const t0 = clk(), dur = 2.1; let done; const end = new Promise(r => { done = r; });
   roll = fresh(); mode = 'come';
   act = now => {
     const s = (now - t0) / 1000, to = perch(), b = rest(to), k = clamp(s / dur);
@@ -82,7 +83,7 @@ function arrive() {
 }
 // 족자가 도로 말려 올라가면 고리를 물고 왼쪽 위로 날아감
 function leave() {
-  const t0 = performance.now(); let done; const end = new Promise(r => { done = r; }); roll.up = true;
+  const t0 = clk(); let done; const end = new Promise(r => { done = r; }); roll.up = true;
   act = now => {
     const s = (now - t0) / 1000, a = perch(), b = rest(a);
     if (s < 1.15) { bow(b, soft(span(s, .3, .68)) * (1 - soft(span(s, .8, 1.12)))); if (s > .74) roll.at = 'beak'; return b; }
@@ -144,6 +145,7 @@ function hang(g, r) {
   g.restore();
 }
 function tick(now) {
+  if (reel >= 0) { requestAnimationFrame(tick); return; }
   const dt = Math.max(.001, Math.min(.04, (now - clock) / 1000 || .016)); clock = now; phase += dt * 6.283 * 5.4;
   const m = getComputedStyle($('world')).transform; lift = m === 'none' ? 0 : +m.split(',')[5].replace(')', '') / u;
   const b = pose(now); ctx.clearRect(0, 0, 390, H);
@@ -166,82 +168,115 @@ const opened = () => new Promise(r => { roll.open = r; });
 
 /* ---------- 순서 ---------- */
 let busy = true;
-$('words').onclick = async () => {
-  if (busy) return; busy = true; card.classList.add('open'); $('words').blur();
+async function begin() {
+  if (busy) return; busy = true; card.className = 'open';
   next();
   if (calm) { card.classList.add('part'); mode = 'perch'; roll = Object.assign(fresh(), { at: 'hook', u: 1, tie: 1, drop: 1 }); await wait(60); }
   else { setTimeout(() => card.classList.add('part'), 1000); await depart(onCover()); await wait(500); await arrive(); if (roll.u < 1) await opened(); await wait(900); }
   $('cover').style.visibility = 'hidden';
   card.classList.add('greet'); await wait(calm ? 60 : 1700); card.classList.add('ready'); busy = false;
-};
+}
 const lock = v => { busy = v; $('send').disabled = $('again').disabled = $('top').disabled = v; };
 $('again').onclick = async () => {
-  if (busy) return; if (maker && !mine) return making(); lock(true); $('msg').textContent = '';
+  if (busy) return; lock(true); $('msg').textContent = '';
   if (calm) next(); else { await leave(); next(); await wait(250); await arrive(); if (roll.u < 1) await opened(); await wait(300); }
   lock(false);
 };
 
 /* ---------- 보내는 사람 ---------- */
-// 이름은 주소의 # 뒤에만 담음. 이 부분은 서버로 전송되지 않음
-const enc = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const dec = t => { try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); } catch (e) { return ''; } };
 const clean = (t, max) => [...t.normalize('NFC').replace(/[^\p{L}\p{M} ·.]/gu, '').replace(/\s+/g, ' ').trim().replace(/\s*(드림|올림)$/, '')].slice(0, max).join('').trim();
 const now = new Date(), year = now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0), ganji = '갑을병정무기경신임계'[(year - 4) % 10] + '자축인묘진사오미신유술해'[(year - 4) % 12] + '년';
 // 이름 칸에 직함까지 적었으면 한 번만 씀
 const cut = (n, j) => { if (j && n.endsWith(j)) return n.slice(0, -j.length).trim(); const w = n.split(' '); return w.length > 1 && w[w.length - 1].length > 1 && j.endsWith(w[w.length - 1]) ? w.slice(0, -1).join(' ') : n; };
 const join = (n, j) => { n = clean(n, 12); j = clean(j, 10); return (n = cut(n, j)) && [n, j]; };
 const text = p => p.filter(Boolean).join(' ');
-const got = join(...(dec(location.hash.slice(1)) + '\t').split('\t')), maker = !got; let who = got || [], mine = false;   // mine: 내 복 뽑기
+let who = [], mine = false;                                                     // mine: 내 복 뽑기
 const foot = () => mine ? '내게 온 새해 복' : text(who) + ' 드림';
 const nameSize = t => { ctx.font = '33px "Song Myung"'; return Math.min(33, 33 * 350 / ctx.measureText(t || foot()).width); };
-function sign() {
-  $('send').textContent = !maker || mine ? '그림 저장' : '링크 보내기'; $('again').textContent = !maker || mine ? '한 장 더' : '이름 고치기'; $('top').hidden = !mine;
-  const b = $('words').querySelector('b'), top = document.createElement('span'); top.textContent = text(who) + '의'; top.style.fontSize = Math.min(1, nameSize(text(who) + '의  ') / 33) + 'em'; b.replaceChildren(top, document.createElement('br'), '새해 인사');
-  $('year').textContent = `${year}년 ${ganji}`; $('from').textContent = foot(); $('from').style.setProperty('--fs', nameSize());
-}
+function sign() { $('year').textContent = `${year}년 ${ganji}`; $('from').textContent = foot(); $('from').style.setProperty('--fs', nameSize()); }
 function making(to = 'making') {                                                             // 이름 적는 첫 화면으로
   card.className = to; $('cover').style.visibility = ''; $('msg').textContent = ''; act = null; roll = null; mode = 'cover'; busy = false;
 }
-const link = () => (window.HOME || location.href.split('#')[0]) + '#' + enc(who.join('\t'));
-function need() { who = join($('who').value, $('job').value); $('tip').textContent = who ? '' : '보내는 분 이름을 적어 주세요.'; if (!who) $('who').focus(); return who; }
-async function pass(say) {
-  const u = link(); say('');
-  if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: '새해 福 많이 받으세요', text: `${text(who)}의 새해 인사입니다.`, url: u }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(u); say('링크를 복사했습니다. 대화창에 붙여 넣으세요.'); } catch (e) { const t = $('copy').querySelector('textarea'); t.value = u; $('copy').showModal(); t.select(); }
-}
-$('make').onsubmit = e => { e.preventDefault(); if (need()) { $('who').blur(); pass(t => { $('tip').textContent = t; }); } };
-$('try').onclick = () => { if (!need() || busy) return; $('who').blur(); mine = false; sign(); card.className = 'got'; };
-$('mine').onclick = () => { if (busy) return; mine = true; sign(); card.className = ''; $('words').onclick(); };
+function need() { const p = join($('who').value, $('job').value); who = p || []; $('tip').textContent = p ? '' : '보내는 분 이름을 적어 주세요.'; if (!p) $('who').focus(); return p; }
+$('make').onsubmit = e => { e.preventDefault(); if (busy || !need()) return; $('who').value = who[0]; document.activeElement.blur(); mine = false; make(); };
+$('mine').onclick = () => { if (busy) return; mine = true; sign(); begin(); };
 $('give').onclick = () => { card.className = 'making'; $('who').focus({ preventScroll: true }); };
 $('home').onclick = () => { card.className = 'home'; }; $('top').onclick = () => { if (!busy) making('home'); };
 $('who').onchange = () => { const p = join($('who').value, $('job').value); $('who').value = p ? p[0] : ''; };
 $('who').oninput = $('job').oninput = () => { $('tip').textContent = ''; };
 if (window.visualViewport) { const lift = () => { const f = $('make'); f.style.transform = ''; card.classList.remove('lift'); if (!typing()) return; const over = f.getBoundingClientRect().bottom - visualViewport.height - visualViewport.offsetTop; card.classList.toggle('lift', over > 0); if (over > 0) f.style.transform = `translateY(${-over - 8}px)`; }; visualViewport.addEventListener('resize', lift); for (const id of ['who', 'job']) $(id).addEventListener('blur', () => { setTimeout(lift, 50); setTimeout(size, 300); }); }
-$('copy').querySelector('button').onclick = () => $('copy').close();
-addEventListener('hashchange', () => location.reload());
 
 /* ---------- 카드 그림 ---------- */
+const PH = 660, PQ = 112, PB = 124;                                             // 카드 높이, 아래 판 높이, 가지 높이
+function board(w) {                                                             // 새와 족자를 뺀 바탕
+  const Z = w / 390, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = Math.round(PH * Z); g.scale(Z, Z); g.imageSmoothingQuality = 'high';
+  const base = PH - PQ, sh = 390 * im.scene.height / im.scene.width; g.drawImage(im.scene, 0, base - sh + 60, 390, sh); g.drawImage(im.branch, 0, PB - 80, 390, 390 * im.branch.height / im.branch.width);
+  const T = (t, y, z, k, f, col) => { g.font = `${z}px ${f}`; g.fillStyle = col; g.textAlign = 'center'; g.fillText(t, 195, y + z * k); };
+  g.fillStyle = '#11483c'; g.fillRect(0, base, 390, PQ); g.fillStyle = '#fbdc92'; g.fillRect(0, base, 390, 3);
+  T(`${year}년 ${ganji}`, base + 32, 16, .39, '"Gowun Dodum"', '#fff'); T(foot(), base + 70, nameSize(), .365, '"Song Myung"', '#fbdc92'); return [c, g];
+}
+function studio(f) { const was = [B, lift, act, roll, mode, phase, clock]; B = PB; lift = 0; const back = () => { [B, lift, act, roll, mode, phase, clock] = was; }; return [f(), back]; }
 async function picture() {
-  const Q = 112, h = 660, Z = 1080 / 390, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1080; c.height = Math.round(h * Z); g.scale(Z, Z); g.imageSmoothingQuality = 'high';
-  const base = h - Q, sh = 390 * im.scene.height / im.scene.width; g.drawImage(im.scene, 0, base - sh + 60, 390, sh);
-  const by = 124; g.drawImage(im.branch, 0, by - 80, 390, 390 * im.branch.height / im.branch.width);
-  const bird = rest({ x: X, y: by + 3, k: K, face: -1 }); Bird.draw(g, im, bird); hang(g, Object.assign(fresh(), { x: hook()[0], y: by - 1, u: 1, tie: 1 }));
-  const T = (t, x, y, f, col) => { g.font = f; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(t, x, y + parseFloat(f) * (/Song/.test(f) ? .365 : .39)); }, song = n => `${n}px "Song Myung"`, dodum = n => `${n}px "Gowun Dodum"`;
-  g.fillStyle = '#11483c'; g.fillRect(0, base, 390, Q); g.fillStyle = '#fbdc92'; g.fillRect(0, base, 390, 3);
-  T(`${year}년 ${ganji}`, 195, base + 32, dodum(16), '#fff'); T(foot(), 195, base + 70, song(nameSize()), '#fbdc92');
+  const [c, g] = board(1080), [, back] = studio(() => { Bird.draw(g, im, rest(perch())); hang(g, Object.assign(fresh(), { x: hook()[0], y: B - 1, u: 1, tie: 1 })); }); back();
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('blob')), 'image/png'));
 }
-let url;
+const breathe = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+// 새가 족자를 거는 장면을 한 장씩 찍어 GIF로. 바탕은 한 번만 적고 달라진 점만 덧적음
+async function shoot(onProgress) {
+  const W = 540, STEP = 50, LAST = 5300, [bg, bgx] = board(W), HH = bg.height, n = W * HH, still = bgx.getImageData(0, 0, W, HH).data, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = W; c.height = HH; g.imageSmoothingQuality = 'high';
+  const { GIFEncoder, quantize } = Gifenc, back = studio(() => {})[1], eyes = { ...look };
+  const take = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); g.scale(W / 390, W / 390); const b = last; Bird.draw(g, im, b); hang(g, roll); return g.getImageData(0, 0, W, HH).data; };
+  const start = () => { reel = 0; clock = 0; phase = 0; look.from = look.to = 0; arrive(); };
+  const step = ms => { for (let k = 0; k < 4; k++) { reel += ms / 4; phase += ms / 4000 * 6.283 * 4.4; look.next = look.flick = look.blink = 1e12; last = pose(reel); swingRoll(last, ms / 4000); } };
+  try {
+    start(); const mix = []; const add = (d, s, y0, y1) => { for (let i = y0 * W; i < y1 * W; i += s) mix.push(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], 255); };   // 여러 장면에서 고루 골라 색 255가지를 정함
+    add(still, 23, 0, HH); while (reel < LAST) { step(STEP); if (reel === 1500 || reel === 2100) add(take(), 5, 60 * W / 390 | 0, 200 * W / 390 | 0); } add(take(), 7, 0, HH);
+    const pal = quantize(new Uint8ClampedArray(mix), 255, { format: 'rgb565' }); while (pal.length < 256) pal.push([0, 0, 0]);
+    const memo = new Int16Array(1 << 18).fill(-1), near = (r, q, b) => { const key = (r >> 2) << 12 | (q >> 2) << 6 | b >> 2; if (memo[key] >= 0) return memo[key]; let m = 0, e = 1e9; for (let i = 0; i < 255; i++) { const p = pal[i], v = 2 * (p[0] - r) ** 2 + 4 * (p[1] - q) ** 2 + 3 * (p[2] - b) ** 2; if (v < e) { e = v; m = i; } } return memo[key] = m; };
+    const ground = new Uint8Array(n), er = new Float32Array((W + 2) * 6), cl = v => v < 0 ? 0 : v > 255 ? 255 : v;   // 바탕 하늘은 점을 섞어 색 띠가 안 보이게
+    for (let y = 0; y < HH; y++) { const a = (y & 1) * (W + 2) * 3, z = (W + 2) * 3 - a; er.fill(0, z, z + (W + 2) * 3); for (let x = 0; x < W; x++) { const i = y * W + x, o = a + (x + 1) * 3, d = z + (x + 1) * 3, v = [0, 1, 2].map(k => cl(still[i * 4 + k] + er[o + k])), m = near(v[0] | 0, v[1] | 0, v[2] | 0); ground[i] = m; for (let k = 0; k < 3; k++) { const e = Math.max(-24, Math.min(24, v[k] - pal[m][k])); er[o + 3 + k] += e * .4375; er[d - 3 + k] += e * .1875; er[d + k] += e * .3125; er[d + 3 + k] += e * .0625; } } }
+    const gif = GIFEncoder(), seen = new Uint8Array(n); act = roll = null; start(); let first = true, held = 0, wait = null;
+    const flush = () => { if (wait) gif.writeFrame(wait.px, W, HH, { ...(wait.first ? { palette: pal } : {}), delay: held, transparent: !wait.first, transparentIndex: 255, dispose: 1, repeat: 0 }); };
+    for (let t = 0; t < LAST; t += STEP) {
+      step(STEP); const d = take(), px = new Uint8Array(n); let same = !first;
+      for (let i = 0, k = 0; i < n; i++, k += 4) {
+        const v = Math.abs(d[k] - still[k]) + Math.abs(d[k + 1] - still[k + 1]) + Math.abs(d[k + 2] - still[k + 2]) < 9 ? ground[i] : near(d[k], d[k + 1], d[k + 2]);
+        if (!first && v === seen[i]) px[i] = 255; else { px[i] = seen[i] = v; same = false; }
+      }
+      if (!same) { flush(); wait = { px, first }; held = 0; first = false; } held += STEP; onProgress(t / LAST); await breathe();
+    }
+    held += 5000; flush(); gif.finish(); return new Blob([gif.bytes()], { type: 'image/gif' });
+  } finally { reel = -1; back(); Object.assign(look, eyes, { at: 0, next: 0, flick: 0, blink: performance.now() + 900 }); }
+}
+
+/* ---------- 연하장 보내기 ---------- */
+let file = null, url;
+const page = id => { for (const k of ['busy', 'done']) $(k).hidden = k !== id; };
+async function make() {
+  busy = true; $('bar').value = 0; $('kept').textContent = ''; page('busy'); next();
+  try {
+    const b = await shoot(k => { $('bar').value = k; }); file = new File([b], `${year} 새해인사 ${text(who)}.gif`, { type: 'image/gif' });
+    if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file); $('film').src = url; $('film').alt = `완성된 움직이는 연하장. ${title(cur)}. ${lines(cur).join(' ')} ${foot()}`;
+    let can = false; try { can = !!navigator.canShare && navigator.canShare({ files: [file] }); } catch (e) { /* 저장만 */ } $('pass').hidden = !can; page('done');
+  } catch (e) { console.error(e); page(''); $('tip').textContent = '연하장을 만들지 못했습니다. 크롬이나 사파리로 열어 주세요.'; }
+  busy = false;
+}
+async function keep(f, still) {
+  if (still && matchMedia('(pointer: coarse)').matches) { $('shot').querySelector('img').src = URL.createObjectURL(f); $('shot').showModal(); return ''; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return still ? '저장했습니다.' : '저장이 안 되면 그림을 길게 눌러 주세요.';
+}
+$('keep').onclick = async () => { $('kept').textContent = await keep(file); };
+$('pass').onclick = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') { $('pass').hidden = true; $('kept').textContent = '저장한 뒤 대화창에서 사진으로 보내 주세요.'; } } };
+$('other').onclick = make; $('edit').onclick = () => page(''); $('end').onclick = () => { page(''); making('home'); };
 $('send').onclick = async () => {
-  if (busy) return; $('msg').textContent = ''; if (maker && !mine) return pass(t => { $('msg').textContent = t; });
+  if (busy) return; $('msg').textContent = '';
   try {
     const b = await picture(), f = new File([b], '새해인사.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b);
-    if (matchMedia('(pointer: coarse)').matches) { $('shot').querySelector('img').src = url; $('shot').showModal(); } else { const a = document.createElement('a'); a.href = url; a.download = f.name; a.click(); }
+    $('msg').textContent = await keep(f, true);
   } catch (e) { console.error(e); $('msg').textContent = '그림을 만들지 못했어요. 화면을 캡처해 주세요.'; }
 };
 $('shot').querySelector('button').onclick = () => $('shot').close();
 addEventListener('resize', size); size();
-Promise.all([...['sit', 'fly', 'paper', 'scene', 'cover', 'branch'].map(k => load(src(k)).then(i => { im[k] = i; })), document.fonts.load('30px "Song Myung"', '새' + text(who)), document.fonts.load('20px "Gowun Dodum"', '새')]).then(() => { busy = false; if (maker) making('home'); else { sign(); card.className = 'got'; } requestAnimationFrame(tick); window.READY = { picture, fill, width: () => N.map((_, i) => { fill(i); ctx.font = '30px "Song Myung"'; let w = ctx.measureText(title(i)).width; ctx.font = '21px "Gowun Dodum"'; for (const l of lines(i)) w = Math.max(w, ctx.measureText(l).width); return w / SW; }) }; });
+Promise.all([...['sit', 'fly', 'paper', 'scene', 'cover', 'branch'].map(k => load(src(k)).then(i => { im[k] = i; })), document.fonts.load('30px "Song Myung"', '새'), document.fonts.load('20px "Gowun Dodum"', '새')]).then(() => { sign(); making('home'); requestAnimationFrame(tick); window.READY = { picture, fill, width: () => N.map((_, i) => { fill(i); ctx.font = '30px "Song Myung"'; let w = ctx.measureText(title(i)).width; ctx.font = '21px "Gowun Dodum"'; for (const l of lines(i)) w = Math.max(w, ctx.measureText(l).width); return w / SW; }) }; });
 })();
