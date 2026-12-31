@@ -102,8 +102,9 @@ function drawBrush(ctx, [x, y, up]) {
   ctx.restore();
 }
 
-/* ---------- 해돋이: 한지에 번진 물감 같은 해가 매화 가지 아래 여백에서, 옅은 안개를 벗어나며 천천히 떠오름 ---------- */
-const SUN = { x: 304, from: 292, to: 182, r: 50, rise: [.2, 5.2] }, SY = 30, SH = 330, SK = 1080 / W;   // SY~SY+SH: 해와 빛이 닿는 높이
+/* ---------- 해돋이: 한지에 번진 물감 같은 해가 산 능선 뒤에서 떠서 오른쪽 하늘을 타고 매화 가지 아래까지 올라감 ---------- */
+const RIDGE = [596.9, 595.1, 592.2, 589.7, 588.6, 589.3, 591.1, 592.9, 595.8, 594.8, 588.6, 583.6, 580.7, 581.4, 577.1, 570.9, 570.2, 574.2, 580.3, 582.8, 586.4, 587.2, 589.3, 590.1, 592.9, 596.9, 602.3, 605.9, 603.1, 600.5, 601.6, 604.9, 606.7, 609.9, 612.8, 612.8, 610.3, 608.8, 608.8];   // 배경 그림의 산 능선 높이(가로 10칸마다)
+const SUN = { x: [262, 304], y: [648, 182], r: 50, rise: [0, 5.3] }, SY = 40, SH = 610, SK = 1080 / W;   // SY~SY+SH: 해와 빛이 닿는 높이
 const sunDisc = (function () {
   const n = 300, c = sheet(n, n), x = c.getContext('2d', { willReadFrequently: true }), d = x.createImageData(n, n);
   for (let py = 0; py < n; py++) for (let px = 0; px < n; px++) {
@@ -114,16 +115,15 @@ const sunDisc = (function () {
   }
   x.putImageData(d, 0, 0); return c;
 })();
-const veil = (function () {                                                    // 해 아래쪽을 가리는 안개. 위로 갈수록 옅어짐
-  const c = sheet(1080, SH * SK), x = c.getContext('2d'); x.scale(SK, SK); x.translate(0, -SY);
-  const g = x.createLinearGradient(0, 196, 0, 268); for (const [p, a] of [[0, 0], [.25, .12], [.5, .42], [.75, .78], [1, 1]]) g.addColorStop(p, `rgba(0,0,0,${a})`);
-  x.fillStyle = g; x.fillRect(0, 196, W, 300); return c;
+const veil = (function () {                                                    // 해를 가리는 산. 그림의 능선을 그대로 따라감
+  const c = sheet(1080, SH * SK), x = c.getContext('2d'); x.scale(SK, SK); x.translate(0, -SY); x.fillStyle = x.shadowColor = '#000'; x.shadowBlur = 4;
+  x.beginPath(); x.moveTo(-20, 700); x.lineTo(-20, RIDGE[0]); RIDGE.forEach((y, i) => x.lineTo(i * 10, y + 1)); x.lineTo(W + 20, RIDGE[38]); x.lineTo(W + 20, 700); x.fill(); return c;
 })();
 const dawn = sheet(1080, SH * SK), dctx = dawn.getContext('2d');
 function drawSun(ctx, t) {
-  const k = soft(span(t, ...SUN.rise)), { x, r } = SUN, y = mix(SUN.from, SUN.to, k), R = 112;
+  const p = span(t, ...SUN.rise), k = .4 * p + .6 * soft(p), r = SUN.r, x = mix(...SUN.x, Math.sin(k * Math.PI / 2)), y = mix(...SUN.y, k), R = 112;
   dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.globalCompositeOperation = 'source-over'; dctx.clearRect(0, 0, dawn.width, dawn.height); dctx.setTransform(SK, 0, 0, SK, 0, -SY * SK);
-  const g = dctx.createRadialGradient(x, y, r * .7, x, y, R), a = k;
+  const g = dctx.createRadialGradient(x, y, r * .7, x, y, R), a = mix(1.5, 1, k);
   for (const [p, c, v] of [[0, '246,160,104', .4], [.2, '248,180,126', .24], [.5, '250,202,158', .09], [.8, '250,212,174', .02], [1, '250,214,176', 0]]) g.addColorStop(p, `rgba(${c},${v * a})`);
   dctx.fillStyle = g; dctx.fillRect(0, SY, W, SH); dctx.globalAlpha = .86; dctx.drawImage(sunDisc, x - r * 1.17, y - r * 1.17, r * 2.34, r * 2.34); dctx.globalAlpha = 1;
   dctx.globalCompositeOperation = 'destination-out'; dctx.drawImage(veil, 0, SY, W, SH);
