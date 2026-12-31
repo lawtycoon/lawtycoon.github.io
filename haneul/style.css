@@ -301,7 +301,7 @@ input{border:1px solid #a8957a;border-radius:6px}
 @media (min-aspect-ratio:1/1){.finds,.finds:not(:has(>:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.finds .card,.finds>i{min-height:62px}.finds svg{width:38px}.finds span,.finds:not(:has(>:nth-child(4))) span{font-size:13px!important}#app:is([data-view=seek],[data-view=play]) .talk p{min-height:70px}#app:is([data-view=seek],[data-view=play]) .line-t{font-size:16px;line-height:1.4}#app:is([data-view=seek],[data-view=play]) #head{gap:6px}}
 @media (max-width:599px) and (max-aspect-ratio:1/1) and (max-height:680px){#app[data-view=home] .today i,#app[data-view=home] .today img{width:74px}#app[data-view=home] .today i.mk:is(.coop,.barn,.fire) img{width:74%}#app[data-view=home] .today{padding:5px 12px 5px 5px}#app[data-view=home] .today b{font-size:26px}#app[data-view=home] .today small{font-size:14.5px}#app[data-view=home] #head{gap:6px}}
-.today i.mk:is(.paddy,.lee,.jang,.kang,.rain,.market,.river,.stove) img{width:100%;height:100%;box-shadow:none}
+.today i.mk:is(.paddy,.lee,.jang,.kang,.rain,.market,.river,.stove,.snow) img{width:100%;height:100%;box-shadow:none}
 @media (max-width:599px) and (max-aspect-ratio:1/1){#goal .slots:has(>:nth-child(6)) i{width:calc(16.6% - 7px)}}
 .finds.toys img{width:48px;height:48px;object-fit:contain;border-radius:0}
 @media (max-width:599px) and (max-aspect-ratio:1/1) and (max-height:680px){#goal .slots:has(>:nth-child(7)) i{width:calc(10% - 5px);font-size:13px}#goal .slots:has(>:nth-child(7)){gap:4px}}
@@ -309,3 +309,9 @@ input{border:1px solid #a8957a;border-radius:6px}
 .mine{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent}.mine .slots{flex:1;min-width:0}#head.few .mine .slots{flex:0 1 auto;max-width:calc(100% - 30px)}#head:not(.few) .mine>b,.mine:not(:has(.ok))>b{display:none}.mine>b{font:400 26px/1 'Song Myung',serif;color:#a3906f}.mine:focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:6px}
 @media (max-aspect-ratio:1/1){#app.dark:is([data-view=grind],[data-view=write]) #panel{background:linear-gradient(rgba(28,28,58,.46),rgba(28,28,58,.30)),url(img/maru.webp) var(--mx,50%) 0/var(--mw,100%) auto #6b5c55}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){#app[data-view=write] .now>div:nth-child(2){display:contents}#app[data-view=write] .now p{flex:1 0 100%;font-size:15px;line-height:1.4}}
+/* 큰 PC 화면: 옆 칸을 넓히고 글씨와 단추를 함께 키운다 */
+.today small{word-break:keep-all;text-wrap:balance}
+@media (min-aspect-ratio:1/1) and (min-width:1500px) and (min-height:840px){
+  #app{--side:520px}#panel{width:var(--side)}#stage{width:calc(100% - var(--side))}#right{right:calc(var(--side) + 12px)}#app.left #back{left:calc(var(--side) + 12px)}#app[data-view=cover] #panel{width:100%}#app[data-view=cover] #right{right:12px}
+  #app:not([data-view=write]):not([data-view=grind]) :is(#head,#foot){zoom:1.3}#app[data-view=write]{--sheet:min(100dvh - 290px,56vw)}#app[data-view=write] #foot,#app[data-view=write] #head{zoom:1.18}#say{zoom:1.2}
+}
