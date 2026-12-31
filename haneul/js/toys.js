@@ -18,17 +18,22 @@ const Toys = (() => {
   const crumb = (g, z) => { const P = key === 'pop', B = P ? [[-.5, .1, .5], [.1, -.35, .55], [.55, .15, .48], [0, .35, .5]] : [[-.45, .05, .55], [.3, -.05, .62]]; g.fillStyle = P ? '#a98a5a' : '#7d4a1e'; for (const [x, y, r] of B) { g.beginPath(); g.arc(x * z, y * z, r * z + 2, 0, TAU); g.fill(); } g.fillStyle = P ? '#f6e6c2' : '#cf8840'; for (const [x, y, r] of B) { g.beginPath(); g.arc(x * z, y * z, r * z, 0, TAU); g.fill(); } g.fillStyle = P ? 'rgba(190,150,92,.55)' : 'rgba(255,244,220,.85)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(Math.cos(i * 2.4) * z * .55, Math.sin(i * 2.4) * z * .4, z * (P ? .13 : .07), 0, TAU); g.fill(); } };
 
   const K = {
-    top: { // 팽이채를 휘두르면 끈이 뒤따라 휘어 나가 팽이 허리를 감아 친다. 끈은 마디 열넷을 이어 셈한다
-      init() { const x = mid(), h = S.left ? -1 : 1; s = { x, y: 915, vx: 0, vy: 0, w: .8, d: 1, th: 0, ph: 0, a: 0, fell: 0, lie: 0, side: 1, dust: [], tr: [], h, tip: [x + h * 210, 690], v: [0, 0], lean: 0, N: [], cool: 0, wrap: 0, swing: null, hits: 0 }; for (let i = 0; i < 14; i++) s.N.push([s.tip[0], s.tip[1] + i * 17, s.tip[0], s.tip[1] + i * 17]); },
-      up(x, y, dx, dy) { if (Math.hypot(dx, dy) < 14 && !s.swing) s.swing = { t: 0, d: -s.h * (s.last || 1), hit: 0 }; }, // 톡 누르기만 해도 한 번 휘두른다
-      strike(d, v) {
-        const f = cl(v / 2400, .25, 1), was = s.w; if (s.w < .3) s.d = d; s.w = Math.min(1, s.w + .16 + .3 * f); s.vx = cl(s.vx * .4 + d * (110 + 300 * f), -430, 430); s.vy = (R() - .5) * 90; s.lie = 0; s.cool = .45; s.wrap = .15; s.wd = d; s.jolt = 1; s.last = -(s.last || 1); s.hits++;
+    // 마당 바닥을 가까이서 본다. 팽이와 채는 1.45배로 키워 그리고, 손끝 자리도 그만큼 옮겨 셈한다
+    top: { Z: 1.45, C: [935, 860, 900], // 팽이채를 휘두르면 끈이 뒤따라 휘어 나가 팽이 허리를 감아 친다. 끈은 마디 열넷을 이어 셈한다
+      sp() { const [a, b] = span(), T0 = K.top; return [(a - T0.C[0]) / T0.Z + T0.C[0], (b - T0.C[0]) / T0.Z + T0.C[0]]; }, at(x, y) { const T0 = K.top; return [(x - T0.C[0]) / T0.Z + T0.C[0], (y - T0.C[1]) / T0.Z + T0.C[2]]; },
+      init() { const [a, b] = K.top.sp(), x = (a + b) / 2, h = S.left ? -1 : 1; s = { x, y: 890, vx: 0, vy: 0, w: .8, d: 1, th: 0, ph: 0, a: 0, fell: 0, lie: 0, side: 1, dust: [], tr: [], h, tip: [x + h * 210, 690], v: [0, 0], lean: 0, N: [], cool: 0, wrap: 0, swing: null, hits: 0 }; for (let i = 0; i < 14; i++) s.N.push([s.tip[0], s.tip[1] + i * 17, s.tip[0], s.tip[1] + i * 17]); },
+      down() { s.h0 = s.hits; },
+      up(x, y, dx, dy) { const L = Math.hypot(dx, dy); if (L > 50 && s.hits === s.h0) { // 아주 빠르게 스쳐 지나가도 놓치지 않는다
+          const T0 = K.top, p = T0.at(x - dx, y - dy), q = T0.at(x, y), X = q[0] - p[0], Y = q[1] - p[1], u = cl(((s.x - p[0]) * X + (s.y - 80 - p[1]) * Y) / (X * X + Y * Y)); if (Math.hypot(p[0] + X * u - s.x, (p[1] + Y * u - s.y + 80) * .7) < 80) T0.strike(Math.abs(X) > 20 ? Math.sign(X) : 1, 1500, Y * 5); }
+        if (L < 14 && !s.swing) s.swing = { t: 0, d: -s.h * (s.last || 1), hit: 0 }; }, // 톡 누르기만 해도 한 번 휘두른다
+      strike(d, v, vy = 0) {
+        const f = cl(v / 2400, .25, 1), was = s.w; if (s.w < .3) s.d = d; s.w = Math.min(1, s.w + .16 + .3 * f); s.vx = cl(s.vx * .4 + d * (110 + 300 * f), -430, 430); s.vy = cl(vy * .16 + (R() - .5) * 90, -230, 230); s.lie = 0; s.cool = .45; s.wrap = .15; s.wd = d; s.jolt = 1; s.last = -(s.last || 1); s.hits++;
         Sound.play('stamp', .35 + .3 * f, 2.1); Sound.play('chop', .16 + .2 * f, 2.4); for (let i = 0; i < 9; i++) s.dust.push({ x: s.x - d * 20 + (R() - .5) * 40, y: s.y + (R() - .5) * 26, z: .6 + R() * .8, v: -d * (30 + R() * 130), t: 0 });
         if (was < .08) word('up' + T, '옳지, 다시 일어났구나!'); else if (s.w > .97) word('fast', '아이고, 쌩쌩 잘도 돈다!'); else if (s.hits === 1) word('one', '착! 옳지, 그렇게 치는 거란다.');
       },
       body(g) { // 돌아가는 나무 팽이. 나뭇결과 흠집이 옆면을 따라 돌고, 빠르면 번져 보인다
         const Q = 62, tilt = s.lie ? s.lie * 1.09 * s.side : s.a * Math.cos(s.ph), ry = Q * (.27 + (s.lie ? -.1 * s.lie : .32 * s.a * Math.sin(s.ph))), U = -118, M = -66, B = -15, fast = cl(s.w * 1.5), n = 7;
-        g.save(); g.translate(s.x, s.y); const k = .86 + (s.y - 860) / 500; g.scale(k, k); g.rotate(tilt); g.lineJoin = g.lineCap = 'round';
+        g.save(); g.translate(s.x, s.y); const k = .94 + (s.y - 860) / 900; g.scale(k, k); g.rotate(tilt); g.lineJoin = g.lineCap = 'round';
         g.fillStyle = '#6f7274'; g.strokeStyle = '#3a2c20'; g.lineWidth = 3; g.beginPath(); g.moveTo(-8, B - 4); g.lineTo(-6, -7); g.lineTo(0, 1); g.lineTo(6, -7); g.lineTo(8, B - 4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-4, B, 2.5, 8);
         const side = () => { g.beginPath(); g.moveTo(-Q, U); g.lineTo(-Q, M); g.quadraticCurveTo(-Q * .92, M + 12, -10, B); g.quadraticCurveTo(0, B + 5, 10, B); g.quadraticCurveTo(Q * .92, M + 12, Q, M); g.lineTo(Q, U); g.ellipse(0, U, Q, ry, 0, 0, Math.PI); g.closePath(); };
         const G = g.createLinearGradient(-Q, 0, Q, 0); G.addColorStop(0, '#b98650'); G.addColorStop(.3, '#e3bd86'); G.addColorStop(.62, '#cf9f66'); G.addColorStop(1, '#8f6237'); side(); g.fillStyle = G; g.fill(); g.save(); side(); g.clip();
@@ -41,18 +46,19 @@ const Toys = (() => {
         g.fillStyle = '#c08c54'; g.strokeStyle = '#4a3019'; g.lineWidth = 3; g.beginPath(); g.moveTo(-9, U); g.lineTo(-8, U - 27); g.lineTo(8, U - 27); g.lineTo(9, U); g.quadraticCurveTo(0, U + 6, -9, U); g.fill(); g.stroke(); g.fillStyle = '#e6c08a'; g.beginPath(); g.ellipse(0, U - 27, 8, 3.4, 0, 0, TAU); g.fill(); g.stroke(); g.restore();
       },
       whip(g, dt) {
-        const [l, r] = span(), P = s.tip, was = [...P]; let to; const W = s.swing;
-        if (hold) { s.swing = null; to = [cl(hold.x, l + 20, r - 20), cl(hold.y, 520, 890)]; }
-        else if (W) { W.t += dt; const q = W.t / .62, e = q < .38 ? -Math.sin(q / .38 * Math.PI / 2) : -1 + 2 * cl((q - .38) / .3) ** 1.4; to = [s.x + W.d * e * 235, 735 + 45 * (1 - Math.abs(e))]; if (q >= 1.25) s.swing = null; }
-        else { let e = -(s.last ? s.h * s.last : -s.h); if (s.x + e * 200 < l + 40 || s.x + e * 200 > r - 40) e = -e; to = [cl(s.x + e * 215, l + 40, r - 40), 700 + 8 * Math.sin(T * 1.5)]; }
+        const [l, r] = K.top.sp(), P = s.tip, was = [...P]; let to; const W = s.swing;
+        if (hold) { s.swing = null; const p = K.top.at(hold.x, hold.y); to = [cl(p[0], l + 10, r - 10), cl(p[1], 420, 1030)]; }
+        else if (W) { W.t += dt; const q = W.t / .62, e = q < .38 ? -Math.sin(q / .38 * Math.PI / 2) : -1 + 2 * cl((q - .38) / .3) ** 1.4; to = [s.x + W.d * e * 235, s.y - 180 + 45 * (1 - Math.abs(e))]; if (q >= 1.25) s.swing = null; }
+        else { let e = -(s.last ? s.h * s.last : -s.h); if (s.x + e * 200 < l + 40 || s.x + e * 200 > r - 40) e = -e; to = [cl(s.x + e * 215, l + 40, r - 40), s.y - 215 + 8 * Math.sin(T * 1.5)]; }
         const f = 1 - Math.exp(-dt * (hold || W ? 34 : 5)); P[0] += (to[0] - P[0]) * f; P[1] += (to[1] - P[1]) * f; const vx = (P[0] - was[0]) / dt, vy = (P[1] - was[1]) / dt; s.v[0] += (vx - s.v[0]) * .5; s.v[1] += (vy - s.v[1]) * .5; if (Math.abs(vx) > 1500 && T > (s.sw || 0)) { s.sw = T + .4; Sound.play('page1', .3, 1.9); }
         const N = s.N, L = 17, n = 3, h = dt / n; let hit = 0; for (let q = 1; q <= n; q++) { const u = q / n; for (let i = 1; i < N.length; i++) { const p = N[i], X = (p[0] - p[2]) * .988, Y = (p[1] - p[3]) * .988; p[2] = p[0]; p[3] = p[1]; p[0] += X; p[1] += Y + 2300 * h * h; }
           N[0][0] = was[0] + (P[0] - was[0]) * u; N[0][1] = was[1] + (P[1] - was[1]) * u;
           if (s.wrap > 0) for (let i = 8; i < 14; i++) { const e = (i - 8) * .75 - .9, X = s.x + s.wd * 60 * Math.sin(e), Y = s.y - 76 + 14 * Math.cos(e) + (i - 8) * 3, p = N[i]; p[0] += (X - p[0]) * .55; p[1] += (Y - p[1]) * .55; }
           for (let z = 0; z < 9; z++) for (let i = 1; i < N.length; i++) { const p = N[i - 1], o = N[i], X = o[0] - p[0], Y = o[1] - p[1], D = Math.hypot(X, Y) || 1, m = (D - L) / D; if (i === 1) { o[0] -= X * m; o[1] -= Y * m; } else { p[0] += X * m / 2; p[1] += Y * m / 2; o[0] -= X * m / 2; o[1] -= Y * m / 2; } }
-          for (let i = 1; i < N.length; i++) { const p = N[i]; if (p[1] > s.y + 14) { p[1] = s.y + 14; p[2] += (p[0] - p[2]) * .12; } if (i > 2 && s.cool <= 0 && !hit && (hold || W && !W.hit)) { const V = (p[0] - p[2]) / h, k = s.lie ? 95 : 64; if (Math.abs(V) > 520 && Math.abs(p[0] - s.x) < k && p[1] > s.y - (s.lie ? 150 : 135) && p[1] < s.y + 16) hit = V; } }
+          for (let i = 1; i < N.length; i++) { const p = N[i]; if (p[1] > Math.max(s.y + 14, P[1] + 6)) { p[1] = Math.max(s.y + 14, P[1] + 6); p[2] += (p[0] - p[2]) * .12; } if (i > 2 && s.cool <= 0 && !hit && (hold || W && !W.hit)) { const V = (p[0] - p[2]) / h, k = s.lie ? 95 : 64; if (Math.abs(V) > 520 && Math.abs(p[0] - s.x) < k && p[1] > s.y - (s.lie ? 150 : 135) && p[1] < s.y + 16) hit = V; } }
         }
-        if (!hit && W && !W.hit && W.t > .37) hit = W.d * 1700; if (hit && s.cool <= 0) { K.top.strike(Math.sign(hit), Math.abs(hit)); if (W) W.hit = 1; } s.wrap = Math.max(0, s.wrap - dt); s.cool -= dt;
+        if (!hit && hold && s.cool <= 0 && Math.abs(P[0] - s.x) < 66 && P[1] > s.y - 190 && P[1] < s.y + 30 && Math.hypot(vx, vy) > 700) hit = (Math.abs(vx) > 200 ? Math.sign(vx) : s.x >= P[0] ? 1 : -1) * Math.hypot(vx, vy); // 채 끝이 바로 지나가도 맞는다
+        if (!hit && W && !W.hit && W.t > .37) hit = W.d * 1700; if (hit && s.cool <= 0) { K.top.strike(Math.sign(hit), Math.abs(hit), hold ? s.v[1] : 0); if (W) W.hit = 1; } s.wrap = Math.max(0, s.wrap - dt); s.cool -= dt;
       },
       stick(g) { // 끈은 삼끈처럼 꼬인 결로, 채는 장에서 산 그 막대로 그린다
         const N = s.N, line = () => { g.beginPath(); g.moveTo(N[0][0], N[0][1]); for (let i = 1; i < N.length - 1; i++) g.quadraticCurveTo(N[i][0], N[i][1], (N[i][0] + N[i + 1][0]) / 2, (N[i][1] + N[i + 1][1]) / 2); g.lineTo(N[13][0], N[13][1]); }; g.save(); g.lineCap = g.lineJoin = 'round'; line(); g.strokeStyle = '#5d4327'; g.lineWidth = 9; g.stroke(); line(); g.strokeStyle = '#d9bd8c'; g.lineWidth = 5.4; g.stroke(); line(); g.setLineDash([3, 6]); g.strokeStyle = 'rgba(116,82,44,.6)'; g.lineWidth = 4.6; g.stroke(); g.setLineDash([]);
@@ -60,13 +66,13 @@ const Toys = (() => {
         const i = I('g-top'), want = cl(s.v[0] / 3600, -.5, .5); s.lean += (want - s.lean) * .22; g.translate(s.tip[0], s.tip[1]); g.rotate(s.h * -.62 + s.lean); g.scale(.72 * s.h, .72); g.rotate(-Math.PI / 4 + .01); if (ok(i)) { g.translate(-346, -110); cut(g, i, [[322, 92], [350, 78], [376, 96], [376, 116], [340, 150], [268, 216], [214, 280], [128, 376], [74, 376], [74, 340], [180, 240], [246, 172], [262, 136]]); } g.restore();
       },
       draw(g, dt) {
-        const [a, b] = span(), sp = 5 + 34 * s.w; s.w = Math.max(0, s.w - dt * .062); s.th = (s.th + s.d * (s.w > .02 ? sp : 0) * dt) % (TAU * 7); s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= Math.exp(-dt * 1.15); s.vy *= Math.exp(-dt * 1.4); if (!s.lie) { s.x += s.d * 11 * s.w * Math.cos(T * 1.3) * dt * 2; s.y += 7 * s.w * Math.sin(T * 1.7) * dt * 2; }
-        if (s.x < a + 95) { s.x = a + 95; s.vx = Math.abs(s.vx) * .6; } if (s.x > b - 95) { s.x = b - 95; s.vx = -Math.abs(s.vx) * .6; } s.y = cl(s.y, 868, 948);
+        const T0 = K.top; g.save(); g.translate(T0.C[0], T0.C[1]); g.scale(T0.Z, T0.Z); g.translate(-T0.C[0], -T0.C[2]); const [a, b] = T0.sp(), sp = 5 + 34 * s.w; s.w = Math.max(0, s.w - dt * .062); s.th = (s.th + s.d * (s.w > .02 ? sp : 0) * dt) % (TAU * 7); s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= Math.exp(-dt * 1.15); s.vy *= Math.exp(-dt * 1.4); if (!s.lie) { s.x += s.d * 11 * s.w * Math.cos(T * 1.3) * dt * 2; s.y += 7 * s.w * Math.sin(T * 1.7) * dt * 2; }
+        if (s.x < a + 95) { s.x = a + 95; s.vx = Math.abs(s.vx) * .6; } if (s.x > b - 95) { s.x = b - 95; s.vx = -Math.abs(s.vx) * .6; } if (s.y < 760) { s.y = 760; s.vy = Math.abs(s.vy) * .6; } if (s.y > 985) { s.y = 985; s.vy = -Math.abs(s.vy) * .6; }
         // 느려질수록 크게 비틀거리다가 옆으로 눕는다
         const low = cl(1 - s.w / .42); s.jolt = Math.max(0, (s.jolt || 0) - dt * 2.4); s.ph += dt * (3 + 9 * s.w) * s.d; const A = .025 + .42 * low * low + .24 * s.jolt; s.a += (A - s.a) * Math.min(1, dt * 7); if (s.w < .05 && !s.lie) { s.lie = .3; s.side = Math.cos(s.ph) >= 0 ? 1 : -1; s.vl = 1; } if (s.lie && s.lie < 1) { s.vl += 9 * dt; s.lie = Math.min(1, s.lie + s.vl * dt); if (s.lie === 1) { s.vx = s.side * 45; Sound.play('stamp', .3, 1.3); word('down', '팽이가 누웠네. 채로 착 쳐서 깨워 보렴.'); } } if (s.lie === 1) s.th += s.vx * dt / 60;
         if (!s.lie && (!s.tr.length || Math.hypot(s.x - s.tr.at(-1)[0], s.y - s.tr.at(-1)[1]) > 7)) s.tr.push([s.x, s.y, 0]); g.lineCap = 'round'; for (let i = 1; i < s.tr.length; i++) { const p = s.tr[i - 1], q = s.tr[i]; q[2] += dt; g.strokeStyle = `rgba(126,92,54,${.3 * cl(1 - q[2] / 4)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); } s.tr = s.tr.filter(q => q[2] < 4).slice(-90);
         for (const p of s.dust) { p.t += dt; g.fillStyle = `rgba(170,140,96,${.2 * cl(1 - p.t / .7)})`; g.beginPath(); g.ellipse(p.x + p.v * p.t, p.y - 26 * p.t * p.z, (9 + 34 * p.t) * p.z, (6 + 20 * p.t) * p.z, 0, 0, TAU); g.fill(); } s.dust = s.dust.filter(p => p.t < .7);
-        K.top.whip(g, dt); const [c, d] = [Math.cos(s.ph) * s.a, s.lie]; shade(g, s.x + (d ? s.side * 62 * d : c * 60), s.y + 1, d ? 60 + 28 * d : 52, .26); K.top.body(g); K.top.stick(g);
+        K.top.whip(g, dt); const [c, d] = [Math.cos(s.ph) * s.a, s.lie]; shade(g, s.x + (d ? s.side * 62 * d : c * 60), s.y + 1, d ? 60 + 28 * d : 52, .26); K.top.body(g); K.top.stick(g); g.restore();
       }
     },
     wheel: {

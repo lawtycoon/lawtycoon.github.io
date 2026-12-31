@@ -23,7 +23,7 @@ const Scene = (() => {
   }`;
   const PLACE = { // what the eye should rest on when the screen is narrow, and what stirs there
     yard: { fx: .6, wire: 1, basin: [386, 868], chick: 1, sky: [280, 170, 1720, 480], eave: 158 }, 'h-lee': { fx: .5, gulls: 1150, sky: [230, 170, 1780, 470], eave: 158 }, sea: { fx: .44, boat: 1, gulls: 1, sky: [280, 170, 1720, 500], eave: 158 }, paddy: { fx: .47, sky: [280, 170, 1440, 470], eave: 158, dragon: [300, 620, 1500, 830], stream: 1 }, river: { fx: .37, sky: [470, 160, 960, 430], glass: 1, boat: 2 },
-    barn: { fx: .53, still: 1 }, coop: { fx: .5, still: 1, motes: 1 }, hill: { fx: .5, sky: [0, 0, 1870, 700], reeds: 1 }, fire: { fx: .58, fire: 1, leaves: 1 }, snow: { fx: .47, still: 1, snow: 1 }, stove: { fx: .5, fire: 1, hot: [.49, .70] }, market: { fx: .37, sky: [0, 0, 1870, 240] }
+    barn: { fx: .53, still: 1 }, coop: { fx: .5, still: 1, motes: 1 }, hill: { fx: .5, sky: [0, 0, 1870, 700], reeds: 1 }, fire: { fx: .58, fire: 1, leaves: 1 }, snow: { fx: .47, still: 1, snow: 1 }, ground: { fx: .5, still: 1 }, field: { fx: .46, sky: [0, 60, 1240, 330], leaves: 1 }, stove: { fx: .5, fire: 1, hot: [.49, .70] }, market: { fx: .37, sky: [0, 0, 1870, 240] }
   };
   const EDGE = 1040; let blank = true, desk = 0, evening = false, glc, gl, pr, U, fxc, g, dpr = 1, vw = 1, vh = 1, view = { x: 0, y: 0, k: 1 }, pan = .5, panTo = null, cur = null, next = 0, wx = 'wind', tm = 0, last = 0, on = true, tex = {}, amt = { wind: .6, rain: 0, dusk: 0, night: 0 }, night = 0, actors = [], flat, lost = false, small = false, slowed = 0;
   const imgs = {}, img = n => imgs[n] ||= (() => { const i = new Image(); i.src = `img/${n}.webp`; i.ready = new Promise(ok => { i.onload = i.onerror = ok; }); return i; })();
@@ -91,7 +91,7 @@ const Scene = (() => {
     if (panTo !== null) { pan += (panTo - pan) * Math.min(1, dt * 3.4); if (Math.abs(panTo - pan) < .001) panTo = null; fit(); }
     if (gl && !lost && tex[cur]) { gl.viewport(0, 0, glc.width, glc.height); gl.uniform4f(U.v, -view.x / view.k / W, -view.y / view.k / H, vw / view.k / W, vh / view.k / H); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[cur][0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[cur][1]); gl.uniform1f(U.t, tm); for (const k in amt) gl.uniform1f(U[k], amt[k]); gl.uniform1f(U.fire, P.fire ? Math.max(.51, 1 - out) : 0); gl.uniform1f(U.cloud, P.fire ? .5 : 1); gl.uniform2f(U.hot, ...(P.hot || [.528, .74])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fxc.width, fxc.height); g.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y); if (!gl && flat) g.drawImage(flat, 0, 0, W, H);
-    if (!night) for (const a of actors) a(dt); if (P.motes) motes(); if (P.snow) snowfall(); if (P.leaves) maple(); if (P.hot) stove(); else if (P.fire) { smoke(990, 600, 12, .20 + out * .3, 1 + out * .5); if (!out) sparks(); }
+    if (!night) for (const a of actors) a(dt); if (P.motes) motes(); if (P.snow) snowfall(); if (P.leaves) maple(); if (cur === 'stove') stove(); else if (P.fire) { smoke(990, 600, 12, .20 + out * .3, 1 + out * .5); if (!out) sparks(); }
     if (overlay) { g.save(); overlay(g, dt, tm); g.restore(); }
     if (!P.still && !P.fire) { if (amt.rain > .03) rainfall(dt, amt.rain); const sp = wx === 'wind' ? Math.min(1, amt.wind) : 0; if (sp) petals(P.reeds ? .3 : sp); if (amt.dusk > .1 && wx === 'bugs' && !P.reeds) dragonflies(amt.dusk); }
   }

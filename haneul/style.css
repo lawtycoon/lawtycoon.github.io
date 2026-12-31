@@ -301,7 +301,7 @@ input{border:1px solid #a8957a;border-radius:6px}
 @media (min-aspect-ratio:1/1){.finds,.finds:not(:has(>:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.finds .card,.finds>i{min-height:62px}.finds svg{width:38px}.finds span,.finds:not(:has(>:nth-child(4))) span{font-size:13px!important}#app:is([data-view=seek],[data-view=play]) .talk p{min-height:70px}#app:is([data-view=seek],[data-view=play]) .line-t{font-size:16px;line-height:1.4}#app:is([data-view=seek],[data-view=play]) #head{gap:6px}}
 @media (max-width:599px) and (max-aspect-ratio:1/1) and (max-height:680px){#app[data-view=home] .today i,#app[data-view=home] .today img{width:74px}#app[data-view=home] .today i.mk:is(.coop,.barn,.fire) img{width:74%}#app[data-view=home] .today{padding:5px 12px 5px 5px}#app[data-view=home] .today b{font-size:26px}#app[data-view=home] .today small{font-size:14.5px}#app[data-view=home] #head{gap:6px}}
-.today i.mk:is(.paddy,.lee,.jang,.kang,.rain,.market,.river,.stove,.snow) img{width:100%;height:100%;box-shadow:none}
+.today i.mk:is(.paddy,.lee,.jang,.kang,.rain,.market,.river,.stove,.snow,.field,.plant,.spring,.summer,.autumn,.room,.rail) img{width:100%;height:100%;box-shadow:none}
 @media (max-width:599px) and (max-aspect-ratio:1/1){#goal .slots:has(>:nth-child(6)) i{width:calc(16.6% - 7px)}}
 .finds.toys img{width:48px;height:48px;object-fit:contain;border-radius:0}
 @media (max-width:599px) and (max-aspect-ratio:1/1) and (max-height:680px){#goal .slots:has(>:nth-child(7)) i{width:calc(10% - 5px);font-size:13px}#goal .slots:has(>:nth-child(7)){gap:4px}}
