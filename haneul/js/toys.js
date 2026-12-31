@@ -1,7 +1,7 @@
 // 장에서 산 물건을 마당에서 갖고 논다: 팽이 치기, 바람개비, 구슬치기, 고무신으로 돌 쓰러뜨리기, 병아리와 나눠 먹기.
 // 점수도 시간도 없다. 손짓에 따라 움직이고, 할머니가 한마디 거든다.
 const TOYS = {
-  top: ['팽이 치기', '팽이를 옆으로 휙 쳐 보렴. 자꾸 쳐 주면 쓰러지지 않는단다.'], wheel: ['바람개비', '바람개비를 들고 이리저리 달려 보렴.'],
+  top: ['팽이 치기', '팽이채를 휙 휘둘러 팽이를 쳐 보렴. 자꾸 쳐야 안 쓰러진단다.'], wheel: ['바람개비', '바람개비를 들고 이리저리 달려 보렴.'],
   marble: ['구슬치기', '앞에 있는 구슬을 위로 튕겨서 동그라미 안의 구슬을 맞혀 보렴.'], shoe: ['고무신 날리기', '고무신을 휙 날려서 저기 세워 둔 돌을 쓰러뜨려 보렴.'],
   pop: ['뻥튀기 나눠 먹기', '마당을 누르면 뻥튀기를 뿌린단다. 닭이랑 병아리도 좀 주렴.'], kwa: ['꽈배기 나눠 먹기', '마당을 누르면 꽈배기를 떼어 준단다. 닭이랑 병아리도 좀 주렴.']
 };
@@ -18,15 +18,55 @@ const Toys = (() => {
   const crumb = (g, z) => { const P = key === 'pop', B = P ? [[-.5, .1, .5], [.1, -.35, .55], [.55, .15, .48], [0, .35, .5]] : [[-.45, .05, .55], [.3, -.05, .62]]; g.fillStyle = P ? '#a98a5a' : '#7d4a1e'; for (const [x, y, r] of B) { g.beginPath(); g.arc(x * z, y * z, r * z + 2, 0, TAU); g.fill(); } g.fillStyle = P ? '#f6e6c2' : '#cf8840'; for (const [x, y, r] of B) { g.beginPath(); g.arc(x * z, y * z, r * z, 0, TAU); g.fill(); } g.fillStyle = P ? 'rgba(190,150,92,.55)' : 'rgba(255,244,220,.85)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(Math.cos(i * 2.4) * z * .55, Math.sin(i * 2.4) * z * .4, z * (P ? .13 : .07), 0, TAU); g.fill(); } };
 
   const K = {
-    top: {
-      init() { s = { x: mid(), y: 930, vx: 0, w: .85, a: -.49, dust: [] }; },
-      up(x, y, dx, dy) { const L = Math.hypot(dx, dy); if (L < 12 && Math.hypot(x - s.x, y - (s.y - 130)) > 260) return; const was = s.w; s.w = Math.min(1, s.w + .3 + Math.min(.4, L / 500)); s.vx = cl(s.vx + (L < 12 ? (R() - .5) * 200 : dx * 1.6), -520, 520); Sound.play('page1', .5, 1.5); for (let i = 0; i < 7; i++) s.dust.push({ x: s.x + (R() - .5) * 60, y: s.y, v: (R() - .5) * 130, t: 0 }); if (was < .12) word('up' + T, '옳지, 다시 도는구나!'); else if (s.w > .95) word('fast', '아이고, 쌩쌩 잘도 돈다!'); },
+    top: { // 팽이채를 휘두르면 끈이 뒤따라 휘어 나가 팽이 허리를 감아 친다. 끈은 마디 열넷을 이어 셈한다
+      init() { const x = mid(), h = S.left ? -1 : 1; s = { x, y: 915, vx: 0, vy: 0, w: .8, d: 1, th: 0, ph: 0, a: 0, fell: 0, lie: 0, side: 1, dust: [], tr: [], h, tip: [x + h * 210, 690], v: [0, 0], lean: 0, N: [], cool: 0, wrap: 0, swing: null, hits: 0 }; for (let i = 0; i < 14; i++) s.N.push([s.tip[0], s.tip[1] + i * 17, s.tip[0], s.tip[1] + i * 17]); },
+      up(x, y, dx, dy) { if (Math.hypot(dx, dy) < 14 && !s.swing) s.swing = { t: 0, d: -s.h * (s.last || 1), hit: 0 }; }, // 톡 누르기만 해도 한 번 휘두른다
+      strike(d, v) {
+        const f = cl(v / 2400, .25, 1), was = s.w; if (s.w < .3) s.d = d; s.w = Math.min(1, s.w + .16 + .3 * f); s.vx = cl(s.vx * .4 + d * (110 + 300 * f), -430, 430); s.vy = (R() - .5) * 90; s.lie = 0; s.cool = .45; s.wrap = .15; s.wd = d; s.jolt = 1; s.last = -(s.last || 1); s.hits++;
+        Sound.play('stamp', .35 + .3 * f, 2.1); Sound.play('chop', .16 + .2 * f, 2.4); for (let i = 0; i < 9; i++) s.dust.push({ x: s.x - d * 20 + (R() - .5) * 40, y: s.y + (R() - .5) * 26, z: .6 + R() * .8, v: -d * (30 + R() * 130), t: 0 });
+        if (was < .08) word('up' + T, '옳지, 다시 일어났구나!'); else if (s.w > .97) word('fast', '아이고, 쌩쌩 잘도 돈다!'); else if (s.hits === 1) word('one', '착! 옳지, 그렇게 치는 거란다.');
+      },
+      body(g) { // 돌아가는 나무 팽이. 나뭇결과 흠집이 옆면을 따라 돌고, 빠르면 번져 보인다
+        const Q = 62, tilt = s.lie ? s.lie * 1.09 * s.side : s.a * Math.cos(s.ph), ry = Q * (.27 + (s.lie ? -.1 * s.lie : .32 * s.a * Math.sin(s.ph))), U = -118, M = -66, B = -15, fast = cl(s.w * 1.5), n = 7;
+        g.save(); g.translate(s.x, s.y); const k = .86 + (s.y - 860) / 500; g.scale(k, k); g.rotate(tilt); g.lineJoin = g.lineCap = 'round';
+        g.fillStyle = '#6f7274'; g.strokeStyle = '#3a2c20'; g.lineWidth = 3; g.beginPath(); g.moveTo(-8, B - 4); g.lineTo(-6, -7); g.lineTo(0, 1); g.lineTo(6, -7); g.lineTo(8, B - 4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-4, B, 2.5, 8);
+        const side = () => { g.beginPath(); g.moveTo(-Q, U); g.lineTo(-Q, M); g.quadraticCurveTo(-Q * .92, M + 12, -10, B); g.quadraticCurveTo(0, B + 5, 10, B); g.quadraticCurveTo(Q * .92, M + 12, Q, M); g.lineTo(Q, U); g.ellipse(0, U, Q, ry, 0, 0, Math.PI); g.closePath(); };
+        const G = g.createLinearGradient(-Q, 0, Q, 0); G.addColorStop(0, '#b98650'); G.addColorStop(.3, '#e3bd86'); G.addColorStop(.62, '#cf9f66'); G.addColorStop(1, '#8f6237'); side(); g.fillStyle = G; g.fill(); g.save(); side(); g.clip();
+        g.fillStyle = 'rgba(98,60,28,.16)'; g.beginPath(); g.moveTo(-Q, M); g.quadraticCurveTo(0, M + ry * 1.9, Q, M); g.lineTo(Q, 0); g.lineTo(-Q, 0); g.fill();
+        for (let j = 0; j < n; j++) for (let i = 0; i < 15; i++) { const e = s.th + i * 2.399 - s.d * j * .16 * fast, c = Math.cos(e); if (c < .05) continue; const sx = Math.sin(e), nick = i % 7 === 0, y0 = U + ry * c + (nick ? 0 : 6 + i * 5 % 22), y1 = nick ? y0 + 25 : Math.min(M + ry * c, y0 + 22 + i * 7 % 26), al = (nick ? .75 : .34) * c / (1 + (n - 1) * fast) * (fast ? 1 : j ? 0 : 1); if (al < .01) continue; g.strokeStyle = `rgba(82,46,18,${al})`; g.lineWidth = nick ? 6 * c + 1 : 2.4; g.beginPath(); g.moveTo(sx * Q, y0); g.lineTo(sx * Q * (nick ? .985 : 1), y1); if (!nick && i % 3 === 0) g.lineTo(sx * Q * .42, M + 34 + ry * c * .4); g.stroke(); }
+        if (fast > .4) for (let j = 0; j < 4; j++) { const e = (T * 7 * s.d + j * 1.9) % Math.PI, y = U + 14 + j * 15; g.strokeStyle = `rgba(255,244,214,${.42 * (fast - .4)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(0, y, Q * .97, ry, 0, cl(e, .1, 2.6), cl(e + .7, .5, 3)); g.stroke(); }
+        g.restore(); side(); g.strokeStyle = '#4a3019'; g.lineWidth = 3.4; g.stroke();
+        g.beginPath(); g.ellipse(0, U, Q, ry, 0, 0, TAU); const H = g.createLinearGradient(-Q, U - ry, Q, U + ry); H.addColorStop(0, '#f0d3a2'); H.addColorStop(1, '#d3a56b'); g.fillStyle = H; g.fill(); g.stroke(); g.save(); g.clip(); g.translate(0, U); g.scale(1, ry / Q); g.lineWidth = 1.8; g.strokeStyle = 'rgba(120,76,36,.42)'; for (const r of [20, 32, 44, 54]) { const o = 2.2 * (1 - fast); g.beginPath(); g.ellipse(Math.cos(s.th) * o, Math.sin(s.th) * o, r, r * .96, s.th, 0, TAU); g.stroke(); }
+        for (let j = 0; j < n; j++) for (const [o, r0, w] of [[0, 34, 6], [2.5, 40, 4], [4.3, 46, 4]]) { const e = Math.PI / 2 - s.th - o + s.d * j * .16 * fast; g.strokeStyle = `rgba(82,46,18,${.62 / (1 + (n - 1) * fast)})`; g.lineWidth = w; g.beginPath(); g.moveTo(Math.cos(e) * r0, Math.sin(e) * r0); g.lineTo(Math.cos(e) * Q, Math.sin(e) * Q); g.stroke(); if (!fast) break; } g.restore();
+        g.fillStyle = '#c08c54'; g.strokeStyle = '#4a3019'; g.lineWidth = 3; g.beginPath(); g.moveTo(-9, U); g.lineTo(-8, U - 27); g.lineTo(8, U - 27); g.lineTo(9, U); g.quadraticCurveTo(0, U + 6, -9, U); g.fill(); g.stroke(); g.fillStyle = '#e6c08a'; g.beginPath(); g.ellipse(0, U - 27, 8, 3.4, 0, 0, TAU); g.fill(); g.stroke(); g.restore();
+      },
+      whip(g, dt) {
+        const [l, r] = span(), P = s.tip, was = [...P]; let to; const W = s.swing;
+        if (hold) { s.swing = null; to = [cl(hold.x, l + 20, r - 20), cl(hold.y, 520, 890)]; }
+        else if (W) { W.t += dt; const q = W.t / .62, e = q < .38 ? -Math.sin(q / .38 * Math.PI / 2) : -1 + 2 * cl((q - .38) / .3) ** 1.4; to = [s.x + W.d * e * 235, 735 + 45 * (1 - Math.abs(e))]; if (q >= 1.25) s.swing = null; }
+        else { let e = -(s.last ? s.h * s.last : -s.h); if (s.x + e * 200 < l + 40 || s.x + e * 200 > r - 40) e = -e; to = [cl(s.x + e * 215, l + 40, r - 40), 700 + 8 * Math.sin(T * 1.5)]; }
+        const f = 1 - Math.exp(-dt * (hold || W ? 34 : 5)); P[0] += (to[0] - P[0]) * f; P[1] += (to[1] - P[1]) * f; const vx = (P[0] - was[0]) / dt, vy = (P[1] - was[1]) / dt; s.v[0] += (vx - s.v[0]) * .5; s.v[1] += (vy - s.v[1]) * .5; if (Math.abs(vx) > 1500 && T > (s.sw || 0)) { s.sw = T + .4; Sound.play('page1', .3, 1.9); }
+        const N = s.N, L = 17, n = 3, h = dt / n; let hit = 0; for (let q = 1; q <= n; q++) { const u = q / n; for (let i = 1; i < N.length; i++) { const p = N[i], X = (p[0] - p[2]) * .988, Y = (p[1] - p[3]) * .988; p[2] = p[0]; p[3] = p[1]; p[0] += X; p[1] += Y + 2300 * h * h; }
+          N[0][0] = was[0] + (P[0] - was[0]) * u; N[0][1] = was[1] + (P[1] - was[1]) * u;
+          if (s.wrap > 0) for (let i = 8; i < 14; i++) { const e = (i - 8) * .75 - .9, X = s.x + s.wd * 60 * Math.sin(e), Y = s.y - 76 + 14 * Math.cos(e) + (i - 8) * 3, p = N[i]; p[0] += (X - p[0]) * .55; p[1] += (Y - p[1]) * .55; }
+          for (let z = 0; z < 9; z++) for (let i = 1; i < N.length; i++) { const p = N[i - 1], o = N[i], X = o[0] - p[0], Y = o[1] - p[1], D = Math.hypot(X, Y) || 1, m = (D - L) / D; if (i === 1) { o[0] -= X * m; o[1] -= Y * m; } else { p[0] += X * m / 2; p[1] += Y * m / 2; o[0] -= X * m / 2; o[1] -= Y * m / 2; } }
+          for (let i = 1; i < N.length; i++) { const p = N[i]; if (p[1] > s.y + 14) { p[1] = s.y + 14; p[2] += (p[0] - p[2]) * .12; } if (i > 2 && s.cool <= 0 && !hit && (hold || W && !W.hit)) { const V = (p[0] - p[2]) / h, k = s.lie ? 95 : 64; if (Math.abs(V) > 520 && Math.abs(p[0] - s.x) < k && p[1] > s.y - (s.lie ? 150 : 135) && p[1] < s.y + 16) hit = V; } }
+        }
+        if (!hit && W && !W.hit && W.t > .37) hit = W.d * 1700; if (hit && s.cool <= 0) { K.top.strike(Math.sign(hit), Math.abs(hit)); if (W) W.hit = 1; } s.wrap = Math.max(0, s.wrap - dt); s.cool -= dt;
+      },
+      stick(g) { // 끈은 삼끈처럼 꼬인 결로, 채는 장에서 산 그 막대로 그린다
+        const N = s.N, line = () => { g.beginPath(); g.moveTo(N[0][0], N[0][1]); for (let i = 1; i < N.length - 1; i++) g.quadraticCurveTo(N[i][0], N[i][1], (N[i][0] + N[i + 1][0]) / 2, (N[i][1] + N[i + 1][1]) / 2); g.lineTo(N[13][0], N[13][1]); }; g.save(); g.lineCap = g.lineJoin = 'round'; line(); g.strokeStyle = '#5d4327'; g.lineWidth = 9; g.stroke(); line(); g.strokeStyle = '#d9bd8c'; g.lineWidth = 5.4; g.stroke(); line(); g.setLineDash([3, 6]); g.strokeStyle = 'rgba(116,82,44,.6)'; g.lineWidth = 4.6; g.stroke(); g.setLineDash([]);
+        const e = N[13], p = N[11], q = Math.atan2(e[1] - p[1], e[0] - p[0]); g.strokeStyle = '#8a6a40'; g.lineWidth = 2.6; for (const o of [-.45, -.15, .15, .45]) { g.beginPath(); g.moveTo(e[0], e[1]); g.lineTo(e[0] + 22 * Math.cos(q + o), e[1] + 22 * Math.sin(q + o)); g.stroke(); } g.fillStyle = '#d9bd8c'; g.strokeStyle = '#5d4327'; g.beginPath(); g.arc(e[0], e[1], 6.5, 0, TAU); g.fill(); g.stroke();
+        const i = I('g-top'), want = cl(s.v[0] / 3600, -.5, .5); s.lean += (want - s.lean) * .22; g.translate(s.tip[0], s.tip[1]); g.rotate(s.h * -.62 + s.lean); g.scale(.72 * s.h, .72); g.rotate(-Math.PI / 4 + .01); if (ok(i)) { g.translate(-346, -110); cut(g, i, [[322, 92], [350, 78], [376, 96], [376, 116], [340, 150], [268, 216], [214, 280], [128, 376], [74, 376], [74, 340], [180, 240], [246, 172], [262, 136]]); } g.restore();
+      },
       draw(g, dt) {
-        const i = I('g-top'), [a, b] = span(); s.w = Math.max(0, s.w - dt * .085); s.x += s.vx * dt; s.vx *= Math.exp(-dt * 1.3); if (s.x < a + 130) { s.x = a + 130; s.vx = Math.abs(s.vx); } if (s.x > b - 130) { s.x = b - 130; s.vx = -Math.abs(s.vx); }
-        if (s.w < .02) word('down', '팽이가 잠들었네. 한 번 쳐서 깨워 보렴.'); const low = cl(1 - s.w / .3), lie = s.w < .02, to = lie ? .98 : -.49 + low * .2 * Math.sin(T * 5) + .025 * Math.sin(T * 31); s.a += (to - s.a) * Math.min(1, dt * (lie ? 5 : 14)); shade(g, s.x + (lie ? 70 : 0), s.y + 2, lie ? 120 : 84); g.save(); g.translate(s.x + low * 12 * Math.sin(T * 3), s.y); g.rotate(s.a); g.scale(.86, .86); g.translate(-21, -268);
-        if (ok(i)) { g.save(); cut(g, i, [[0, 0], [236, 0], [236, 156], [214, 194], [78, 266], [21, 285], [0, 279]]); g.restore(); } g.restore();
-        if (!lie) { g.save(); g.translate(s.x + low * 12 * Math.sin(T * 3), s.y); g.rotate(s.a + .49); const q = cl(s.w * 1.6); g.lineCap = 'round'; for (let j = 0; j < 4; j++) { const e = T * (9 + 17 * s.w) + j * 1.7; g.strokeStyle = j % 2 ? `rgba(255,240,205,${.6 * q})` : `rgba(96,62,28,${.5 * q})`; g.lineWidth = 4; g.beginPath(); g.ellipse(0, -188 + j * 27, 92 - j * 12, 20 - j * 3, 0, e % Math.PI * .5, e % Math.PI * .5 + 1.5); g.stroke(); } g.restore(); }
-        for (const p of s.dust) { p.t += dt; g.fillStyle = `rgba(170,140,96,${.4 * cl(1 - p.t / .7)})`; g.beginPath(); g.arc(p.x + p.v * p.t, p.y - 26 * p.t, 9 + 22 * p.t, 0, TAU); g.fill(); } s.dust = s.dust.filter(p => p.t < .7);
+        const [a, b] = span(), sp = 5 + 34 * s.w; s.w = Math.max(0, s.w - dt * .062); s.th = (s.th + s.d * (s.w > .02 ? sp : 0) * dt) % (TAU * 7); s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= Math.exp(-dt * 1.15); s.vy *= Math.exp(-dt * 1.4); if (!s.lie) { s.x += s.d * 11 * s.w * Math.cos(T * 1.3) * dt * 2; s.y += 7 * s.w * Math.sin(T * 1.7) * dt * 2; }
+        if (s.x < a + 95) { s.x = a + 95; s.vx = Math.abs(s.vx) * .6; } if (s.x > b - 95) { s.x = b - 95; s.vx = -Math.abs(s.vx) * .6; } s.y = cl(s.y, 868, 948);
+        // 느려질수록 크게 비틀거리다가 옆으로 눕는다
+        const low = cl(1 - s.w / .42); s.jolt = Math.max(0, (s.jolt || 0) - dt * 2.4); s.ph += dt * (3 + 9 * s.w) * s.d; const A = .025 + .42 * low * low + .24 * s.jolt; s.a += (A - s.a) * Math.min(1, dt * 7); if (s.w < .05 && !s.lie) { s.lie = .3; s.side = Math.cos(s.ph) >= 0 ? 1 : -1; s.vl = 1; } if (s.lie && s.lie < 1) { s.vl += 9 * dt; s.lie = Math.min(1, s.lie + s.vl * dt); if (s.lie === 1) { s.vx = s.side * 45; Sound.play('stamp', .3, 1.3); word('down', '팽이가 누웠네. 채로 착 쳐서 깨워 보렴.'); } } if (s.lie === 1) s.th += s.vx * dt / 60;
+        if (!s.lie && (!s.tr.length || Math.hypot(s.x - s.tr.at(-1)[0], s.y - s.tr.at(-1)[1]) > 7)) s.tr.push([s.x, s.y, 0]); g.lineCap = 'round'; for (let i = 1; i < s.tr.length; i++) { const p = s.tr[i - 1], q = s.tr[i]; q[2] += dt; g.strokeStyle = `rgba(126,92,54,${.3 * cl(1 - q[2] / 4)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); } s.tr = s.tr.filter(q => q[2] < 4).slice(-90);
+        for (const p of s.dust) { p.t += dt; g.fillStyle = `rgba(170,140,96,${.2 * cl(1 - p.t / .7)})`; g.beginPath(); g.ellipse(p.x + p.v * p.t, p.y - 26 * p.t * p.z, (9 + 34 * p.t) * p.z, (6 + 20 * p.t) * p.z, 0, 0, TAU); g.fill(); } s.dust = s.dust.filter(p => p.t < .7);
+        K.top.whip(g, dt); const [c, d] = [Math.cos(s.ph) * s.a, s.lie]; shade(g, s.x + (d ? s.side * 62 * d : c * 60), s.y + 1, d ? 60 + 28 * d : 52, .26); K.top.body(g); K.top.stick(g);
       }
     },
     wheel: {
