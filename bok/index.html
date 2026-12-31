@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>새해 福 많이 받으세요</title>
+<meta name="description" content="새가 복을 물고 왔습니다. 눌러서 열어 보세요.">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website"><meta property="og:title" content="새해 福 많이 받으세요">
+<meta property="og:description" content="새가 복을 물고 왔습니다. 눌러서 열어 보세요.">
+<meta property="og:image" content="https://lawtycoon.github.io/bok/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="theme-color" content="#11453a">
+<style>
+@font-face{font-family:"Song Myung";src:url(title.woff2)}@font-face{font-family:"Gowun Dodum";src:url(text.woff2)}
+:root{--ink:#0f2a34;--pine:#11483c;--gold:#fbdc92;--hanji:#fcf4e2;--p:176}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#0d372e;overflow:hidden;color:var(--ink);word-break:keep-all;font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+/* 모든 치수는 카드 너비 390을 기준으로 한 --u 단위 */
+#card{--w:min(100vw,calc(var(--vh,100vh)*.662));--u:calc(var(--w)/390);position:fixed;top:0;left:0;right:0;margin:auto;width:var(--w);height:var(--vh,100vh);overflow:hidden;background:#cbdee6}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #ffb43c;outline-offset:-6px}
+#world{position:absolute;inset:0;transform:translateY(calc(var(--p)*var(--u)));transition:transform 1.5s cubic-bezier(.45,0,.2,1)}
+.greet #world{transform:none}
+#scene{position:absolute;left:0;bottom:calc((var(--p) - 60)*var(--u));width:100%;display:block}
+#branch{position:absolute;left:0;width:100%;top:calc((var(--b) - 80)*var(--u));transform:translateY(calc(var(--p)*.42*var(--u)));transition:transform 1.5s cubic-bezier(.45,0,.2,1)}.greet #branch{transform:none}
+#ground{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p)*var(--u));background:var(--pine);border-top:calc(3*var(--u)) solid var(--gold);color:#fff;text-align:center}
+#ground p{margin:0}
+#year{padding-top:calc(19*var(--u));font-size:calc(16*var(--u));line-height:1.3}
+#from{margin-top:calc(9*var(--u))!important;font:400 calc(var(--fs,33)*var(--u))/calc(42*var(--u)) "Song Myung",serif;color:var(--gold);white-space:nowrap}
+#acts{position:absolute;left:0;right:0;bottom:calc(16*var(--u));display:flex;justify-content:center;gap:calc(10*var(--u));opacity:0;visibility:hidden;transition:opacity .6s}
+.ready #acts{opacity:1;visibility:visible}
+#acts button{height:calc(46*var(--u));font-size:calc(18*var(--u));border-radius:calc(23*var(--u))}
+#send{width:calc(178*var(--u));background:var(--gold);color:var(--ink);font-family:"Song Myung",serif}#top{width:calc(84*var(--u));color:#fff;font-size:calc(17*var(--u))!important}#top[hidden]{display:none}#acts:has(#top:not([hidden])){gap:0}#acts:has(#top:not([hidden])) #send{width:calc(158*var(--u))}#again{width:calc(104*var(--u));padding-bottom:.09em;color:#fff}#acts button{transition:opacity .3s}#acts button:disabled{opacity:.45;cursor:default}
+#sheet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 표지: 두 문짝 */
+#cover{position:absolute;inset:0;z-index:2;width:100%;perspective:calc(1500*var(--u))}
+#cover i{position:absolute;top:0;bottom:0;width:50.1%;overflow:hidden;transition:transform 1.5s cubic-bezier(.55,0,.25,1);backface-visibility:hidden;background:var(--pine)}
+#cover i:nth-child(1){left:0;transform-origin:0 50%}#cover i:nth-child(2){right:0;transform-origin:100% 50%}
+#cover img{position:absolute;top:0;width:199.7%;height:100%;object-fit:cover;object-position:50% 0}#cover i:nth-child(1) img{left:0}#cover i:nth-child(2) img{right:0}
+#words{position:absolute;inset:0;padding-top:calc(var(--h)*.54*var(--u));display:block;width:100%;text-align:center;transition:opacity .3s}#words b,#words em{position:relative}
+#words,#make{visibility:hidden}.got #words,.home #make,.making #make{visibility:visible}.home #fields,.making #pick{display:none}
+#make{position:absolute;left:calc(36*var(--u));right:calc(36*var(--u));top:calc((var(--h)*.6 - 134)*var(--u));text-align:center;color:#fff3da}
+#make h1 svg{height:1.36em;margin:-.3em .02em -.24em;fill:#f0523a;vertical-align:baseline}#make h1{margin:0;font:400 calc(40*var(--u))/1.25 "Song Myung",serif}#make p{margin:calc(10*var(--u)) 0 0;font-size:calc(16*var(--u));line-height:1.5}
+#line{display:flex;align-items:center;margin-top:calc(20*var(--u));height:calc(58*var(--u));background:var(--hanji);color:var(--ink);font:400 max(16px,calc(22*var(--u)))/1 "Song Myung",serif}
+#line input{flex:1.15 1 0;min-width:0;height:100%;border:0;outline:0;background:none;padding:0 .5em;font:inherit;color:inherit;border-radius:0;text-align:center}#line #job{flex:1 1 0;border-left:1px solid #cdbb92}#line input::placeholder{color:#75684f}#line span{flex:none;padding-right:calc(16*var(--u))}#line input:focus{box-shadow:inset 0 0 0 3px #e09a2c}
+#make .row{display:flex;gap:calc(10*var(--u));margin-top:calc(12*var(--u))}#pick{display:grid;gap:calc(12*var(--u));margin-top:calc(26*var(--u))}#make .row button,#pick button{flex:1;height:calc(56*var(--u));min-height:40px;font:400 calc(21*var(--u))/1 "Song Myung",serif;background:var(--gold);color:var(--ink)}#make #try,#make #give{background:#12402f;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.lift #make h1,.lift #make h1+p{visibility:hidden}.lift #sky{opacity:0}
+#home{margin-top:calc(6*var(--u));padding:.45em 1.2em;background:#12402f;color:#fff3da;font-size:calc(16*var(--u))}
+#make #tip:not(:empty){padding:calc(6*var(--u)) 4px;background:#12402f}#make #tip{margin-top:calc(8*var(--u));line-height:1.4;min-height:1.5em;font-size:calc(15.5*var(--u));color:var(--gold)}
+#words b{display:block;font:400 calc(39*var(--u))/1.32 "Song Myung",serif;color:#fff3da}
+#words em{display:inline-block;font-style:normal;margin-top:calc(22*var(--u));padding:calc(11*var(--u)) calc(30*var(--u)) calc(12.6*var(--u));font-size:calc(18*var(--u));color:var(--gold);background:#12402f;box-shadow:inset 0 0 0 1px var(--gold)}
+.open #cover{pointer-events:none}.open #words{opacity:0}.part #cover i:nth-child(1){transform:rotateY(-104deg)}.part #cover i:nth-child(2){transform:rotateY(104deg)}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#msg{position:absolute;left:0;right:0;bottom:calc(62*var(--u));margin:0;text-align:center;color:#fff;font-size:calc(14*var(--u))}#msg:not(:empty){background:var(--pine)}
+#shot,#copy{border:0;margin:auto;padding:18px;background:var(--hanji);width:min(340px,92vw);font-size:17px;text-align:center}#shot::backdrop,#copy::backdrop{background:rgb(8 32 26/.85)}#shot img{display:block;max-width:100%;max-height:70vh;margin:0 auto 10px}#shot p,#copy p{margin:0 0 10px}#copy textarea{width:100%;font:15px/1.5 sans-serif;margin-bottom:10px;padding:10px;border:1px solid #b9a67c;resize:none;word-break:break-all}#shot button,#copy button{min-height:44px;padding:0 24px;border-radius:22px;background:var(--pine);color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}}
+</style></head><body>
+<main id="card">
+<div id="world"><img id="scene" src="scene.webp" alt="">
+<section id="ground"><p id="year"></p><p id="from"></p>
+<div id="acts"><button id="send">그림 저장</button><button id="again">한 장 더</button><button id="top" hidden>처음으로</button></div><p id="msg" role="status"></p></section></div>
+<img id="branch" src="branch.webp" alt="">
+<article id="sheet" aria-live="polite"><h2 id="name"></h2><p id="text"></p></article>
+<div id="cover"><i><img src="cover.webp" alt=""></i><i><img src="cover.webp" alt=""></i><button id="words"><b></b><em>눌러서 열기</em></button>
+<form id="make" autocomplete="off"><h1 aria-label="새해 福 많이 받으세요">새해 <svg viewBox="60 -60 920 960"><path transform="matrix(1 0 0 -1 0 840)" d="M 298 770 Q 329 748 361 719 Q 377 706 395 707 Q 408 708 412 724 Q 416 742 404 775 Q 397 796 361 809 Q 277 830 264 823 Q 258 819 261 804 Q 265 791 298 770 Z M 270 379 Q 298 416 329 460 Q 363 514 412 548 Q 428 558 415 574 Q 396 590 367 601 Q 345 611 327 599 Q 237 541 87 534 Q 74 537 71 528 Q 68 518 83 508 Q 120 480 138 483 Q 156 486 288 537 Q 306 544 310 536 Q 314 527 302 505 Q 220 358 48 203 Q 33 193 36 189 Q 39 186 52 191 Q 148 236 245 349 L 270 379 Z M 245 349 Q 260 301 261 264 Q 261 174 242 99 Q 230 50 265 9 L 266 7 Q 282 -8 294 17 Q 307 56 307 99 Q 308 262 315 299 Q 322 324 313 334 Q 280 373 270 379 C 247 398 236 378 245 349 Z M 328 383 Q 364 323 383 320 Q 395 317 402 332 Q 405 342 399 362 Q 389 386 335 406 Q 328 409 325 399 Q 324 392 328 383 Z M 537 750 Q 500 743 527 727 Q 572 703 627 718 Q 694 734 766 750 Q 799 759 804 763 Q 813 772 808 780 Q 801 792 770 798 Q 739 804 709 791 Q 672 778 632 767 Q 589 757 537 750 Z M 548 618 Q 538 624 505 628 Q 493 631 491 626 Q 485 619 493 605 Q 518 559 535 484 Q 539 462 552 447 Q 570 426 574 441 Q 577 448 577 460 L 575 491 Q 562 561 559 587 C 556 615 556 615 548 618 Z M 771 520 Q 793 578 819 596 Q 834 614 820 630 Q 804 643 755 666 Q 740 673 671 646 Q 614 631 548 618 C 519 612 530 579 559 587 Q 565 588 576 592 Q 643 605 706 618 Q 722 622 729 615 Q 736 609 735 595 Q 729 555 721 522 C 714 493 760 492 771 520 Z M 577 460 Q 584 459 596 461 Q 656 474 785 488 Q 795 489 796 497 Q 796 504 771 520 C 755 531 750 529 721 522 Q 639 501 575 491 C 545 486 547 461 577 460 Z M 476 375 Q 458 385 438 391 Q 431 394 426 388 Q 417 382 427 371 Q 469 304 473 152 Q 474 85 514 60 L 515 59 Q 533 53 535 85 L 535 86 L 533 119 Q 512 263 510 336 C 509 358 503 361 476 375 Z M 770 108 Q 780 83 804 33 Q 813 15 823 16 Q 839 19 849 45 Q 873 94 889 233 Q 899 335 923 364 Q 939 385 927 398 Q 905 420 856 441 Q 837 451 803 439 Q 677 393 476 375 C 446 372 480 333 510 336 Q 522 335 534 338 Q 573 347 625 356 L 667 364 Q 718 376 787 387 Q 815 391 827 379 Q 851 336 816 147 Q 815 131 806 128 Q 802 125 781 137 C 753 149 758 136 770 108 Z M 686 230 Q 725 237 758 242 Q 783 246 773 260 Q 761 275 735 279 Q 716 282 688 274 L 637 259 Q 591 246 551 234 Q 533 230 556 215 Q 566 208 586 211 Q 611 217 638 220 L 686 230 Z M 681 142 Q 682 190 686 230 L 688 274 Q 694 338 689 345 Q 679 355 667 364 C 643 382 617 385 625 356 Q 634 328 637 259 L 638 220 Q 638 184 639 134 C 640 104 680 112 681 142 Z M 535 86 Q 544 85 555 86 Q 622 101 770 108 C 800 109 805 120 781 137 Q 771 144 766 148 Q 748 158 681 142 L 639 134 Q 581 127 533 119 C 503 114 505 88 535 86 Z"/></svg><br>많이 받으세요</h1><p>새가 새해 복을 물고 날아옵니다</p>
+<div id="pick"><button type="button" id="mine">내 복 뽑기</button><button type="button" id="give">인사 보내기</button></div>
+<div id="fields"><div id="line"><input id="who" maxlength="12" aria-label="이름" placeholder="이름" enterkeyhint="done"><input id="job" maxlength="10" aria-label="직함(고칠 수 있음)" placeholder="직함" value="변호사" enterkeyhint="done"><span>드림</span></div>
+<div class="row"><button type="submit">링크 보내기</button><button type="button" id="try">미리 보기</button></div><p id="tip" role="status"></p><button type="button" id="home">처음으로</button></div></form></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+</main>
+<dialog id="copy"><p>아래 주소를 길게 눌러 복사하세요.</p><textarea readonly rows="3"></textarea><button>닫기</button></dialog>
+<dialog id="shot"><img alt="저장할 카드 그림"><p>그림을 길게 눌러 저장하세요.</p><button>닫기</button></dialog>
+<script src="notes.js"></script><script src="bird.js"></script><script src="card.js"></script></body></html>

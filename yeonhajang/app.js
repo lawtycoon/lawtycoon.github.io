@@ -186,7 +186,7 @@ function drawFrame(ctx, t, d) {
     ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#a52b1b'; yearLine(ctx, 626 + dy); ctx.restore();
   }
   if (d.name) {                                                                 // 이름과 도장
-    const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 30 * mark.width / 240 : 0, gap = mark ? 9 : 0;
+    const sign = `${d.who} 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 30 * mark.width / 240 : 0, gap = mark ? 9 : 0;
     ctx.font = face(26); const w0 = ctx.measureText(sign).width, w = Math.min(w0, EDGE - 30 - mw - gap), k = soft(span(t, SIGN, SIGN + .85)), x = EDGE - w - mw - gap;
     if (k > 0) {
       ctx.save(); const e = x - 8 + (w + 20) * k;
@@ -202,8 +202,9 @@ function drawFrame(ctx, t, d) {
 /* ---------- 화면에서 쓰기 ---------- */
 const view = $('view'), vctx = view.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 let playing = 0, phrase = null, bag = [];
-const cleanName = () => $('name').value.replace(/\s+/g, ' ').trim().replace(/\s*(변호사)?\s*(드림|올림)?$/, '').trim();
-const data = () => ({ name: cleanName(), phrase });
+const tidy = id => $(id).value.replace(/\s+/g, ' ').trim().replace(/\s*(드림|올림)$/, '').trim(), cleanJob = () => tidy('job');
+const cleanName = () => { const n = tidy('name'), j = cleanJob(); if (j && n.endsWith(j)) return n.slice(0, -j.length).trim(); const w = n.split(' '); return w.length > 1 && w[w.length - 1].length > 1 && j.endsWith(w[w.length - 1]) ? w.slice(0, -1).join(' ') : n; };   // 이름 칸에 직함까지 적었으면 한 번만 씀
+const data = () => ({ name: cleanName(), who: [cleanName(), cleanJob()].filter(Boolean).join(' '), phrase });
 function blank() { vctx.setTransform(view.width / W, 0, 0, view.width / W, 0, 0); vctx.drawImage(paper, 0, 0, W, H); drawBrush(vctx, [128, 402, 0]); }
 function still() { cancelAnimationFrame(playing); playing = 0; phrase ? drawFrame(vctx, LENGTH, data()) : blank(); }
 function next() {                                                               // 다 나올 때까지 겹치지 않게
@@ -214,7 +215,7 @@ async function write() {
   await ready;
   phrase = next(); $('say').textContent = ''; plan(phrase[0]);
   view.setAttribute('aria-label', `${phrase[0]} ${phrase[1]}. ${phrase[2]}`);
-  $('start').hidden = true; $('after').hidden = false; $('hint').hidden = true;
+  $('start').hidden = true; $('after').hidden = false;
   const tell = () => { $('say').textContent = `${phrase[1]}. ${phrase[2]} ${year}년 ${ganji}.`; };
   cancelAnimationFrame(playing);
   if (calm.matches) { still(); tell(); return; }
@@ -262,13 +263,13 @@ function show(which) {
   $('film').hidden = which !== 'done'; view.hidden = which === 'done';
 }
 async function make() {
-  if (!cleanName()) { $('err').textContent = '연하장에 넣을 변호사 이름을 적어 주세요.'; $('name').setAttribute('aria-invalid', 'true'); $('name').focus(); return; }
+  if (!cleanName()) { $('err').textContent = '연하장에 넣을 이름을 적어 주세요.'; $('name').setAttribute('aria-invalid', 'true'); $('name').focus(); return; }
   const d = data(); stop = false; still(); $('bar').value = 0; show('busy');
   try {
     await ready;
     const blob = await encode(d, k => { $('bar').value = k; });
     if (!blob) { show('edit'); return; }
-    file = new File([blob], `${year} 신년휘호 ${d.phrase[1]} ${d.name} 변호사.gif`, { type: blob.type });
+    file = new File([blob], `${year} 신년휘호 ${d.phrase[1]} ${d.who}.gif`, { type: blob.type });
     if (url) URL.revokeObjectURL(url);
     url = URL.createObjectURL(file);
     $('film').src = url; $('save').href = url; $('save').download = file.name;
@@ -281,7 +282,10 @@ async function make() {
   }
 }
 $('form').addEventListener('submit', e => { e.preventDefault(); document.activeElement && document.activeElement.blur(); if (!$('edit').hidden && !phrase) write(); });
-$('name').addEventListener('input', () => { $('err').textContent = ''; $('name').removeAttribute('aria-invalid'); still(); });
+$('name').addEventListener('change', () => { $('name').value = cleanName(); });
+for (const id of ['name', 'job']) $(id).addEventListener('input', () => { $('err').textContent = ''; $('name').removeAttribute('aria-invalid'); still(); });
+$('seal').src = stampOf('법대군').toDataURL();
+$('enter').addEventListener('click', () => { $('cover').className = 'off'; document.querySelector('main').inert = false; write(); });
 $('start').addEventListener('click', write); $('redo').addEventListener('click', write); $('make').addEventListener('click', make);
 view.addEventListener('click', () => { if (!playing && !$('edit').hidden) write(); });
 $('cancel').addEventListener('click', () => { stop = true; });

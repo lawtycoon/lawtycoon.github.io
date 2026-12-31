@@ -212,7 +212,7 @@ DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 OR OTHER DEALINGS IN THE SOFTWARE.
 
-==== 한자 획 자료(words.js의 GLYPHS): Make Me a Hanzi, hanzi-writer-data 2.0.1에서 필요한 글자만 고름 ====
+==== 한자 획 자료(words.js의 GLYPHS와 index.html의 新年揮毫·法大君): Make Me a Hanzi, hanzi-writer-data 2.0.1에서 필요한 글자만 고름 ====
 ARPHIC PUBLIC LICENSE
 
 Copyright (C) 1999 Arphic Technology Co., Ltd.
