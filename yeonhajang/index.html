@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>연하장 만들기</title>
+<meta name="description" content="이름을 넣으면 새가 새해 인사를 물어다 주는 동영상 연하장이 만들어집니다.">
+<meta name="theme-color" content="#d3e5ea">
+<meta property="og:type" content="website">
+<meta property="og:title" content="연하장 만들기">
+<meta property="og:description" content="이름을 넣으면 새가 새해 인사를 물어다 주는 동영상 연하장이 만들어집니다.">
+<style>
+@font-face { font-family: "Song Myung"; src: url(title.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Gowun Dodum"; src: url(text.woff2) format("woff2"); font-display: swap; }
+:root { --pine: #285c4e; --ink: #0f2a33; --red: #b23520; --gold: #fdf0a6; --hanji: #fdf8e8; --line: #7d9a90; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; background: linear-gradient(#d3e5ea, #eff1e0 55%, #fdeac3) fixed; color: var(--ink); font: 17px/1.55 "Gowun Dodum", sans-serif; word-break: keep-all; }
+main { display: grid; gap: 20px 48px; max-width: 860px; margin: 0 auto; padding: 20px 20px calc(28px + env(safe-area-inset-bottom)); }
+h1 { font: 400 30px/1.2 "Song Myung", serif; margin: 0; }
+.show { justify-self: center; position: relative; line-height: 0; }
+canvas, video { display: block; height: min(58vh, 128vw); height: min(58dvh, 128vw); aspect-ratio: 9/16; border-radius: 6px; background: #eff1e0; }
+form { display: grid; gap: 18px; align-content: start; }
+label { display: block; margin-bottom: 6px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+input, textarea { width: 100%; font: inherit; font-size: 19px; color: var(--ink); background: var(--hanji); border: 1.5px solid var(--line); border-radius: 6px; padding: 11px 13px; }
+textarea { display: block; resize: vertical; min-height: 104px; }
+.name { display: flex; align-items: center; gap: 12px; }
+.name span { flex: none; }
+button, a.btn { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 6px; min-height: 52px; padding: 10px 18px; display: grid; place-items: center; text-decoration: none; text-align: center; }
+.main { background: var(--pine); color: var(--gold); font: 400 21px/1.2 "Song Myung", serif; width: 100%; }
+.sub { background: transparent; box-shadow: inset 0 0 0 1.5px var(--pine); color: var(--pine); width: 100%; }
+.text { background: none; color: var(--pine); min-height: 44px; padding: 4px 0; text-decoration: underline; text-underline-offset: 4px; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+progress { width: 100%; height: 10px; accent-color: var(--pine); }
+p { margin: 0; }
+.msg { color: var(--red); }
+.done { display: grid; gap: 12px; }
+.inapp { background: var(--hanji); border-radius: 6px; padding: 12px 14px; }
+.inapp a { color: var(--pine); }
+@media (min-width: 720px) {
+  main { grid-template-columns: auto 1fr; align-items: center; min-height: 100vh; padding: 32px; }
+  canvas, video { height: min(84vh, 760px); }
+  h1 { font-size: 38px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="show">
+    <canvas id="view" width="540" height="960" role="img" aria-label="연하장 미리보기"></canvas>
+    <video id="film" playsinline controls loop hidden></video>
+  </div>
+  <form id="form" novalidate>
+    <h1>연하장 만들기</h1>
+    <p class="inapp" id="inapp" hidden>카카오톡 안에서는 동영상 저장이 안 될 수 있습니다. <a id="outside" href="#">다른 브라우저로 열기</a></p>
+    <div id="edit" class="done" style="gap:18px">
+      <div>
+        <label for="name">변호사 이름</label>
+        <div class="name"><input id="name" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="김땡땡" aria-describedby="err"><span>변호사 드림</span></div>
+        <p class="msg" id="err" role="alert"></p>
+      </div>
+      <div>
+        <div class="row"><label for="wish">새해 인사말</label><button type="button" class="text" id="other">다른 인사말</button></div>
+        <textarea id="wish" maxlength="90" rows="3"></textarea>
+      </div>
+      <button class="main" id="make">동영상 만들기</button>
+      <button type="button" class="text" id="again" style="justify-self:center">미리보기 다시 보기</button>
+    </div>
+    <div id="busy" class="done" hidden>
+      <p id="busytext" role="status">동영상을 만들고 있습니다. 화면을 켜 두세요.</p>
+      <progress id="bar" max="1" value="0" aria-labelledby="busytext"></progress>
+      <button type="button" class="sub" id="cancel">그만두기</button>
+    </div>
+    <div id="done" class="done" hidden>
+      <p role="status">연하장이 완성되었습니다.</p>
+      <button type="button" class="main" id="send">보내기</button>
+      <a class="btn sub" id="save">동영상 저장</a>
+      <button type="button" class="text" id="back" style="justify-self:center">이름과 인사말 고치기</button>
+    </div>
+  </form>
+</main>
+<script src="bird.js"></script>
+<script src="mp4-muxer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
