@@ -3,7 +3,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const FPS = 12.5, LENGTH = 6.8, HOLD = 5, W = 390, H = 390 * 16 / 9;
-const CELL = 92, TOP = 20, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
+const CELL = 90, TOP = 14, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
 const WRITE = .35, WROTE = 4.1, READ = WROTE + .1, HAIL = WROTE + .55, SIGN = WROTE + 1.15, SEAL = SIGN + .95;
 
 /* ---------- 해 이름: 11월부터는 다음 해 ---------- */
@@ -102,32 +102,37 @@ function drawBrush(ctx, [x, y, up]) {
   ctx.restore();
 }
 
-/* ---------- 해돋이: 한지에 번진 물감 같은 해가 산 능선 뒤에서 떠서 오른쪽 하늘을 타고 매화 가지 아래까지 올라감 ---------- */
+/* ---------- 해돋이: 어스름한 새벽에서 지평선이 물들고, 산 너머로 해가 솟으며 온 화면이 밝아짐 ---------- */
 const RIDGE = [596.9, 595.1, 592.2, 589.7, 588.6, 589.3, 591.1, 592.9, 595.8, 594.8, 588.6, 583.6, 580.7, 581.4, 577.1, 570.9, 570.2, 574.2, 580.3, 582.8, 586.4, 587.2, 589.3, 590.1, 592.9, 596.9, 602.3, 605.9, 603.1, 600.5, 601.6, 604.9, 606.7, 609.9, 612.8, 612.8, 610.3, 608.8, 608.8];   // 배경 그림의 산 능선 높이(가로 10칸마다)
-const SUN = { x: [262, 304], y: [648, 182], r: 50, rise: [0, 5.3] }, SY = 40, SH = 610, SK = 1080 / W;   // SY~SY+SH: 해와 빛이 닿는 높이
-const sunDisc = (function () {
+const SUN = { x: 212, y: [652, 520], r: [58, 74], rise: [.5, 5.1] }, SY = 360, SH = 290, SK = 1080 / W;   // SY~SY+SH: 해가 다니는 높이
+function disc(top, low) {                                                       // 물감이 스민 듯한 해. top: 위쪽 색, low: 아래쪽 색
   const n = 300, c = sheet(n, n), x = c.getContext('2d', { willReadFrequently: true }), d = x.createImageData(n, n);
   for (let py = 0; py < n; py++) for (let px = 0; px < n; px++) {
     const u = px - 150, v = py - 150, a = Math.atan2(v, u), wob = (grain(Math.cos(a) * 2.2 + 40, Math.sin(a) * 2.2 + 40) - .5) * 5 + (grain(px * .045, py * .045 + 30) - .5) * 3, e = (Math.hypot(u, v) + wob) / 128;
     if (e > 1.03) continue;
-    const edge = soft(clamp((1.03 - e) / .075)), rim = clamp((e - .86) / .13) * .12, pool = (grain(px * .022 + 9, py * .022) - .5) * .26 + (grain(px * .16, py * .16 + 77) - .5) * .09, low = clamp((v / 128 + .2) * .5), i = (py * n + px) * 4;
-    d.data[i] = mix(222, 240, low); d.data[i + 1] = mix(74, 128, low); d.data[i + 2] = mix(48, 82, low); d.data[i + 3] = 255 * edge * clamp(.8 + rim + pool - low * .16);
+    const edge = soft(clamp((1.03 - e) / .075)), rim = clamp((e - .86) / .13) * .12, pool = (grain(px * .022 + 9, py * .022) - .5) * .26 + (grain(px * .16, py * .16 + 77) - .5) * .09, lo = clamp(v / 256 + .5), i = (py * n + px) * 4;
+    d.data[i] = mix(top[0], low[0], lo); d.data[i + 1] = mix(top[1], low[1], lo); d.data[i + 2] = mix(top[2], low[2], lo); d.data[i + 3] = 255 * edge * clamp(.93 + rim + pool * .6);
   }
   x.putImageData(d, 0, 0); return c;
-})();
+}
+const redSun = disc([232, 84, 44], [250, 150, 72]);
 const veil = (function () {                                                    // 해를 가리는 산. 그림의 능선을 그대로 따라감
   const c = sheet(1080, SH * SK), x = c.getContext('2d'); x.scale(SK, SK); x.translate(0, -SY); x.fillStyle = x.shadowColor = '#000'; x.shadowBlur = 4;
   x.beginPath(); x.moveTo(-20, 700); x.lineTo(-20, RIDGE[0]); RIDGE.forEach((y, i) => x.lineTo(i * 10, y + 1)); x.lineTo(W + 20, RIDGE[38]); x.lineTo(W + 20, 700); x.fill(); return c;
 })();
 const dawn = sheet(1080, SH * SK), dctx = dawn.getContext('2d');
+const wash = (ctx, g, a, how = 'multiply') => { ctx.save(); ctx.globalCompositeOperation = how; ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); };
+const stops = (g, list) => { for (const [p, c] of list) g.addColorStop(p, c); return g; };
 function drawSun(ctx, t) {
-  const p = span(t, ...SUN.rise), k = .4 * p + .6 * soft(p), r = SUN.r, x = mix(...SUN.x, Math.sin(k * Math.PI / 2)), y = mix(...SUN.y, k), R = 112;
+  const p = span(t, ...SUN.rise), k = .5 * p + .5 * soft(p), x = SUN.x, y = mix(...SUN.y, k), r = mix(...SUN.r, k), night = 1 - soft(span(t, .3, 4.3)), gold = soft(span(t, 2, 4.9)), glow = soft(span(t, 0, 2.2));
+  if (night > 0) wash(ctx, stops(ctx.createLinearGradient(0, 0, 0, H), [[0, '#93a0c6'], [.42, '#bba9c4'], [.7, '#eab3a0'], [.84, '#f6bd8c'], [.9, '#8d8fae'], [1, '#7f8bab']]), night);   // 새벽 하늘과 어두운 산
+  const g = ctx.createRadialGradient(x, y, r * .6, x, y, 330), o = mix(1, .62, gold);
+  wash(ctx, stops(g, [[0, `rgba(250,150,70,${.8 * o})`], [.14, `rgba(251,172,92,${.6 * o})`], [.36, `rgba(252,196,132,${.34 * o})`], [.66, `rgba(253,220,176,${.14 * o})`], [1, 'rgba(255,240,214,0)']]), glow);   // 해에서 퍼지는 빛
   dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.globalCompositeOperation = 'source-over'; dctx.clearRect(0, 0, dawn.width, dawn.height); dctx.setTransform(SK, 0, 0, SK, 0, -SY * SK);
-  const g = dctx.createRadialGradient(x, y, r * .7, x, y, R), a = mix(1.5, 1, k);
-  for (const [p, c, v] of [[0, '246,160,104', .4], [.2, '248,180,126', .24], [.5, '250,202,158', .09], [.8, '250,212,174', .02], [1, '250,214,176', 0]]) g.addColorStop(p, `rgba(${c},${v * a})`);
-  dctx.fillStyle = g; dctx.fillRect(0, SY, W, SH); dctx.globalAlpha = .86; dctx.drawImage(sunDisc, x - r * 1.17, y - r * 1.17, r * 2.34, r * 2.34); dctx.globalAlpha = 1;
-  dctx.globalCompositeOperation = 'destination-out'; dctx.drawImage(veil, 0, SY, W, SH);
-  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(dawn, 0, SY, W, SH); ctx.restore();   // 종이결이 비치도록 겹쳐 칠함
+  const q = r * 1.17; dctx.globalAlpha = 1 - soft(span(gold, .72, 1)); dctx.drawImage(redSun, x - q, y - q, q * 2, q * 2); dctx.globalCompositeOperation = 'source-atop'; dctx.globalAlpha = soft(clamp(gold * 1.3)); dctx.fillStyle = '#ffe3a6'; dctx.fillRect(0, SY, W, SH); dctx.globalCompositeOperation = 'source-over'; dctx.globalAlpha = gold;
+  dctx.fillStyle = stops(dctx.createRadialGradient(x, y, 0, x, y, r * 1.5), [[0, 'rgba(255,249,226,1)'], [.4, 'rgba(255,243,206,.96)'], [.6, 'rgba(255,232,178,.8)'], [.72, 'rgba(255,220,156,.42)'], [1, 'rgba(255,214,150,0)']]); dctx.fillRect(0, SY, W, SH); dctx.globalAlpha = 1;   // 높이 뜨면 눈부셔서 가장자리가 빛에 녹음
+  dctx.globalCompositeOperation = 'destination-out'; dctx.drawImage(veil, 0, SY, W, SH); ctx.drawImage(dawn, 0, SY, W, SH);
+  const s = ctx.createRadialGradient(x, y + 26, 0, x, y + 26, 150); wash(ctx, stops(s, [[0, 'rgba(255,214,140,.5)'], [.45, 'rgba(255,206,140,.2)'], [1, 'rgba(255,206,140,0)']]), glow * k, 'screen');   // 능선과 안개에 닿는 빛
 }
 
 /* ---------- 이름 도장 ---------- */
@@ -145,22 +150,18 @@ function stampOf(name) {                                                        
   c.putImageData(d, 0, 0); stamps.set(text, stamp); return stamp;
 }
 
-function yearLine(ctx, y) {                                                    // 이 글꼴은 숫자가 한글보다 작고 낮아서 키를 맞춤
-  const parts = [[String(year), 17.4], [`년 ${ganji}`, 15]], font = z => { ctx.font = `${z}px "Song Myung",serif`; }, w = parts.map(([s, z]) => { font(z); return ctx.measureText(s).width; });
-  let x = W / 2 - (w[0] + w[1]) / 2; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; parts.forEach(([s, z], i) => { font(z); ctx.fillText(s, x, y + 5.5); x += w[i]; }); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-}
 /* ---------- 한 장면 ---------- */
 function drawFrame(ctx, t, d) {
   const s = ctx.canvas.width / W, [word, read, mean] = d.phrase, list = plan(word);
   ctx.setTransform(s, 0, 0, s, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = 1;
   ctx.drawImage(paper, 0, 0, W, H);
-  drawSun(ctx, t);
+  drawSun(ctx, d.sun ?? t);
   for (const q of list) drawStroke(ctx, q, t);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const a = soft(span(t, READ, READ + .7));
   if (a > 0) {
     ctx.save(); ctx.globalAlpha = a;
-    const L = mean.split('|'), z = 21.5, y = L.length > 1 ? 411 : 420;          // 읽기와 뜻: 휴대폰에서도 읽히는 크기
+    const L = mean.split('|'), z = 21.5, y = L.length > 1 ? 395 : 404;          // 읽기와 뜻: 휴대폰에서도 읽히는 크기
     ctx.fillStyle = '#8f2a1b'; ctx.font = '30px "Song Myung",serif'; ctx.fillText(read, W / 2, y);
     ctx.fillStyle = '#2f2318'; ctx.font = `${z}px "Gowun Dodum",sans-serif`; L.forEach((l, i) => ctx.fillText(l, W / 2, y + 33 + i * 28));
     ctx.restore();
@@ -168,19 +169,18 @@ function drawFrame(ctx, t, d) {
   const b1 = soft(span(t, HAIL, HAIL + .8));
   if (b1 > 0) {
     const dy = 8 * (1 - b1);
-    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#6a4d2c'; yearLine(ctx, 515 + dy);
-    ctx.fillStyle = '#a52b1b'; ctx.font = '35px "Song Myung",serif'; ctx.fillText('새해 복 많이 받으세요', W / 2, 545 + dy); ctx.restore();
+    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#a52b1b'; ctx.font = '29px "Song Myung",serif'; ctx.fillText(`${ganji} 새해 아침`, W / 2, 503 + dy); ctx.restore();
   }
   if (d.name) {                                                                 // 이름과 도장
-    const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 40 * mark.width / 240 : 0, gap = mark ? 9 : 0;
-    ctx.font = face(29); const w0 = ctx.measureText(sign).width, w = Math.min(w0, W - 40 - mw - gap), k = soft(span(t, SIGN, SIGN + .85)), x = (W - w - mw - gap) / 2;
+    const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 34 * mark.width / 240 : 0, gap = mark ? 9 : 0;
+    ctx.font = face(25); const w0 = ctx.measureText(sign).width, w = Math.min(w0, W - 40 - mw - gap), k = soft(span(t, SIGN, SIGN + .85)), x = (W - w - mw - gap) / 2;
     if (k > 0) {
       ctx.save(); const e = x - 8 + (w + 20) * k;
-      if (k < 1) { ctx.beginPath(); ctx.moveTo(x - 8, 570); ctx.lineTo(e + 7, 570); ctx.lineTo(e - 7, 650); ctx.lineTo(x - 8, 650); ctx.clip(); }
-      ctx.fillStyle = '#17130f'; ctx.font = face(29 * w / w0); ctx.fillText(sign, x + w / 2, 608); ctx.restore();
+      if (k < 1) { ctx.beginPath(); ctx.moveTo(x - 8, 510); ctx.lineTo(e + 7, 510); ctx.lineTo(e - 7, 580); ctx.lineTo(x - 8, 580); ctx.clip(); }
+      ctx.fillStyle = '#17130f'; ctx.font = face(25 * w / w0); ctx.fillText(sign, x + w / 2, 544); ctx.restore();
     }
     const p = span(t, SEAL, SEAL + .16);
-    if (mark && p > 0) { const z = mix(1.35, 1, p * p); ctx.save(); ctx.globalAlpha = mix(.3, 1, p); ctx.translate(x + w + gap + mw / 2, 607); ctx.rotate(-.03); ctx.scale(z, z); ctx.drawImage(mark, -mw / 2, -20, mw, 40); ctx.restore(); }
+    if (mark && p > 0) { const z = mix(1.35, 1, p * p); ctx.save(); ctx.globalAlpha = mix(.3, 1, p); ctx.translate(x + w + gap + mw / 2, 543); ctx.rotate(-.03); ctx.scale(z, z); ctx.drawImage(mark, -mw / 2, -17, mw, 34); ctx.restore(); }
   }
   const b = brushAt(list, t); if (b) drawBrush(ctx, b);
 }
@@ -201,7 +201,7 @@ async function write() {
   phrase = next(); $('say').textContent = ''; plan(phrase[0]);
   view.setAttribute('aria-label', `${phrase[0]} ${phrase[1]}. ${phrase[2].replace('|', ' ')}`);
   $('start').hidden = true; $('after').hidden = false; $('hint').hidden = true;
-  const tell = () => { $('say').textContent = `${phrase[1]}. ${phrase[2].replace('|', ' ')} 새해 복 많이 받으세요.`; };
+  const tell = () => { $('say').textContent = `${phrase[1]}. ${phrase[2].replace('|', ' ')} ${ganji} 새해 아침.`; };
   cancelAnimationFrame(playing);
   if (calm.matches) { still(); tell(); return; }
   const from = performance.now();
@@ -218,17 +218,24 @@ const rest = () => new Promise(r => { const c = new MessageChannel(); c.port1.on
 async function encode(d, onProgress) {
   const { GIFEncoder, quantize, applyPalette } = Gifenc, w = 540, h = 960, cv = sheet(w, h), ctx = cv.getContext('2d', { willReadFrequently: true }), total = Math.ceil(LENGTH * FPS);
   const shot = t => { drawFrame(ctx, t, d); return ctx.getImageData(0, 0, w, h).data; };
-  const tries = [LENGTH, WROTE * .55, 1.1].map(shot), mix2 = new Uint8ClampedArray(tries.length * w * h * 4); tries.forEach((a, i) => mix2.set(a, i * a.length)); await rest();
-  const pal = quantize(mix2, 255, { format: 'rgb565' }), gif = GIFEncoder(), table = [...pal, [0, 0, 0]], clear = pal.length; await rest();
-  while (table.length < 256) table.push([0, 0, 0]);
-  let old = null, held = 0, wait = null;                                         // wait: 아직 적지 않은 장(똑같은 장은 시간만 늘림)
-  const flush = () => { if (wait) gif.writeFrame(wait.px, w, h, { palette: wait.first ? table : undefined, delay: held, transparent: !wait.first, transparentIndex: wait.first ? 0 : clear, dispose: 1, repeat: 0 }); };
+  const table = raw => {                                                        // 이 장에 맞는 색 255가지(점을 띄엄띄엄 골라 셈)
+    const n = 9, m = Math.floor(raw.length / 4 / n), few = new Uint8ClampedArray(m * 4); for (let i = 0; i < m; i++) { const j = i * n * 4; few[i * 4] = raw[j]; few[i * 4 + 1] = raw[j + 1]; few[i * 4 + 2] = raw[j + 2]; few[i * 4 + 3] = 255; }
+    const pal = quantize(few, 255, { format: 'rgb565' }); while (pal.length < 256) pal.push([0, 0, 0]); return pal;
+  };
+  const gif = GIFEncoder(), seen = new Uint8Array(w * h * 3); let held = 0, wait = null, pal = null;      // seen: 지금 화면에 보이는 색, wait: 아직 적지 않은 장(똑같은 장은 시간만 늘림)
+  const flush = () => { if (wait) gif.writeFrame(wait.px, w, h, { palette: wait.pal, delay: held, transparent: !wait.first, transparentIndex: wait.first ? 0 : 255, dispose: 1, repeat: 0 }); };
   for (let i = 0; i <= total; i++) {
     if (stop) return null;
-    const now = applyPalette(shot(Math.min(i / FPS, LENGTH)), pal, 'rgb565'); let px = now, same = false;
-    if (old) { px = new Uint8Array(now.length); same = true; for (let j = 0; j < now.length; j++) if (now[j] === old[j]) px[j] = clear; else { px[j] = now[j]; same = false; } }
-    if (!same) { flush(); wait = { px, first: !old }; held = 0; }
-    held += 1000 / FPS; old = now; onProgress(i / total); await rest();
+    const t = Math.min(i / FPS, LENGTH); d.sun = (i >> 1) * 2 / FPS; const raw = shot(t);   // 하늘빛은 두 장에 한 번만 바꿔 파일을 가볍게 함
+    if (!pal || t < SUN.rise[1] + .1) pal = table(i && t > SUN.rise[1] ? shot(LENGTH).slice() : raw);
+    const now = applyPalette(raw, pal.slice(0, 255), 'rgb565'), first = !i, near = i === total ? 2 : 6; let same = !first;
+    for (let j = 0, n = 0, m = 0; j < now.length; j++, n += 4, m += 3) {        // 눈에 안 띄는 차이는 앞 장 색을 그대로 두어 파일을 가볍게 함
+      const c = pal[now[j]];
+      if (!first && ((c[0] === seen[m] && c[1] === seen[m + 1] && c[2] === seen[m + 2]) || (Math.abs(raw[n] - seen[m]) < near && Math.abs(raw[n + 1] - seen[m + 1]) < near && Math.abs(raw[n + 2] - seen[m + 2]) < near))) now[j] = 255;
+      else { seen[m] = c[0]; seen[m + 1] = c[1]; seen[m + 2] = c[2]; same = false; }
+    }
+    if (!same) { flush(); wait = { px: now, pal, first }; held = 0; }
+    held += 1000 / FPS; onProgress(i / total); await rest();
   }
   held += HOLD * 1000; flush(); gif.finish();
   return new Blob([gif.bytes()], { type: 'image/gif' });
