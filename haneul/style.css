@@ -324,3 +324,11 @@ button.mine{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:fl
 @media (max-width:599px) and (max-height:680px){.chars.mine:not(:has(>:nth-child(7))) img{width:min(58px,86%)}.chars.mine .card{padding-block:5px}.chars.mine span{font-size:15.5px}}
 #app[data-view=learn] #foot .row .btn{white-space:nowrap;padding-inline:8px}
 #hl{margin:0 0 8px;text-align:center;word-break:keep-all;text-wrap:balance}
+/* 그림일기 */
+.sheet{height:auto}.mood .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:6px 2px}.mood svg{width:36px;height:36px}#ask{text-align:center;margin:0 0 6px}#app[data-view=diary] .btn[disabled]{opacity:.4}#app[data-view=one] .btn[disabled]{opacity:.4}
+.album{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.album .card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px}.album img{width:60px;height:60px;object-fit:contain}.album img.dia{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:4px}
+#app[data-view=diary] .sheet{touch-action:pan-y;max-height:calc(var(--rest) - 166px);width:auto}#app[data-view=diary] #head{gap:0;justify-content:safe center}
+@media (max-aspect-ratio:1/1){#app[data-view=diary]{--rest:calc(100dvh - 62px)}}
+@media (min-aspect-ratio:1/1){#app[data-view=diary] .sheet{max-height:calc(100dvh - 190px)}}
+@media (min-aspect-ratio:1/1) and (max-height:620px){#app[data-view=diary] .sheet{max-height:none;width:100%}#app[data-view=diary] #head{justify-content:flex-start}.mood .btn{min-height:56px}.mood svg{width:24px;height:24px}}
+@media (min-width:600px) and (max-aspect-ratio:1/1){#app[data-view=diary] .sheet{max-height:calc(var(--rest) - 206px)}}
