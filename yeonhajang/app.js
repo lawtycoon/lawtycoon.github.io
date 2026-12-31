@@ -3,7 +3,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const FPS = 12.5, LENGTH = 6.8, HOLD = 5, W = 390, H = 390 * 16 / 9;
-const CELL = 82, INK = [34, 349], PX = 330;                                      // 글자 칸(그림 단위), 먹이 놓일 위아래 끝, 글자 원본 크기
+const CELL = 100, INK = [62, 450], PX = 330;                                      // 글자 칸(그림 단위), 먹이 놓일 위아래 끝, 글자 원본 크기
 const WRITE = .35, WROTE = 4.1, READ = WROTE + .1, HAIL = WROTE + .55, SIGN = WROTE + 1.15, SEAL = SIGN + .95;
 
 /* ---------- 해 이름: 11월부터는 다음 해 ---------- */
@@ -113,7 +113,7 @@ function drawBrush(ctx, [x, y, up]) {
 
 /* ---------- 해돋이: 어스름한 새벽에서 지평선이 물들고, 산 너머로 해가 솟으며 온 화면이 밝아짐 ---------- */
 const RIDGE = [596.9, 595.1, 592.2, 589.7, 588.6, 589.3, 591.1, 592.9, 595.8, 594.8, 588.6, 583.6, 580.7, 581.4, 577.1, 570.9, 570.2, 574.2, 580.3, 582.8, 586.4, 587.2, 589.3, 590.1, 592.9, 596.9, 602.3, 605.9, 603.1, 600.5, 601.6, 604.9, 606.7, 609.9, 612.8, 612.8, 610.3, 608.8, 608.8];   // 배경 그림의 산 능선 높이(가로 10칸마다)
-const SUN = { x: 104, y: [650, 522], r: [56, 60], rise: [.5, 5.1] }, SY = 360, SH = 290, SK = 1080 / W;   // SY~SY+SH: 해가 다니는 높이
+const SUN = { x: 262, y: [664, 164], r: [62, 70], rise: [.5, 5.1] }, SY = 60, SH = 590, SK = 1080 / W;   // SY~SY+SH: 해가 다니는 높이
 function disc(top, low) {                                                       // 물감이 스민 듯한 해. top: 위쪽 색, low: 아래쪽 색
   const n = 300, c = sheet(n, n), x = c.getContext('2d', { willReadFrequently: true }), d = x.createImageData(n, n);
   for (let py = 0; py < n; py++) for (let px = 0; px < n; px++) {
@@ -138,8 +138,7 @@ function drawSun(ctx, t) {
   const g = ctx.createRadialGradient(x, y, r * .6, x, y, 330), o = mix(1, .78, gold);
   wash(ctx, stops(g, [[0, `rgba(250,150,70,${.8 * o})`], [.14, `rgba(251,172,92,${.6 * o})`], [.36, `rgba(252,196,132,${.34 * o})`], [.66, `rgba(253,220,176,${.14 * o})`], [1, 'rgba(255,240,214,0)']]), glow);   // 해에서 퍼지는 빛
   dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.globalCompositeOperation = 'source-over'; dctx.clearRect(0, 0, dawn.width, dawn.height); dctx.setTransform(SK, 0, 0, SK, 0, -SY * SK);
-  const q = r * 1.17; dctx.drawImage(redSun, x - q, y - q, q * 2, q * 2); dctx.globalCompositeOperation = 'source-atop'; dctx.globalAlpha = .82 * gold; dctx.fillStyle = '#ffb04a'; dctx.fillRect(0, SY, W, SH); dctx.globalCompositeOperation = 'source-over'; dctx.globalAlpha = gold;
-  dctx.fillStyle = stops(dctx.createRadialGradient(x, y, 0, x, y, r * 1.5), [[0, 'rgba(255,240,190,.75)'], [.3, 'rgba(255,226,150,.5)'], [.58, 'rgba(255,206,118,.12)'], [.68, 'rgba(255,196,110,.22)'], [1, 'rgba(255,200,120,0)']]); dctx.fillRect(0, SY, W, SH); dctx.globalAlpha = 1;   // 떠오를수록 가운데가 환해짐
+  const q = r * 1.17; dctx.drawImage(redSun, x - q, y - q, q * 2, q * 2);
   dctx.globalCompositeOperation = 'destination-out'; dctx.drawImage(veil, 0, SY, W, SH); ctx.drawImage(dawn, 0, SY, W, SH);
   const s = ctx.createRadialGradient(x, y + 26, 0, x, y + 26, 150); wash(ctx, stops(s, [[0, 'rgba(255,214,140,.5)'], [.45, 'rgba(255,206,140,.2)'], [1, 'rgba(255,206,140,0)']]), glow * k, 'screen');   // 능선과 안개에 닿는 빛
 }
@@ -177,8 +176,8 @@ function drawFrame(ctx, t, d) {
   const a = soft(span(t, READ, READ + .7));
   if (a > 0) {
     ctx.save(); ctx.globalAlpha = a;
-    ctx.fillStyle = '#8f2a1b'; ctx.font = '30px "Song Myung",serif'; ctx.fillText(read, W / 2, 383);                // 읽기와 뜻: 휴대폰에서도 읽히는 크기
-    ctx.fillStyle = '#2f2318'; ctx.font = '21.5px "Gowun Dodum",sans-serif'; ctx.fillText(mean, W / 2, 419);
+    ctx.fillStyle = '#8f2a1b'; ctx.font = '30px "Song Myung",serif'; ctx.fillText(read, W / 2, 486);                // 읽기와 뜻: 휴대폰에서도 읽히는 크기
+    ctx.fillStyle = '#2f2318'; ctx.font = '21.5px "Gowun Dodum",sans-serif'; ctx.fillText(mean, W / 2, 522);
     ctx.restore();
   }
   const b1 = soft(span(t, HAIL, HAIL + .8));
