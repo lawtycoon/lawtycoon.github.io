@@ -3,7 +3,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const FPS = 12.5, LENGTH = 6.8, HOLD = 5, W = 390, H = 390 * 16 / 9;
-const CELL = 90, TOP = 14, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
+const CELL = 83, TOP = 30, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
 const WRITE = .35, WROTE = 4.1, READ = WROTE + .1, HAIL = WROTE + .55, SIGN = WROTE + 1.15, SEAL = SIGN + .95;
 
 /* ---------- 해 이름: 11월부터는 다음 해 ---------- */
@@ -104,7 +104,7 @@ function drawBrush(ctx, [x, y, up]) {
 
 /* ---------- 해돋이: 어스름한 새벽에서 지평선이 물들고, 산 너머로 해가 솟으며 온 화면이 밝아짐 ---------- */
 const RIDGE = [596.9, 595.1, 592.2, 589.7, 588.6, 589.3, 591.1, 592.9, 595.8, 594.8, 588.6, 583.6, 580.7, 581.4, 577.1, 570.9, 570.2, 574.2, 580.3, 582.8, 586.4, 587.2, 589.3, 590.1, 592.9, 596.9, 602.3, 605.9, 603.1, 600.5, 601.6, 604.9, 606.7, 609.9, 612.8, 612.8, 610.3, 608.8, 608.8];   // 배경 그림의 산 능선 높이(가로 10칸마다)
-const SUN = { x: 212, y: [652, 520], r: [58, 74], rise: [.5, 5.1] }, SY = 360, SH = 290, SK = 1080 / W;   // SY~SY+SH: 해가 다니는 높이
+const SUN = { x: 212, y: [650, 522], r: [56, 60], rise: [.5, 5.1] }, SY = 360, SH = 290, SK = 1080 / W;   // SY~SY+SH: 해가 다니는 높이
 function disc(top, low) {                                                       // 물감이 스민 듯한 해. top: 위쪽 색, low: 아래쪽 색
   const n = 300, c = sheet(n, n), x = c.getContext('2d', { willReadFrequently: true }), d = x.createImageData(n, n);
   for (let py = 0; py < n; py++) for (let px = 0; px < n; px++) {
@@ -126,11 +126,11 @@ const stops = (g, list) => { for (const [p, c] of list) g.addColorStop(p, c); re
 function drawSun(ctx, t) {
   const p = span(t, ...SUN.rise), k = .5 * p + .5 * soft(p), x = SUN.x, y = mix(...SUN.y, k), r = mix(...SUN.r, k), night = 1 - soft(span(t, .3, 4.3)), gold = soft(span(t, 2, 4.9)), glow = soft(span(t, 0, 2.2));
   if (night > 0) wash(ctx, stops(ctx.createLinearGradient(0, 0, 0, H), [[0, '#93a0c6'], [.42, '#bba9c4'], [.7, '#eab3a0'], [.84, '#f6bd8c'], [.9, '#8d8fae'], [1, '#7f8bab']]), night);   // 새벽 하늘과 어두운 산
-  const g = ctx.createRadialGradient(x, y, r * .6, x, y, 330), o = mix(1, .62, gold);
+  const g = ctx.createRadialGradient(x, y, r * .6, x, y, 330), o = mix(1, .78, gold);
   wash(ctx, stops(g, [[0, `rgba(250,150,70,${.8 * o})`], [.14, `rgba(251,172,92,${.6 * o})`], [.36, `rgba(252,196,132,${.34 * o})`], [.66, `rgba(253,220,176,${.14 * o})`], [1, 'rgba(255,240,214,0)']]), glow);   // 해에서 퍼지는 빛
   dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.globalCompositeOperation = 'source-over'; dctx.clearRect(0, 0, dawn.width, dawn.height); dctx.setTransform(SK, 0, 0, SK, 0, -SY * SK);
-  const q = r * 1.17; dctx.globalAlpha = 1 - soft(span(gold, .72, 1)); dctx.drawImage(redSun, x - q, y - q, q * 2, q * 2); dctx.globalCompositeOperation = 'source-atop'; dctx.globalAlpha = soft(clamp(gold * 1.3)); dctx.fillStyle = '#ffe3a6'; dctx.fillRect(0, SY, W, SH); dctx.globalCompositeOperation = 'source-over'; dctx.globalAlpha = gold;
-  dctx.fillStyle = stops(dctx.createRadialGradient(x, y, 0, x, y, r * 1.5), [[0, 'rgba(255,249,226,1)'], [.4, 'rgba(255,243,206,.96)'], [.6, 'rgba(255,232,178,.8)'], [.72, 'rgba(255,220,156,.42)'], [1, 'rgba(255,214,150,0)']]); dctx.fillRect(0, SY, W, SH); dctx.globalAlpha = 1;   // 높이 뜨면 눈부셔서 가장자리가 빛에 녹음
+  const q = r * 1.17; dctx.drawImage(redSun, x - q, y - q, q * 2, q * 2); dctx.globalCompositeOperation = 'source-atop'; dctx.globalAlpha = .82 * gold; dctx.fillStyle = '#ffb04a'; dctx.fillRect(0, SY, W, SH); dctx.globalCompositeOperation = 'source-over'; dctx.globalAlpha = gold;
+  dctx.fillStyle = stops(dctx.createRadialGradient(x, y, 0, x, y, r * 1.5), [[0, 'rgba(255,240,190,.75)'], [.3, 'rgba(255,226,150,.5)'], [.58, 'rgba(255,206,118,.12)'], [.68, 'rgba(255,196,110,.22)'], [1, 'rgba(255,200,120,0)']]); dctx.fillRect(0, SY, W, SH); dctx.globalAlpha = 1;   // 떠오를수록 가운데가 환해짐
   dctx.globalCompositeOperation = 'destination-out'; dctx.drawImage(veil, 0, SY, W, SH); ctx.drawImage(dawn, 0, SY, W, SH);
   const s = ctx.createRadialGradient(x, y + 26, 0, x, y + 26, 150); wash(ctx, stops(s, [[0, 'rgba(255,214,140,.5)'], [.45, 'rgba(255,206,140,.2)'], [1, 'rgba(255,206,140,0)']]), glow * k, 'screen');   // 능선과 안개에 닿는 빛
 }
@@ -151,8 +151,8 @@ function stampOf(name) {                                                        
 }
 
 function yearLine(ctx, y) {                                                    // 이 글꼴은 숫자가 한글보다 작고 낮아서 키를 맞춤
-  const parts = [[String(year), 33.6], [`년 ${ganji}`, 29]], font = z => { ctx.font = `${z}px "Song Myung",serif`; }, w = parts.map(([s, z]) => { font(z); return ctx.measureText(s).width; });
-  let x = W / 2 - (w[0] + w[1]) / 2; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; parts.forEach(([s, z], i) => { font(z); ctx.fillText(s, x, y + 10.6); x += w[i]; }); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const parts = [[String(year), 22], [`년 ${ganji}`, 19]], font = z => { ctx.font = `${z}px "Song Myung",serif`; }, w = parts.map(([s, z]) => { font(z); return ctx.measureText(s).width; });
+  let x = W / 2 - (w[0] + w[1]) / 2; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; parts.forEach(([s, z], i) => { font(z); ctx.fillText(s, x, y + 7); x += w[i]; }); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 }
 
 /* ---------- 한 장면 ---------- */
@@ -160,32 +160,32 @@ function drawFrame(ctx, t, d) {
   const s = ctx.canvas.width / W, [word, read, mean] = d.phrase, list = plan(word);
   ctx.setTransform(s, 0, 0, s, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = 1;
   ctx.drawImage(paper, 0, 0, W, H);
+  ctx.fillStyle = stops(ctx.createLinearGradient(0, 606, 0, 640), [[0, 'rgba(253,243,226,0)'], [.5, 'rgba(253,243,226,.6)'], [1, 'rgba(253,243,226,.95)']]); ctx.fillRect(0, 606, W, H - 606);   // 이름 자리는 안개로 비움
   drawSun(ctx, d.sun ?? t);
   for (const q of list) drawStroke(ctx, q, t);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const a = soft(span(t, READ, READ + .7));
   if (a > 0) {
     ctx.save(); ctx.globalAlpha = a;
-    const L = mean.split('|'), z = 21.5, y = L.length > 1 ? 395 : 404;          // 읽기와 뜻: 휴대폰에서도 읽히는 크기
-    ctx.fillStyle = '#8f2a1b'; ctx.font = '30px "Song Myung",serif'; ctx.fillText(read, W / 2, y);
-    ctx.fillStyle = '#2f2318'; ctx.font = `${z}px "Gowun Dodum",sans-serif`; L.forEach((l, i) => ctx.fillText(l, W / 2, y + 33 + i * 28));
+    ctx.fillStyle = '#8f2a1b'; ctx.font = '30px "Song Myung",serif'; ctx.fillText(read, W / 2, 385);                // 읽기와 뜻: 휴대폰에서도 읽히는 크기
+    ctx.fillStyle = '#2f2318'; ctx.font = '21.5px "Gowun Dodum",sans-serif'; ctx.fillText(mean, W / 2, 420);
     ctx.restore();
   }
   const b1 = soft(span(t, HAIL, HAIL + .8));
   if (b1 > 0) {
     const dy = 8 * (1 - b1);
-    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#a52b1b'; yearLine(ctx, 503 + dy); ctx.restore();
+    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#a52b1b'; yearLine(ctx, 637 + dy); ctx.restore();
   }
   if (d.name) {                                                                 // 이름과 도장
     const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 34 * mark.width / 240 : 0, gap = mark ? 9 : 0;
-    ctx.font = face(25); const w0 = ctx.measureText(sign).width, w = Math.min(w0, W - 40 - mw - gap), k = soft(span(t, SIGN, SIGN + .85)), x = (W - w - mw - gap) / 2;
+    ctx.font = face(27); const w0 = ctx.measureText(sign).width, w = Math.min(w0, W - 40 - mw - gap), k = soft(span(t, SIGN, SIGN + .85)), x = (W - w - mw - gap) / 2;
     if (k > 0) {
       ctx.save(); const e = x - 8 + (w + 20) * k;
-      if (k < 1) { ctx.beginPath(); ctx.moveTo(x - 8, 510); ctx.lineTo(e + 7, 510); ctx.lineTo(e - 7, 580); ctx.lineTo(x - 8, 580); ctx.clip(); }
-      ctx.fillStyle = '#17130f'; ctx.font = face(25 * w / w0); ctx.fillText(sign, x + w / 2, 544); ctx.restore();
+      if (k < 1) { ctx.beginPath(); ctx.moveTo(x - 8, 648); ctx.lineTo(e + 7, 648); ctx.lineTo(e - 7, 692); ctx.lineTo(x - 8, 692); ctx.clip(); }
+      ctx.fillStyle = '#17130f'; ctx.font = face(27 * w / w0); ctx.fillText(sign, x + w / 2, 667); ctx.restore();
     }
     const p = span(t, SEAL, SEAL + .16);
-    if (mark && p > 0) { const z = mix(1.35, 1, p * p); ctx.save(); ctx.globalAlpha = mix(.3, 1, p); ctx.translate(x + w + gap + mw / 2, 543); ctx.rotate(-.03); ctx.scale(z, z); ctx.drawImage(mark, -mw / 2, -17, mw, 34); ctx.restore(); }
+    if (mark && p > 0) { const z = mix(1.35, 1, p * p); ctx.save(); ctx.globalAlpha = mix(.3, 1, p); ctx.translate(x + w + gap + mw / 2, 665); ctx.rotate(-.03); ctx.scale(z, z); ctx.drawImage(mark, -mw / 2, -17, mw, 34); ctx.restore(); }
   }
   const b = brushAt(list, t); if (b) drawBrush(ctx, b);
 }
@@ -204,9 +204,9 @@ function next() {                                                               
 async function write() {
   await ready;
   phrase = next(); $('say').textContent = ''; plan(phrase[0]);
-  view.setAttribute('aria-label', `${phrase[0]} ${phrase[1]}. ${phrase[2].replace('|', ' ')}`);
+  view.setAttribute('aria-label', `${phrase[0]} ${phrase[1]}. ${phrase[2]}`);
   $('start').hidden = true; $('after').hidden = false; $('hint').hidden = true;
-  const tell = () => { $('say').textContent = `${phrase[1]}. ${phrase[2].replace('|', ' ')} ${year}년 ${ganji}.`; };
+  const tell = () => { $('say').textContent = `${phrase[1]}. ${phrase[2]} ${year}년 ${ganji}.`; };
   cancelAnimationFrame(playing);
   if (calm.matches) { still(); tell(); return; }
   const from = performance.now();
