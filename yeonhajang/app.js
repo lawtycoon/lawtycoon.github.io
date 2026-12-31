@@ -3,7 +3,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const FPS = 12.5, LENGTH = 6.8, HOLD = 5, W = 390, H = 390 * 16 / 9;
-const CELL = 98, TOP = 26, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
+const CELL = 92, TOP = 20, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
 const WRITE = .35, WROTE = 4.1, READ = WROTE + .1, HAIL = WROTE + .55, SIGN = WROTE + 1.15, SEAL = SIGN + .95;
 
 /* ---------- 해 이름: 11월부터는 다음 해 ---------- */
@@ -131,17 +131,16 @@ function drawFrame(ctx, t, d) {
   const a = soft(span(t, READ, READ + .7));
   if (a > 0) {
     ctx.save(); ctx.globalAlpha = a;
-    ctx.fillStyle = '#8f2a1b'; ctx.font = '25px "Song Myung",serif'; ctx.fillText(read, W / 2, 440);
-    ctx.fillStyle = '#3b2c1e'; let z = 16.5; ctx.font = `${z}px "Gowun Dodum",sans-serif`; const w = ctx.measureText(mean).width;
-    if (w > W - 40) ctx.font = `${z * (W - 40) / w}px "Gowun Dodum",sans-serif`;
-    ctx.fillText(mean, W / 2, 467);
+    const L = mean.split('|'), z = 21.5, y = L.length > 1 ? 411 : 420;          // 읽기와 뜻: 휴대폰에서도 읽히는 크기
+    ctx.fillStyle = '#8f2a1b'; ctx.font = '30px "Song Myung",serif'; ctx.fillText(read, W / 2, y);
+    ctx.fillStyle = '#2f2318'; ctx.font = `${z}px "Gowun Dodum",sans-serif`; L.forEach((l, i) => ctx.fillText(l, W / 2, y + 33 + i * 28));
     ctx.restore();
   }
   const b1 = soft(span(t, HAIL, HAIL + .8));
   if (b1 > 0) {
     const dy = 8 * (1 - b1);
-    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#6a4d2c'; yearLine(ctx, 512 + dy);
-    ctx.fillStyle = '#a52b1b'; ctx.font = '35px "Song Myung",serif'; ctx.fillText('새해 복 많이 받으세요', W / 2, 543 + dy); ctx.restore();
+    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#6a4d2c'; yearLine(ctx, 515 + dy);
+    ctx.fillStyle = '#a52b1b'; ctx.font = '35px "Song Myung",serif'; ctx.fillText('새해 복 많이 받으세요', W / 2, 545 + dy); ctx.restore();
   }
   if (d.name) {                                                                 // 이름과 도장
     const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 40 * mark.width / 240 : 0, gap = mark ? 9 : 0;
@@ -171,9 +170,9 @@ function next() {                                                               
 async function write() {
   await ready;
   phrase = next(); $('say').textContent = ''; plan(phrase[0]);
-  view.setAttribute('aria-label', `${phrase[0]} ${phrase[1]}. ${phrase[2]}`);
+  view.setAttribute('aria-label', `${phrase[0]} ${phrase[1]}. ${phrase[2].replace('|', ' ')}`);
   $('start').hidden = true; $('after').hidden = false; $('hint').hidden = true;
-  const tell = () => { $('say').textContent = `${phrase[1]}. ${phrase[2]} 새해 복 많이 받으세요.`; };
+  const tell = () => { $('say').textContent = `${phrase[1]}. ${phrase[2].replace('|', ' ')} 새해 복 많이 받으세요.`; };
   cancelAnimationFrame(playing);
   if (calm.matches) { still(); tell(); return; }
   const from = performance.now();
