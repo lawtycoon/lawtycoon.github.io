@@ -2,8 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>약사 광고 타이쿤</title>
+<meta name="claude:search" content="약사와 건강기능식품 판매자가 광고 문구를 골라 열두 달 동안 가게를 운영하는 도트 그림 게임. 손님을 끄는 문구와 단속 위험을 저울질하고, 문구마다 근거 조문, 처분 기준, 고쳐 쓴 예시를 보여 준다. 끝나면 광고 점검표를 복사할 수 있다. 광고 규제 교육용 타이쿤.">
 <meta name="author" content="꼬마대군">
 <meta name="description" content="약사와 건강기능식품 판매자를 위한 광고 규정 연습 게임. 광고 문구를 고르며 처분 기준과 고쳐 쓰는 법을 익힙니다. 로그인과 광고가 없습니다.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://lawtycoon.github.io/pharm-tycoon/">
@@ -234,7 +235,8 @@ function end(){
  on("#copy",async b=>{try{await navigator.clipboard.writeText("광고 점검표\n"+CHECKS.map(t=>"□ "+t).join("\n")+"\n("+ASOF+" 기준, 법률 자문 아님)");b.textContent="복사했어요"}catch(x){b.textContent="복사가 안 돼요. 화면을 캡처해 주세요"}});
  on("#again",()=>{s=CORE.create();month()});on("#law",()=>book());
  on("#share",async b=>{const text=`약사 광고 타이쿤에서 ‘${e.t}’ 결과! 단골 ${s.regular}명, 처분 ${s.caught.length}번`,url="https://lawtycoon.github.io/pharm-tycoon/";
-  try{if(navigator.share)await navigator.share({title:"약사 광고 타이쿤",text,url});else{await navigator.clipboard.writeText(text+"\n"+url);b.textContent="복사했어요. 붙여 넣어 보내세요"}}catch(x){if(x.name!=="AbortError")b.textContent="이 화면을 캡처해서 보내 주세요"}})}
+  if(navigator.share)try{await navigator.share({title:"약사 광고 타이쿤",text,url});return}catch(x){if(x.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text+"\n"+url);b.textContent="복사했어요. 붙여 넣어 보내세요"}catch(x){b.textContent="이 화면을 캡처해서 보내 주세요"}})}
 
 function book(){
  const row=k=>`<tr><td>${KIND[k].name}</td><td>${KIND[k].days.map(d=>d==="close"?"폐쇄":d?d+"일":"시정명령").join(", ")}</td></tr>`;
