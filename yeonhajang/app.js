@@ -256,14 +256,26 @@ async function encode(d, onProgress) {
   return new Blob([gif.bytes()], { type: 'image/gif' });
 }
 
+/* ---------- 카카오톡 ---------- */
+// 카카오톡 안에서는 저장이 막혀 있어 다른 브라우저로 넘김. 고른 글과 이름은 주소의 # 뒤에 적어 기기 밖으로 나가지 않음
+const KAKAO = /KAKAOTALK/i.test(navigator.userAgent), ANDROID = /Android/i.test(navigator.userAgent);
+function goOut(state, here) {                                                   // here: 그냥 여기서 하기
+  const q = new URLSearchParams(state), d = $('out');
+  $('outgo').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0] + '#' + q);
+  $('outno').textContent = here ? '여기서 보기만 하기' : '닫기'; $('outno').onclick = () => { d.close(); if (here) here(); }; d.showModal();
+}
+const handed = new URLSearchParams(location.hash.slice(1)); if (handed.has('go')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 그대로 둠 */ } }
+const state = () => ({ go: 'card', i: PHRASES.indexOf(phrase), n: cleanName(), j: cleanJob() });
+
 /* ---------- 화면 ---------- */
 let file = null, url = '';
 function show(which) {
   for (const id of ['edit', 'busy', 'done']) $(id).hidden = id !== which;
   $('film').hidden = which !== 'done'; view.hidden = which === 'done';
 }
-async function make() {
+async function make(here) {
   if (!cleanName()) { $('err').textContent = '연하장에 넣을 이름을 적어 주세요.'; $('name').setAttribute('aria-invalid', 'true'); $('name').focus(); return; }
+  if (KAKAO && !here) { goOut(state(), () => make(true)); return; }
   const d = data(); stop = false; still(); $('bar').value = 0; show('busy');
   try {
     await ready;
@@ -285,16 +297,23 @@ $('form').addEventListener('submit', e => { e.preventDefault(); document.activeE
 $('name').addEventListener('change', () => { $('name').value = cleanName(); });
 for (const id of ['name', 'job']) $(id).addEventListener('input', () => { $('err').textContent = ''; $('name').removeAttribute('aria-invalid'); still(); });
 $('seal').src = stampOf('법대군').toDataURL();
-$('enter').addEventListener('click', () => { $('cover').className = 'off'; document.querySelector('main').inert = false; write(); });
-$('start').addEventListener('click', write); $('redo').addEventListener('click', write); $('make').addEventListener('click', make);
+const enter = () => { $('cover').className = 'off'; document.querySelector('main').inert = false; };
+$('enter').addEventListener('click', () => { enter(); write(); });
+$('save').addEventListener('click', e => { if (KAKAO) { e.preventDefault(); goOut(state()); } });
+$('start').addEventListener('click', write); $('redo').addEventListener('click', write); $('make').addEventListener('click', () => make());
 view.addEventListener('click', () => { if (!playing && !$('edit').hidden) write(); });
 $('cancel').addEventListener('click', () => { stop = true; });
 $('back').addEventListener('click', () => { show('edit'); still(); });
 $('send').addEventListener('click', async () => {
   try { await navigator.share({ files: [file] }); } catch (x) { if (x.name !== 'AbortError') { $('send').hidden = true; $('save').className = 'btn main'; } }
 });
-if (/KAKAOTALK/i.test(navigator.userAgent)) { $('inapp').hidden = false; $('outside').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }
 const ready = Promise.all([new Promise((ok, no) => { paper.onload = ok; paper.onerror = no; paper.src = window.PAPER || 'paper.webp'; }), document.fonts.load('30px "Song Myung"', '새해'), document.fonts.load('30px "Gowun Dodum"', '새해')]);
-ready.then(() => { if (!playing) still(); }).catch(() => { $('err').textContent = '그림을 불러오지 못했습니다. 새로고침해 주세요.'; });
+ready.then(() => {
+  if (handed.get('go') === 'card') {                                            // 카카오톡에서 넘어왔으면 같은 글, 같은 이름으로 바로 만듦
+    $('name').value = handed.get('n') || ''; $('job').value = handed.get('j') || ''; $('name').value = cleanName().slice(0, 20); $('job').value = cleanJob().slice(0, 12);
+    phrase = PHRASES[/^\d+$/.test(handed.get('i') || '') ? +handed.get('i') : -1] || next(); plan(phrase[0]); view.setAttribute('aria-label', `${phrase[0]} ${phrase[1]}. ${phrase[2]}`);
+    $('start').hidden = true; $('after').hidden = false; enter(); if (cleanName()) { make(); return; }
+  }
+  if (!playing) still(); }).catch(() => { $('err').textContent = '그림을 불러오지 못했습니다. 새로고침해 주세요.'; });
 window.CARD = { drawFrame, ready, encode, LENGTH };
 })();
