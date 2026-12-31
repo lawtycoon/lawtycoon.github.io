@@ -69,7 +69,7 @@ p { margin: 0; }
 #by img { width: calc(31 * var(--u)); display: block; }
 #enter { left: calc(36 * var(--u)); right: calc(36 * var(--u)); bottom: calc(26 * var(--u) + env(safe-area-inset-bottom)); height: calc(56 * var(--u)); min-height: 44px; width: auto; font-size: calc(23 * var(--u)); }
 @media (min-aspect-ratio: 4/7) { #leaf::after { transform: translateY(calc(34 * var(--u))); } }
-#out{border:0;margin:auto;padding:28px 20px 20px;width:min(340px,92vw);max-height:96vh;overflow:auto;background:#fcf4e2;color:#1a1512;text-align:center;word-break:keep-all}#out::backdrop{background:rgb(10 20 18/.8)}#out h2{outline:0;margin:0 0 20px;font:400 25px/1.35 "Song Myung",serif}#out #outgo,#out #outno{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:74px;margin:0 0 10px;padding:10px;border:0;border-radius:0;box-shadow:inset 0 0 0 1px #bfae88;background:none;color:inherit;text-decoration:none}#out #outgo{background:var(--red);color:#fff6e2;box-shadow:none}#out b{font:400 21px/1.25 "Song Myung",serif}#out small{font-size:15px;line-height:1.35}#out small:empty{display:none}#out #outno:has(small:empty){min-height:50px}#outhint{margin:4px 0 0;font-size:15px;line-height:1.5}
+#out{border:0;margin:auto;padding:28px 20px 20px;width:min(340px,92vw);max-height:96vh;overflow:auto;background:#fcf4e2;color:#1a1512;text-align:center;word-break:keep-all}#out::backdrop{background:rgb(10 20 18/.8)}#out h2{outline:0;margin:0 0 10px;font:400 26px/1.35 "Song Myung",serif}#out #outgo,#out #outno{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:74px;margin:0 0 10px;padding:10px;border:0;border-radius:0;box-shadow:inset 0 0 0 1px #bfae88;background:none;color:inherit;text-decoration:none}#out #outgo{background:var(--red);color:#fff6e2;box-shadow:none}#out b{font:400 20px/1.25 "Song Myung",serif}#out p{margin:0 0 18px;font-size:17px;line-height:1.55}#out #outgo{min-height:58px}#out #outno{min-height:46px;margin:0;box-shadow:none;font-size:17px}#out #outhint{margin:6px 0 0;font-size:15px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -108,9 +108,9 @@ p { margin: 0; }
     </div>
   </form>
 </main>
-<dialog id="out" aria-labelledby="outh"><h2 id="outh" tabindex="-1" autofocus>카카오톡 안에서는<br>저장이 안 됩니다</h2><a id="outgo" href="#"><b>인터넷 창으로 열기</b><small></small></a><button type="button" id="outno"><b></b><small></small></button><p id="outhint" role="status" hidden></p></dialog>
+<dialog id="out" aria-labelledby="outh"><h2 id="outh" tabindex="-1" autofocus>마음에 드시나요?</h2><p>인터넷 창에서 저장할 수 있습니다.<br>지금 그림 그대로 이어집니다.</p><a id="outgo" href="#"><b>인터넷 창으로 열어 저장하기</b></a><button type="button" id="outno">닫기</button><p id="outhint" role="status" hidden></p></dialog>
 <script src="words.js"></script>
 <script src="gifenc.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
