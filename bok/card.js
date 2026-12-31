@@ -156,10 +156,14 @@ function tick(now) {
 
 // 카카오톡 안에서는 저장이 막혀 있어 다른 브라우저로 넘김. 고른 글과 이름은 주소의 # 뒤에 적어 기기 밖으로 나가지 않음
 const KAKAO = /KAKAOTALK/i.test(navigator.userAgent), ANDROID = /Android/i.test(navigator.userAgent);
-function goOut(state, here) {                                                   // here: 그냥 여기서 하기
-  const q = new URLSearchParams(state), d = $('out');
-  $('outgo').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0] + '#' + q);
-  $('outno').textContent = here ? '여기서 보기만 하기' : '닫기'; $('outno').onclick = () => { d.close(); if (here) here(); }; d.showModal();
+function goOut(state) {                                                         // state가 없으면 처음 열었을 때, 있으면 저장을 눌렀을 때
+  const d = $('out'), hint = $('outhint'); hint.hidden = true;
+  hint.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? '창이 안 열리면 공유 단추를 누르고 사파리로 여세요.' : '창이 안 열리면 화면 아래 점 세 개를 누르고 다른 브라우저로 여세요.';
+  $('outgo').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0] + (state ? '#' + new URLSearchParams(state) : ''));
+  $('outgo').querySelector('small').textContent = state ? '지금 그림 그대로 이어집니다' : '저장하고 보낼 수 있습니다';
+  $('outno').querySelector('b').textContent = state ? '닫기' : '여기서 보기'; $('outno').querySelector('small').textContent = state ? '' : '저장은 안 되고 보기만 됩니다';
+  $('outgo').onclick = () => setTimeout(() => { if (d.open && !document.hidden) hint.hidden = false; }, 2000);
+  $('outno').onclick = () => d.close(); d.showModal();
 }
 const handed = new URLSearchParams(location.hash.slice(1)); if (handed.has('go')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 그대로 둠 */ } }
 
@@ -207,7 +211,7 @@ function making(to = 'making') {                                                
   card.className = to; $('cover').style.visibility = ''; $('msg').textContent = ''; act = null; roll = null; mode = 'cover'; busy = false;
 }
 function need() { const p = join($('who').value, $('job').value); who = p || []; $('tip').textContent = p ? '' : '보내는 분 이름을 적어 주세요.'; if (!p) $('who').focus(); return p; }
-$('make').onsubmit = e => { e.preventDefault(); if (busy || !need()) return; $('who').value = who[0]; document.activeElement.blur(); mine = false; KAKAO ? goOut({ go: 'card', n: who[0], j: who[1] }, () => make()) : make(); };
+$('make').onsubmit = e => { e.preventDefault(); if (busy || !need()) return; $('who').value = who[0]; document.activeElement.blur(); mine = false; make(); };
 $('mine').onclick = () => { if (busy) return; mine = true; sign(); begin(); };
 $('give').onclick = () => { card.className = 'making'; $('who').focus({ preventScroll: true }); };
 $('home').onclick = () => { card.className = 'home'; }; $('top').onclick = () => { if (!busy) making('home'); };
@@ -293,5 +297,6 @@ function resume() {                                                             
   if (go === 'card') { const p = join(handed.get('n') || '', handed.get('j') || ''); if (!p) return; who = p; $('who').value = p[0]; $('job').value = p[1]; card.className = 'making'; mine = false; make(i); }
 }
 addEventListener('resize', size); size();
+if (KAKAO && !handed.has('go')) goOut();
 Promise.all([...['sit', 'fly', 'paper', 'scene', 'cover', 'branch'].map(k => load(src(k)).then(i => { im[k] = i; })), document.fonts.load('30px "Song Myung"', '새'), document.fonts.load('20px "Gowun Dodum"', '새')]).then(() => { sign(); making('home'); requestAnimationFrame(tick); resume(); window.READY = { picture, fill, width: () => N.map((_, i) => { fill(i); ctx.font = '30px "Song Myung"'; let w = ctx.measureText(title(i)).width; ctx.font = '21px "Gowun Dodum"'; for (const l of lines(i)) w = Math.max(w, ctx.measureText(l).width); return w / SW; }) }; });
 })();
