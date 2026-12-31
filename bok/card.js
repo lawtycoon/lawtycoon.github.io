@@ -181,15 +181,16 @@ const opened = () => new Promise(r => { roll.open = r; });
 
 /* ---------- 순서 ---------- */
 let busy = true;
-async function begin(i) {                                                        // i: 다른 브라우저에서 이어 온 복
-  if (busy) return; busy = true; card.className = 'open';
+async function begin(i) {                                                        // i: 다른 브라우저에서 이어 온 글. 있으면 날아오는 장면을 건너뜀
+  if (busy) return; busy = true; card.className = mine ? 'open' : 'open giving';
   next(i);
   if (calm || N[i]) { card.classList.add('part'); mode = 'perch'; roll = Object.assign(fresh(), { at: 'hook', u: 1, tie: 1, drop: 1 }); await wait(60); }
   else { setTimeout(() => card.classList.add('part'), 1000); await depart(onCover()); await wait(500); await arrive(); if (roll.u < 1) await opened(); await wait(900); }
   $('cover').style.visibility = 'hidden';
-  card.classList.add('greet'); await wait(calm || N[i] ? 60 : 1700); card.classList.add('ready'); busy = false;
+  card.classList.add('greet'); if (!mine) { card.classList.add('ready'); busy = false; return; }
+  await wait(calm || N[i] ? 60 : 1700); card.classList.add('ready'); busy = false;
 }
-const lock = v => { busy = v; $('send').disabled = $('again').disabled = $('top').disabled = v; };
+const lock = v => { busy = v; for (const k of ['send', 'again', 'top', 'swap', 'go', 'home']) $(k).disabled = v; };
 $('again').onclick = async () => {
   if (busy) return; lock(true); $('msg').textContent = '';
   if (calm) next(); else { await leave(); next(); await wait(250); await arrive(); if (roll.u < 1) await opened(); await wait(300); }
@@ -207,20 +208,22 @@ let who = [], mine = false;                                                     
 const foot = () => mine ? '내게 온 새해 복' : text(who) + ' 드림';
 const nameSize = t => { ctx.font = '33px "Song Myung"'; return Math.min(33, 33 * 350 / ctx.measureText(t || foot()).width); };
 function sign() { $('year').textContent = `${year}년 ${ganji}`; $('from').textContent = foot(); $('from').style.setProperty('--fs', nameSize()); }
-let pick = -1;                                                                  // 연하장에 넣을 글
-const choose = i => { pick = N[i] ? i : draw(); $('pt').textContent = title(pick); $('pl').replaceChildren(...lines(pick).map(l => { const s = document.createElement('span'); s.textContent = l + ' '; return s; })); };
-function making(to = 'making') {                                                             // 이름 적는 첫 화면으로
-  card.className = to; $('cover').style.visibility = ''; $('msg').textContent = ''; act = null; roll = null; mode = 'cover'; busy = false;
+function home() {                                                               // 첫 화면으로
+  card.className = 'home'; $('cover').style.visibility = ''; $('msg').textContent = ''; act = null; roll = null; mode = 'cover'; busy = false;
 }
 function need() { const p = join($('who').value, $('job').value); who = p || []; $('tip').textContent = p ? '' : '보내는 분 이름을 적어 주세요.'; if (!p) $('who').focus(); return p; }
-$('make').onsubmit = e => { e.preventDefault(); if (busy || !need()) return; $('who').value = who[0]; document.activeElement.blur(); mine = false; make(pick); };
-$('swap').onclick = () => choose();
+$('write').onsubmit = e => { e.preventDefault(); if (busy || !need()) return; $('who').value = who[0]; document.activeElement.blur(); make(cur); };
+$('swap').onclick = async () => {                                               // 족자를 말아 올렸다가 다른 글로 다시 펼침
+  if (busy) return; lock(true); $('tip').textContent = '';
+  if (calm) next(); else { roll.up = true; roll.v = 0; while (roll.u > 0) await wait(30); next(); roll.up = false; roll.v = 0; roll.free = true; await opened(); await wait(250); }
+  lock(false);
+};
 $('mine').onclick = () => { if (busy) return; mine = true; sign(); begin(); };
-$('give').onclick = () => { choose(pick); card.className = 'making'; };
-$('home').onclick = () => { card.className = 'home'; }; $('top').onclick = () => { if (!busy) making('home'); };
+$('give').onclick = () => { if (busy) return; mine = false; begin(); };
+$('home').onclick = $('top').onclick = () => { if (!busy) home(); };
 $('who').onchange = () => { const p = join($('who').value, $('job').value); $('who').value = p ? p[0] : ''; };
 $('who').oninput = $('job').oninput = () => { $('tip').textContent = ''; };
-if (window.visualViewport) { const lift = () => { const f = $('make'); f.style.transform = ''; card.classList.remove('lift'); if (!typing()) return; const over = f.getBoundingClientRect().bottom - visualViewport.height - visualViewport.offsetTop; card.classList.toggle('lift', over > 0); if (over > 0) f.style.transform = `translateY(${-over - 8}px)`; }; visualViewport.addEventListener('resize', lift); for (const id of ['who', 'job']) $(id).addEventListener('blur', () => { setTimeout(lift, 50); setTimeout(size, 300); }); }
+if (window.visualViewport) { const lift = () => { const f = $('write'); f.style.transform = ''; card.classList.remove('lift'); if (!typing()) return; const over = f.getBoundingClientRect().bottom - visualViewport.height - visualViewport.offsetTop; card.classList.toggle('lift', over > 0); if (over > 0) f.style.transform = `translateY(${-over - 8}px)`; }; visualViewport.addEventListener('resize', lift); for (const id of ['who', 'job']) $(id).addEventListener('blur', () => { setTimeout(lift, 50); setTimeout(size, 300); }); }
 
 /* ---------- 카드 그림 ---------- */
 const PH = 660, PQ = 112, PB = 124;                                             // 카드 높이, 아래 판 높이, 가지 높이
@@ -269,7 +272,7 @@ async function shoot(onProgress) {
 let file = null, url;
 const page = id => { for (const k of ['busy', 'done']) $(k).hidden = k !== id; };
 async function make(i) {
-  busy = true; $('bar').value = 0; $('kept').textContent = ''; page('busy'); next(i); choose(cur);
+  busy = true; $('bar').value = 0; $('kept').textContent = ''; page('busy'); next(i);
   try {
     const b = await shoot(k => { $('bar').value = k; }); file = new File([b], `${year} 새해인사 ${text(who)}.gif`, { type: 'image/gif' });
     if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file); $('film').src = url; $('film').alt = `완성된 움직이는 연하장. ${title(cur)}. ${lines(cur).join(' ')} ${foot()}`;
@@ -284,7 +287,7 @@ async function keep(f, still) {
 }
 $('keep').onclick = async () => { $('kept').textContent = await keep(file); };
 $('pass').onclick = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') { $('pass').hidden = true; $('kept').textContent = '저장한 뒤 대화창에서 사진으로 보내 주세요.'; } } };
-$('other').onclick = () => make(); $('edit').onclick = () => page(''); $('end').onclick = () => { page(''); making('home'); };
+$('other').onclick = () => make(); $('edit').onclick = () => page(''); $('end').onclick = () => { page(''); home(); };
 $('send').onclick = async () => {
   if (busy) return; $('msg').textContent = '';
   try {
@@ -297,8 +300,8 @@ $('shot').querySelector('button').onclick = () => $('shot').close();
 function resume() {                                                             // 카카오톡에서 넘어왔으면 하던 데서 이어 함
   const go = handed.get('go'), i = /^\d+$/.test(handed.get('i') || '') ? +handed.get('i') : -1;
   if (go === 'mine' && N[i]) { mine = true; sign(); begin(i); }
-  if (go === 'card') { const p = join(handed.get('n') || '', handed.get('j') || ''); if (!p) return; who = p; $('who').value = p[0]; $('job').value = p[1]; card.className = 'making'; mine = false; make(i); }
+  if (go === 'card') { const p = join(handed.get('n') || '', handed.get('j') || ''); if (!p) return; who = p; $('who').value = p[0]; $('job').value = p[1]; mine = false; $('bar').value = 0; page('busy'); begin(N[i] ? i : 0).then(() => make(i)); }
 }
 addEventListener('resize', size); size();
-Promise.all([...['sit', 'fly', 'paper', 'scene', 'cover', 'branch'].map(k => load(src(k)).then(i => { im[k] = i; })), document.fonts.load('30px "Song Myung"', '새'), document.fonts.load('20px "Gowun Dodum"', '새')]).then(() => { sign(); making('home'); requestAnimationFrame(tick); resume(); window.READY = { picture, fill, width: () => N.map((_, i) => { fill(i); ctx.font = '30px "Song Myung"'; let w = ctx.measureText(title(i)).width; ctx.font = '21px "Gowun Dodum"'; for (const l of lines(i)) w = Math.max(w, ctx.measureText(l).width); return w / SW; }) }; });
+Promise.all([...['sit', 'fly', 'paper', 'scene', 'cover', 'branch'].map(k => load(src(k)).then(i => { im[k] = i; })), document.fonts.load('30px "Song Myung"', '새'), document.fonts.load('20px "Gowun Dodum"', '새')]).then(() => { sign(); home(); requestAnimationFrame(tick); resume(); window.READY = { picture, fill, width: () => N.map((_, i) => { fill(i); ctx.font = '30px "Song Myung"'; let w = ctx.measureText(title(i)).width; ctx.font = '21px "Gowun Dodum"'; for (const l of lines(i)) w = Math.max(w, ctx.measureText(l).width); return w / SW; }) }; });
 })();
