@@ -1,63 +1,22 @@
-// 새해 네 글자: 버튼을 누르면 붓이 네 글자를 쓰고, 같은 장면을 mp4로 묶습니다. 입력한 이름은 기기 밖으로 나가지 않습니다.
+// 신년휘호: 버튼을 누르면 붓이 네 글자를 쓰고, 같은 장면을 움직이는 GIF로 묶습니다. 입력한 이름은 기기 밖으로 나가지 않습니다.
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
-const FPS = 30, LENGTH = 10, W = 390, H = 390 * 16 / 9;
-const CELL = 104, TOP = 32, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
-const WRITE = .35, WROTE = 5.2, READ = WROTE + .2, HAIL = WROTE + .9, SIGN = WROTE + 1.9, SEAL = SIGN + 1.15;
+const FPS = 12.5, LENGTH = 6.8, HOLD = 5, W = 390, H = 390 * 16 / 9;
+const CELL = 98, TOP = 26, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
+const WRITE = .35, WROTE = 4.1, READ = WROTE + .1, HAIL = WROTE + .55, SIGN = WROTE + 1.15, SEAL = SIGN + .95;
 
 /* ---------- 해 이름: 11월부터는 다음 해 ---------- */
 const now = new Date(), year = now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0), yearIn = [(year + 6) % 10, (year + 8) % 12];
 const ganji = '갑을병정무기경신임계'[yearIn[0]] + '자축인묘진사오미신유술해'[yearIn[1]] + '년';
-const seal = '甲乙丙丁戊己庚辛壬癸'[yearIn[0]] + '子丑寅卯辰巳午未申酉戌亥'[yearIn[1]] + '元旦';
 
 const clamp = v => Math.max(0, Math.min(1, v)), mix = (a, b, k) => a + (b - a) * k;
 const span = (t, a, b) => clamp((t - a) / (b - a)), soft = k => k * k * (3 - 2 * k);
 const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function dice(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-/* ---------- 종이: 닥 섬유와 금박을 뿌린 한지 ---------- */
-const paper = sheet(1080, 1920);
-(function () {
-  const c = paper.getContext('2d'), r = dice(7), g = c.createRadialGradient(540, 860, 200, 540, 960, 1250);
-  g.addColorStop(0, '#fbf5e3'); g.addColorStop(.7, '#f6ecd3'); g.addColorStop(1, '#ecdcb9');
-  c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
-  for (let i = 0; i < 1500; i++) {
-    const x = r() * 1080, y = r() * 1920, a = r() * 6.3, l = 15 + r() * 70, b = (r() - .5) * 40;
-    c.strokeStyle = r() < .55 ? `rgba(255,255,250,${.2 + r() * .35})` : `rgba(140,105,55,${.05 + r() * .12})`; c.lineWidth = .7 + r() * 1.5;
-    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l / 2 - Math.sin(a) * b, y + Math.sin(a) * l / 2 + Math.cos(a) * b, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke();
-  }
-  for (let i = 0; i < 420; i++) {                                                // 금박: 가장자리에 많고 글자 자리에는 적게
-    const x = r() * 1080, y = r() * 1920, edge = Math.max(Math.abs(x - 540) / 540, Math.abs(y - 960) / 960);
-    if (r() > edge ** 5 || (Math.abs(x - 540) < 440 && y > 70 && y < 1850)) continue;
-    const s = 2.5 + r() ** 3 * 11; c.fillStyle = ['#c99a3d', '#dcb868', '#b98a2f'][r() * 3 | 0]; c.globalAlpha = .55 + r() * .4;
-    c.beginPath(); for (let k = 0, n = 4 + (r() * 3 | 0), o = r() * 6; k < n; k++) c.lineTo(x + Math.cos(o + k / n * 6.28) * s * (.5 + r() * .6), y + Math.sin(o + k / n * 6.28) * s * (.5 + r() * .6)); c.fill();
-  }
-  c.globalAlpha = 1;
-})();
-
-/* ---------- 새해 첫 해와 산 ---------- */
-const hills = sheet(1080, 1920);
-(function () {
-  const c = hills.getContext('2d');
-  [[1395, 105, .0042, 1.2, '#eadfc4', '#b9b39c'], [1475, 80, .0061, 3.7, '#efe5cb', '#a3a28f'], [1560, 62, .0083, .4, '#f3ead3', '#8f9283']].forEach(([y, h, f, o, low, top]) => {
-    const line = x => y - h * (Math.sin(x * f + o) * .6 + Math.sin(x * f * 2.3 + o * 2) * .28 + Math.sin(x * f * 6.1 + o) * .07) + Math.abs(x - 540) * -.08;
-    const g = c.createLinearGradient(0, y - h * 1.3, 0, y + 190); g.addColorStop(0, top); g.addColorStop(.3, mixHex(top, low, .55)); g.addColorStop(1, low);
-    c.fillStyle = g; c.beginPath(); c.moveTo(0, 1920); for (let x = 0; x <= 1080; x += 6) c.lineTo(x, line(x)); c.lineTo(1080, 1920); c.fill();
-  });
-  const fade = c.createLinearGradient(0, 1480, 0, 1800); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)');  // 아래는 안개처럼 종이로
-  c.globalCompositeOperation = 'destination-out'; c.fillStyle = fade; c.fillRect(0, 1480, 1080, 440);
-})();
-function mixHex(a, b, k) { const v = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), p = v(a), q = v(b); return `rgb(${p.map((x, i) => Math.round(mix(x, q[i], k)))})`; }
-function drawDawn(ctx, t) {
-  const k = 1 - (1 - span(t, 0, WROTE + .4)) ** 2, x = 262, y = mix(560, 118, k), r = 76;
-  let g = ctx.createRadialGradient(x, y, r * .8, x, y, 330); g.addColorStop(0, 'rgba(238,120,70,.34)'); g.addColorStop(.5, 'rgba(244,170,110,.13)'); g.addColorStop(1, 'rgba(250,210,160,0)');
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 532); ctx.clip();                 // 산 아래로는 비치지 않게
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  g = ctx.createLinearGradient(0, y - r, 0, y + r); g.addColorStop(0, '#d63f2a'); g.addColorStop(1, '#ee8450');
-  ctx.globalAlpha = .92; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 440, W, H); ctx.clip(); ctx.drawImage(hills, 0, 0, W, H); ctx.restore();
-}
+/* ---------- 종이: 매화와 산이 그려진 한지. 움직이지 않아야 GIF가 가볍습니다 ---------- */
+const paper = new Image();
 
 /* ---------- 붓글씨 ---------- */
 const place = ([x, y]) => [x / 1024 * PX, (900 - y) / 1024 * PX];
@@ -143,53 +102,58 @@ function drawBrush(ctx, [x, y, up]) {
   ctx.restore();
 }
 
-/* ---------- 낙관 ---------- */
-const stamp = sheet(240, 240);
-(function () {
-  const c = stamp.getContext('2d', { willReadFrequently: true });
-  c.fillStyle = '#b8301f'; c.beginPath(); c.roundRect ? c.roundRect(6, 6, 228, 228, 16) : c.rect(6, 6, 228, 228); c.fill();
-  c.globalCompositeOperation = 'destination-out'; c.lineWidth = 34; c.lineJoin = 'round';
-  [...seal].forEach((ch, i) => { const x = i < 2 ? 122 : 16, y = i % 2 ? 122 : 16, k = 102 / 1024; c.setTransform(k, 0, 0, -k, x, y + 900 * k); for (const p of GLYPHS[ch][0]) { const q = new Path2D(p); c.fill(q); c.stroke(q); } });
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  const d = c.getImageData(0, 0, 240, 240);
-  for (let i = 0; i < 57600; i++) { const x = i % 240, y = i / 240 | 0; d.data[i * 4 + 3] *= .96 - .6 * clamp((grain(x * .22, y * .22 + 60) - .74) * 6); }
-  c.putImageData(d, 0, 0);
-})();
+/* ---------- 이름 도장 ---------- */
+const stamps = new Map();
+function stampOf(name) {                                                        // 마지막 낱말이 두 자에서 네 자면 이름으로 보고 새김
+  const w = name.split(' ').pop(), text = w.length === 3 ? w + '인' : w;
+  if (!/^[가-힣]{2,4}$/.test(w)) return null;
+  if (stamps.has(text)) return stamps.get(text);
+  const n = text.length, wide = n === 2 ? 128 : 240, stamp = sheet(wide, 240), c = stamp.getContext('2d', { willReadFrequently: true });
+  c.fillStyle = '#b8301f'; c.beginPath(); c.roundRect ? c.roundRect(5, 5, wide - 10, 230, 18) : c.rect(5, 5, wide - 10, 230); c.fill();
+  c.globalCompositeOperation = 'destination-out'; c.font = '112px "Song Myung",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3.5; c.lineJoin = 'round';
+  [...text].forEach((ch, i) => { const x = n === 2 ? 64 : i < 2 ? 172 : 68, y = i % 2 ? 176 : 70; c.fillText(ch, x, y); c.strokeText(ch, x, y); });
+  const d = c.getImageData(0, 0, wide, 240);
+  for (let i = 0; i < wide * 240; i++) { const x = i % wide, y = i / wide | 0; d.data[i * 4 + 3] *= .96 - .5 * clamp((grain(x * .22, y * .22 + 60) - .76) * 6); }
+  c.putImageData(d, 0, 0); stamps.set(text, stamp); return stamp;
+}
 
+function yearLine(ctx, y) {                                                    // 이 글꼴은 숫자가 한글보다 작고 낮아서 키를 맞춤
+  const parts = [[String(year), 17.4], [`년 ${ganji}`, 15]], font = z => { ctx.font = `${z}px "Song Myung",serif`; }, w = parts.map(([s, z]) => { font(z); return ctx.measureText(s).width; });
+  let x = W / 2 - (w[0] + w[1]) / 2; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; parts.forEach(([s, z], i) => { font(z); ctx.fillText(s, x, y + 5.5); x += w[i]; }); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+}
 /* ---------- 한 장면 ---------- */
 function drawFrame(ctx, t, d) {
   const s = ctx.canvas.width / W, [word, read, mean] = d.phrase, list = plan(word);
   ctx.setTransform(s, 0, 0, s, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = 1;
   ctx.drawImage(paper, 0, 0, W, H);
-  drawDawn(ctx, t);
   for (const q of list) drawStroke(ctx, q, t);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const a = soft(span(t, READ, READ + .7));
   if (a > 0) {
     ctx.save(); ctx.globalAlpha = a;
-    ctx.fillStyle = '#8f2a1b'; ctx.font = '25px "Song Myung",serif'; ctx.fillText(read, W / 2, 472);
+    ctx.fillStyle = '#8f2a1b'; ctx.font = '25px "Song Myung",serif'; ctx.fillText(read, W / 2, 440);
     ctx.fillStyle = '#3b2c1e'; let z = 16.5; ctx.font = `${z}px "Gowun Dodum",sans-serif`; const w = ctx.measureText(mean).width;
     if (w > W - 40) ctx.font = `${z * (W - 40) / w}px "Gowun Dodum",sans-serif`;
-    ctx.fillText(mean, W / 2, 499);
+    ctx.fillText(mean, W / 2, 467);
     ctx.restore();
   }
   const b1 = soft(span(t, HAIL, HAIL + .8));
   if (b1 > 0) {
-    const dy = (d.name ? 0 : 22) + 8 * (1 - b1);
-    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#6a4d2c'; ctx.font = '15px "Song Myung",serif'; ctx.fillText(`${year}년 ${ganji}`, W / 2, 543 + dy);
-    ctx.fillStyle = '#a52b1b'; ctx.font = '35px "Song Myung",serif'; ctx.fillText('새해 복 많이 받으세요', W / 2, 575 + dy); ctx.restore();
+    const dy = 8 * (1 - b1);
+    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#6a4d2c'; yearLine(ctx, 512 + dy);
+    ctx.fillStyle = '#a52b1b'; ctx.font = '35px "Song Myung",serif'; ctx.fillText('새해 복 많이 받으세요', W / 2, 543 + dy); ctx.restore();
   }
-  if (d.name) {
-    const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`;
-    ctx.font = face(30); const w0 = ctx.measureText(sign).width, w = Math.min(w0, W - 40), k = soft(span(t, SIGN, SIGN + 1));
+  if (d.name) {                                                                 // 이름과 도장
+    const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 40 * mark.width / 240 : 0, gap = mark ? 9 : 0;
+    ctx.font = face(29); const w0 = ctx.measureText(sign).width, w = Math.min(w0, W - 40 - mw - gap), k = soft(span(t, SIGN, SIGN + .85)), x = (W - w - mw - gap) / 2;
     if (k > 0) {
-      ctx.save(); const x = (W - w) / 2 - 8, e = x + (w + 20) * k;
-      if (k < 1) { ctx.beginPath(); ctx.moveTo(x, 600); ctx.lineTo(e + 7, 600); ctx.lineTo(e - 7, 672); ctx.lineTo(x, 672); ctx.clip(); }
-      ctx.fillStyle = '#17130f'; ctx.font = face(30 * w / w0); ctx.fillText(sign, W / 2, 637); ctx.restore();
+      ctx.save(); const e = x - 8 + (w + 20) * k;
+      if (k < 1) { ctx.beginPath(); ctx.moveTo(x - 8, 570); ctx.lineTo(e + 7, 570); ctx.lineTo(e - 7, 650); ctx.lineTo(x - 8, 650); ctx.clip(); }
+      ctx.fillStyle = '#17130f'; ctx.font = face(29 * w / w0); ctx.fillText(sign, x + w / 2, 608); ctx.restore();
     }
+    const p = span(t, SEAL, SEAL + .16);
+    if (mark && p > 0) { const z = mix(1.35, 1, p * p); ctx.save(); ctx.globalAlpha = mix(.3, 1, p); ctx.translate(x + w + gap + mw / 2, 607); ctx.rotate(-.03); ctx.scale(z, z); ctx.drawImage(mark, -mw / 2, -20, mw, 40); ctx.restore(); }
   }
-  const at = d.name ? SEAL : SIGN, p = span(t, at, at + .16);                    // 낙관: 넷째 글자 왼쪽
-  if (p > 0) { const z = 46 * mix(1.35, 1, p * p); ctx.save(); ctx.globalAlpha = mix(.3, 1, p); ctx.translate(92, 420); ctx.rotate(-.03); ctx.drawImage(stamp, -z / 2, -z / 2, z, z); ctx.restore(); }
   const b = brushAt(list, t); if (b) drawBrush(ctx, b);
 }
 
@@ -198,13 +162,14 @@ const view = $('view'), vctx = view.getContext('2d'), calm = matchMedia('(prefer
 let playing = 0, phrase = null, bag = [];
 const cleanName = () => $('name').value.replace(/\s+/g, ' ').trim().replace(/\s*(변호사)?\s*(드림|올림)?$/, '').trim();
 const data = () => ({ name: cleanName(), phrase });
-function blank() { vctx.setTransform(view.width / W, 0, 0, view.width / W, 0, 0); vctx.drawImage(paper, 0, 0, W, H); drawDawn(vctx, .9); drawBrush(vctx, [128, 402, 0]); }
+function blank() { vctx.setTransform(view.width / W, 0, 0, view.width / W, 0, 0); vctx.drawImage(paper, 0, 0, W, H); drawBrush(vctx, [128, 402, 0]); }
 function still() { cancelAnimationFrame(playing); playing = 0; phrase ? drawFrame(vctx, LENGTH, data()) : blank(); }
 function next() {                                                               // 다 나올 때까지 겹치지 않게
   if (!bag.length) { bag = PHRASES.slice(); for (let i = bag.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [bag[i], bag[j]] = [bag[j], bag[i]]; } if (bag[bag.length - 1] === phrase) bag.unshift(bag.pop()); }
   return bag.pop();
 }
-function write() {
+async function write() {
+  await ready;
   phrase = next(); $('say').textContent = ''; plan(phrase[0]);
   view.setAttribute('aria-label', `${phrase[0]} ${phrase[1]}. ${phrase[2]}`);
   $('start').hidden = true; $('after').hidden = false; $('hint').hidden = true;
@@ -218,62 +183,27 @@ function write() {
   })();
 }
 
-/* ---------- 동영상 ---------- */
+/* ---------- GIF ---------- */
 let stop = false;
 const rest = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
-async function pickCodec() {
-  if (!window.VideoEncoder || !window.Mp4Muxer) return null;
-  const sizes = [[1080, 1920, 6e6], [720, 1280, 3.5e6]];
-  for (const [mux, list] of [['avc', ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.42001f']], ['vp9', ['vp09.00.40.08']]])
-    for (const [width, height, bitrate] of sizes) for (const codec of list) {
-      const c = { codec, width, height, bitrate, framerate: FPS };
-      try { if ((await VideoEncoder.isConfigSupported(c)).supported) return { mux, c }; } catch (e) { /* 다음 후보 */ }
-    }
-  return null;
-}
+// 색 256가지로 줄이고, 앞 장과 달라진 점만 적어 파일을 가볍게 합니다.
 async function encode(d, onProgress) {
-  const pick = await pickCodec();
-  if (!pick) return record(d, onProgress);
-  const { c, mux } = pick, cv = document.createElement('canvas'); cv.width = c.width; cv.height = c.height;
-  const ctx = cv.getContext('2d', { alpha: false }), target = new Mp4Muxer.ArrayBufferTarget();
-  const muxer = new Mp4Muxer.Muxer({ target, video: { codec: mux, width: c.width, height: c.height, frameRate: FPS }, fastStart: 'in-memory' });
-  let bad = null;
-  const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { bad = e; } });
-  enc.configure(c);
-  const total = LENGTH * FPS;
-  try {
-    for (let i = 0; i < total; i++) {
-      if (stop) return null;
-      if (bad) throw bad;
-      drawFrame(ctx, i / FPS, d);
-      const f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
-      enc.encode(f, { keyFrame: i % 60 === 0 }); f.close();
-      while (enc.encodeQueueSize > 4 && !bad && !stop) await new Promise(r => setTimeout(r, 4));
-      if (i % 3 === 0) { onProgress(i / total); await rest(); }
-    }
-    await enc.flush();
-    if (bad) throw bad;
-  } finally { if (enc.state !== 'closed') enc.close(); }
-  muxer.finalize();
-  return new Blob([target.buffer], { type: 'video/mp4' });
-}
-function record(d, onProgress) {                                                // 옛 브라우저: 화면을 실시간으로 녹화
-  return new Promise((ok, no) => {
-    const cv = document.createElement('canvas');
-    if (!window.MediaRecorder || !cv.captureStream) return no(new Error('unsupported'));
-    cv.width = 720; cv.height = 1280;
-    const ctx = cv.getContext('2d', { alpha: false }), type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
-    if (!type) return no(new Error('unsupported'));
-    drawFrame(ctx, 0, d);
-    const rec = new MediaRecorder(cv.captureStream(FPS), { mimeType: type, videoBitsPerSecond: 4e6 }), parts = [], t0 = performance.now();
-    rec.ondataavailable = e => parts.push(e.data); rec.onerror = e => no(e.error || e);
-    rec.onstop = () => ok(stop ? null : new Blob(parts, { type: type.split(';')[0] }));
-    rec.start();
-    (function tick() {
-      const t = (performance.now() - t0) / 1000; drawFrame(ctx, Math.min(t, LENGTH), d); onProgress(clamp(t / LENGTH));
-      t < LENGTH && !stop ? requestAnimationFrame(tick) : rec.stop();
-    })();
-  });
+  const { GIFEncoder, quantize, applyPalette } = Gifenc, w = 540, h = 960, cv = sheet(w, h), ctx = cv.getContext('2d', { willReadFrequently: true }), total = Math.ceil(LENGTH * FPS);
+  const shot = t => { drawFrame(ctx, t, d); return ctx.getImageData(0, 0, w, h).data; };
+  const a = shot(LENGTH), b = shot(WROTE * .55), mix2 = new Uint8ClampedArray(a.length + b.length); mix2.set(a); mix2.set(b, a.length); await rest();
+  const pal = quantize(mix2, 255, { format: 'rgb565' }), gif = GIFEncoder(), table = [...pal, [0, 0, 0]], clear = pal.length; await rest();
+  while (table.length < 256) table.push([0, 0, 0]);
+  let old = null, held = 0, wait = null;                                         // wait: 아직 적지 않은 장(똑같은 장은 시간만 늘림)
+  const flush = () => { if (wait) gif.writeFrame(wait.px, w, h, { palette: wait.first ? table : undefined, delay: held, transparent: !wait.first, transparentIndex: wait.first ? 0 : clear, dispose: 1, repeat: 0 }); };
+  for (let i = 0; i <= total; i++) {
+    if (stop) return null;
+    const now = applyPalette(shot(Math.min(i / FPS, LENGTH)), pal, 'rgb565'); let px = now, same = false;
+    if (old) { px = new Uint8Array(now.length); same = true; for (let j = 0; j < now.length; j++) if (now[j] === old[j]) px[j] = clear; else { px[j] = now[j]; same = false; } }
+    if (!same) { flush(); wait = { px, first: !old }; held = 0; }
+    held += 1000 / FPS; old = now; onProgress(i / total); await rest();
+  }
+  held += HOLD * 1000; flush(); gif.finish();
+  return new Blob([gif.bytes()], { type: 'image/gif' });
 }
 
 /* ---------- 화면 ---------- */
@@ -289,17 +219,16 @@ async function make() {
     await ready;
     const blob = await encode(d, k => { $('bar').value = k; });
     if (!blob) { show('edit'); return; }
-    const ext = blob.type.includes('webm') ? 'webm' : 'mp4';
-    file = new File([blob], `${year} 연하장 ${d.phrase[1]} ${d.name} 변호사.${ext}`, { type: blob.type });
+    file = new File([blob], `${year} 신년휘호 ${d.phrase[1]} ${d.name} 변호사.gif`, { type: blob.type });
     if (url) URL.revokeObjectURL(url);
     url = URL.createObjectURL(file);
     $('film').src = url; $('save').href = url; $('save').download = file.name;
     let can = false; try { can = !!navigator.canShare && navigator.canShare({ files: [file] }); } catch (x) { /* 저장만 */ }
     $('send').hidden = !can; $('save').className = can ? 'btn sub' : 'btn main';
-    show('done'); $('film').play().catch(() => {});
+    show('done');
   } catch (x) {
     console.error(x); show('edit');
-    $('err').textContent = '이 브라우저에서는 동영상을 만들지 못했습니다. 크롬이나 사파리 최신 버전으로 열어 주세요.';
+    $('err').textContent = 'GIF를 만들지 못했습니다. 크롬이나 사파리 최신 버전으로 열어 주세요.';
   }
 }
 $('form').addEventListener('submit', e => { e.preventDefault(); document.activeElement && document.activeElement.blur(); if (!$('edit').hidden && !phrase) write(); });
@@ -307,12 +236,12 @@ $('name').addEventListener('input', () => { $('err').textContent = ''; $('name')
 $('start').addEventListener('click', write); $('redo').addEventListener('click', write); $('make').addEventListener('click', make);
 view.addEventListener('click', () => { if (!playing && !$('edit').hidden) write(); });
 $('cancel').addEventListener('click', () => { stop = true; });
-$('back').addEventListener('click', () => { $('film').pause(); show('edit'); still(); });
+$('back').addEventListener('click', () => { show('edit'); still(); });
 $('send').addEventListener('click', async () => {
   try { await navigator.share({ files: [file] }); } catch (x) { if (x.name !== 'AbortError') { $('send').hidden = true; $('save').className = 'btn main'; } }
 });
 if (/KAKAOTALK/i.test(navigator.userAgent)) { $('inapp').hidden = false; $('outside').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }
-const ready = Promise.all([document.fonts.load('30px "Song Myung"', '새해'), document.fonts.load('30px "Gowun Dodum"', '새해')]).catch(() => {});
-blank(); ready.then(() => { if (!playing) still(); });
-window.CARD = { drawFrame, ready, LENGTH };
+const ready = Promise.all([new Promise((ok, no) => { paper.onload = ok; paper.onerror = no; paper.src = window.PAPER || 'paper.webp'; }), document.fonts.load('30px "Song Myung"', '새해'), document.fonts.load('30px "Gowun Dodum"', '새해')]);
+ready.then(() => { if (!playing) still(); }).catch(() => { $('err').textContent = '그림을 불러오지 못했습니다. 새로고침해 주세요.'; });
+window.CARD = { drawFrame, ready, encode, LENGTH };
 })();

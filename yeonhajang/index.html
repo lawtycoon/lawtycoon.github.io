@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>새해 네 글자</title>
-<meta name="description" content="누르면 붓이 새해에 어울리는 네 글자를 써 드립니다.">
+<title>신년휘호</title>
+<meta name="description" content="붓이 새해 네 글자를 쓰고, 움직이는 GIF 연하장으로 만들어 줍니다.">
 <meta name="theme-color" content="#2a211a">
 <meta property="og:type" content="website">
-<meta property="og:title" content="새해 네 글자">
-<meta property="og:description" content="누르면 붓이 새해에 어울리는 네 글자를 써 드립니다.">
+<meta property="og:title" content="신년휘호">
+<meta property="og:description" content="붓이 새해 네 글자를 쓰고, 움직이는 GIF 연하장으로 만들어 줍니다.">
 <style>
 @font-face { font-family: "Song Myung"; src: url(title.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Gowun Dodum"; src: url(text.woff2) format("woff2"); font-display: swap; }
@@ -19,7 +19,7 @@ body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--desk)
 main { display: grid; gap: 18px 56px; max-width: 900px; margin: 0 auto; padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); }
 h1 { font: 400 30px/1.2 "Song Myung", serif; margin: 0; }
 .show { justify-self: center; line-height: 0; }
-canvas, video { display: block; height: min(66vh, 142vw); height: min(66dvh, 142vw); aspect-ratio: 9/16; box-shadow: 0 10px 30px rgba(0,0,0,.45); background: var(--paper); }
+canvas, #film { display: block; height: min(66vh, 142vw); height: min(66dvh, 142vw); aspect-ratio: 9/16; box-shadow: 0 10px 30px rgba(0,0,0,.45); background: var(--paper); }
 canvas { cursor: pointer; }
 form { display: grid; gap: 14px; align-content: start; width: 100%; max-width: 460px; justify-self: center; }
 label { display: block; margin-bottom: 6px; }
@@ -42,7 +42,7 @@ p { margin: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (min-width: 720px) {
   main { grid-template-columns: auto 1fr; align-items: center; min-height: 100vh; padding: 24px 32px; }
-  canvas, video { height: min(88vh, 780px); }
+  canvas, #film { height: min(88vh, 780px); }
   h1 { font-size: 38px; }
 }
 </style>
@@ -51,14 +51,14 @@ p { margin: 0; }
 <main>
   <div class="show">
     <canvas id="view" width="540" height="960" role="img" aria-label="빈 한지와 붓"></canvas>
-    <video id="film" playsinline controls loop hidden></video>
+    <img id="film" alt="완성된 움직이는 연하장" hidden>
   </div>
   <form id="form" novalidate>
-    <h1>새해 네 글자</h1>
-    <p id="hint">누르면 붓이 새해에 어울리는 네 글자를 써 드립니다.</p>
-    <p class="inapp" id="inapp" hidden>카카오톡 안에서는 동영상 저장이 안 될 수 있습니다. <a id="outside" href="#">다른 브라우저로 열기</a></p>
+    <h1>신년휘호</h1>
+    <p id="hint">붓이 새해 네 글자를 쓰고, 움직이는 GIF 연하장으로 만들어 줍니다.</p>
+    <p class="inapp" id="inapp" hidden>카카오톡 안에서는 GIF 저장이 안 될 수 있습니다. <a id="outside" href="#">다른 브라우저로 열기</a></p>
     <div id="edit" class="done">
-      <button type="button" class="main" id="start">네 글자 쓰기</button>
+      <button type="button" class="main" id="start">붓 들기</button>
       <div>
         <label for="name">변호사 이름</label>
         <div class="name"><input id="name" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="김땡땡" aria-describedby="err"><span>변호사 드림</span></div>
@@ -66,25 +66,25 @@ p { margin: 0; }
       </div>
       <div class="pair" id="after" hidden>
         <button type="button" class="sub" id="redo">다시 쓰기</button>
-        <button type="button" class="main" id="make">동영상 만들기</button>
+        <button type="button" class="main" id="make">GIF 만들기</button>
       </div>
       <p class="sr" id="say" role="status"></p>
     </div>
     <div id="busy" class="done" hidden>
-      <p id="busytext" role="status">동영상을 만들고 있습니다. 화면을 켜 두세요.</p>
+      <p id="busytext" role="status">GIF를 만들고 있습니다. 화면을 켜 두세요.</p>
       <progress id="bar" max="1" value="0" aria-labelledby="busytext"></progress>
       <button type="button" class="sub" id="cancel">그만두기</button>
     </div>
     <div id="done" class="done" hidden>
       <p role="status">연하장이 완성되었습니다.</p>
       <button type="button" class="main" id="send">보내기</button>
-      <a class="btn sub" id="save">동영상 저장</a>
+      <a class="btn sub" id="save">GIF 저장</a>
       <button type="button" class="text" id="back" style="justify-self:center">돌아가기</button>
     </div>
   </form>
 </main>
 <script src="words.js"></script>
-<script src="mp4-muxer.js"></script>
+<script src="gifenc.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
