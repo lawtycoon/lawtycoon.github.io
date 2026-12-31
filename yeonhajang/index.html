@@ -16,35 +16,40 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--desk); color: var(--paper); font: 17px/1.55 "Gowun Dodum", sans-serif; word-break: keep-all; }
-main { display: grid; gap: 18px 56px; max-width: 900px; margin: 0 auto; padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); }
-h1 { font: 400 30px/1.2 "Song Myung", serif; margin: 0; }
-.show { justify-self: center; line-height: 0; }
-canvas, #film { display: block; height: min(66vh, 142vw); height: min(66dvh, 142vw); aspect-ratio: 9/16; box-shadow: 0 10px 30px rgba(0,0,0,.45); background: var(--paper); }
+/* 휴대폰: 버튼 자리를 먼저 잡고 남는 높이에 그림을 맞춤 */
+main { display: flex; flex-direction: column; gap: 12px; height: 100vh; height: 100dvh; max-width: 900px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom)); }
+h1 { font: 400 25px/1.2 "Song Myung", serif; margin: 0; }
+.show { flex: 1 1 0; min-height: 120px; width: 100%; line-height: 0; container-type: size; display: grid; place-items: center; }
+canvas, #film { display: block; height: min(50vh, 142vw); height: min(100cqh, 177.7cqw); aspect-ratio: 9/16; box-shadow: 0 10px 30px rgba(0,0,0,.45); background: var(--paper); }
 canvas { cursor: pointer; }
-form { display: grid; gap: 14px; align-content: start; width: 100%; max-width: 460px; justify-self: center; }
-label { display: block; margin-bottom: 6px; }
-input { width: 100%; min-width: 0; font: inherit; font-size: 19px; color: var(--ink); background: var(--paper); border: 0; border-radius: 4px; padding: 11px 13px; }
+form { flex: none; display: grid; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; }
+#hint { font-size: 15px; }
+input { width: 100%; min-width: 0; font: inherit; font-size: 19px; color: var(--ink); background: var(--paper); border: 0; border-radius: 4px; padding: 9px 13px; }
 input::placeholder { color: #77664f; }
 .name { display: flex; align-items: center; gap: 12px; }
 .name span { flex: none; }
-button, a.btn { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 4px; min-height: 52px; padding: 10px 14px; display: grid; place-items: center; text-decoration: none; text-align: center; }
+button, a.btn { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 4px; min-height: 48px; padding: 8px 14px; display: grid; place-items: center; text-decoration: none; text-align: center; }
 .main { background: var(--red); color: #fff6e2; font: 400 21px/1.2 "Song Myung", serif; width: 100%; }
 .sub { background: transparent; box-shadow: inset 0 0 0 1.5px var(--soft); color: var(--paper); width: 100%; }
-.text { background: none; color: var(--soft); min-height: 44px; padding: 4px 0; text-decoration: underline; text-underline-offset: 4px; }
 :focus-visible { outline: 3px solid #f0b94a; outline-offset: 2px; }
 progress { width: 100%; height: 10px; accent-color: var(--red); }
 p { margin: 0; }
 .msg { color: #ffb39f; }
-.done { display: grid; gap: 12px; }
+.done { display: grid; gap: 10px; }
+.msg:empty { display: none; }
 .pair { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
-.inapp { box-shadow: inset 0 0 0 1px var(--soft); border-radius: 4px; padding: 12px 14px; }
+.two { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.inapp { font-size: 15px; line-height: 1.4; box-shadow: inset 0 0 0 1px var(--soft); border-radius: 4px; padding: 8px 12px; }
 .inapp a { color: #f0c674; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (min-width: 720px) {
-  main { grid-template-columns: auto 1fr; align-items: center; min-height: 100vh; padding: 24px 32px; }
-  canvas, #film { height: min(88vh, 780px); }
-  h1 { font-size: 38px; }
+  main { flex-direction: row; align-items: center; gap: 48px; padding: 20px 32px; }
+  .show { flex: 0 0 auto; width: min(51vh, 440px); height: min(90vh, 782px); }
+  form { flex: 1 1 0; gap: 14px; margin: 0; }
+  #hint { font-size: 17px; }
+  h1 { font-size: 36px; }
 }
+@media (max-height: 540px) { #hint { display: none; } main { padding-top: 10px; padding-bottom: 10px; } }
 </style>
 </head>
 <body>
@@ -55,15 +60,15 @@ p { margin: 0; }
   </div>
   <form id="form" novalidate>
     <h1>신년휘호</h1>
-    <p id="hint">붓이 새해 네 글자를 쓰고, 움직이는 GIF 연하장으로 만들어 줍니다.</p>
+    <p id="hint">붓이 쓴 새해 네 글자를 GIF 연하장으로 만들어 줍니다.</p>
     <p class="inapp" id="inapp" hidden>카카오톡 안에서는 GIF 저장이 안 될 수 있습니다. <a id="outside" href="#">다른 브라우저로 열기</a></p>
     <div id="edit" class="done">
-      <button type="button" class="main" id="start">붓 들기</button>
       <div>
-        <label for="name">변호사 이름</label>
-        <div class="name"><input id="name" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="김땡땡" aria-describedby="err"><span>변호사 드림</span></div>
+        <label class="sr" for="name">변호사 이름</label>
+        <div class="name"><input id="name" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="변호사 이름" aria-describedby="err"><span>변호사 드림</span></div>
         <p class="msg" id="err" role="alert"></p>
       </div>
+      <button type="button" class="main" id="start">붓 들기</button>
       <div class="pair" id="after" hidden>
         <button type="button" class="sub" id="redo">다시 쓰기</button>
         <button type="button" class="main" id="make">GIF 만들기</button>
@@ -77,9 +82,7 @@ p { margin: 0; }
     </div>
     <div id="done" class="done" hidden>
       <p role="status">연하장이 완성되었습니다.</p>
-      <button type="button" class="main" id="send">보내기</button>
-      <a class="btn sub" id="save">GIF 저장</a>
-      <button type="button" class="text" id="back" style="justify-self:center">돌아가기</button>
+      <div class="pair two"><button type="button" class="sub" id="back">돌아가기</button><a class="btn sub" id="save">GIF 저장</a><button type="button" class="main" id="send">보내기</button></div>
     </div>
   </form>
 </main>
