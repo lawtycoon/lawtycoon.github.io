@@ -7,7 +7,7 @@ const Scene = (() => {
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   const wood = (g, X, Y, w, h, base) => { g.fillStyle = base; g.fillRect(X, Y, w, h); };
   const VS = `attribute vec2 q; varying vec2 uv; uniform vec4 v; void main(){ vec2 p=q*.5+.5; uv=vec2(v.x+p.x*v.z, v.y+(1.-p.y)*v.w); gl_Position=vec4(q,0,1); }`;
-  const FS = `precision highp float; varying vec2 uv; uniform sampler2D I,M; uniform float t,wind,rain,dusk,night,fire,cloud;
+  const FS = `precision highp float; varying vec2 uv; uniform sampler2D I,M; uniform float t,wind,rain,dusk,night,fire,cloud; uniform vec2 hot;
   float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
   float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
   float fbm(vec2 p){ return n(p)*.5+n(p*2.03+7.)*.27+n(p*4.1+3.)*.15+n(p*8.3)*.08; }
@@ -15,7 +15,7 @@ const Scene = (() => {
     vec2 a=vec2(1.662,1.); vec2 p=uv*a; vec3 m=texture2D(M,uv).rgb;
     vec3 c=texture2D(I,uv).rgb; // the painting itself never bends
     if(fire<.5) { float g=n(vec2(p.x*46.,p.y*230.)); c+=m.g*smoothstep(.62,.9,g)*.13*(.5+.5*sin(t*.9+40.*n(p*30.)))*(1.-.7*rain); } // glints twinkle where they are
-    else { c*=1.+m.g*.16*(n(vec2(t*4.,1.))-.4); float glow=exp(-dot((uv-vec2(.528,.74))*vec2(2.2,3.4),(uv-vec2(.528,.74))*vec2(2.2,3.4))*5.); c+=vec3(.10,.045,.0)*glow*(.35+.65*n(vec2(t*3.2,4.)))*(fire-.5)*2.; }
+    else { c*=1.+m.g*.16*(n(vec2(t*4.,1.))-.4); float glow=exp(-dot((uv-hot)*vec2(2.2,3.4),(uv-hot)*vec2(2.2,3.4))*5.); c+=vec3(.10,.045,.0)*glow*(.35+.65*n(vec2(t*3.2,4.)))*(fire-.5)*2.; }
     float cl=fbm(vec2(p.x*1.5-t*.012,p.y*4.2)); float cs=smoothstep(.46,.72,cl)*m.b*cloud; c=mix(c,vec3(.80,.86,.90),cs*.52); c+=m.b*cloud*smoothstep(.56,.80,fbm(vec2(p.x*1.5-t*.012+.05,p.y*4.2+.10)))*.07;
     float l=dot(c,vec3(.33,.5,.17)); c=mix(c,mix(c,vec3(l),.35)*vec3(.80,.85,.88),rain); c=mix(c,vec3(.80,.84,.85),rain*.16*smoothstep(.75,.35,uv.y)*(.6+.6*fbm(vec2(p.x*2.-t*.03,p.y*3.))));
     c=mix(c,c*vec3(1.03,.96,.84)+vec3(.016,.004,-.008),dusk); c=mix(c,c*vec3(1.04,.92,.78),dusk*m.b*.45);
@@ -23,14 +23,14 @@ const Scene = (() => {
   }`;
   const PLACE = { // what the eye should rest on when the screen is narrow, and what stirs there
     yard: { fx: .6, wire: 1, basin: [386, 868], chick: 1, sky: [280, 170, 1720, 480], eave: 158 }, 'h-lee': { fx: .5, gulls: 1150, sky: [230, 170, 1780, 470], eave: 158 }, sea: { fx: .44, boat: 1, gulls: 1, sky: [280, 170, 1720, 500], eave: 158 }, paddy: { fx: .47, sky: [280, 170, 1440, 470], eave: 158, dragon: [300, 620, 1500, 830], stream: 1 }, river: { fx: .37, sky: [470, 160, 960, 430], glass: 1, boat: 2 },
-    barn: { fx: .53, still: 1 }, coop: { fx: .5, still: 1, motes: 1 }, hill: { fx: .5, sky: [0, 0, 1870, 700], reeds: 1 }, fire: { fx: .58, fire: 1, leaves: 1 }, market: { fx: .37, sky: [0, 0, 1870, 240] }
+    barn: { fx: .53, still: 1 }, coop: { fx: .5, still: 1, motes: 1 }, hill: { fx: .5, sky: [0, 0, 1870, 700], reeds: 1 }, fire: { fx: .58, fire: 1, leaves: 1 }, stove: { fx: .5, fire: 1, hot: [.49, .70] }, market: { fx: .37, sky: [0, 0, 1870, 240] }
   };
   const EDGE = 1040; let blank = true, desk = 0, evening = false, glc, gl, pr, U, fxc, g, dpr = 1, vw = 1, vh = 1, view = { x: 0, y: 0, k: 1 }, pan = .5, panTo = null, cur = null, next = 0, wx = 'wind', tm = 0, last = 0, on = true, tex = {}, amt = { wind: .6, rain: 0, dusk: 0, night: 0 }, night = 0, actors = [], flat, lost = false, small = false, slowed = 0;
   const imgs = {}, img = n => imgs[n] ||= (() => { const i = new Image(); i.src = `img/${n}.webp`; i.ready = new Promise(ok => { i.onload = i.onerror = ok; }); return i; })();
   function initGL() {
     gl = glc.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); if (!gl) return; const mk = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; };
     try { pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'q'); gl.linkProgram(pr); gl.useProgram(pr); } catch (e) { console.warn(e); gl = null; return; }
-    U = {}; for (const n of ['v', 'I', 'M', 't', 'wind', 'rain', 'dusk', 'night', 'fire', 'cloud']) U[n] = gl.getUniformLocation(pr, n); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.uniform1i(U.I, 0); gl.uniform1i(U.M, 1); tex = {};
+    U = {}; for (const n of ['v', 'I', 'M', 't', 'wind', 'rain', 'dusk', 'night', 'fire', 'cloud', 'hot']) U[n] = gl.getUniformLocation(pr, n); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.uniform1i(U.I, 0); gl.uniform1i(U.M, 1); tex = {};
   }
   const up = (unit, im) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
   const pic = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -80,14 +80,16 @@ const Scene = (() => {
   let out = 0; // 1 when the fire has been put out
   function smoke(x, y, n, a, wide = 1) { for (let i = 0; i < n; i++) { const p = bits[i + 70], q = (p.a + tm * (.10 + .05 * p.b)) % 1, r = (16 + 62 * q) * wide; const X = x + 40 * Math.sin(q * 5 + i + tm * .3) * q + 70 * q, Y = y - 380 * q; const G = g.createRadialGradient(X, Y, 0, X, Y, r); G.addColorStop(0, `rgba(238,234,226,${a * Math.sin(q * 3.14)})`); G.addColorStop(1, 'rgba(238,234,226,0)'); g.fillStyle = G; g.fillRect(X - r, Y - r, r * 2, r * 2); } }
   function sparks() { for (let i = 0; i < 12; i++) { const p = bits[i + 20], q = (p.a + tm * (.28 + .2 * p.b)) % 1; g.fillStyle = `rgba(255,${150 + 70 * p.c | 0},60,${(1 - q) * .85})`; g.beginPath(); g.arc(985 + (p.c - .5) * 150 + 34 * Math.sin(q * 7 + i), 700 - 330 * q, 2.6 * (1 - q) + .8, 0, TAU); g.fill(); } }
+  // 가마솥: 뚜껑 둘레로 김이 새고, 아궁이 안에서 불티가 튄다
+  function stove() { smoke(1010, 450, 9, .26, .62); smoke(800, 470, 4, .15, .4); g.save(); g.beginPath(); g.rect(785, 680, 262, 160); g.clip(); for (let i = 0; i < 10; i++) { const p = bits[i + 20], q = (p.a + tm * (.32 + .25 * p.b)) % 1; g.fillStyle = `rgba(255,${160 + 70 * p.c | 0},70,${(1 - q) * .9})`; g.beginPath(); g.arc(915 + (p.c - .5) * 190 + 22 * Math.sin(q * 7 + i), 800 - 130 * q, 2.4 * (1 - q) + .8, 0, TAU); g.fill(); } g.restore(); }
   let overlay = null; // the page that is open may draw its own things, in the picture's own measure
   function frame(now, once) {
     if (once !== true) requestAnimationFrame(t => frame(t)); if ((!on && once !== true) || !cur) { last = now; return; } const raw = (now - (last || now)) / 1000; if (once !== true && small && raw < .030 && !blank) return; blank = false; last = now; const dt = Math.min(.05, raw || .016); tm += dt; if (!small) { slowed += raw > .045 ? 1 : -.4; if (slowed < 0) slowed = 0; if (slowed > 70) { small = true; size(); } } // a slow phone gets a lighter picture
     const P = PLACE[cur], T = { wind: (wx === 'wind' ? 1.25 : wx === 'rain' ? .7 : .55) * (P.reeds ? 1.7 : 1), rain: wx === 'rain' && !P.fire && !P.still ? 1 : 0, dusk: (wx === 'bugs' || evening) && !P.fire ? 1 : 0, night }; for (const k in T) amt[k] += (T[k] - amt[k]) * Math.min(1, dt * (k === 'night' ? 3.2 : 1.1)); if (!night && amt.night < .02) amt.night = 0;
     if (panTo !== null) { pan += (panTo - pan) * Math.min(1, dt * 3.4); if (Math.abs(panTo - pan) < .001) panTo = null; fit(); }
-    if (gl && !lost && tex[cur]) { gl.viewport(0, 0, glc.width, glc.height); gl.uniform4f(U.v, -view.x / view.k / W, -view.y / view.k / H, vw / view.k / W, vh / view.k / H); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[cur][0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[cur][1]); gl.uniform1f(U.t, tm); for (const k in amt) gl.uniform1f(U[k], amt[k]); gl.uniform1f(U.fire, P.fire ? Math.max(.51, 1 - out) : 0); gl.uniform1f(U.cloud, P.fire ? .5 : 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    if (gl && !lost && tex[cur]) { gl.viewport(0, 0, glc.width, glc.height); gl.uniform4f(U.v, -view.x / view.k / W, -view.y / view.k / H, vw / view.k / W, vh / view.k / H); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[cur][0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[cur][1]); gl.uniform1f(U.t, tm); for (const k in amt) gl.uniform1f(U[k], amt[k]); gl.uniform1f(U.fire, P.fire ? Math.max(.51, 1 - out) : 0); gl.uniform1f(U.cloud, P.fire ? .5 : 1); gl.uniform2f(U.hot, ...(P.hot || [.528, .74])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fxc.width, fxc.height); g.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y); if (!gl && flat) g.drawImage(flat, 0, 0, W, H);
-    if (!night) for (const a of actors) a(dt); if (P.motes) motes(); if (P.leaves) maple(); if (P.fire) { smoke(990, 600, 12, .20 + out * .3, 1 + out * .5); if (!out) sparks(); }
+    if (!night) for (const a of actors) a(dt); if (P.motes) motes(); if (P.leaves) maple(); if (P.hot) stove(); else if (P.fire) { smoke(990, 600, 12, .20 + out * .3, 1 + out * .5); if (!out) sparks(); }
     if (overlay) { g.save(); overlay(g, dt, tm); g.restore(); }
     if (!P.still && !P.fire) { if (amt.rain > .03) rainfall(dt, amt.rain); const sp = wx === 'wind' ? Math.min(1, amt.wind) : 0; if (sp) petals(P.reeds ? .3 : sp); if (amt.dusk > .1 && wx === 'bugs' && !P.reeds) dragonflies(amt.dusk); }
   }
