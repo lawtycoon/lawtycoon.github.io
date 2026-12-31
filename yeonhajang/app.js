@@ -3,7 +3,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const FPS = 12.5, LENGTH = 6.8, HOLD = 5, W = 390, H = 390 * 16 / 9;
-const CELL = 83, TOP = 30, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
+const CELL = 82, INK = [34, 349], PX = 330;                                      // 글자 칸(그림 단위), 먹이 놓일 위아래 끝, 글자 원본 크기
 const WRITE = .35, WROTE = 4.1, READ = WROTE + .1, HAIL = WROTE + .55, SIGN = WROTE + 1.15, SEAL = SIGN + .95;
 
 /* ---------- 해 이름: 11월부터는 다음 해 ---------- */
@@ -56,13 +56,22 @@ function plan(word) {                                                           
   const list = []; let t = 0;
   [...word].forEach((ch, i) => { GLYPHS[ch][0].forEach((_, n) => { const s = inkStroke(ch, n), d = .35 + (s.len / PX) ** .8; list.push({ s, i, a: t, b: t + d }); t += d + .22; }); t += .75; });
   const k = (WROTE - WRITE) / (t - .97); for (const q of list) { q.a = WRITE + q.a * k; q.b = WRITE + q.b * k; }
+  // 글자마다 먹이 실제로 앉은 자리를 재어 가운데 줄에 세우고, 글자 사이를 고르게 벌림
+  const box = [...word].map((_, i) => {
+    let l = PX, r = 0, u = PX, d = 0, sum = 0, n = 0;
+    for (const { s } of list.filter(q => q.i === i)) { const a = s.c.getContext('2d').getImageData(0, 0, PX, PX).data; for (let y = 0; y < PX; y += 2) for (let x = 0; x < PX; x += 2) if (a[(y * PX + x) * 4 + 3] > 90) { l = Math.min(l, x); r = Math.max(r, x); u = Math.min(u, y); d = Math.max(d, y); sum += x; n++; } }
+    return { mid: ((l + r) / 2 * .5 + sum / n * .5) * CELL / PX, u: u * CELL / PX, h: (d - u) * CELL / PX };
+  });
+  const gap = (INK[1] - INK[0] - box.reduce((a, b) => a + b.h, 0)) / 3; let y = INK[0];
+  for (const b of box) { b.x = W / 2 - b.mid; b.y = y - b.u; y += b.h + gap; }
+  for (const q of list) { q.x = box[q.i].x; q.y = box[q.i].y; }
   plans.set(word, list); return list;
 }
 function point(s, d) { let i = 1; while (i < s.lens.length - 1 && s.lens[i] < d) i++; const k = clamp((d - s.lens[i - 1]) / (s.lens[i] - s.lens[i - 1] || 1)); return [mix(s.m[i - 1][0], s.m[i][0], k), mix(s.m[i - 1][1], s.m[i][1], k)]; }
 const part = sheet(PX, PX), pctx = part.getContext('2d');
-const S = CELL / PX, onPage = (q, p) => [LEFT + p[0] * S, TOP + q.i * CELL + p[1] * S];
+const S = CELL / PX, onPage = (q, p) => [q.x + p[0] * S, q.y + p[1] * S];
 function drawStroke(ctx, q, t) {
-  const { s } = q, k = span(t, q.a, q.b), x = LEFT, y = TOP + q.i * CELL;
+  const { s } = q, k = span(t, q.a, q.b), { x, y } = q;
   if (k <= 0) return;
   if (k >= 1) { ctx.drawImage(s.c, x, y, CELL, CELL); return; }
   const d = s.len * soft(k);
@@ -104,7 +113,7 @@ function drawBrush(ctx, [x, y, up]) {
 
 /* ---------- 해돋이: 어스름한 새벽에서 지평선이 물들고, 산 너머로 해가 솟으며 온 화면이 밝아짐 ---------- */
 const RIDGE = [596.9, 595.1, 592.2, 589.7, 588.6, 589.3, 591.1, 592.9, 595.8, 594.8, 588.6, 583.6, 580.7, 581.4, 577.1, 570.9, 570.2, 574.2, 580.3, 582.8, 586.4, 587.2, 589.3, 590.1, 592.9, 596.9, 602.3, 605.9, 603.1, 600.5, 601.6, 604.9, 606.7, 609.9, 612.8, 612.8, 610.3, 608.8, 608.8];   // 배경 그림의 산 능선 높이(가로 10칸마다)
-const SUN = { x: 212, y: [650, 522], r: [56, 60], rise: [.5, 5.1] }, SY = 360, SH = 290, SK = 1080 / W;   // SY~SY+SH: 해가 다니는 높이
+const SUN = { x: W / 2, y: [650, 522], r: [56, 60], rise: [.5, 5.1] }, SY = 360, SH = 290, SK = 1080 / W;   // SY~SY+SH: 해가 다니는 높이
 function disc(top, low) {                                                       // 물감이 스민 듯한 해. top: 위쪽 색, low: 아래쪽 색
   const n = 300, c = sheet(n, n), x = c.getContext('2d', { willReadFrequently: true }), d = x.createImageData(n, n);
   for (let py = 0; py < n; py++) for (let px = 0; px < n; px++) {
@@ -160,32 +169,32 @@ function drawFrame(ctx, t, d) {
   const s = ctx.canvas.width / W, [word, read, mean] = d.phrase, list = plan(word);
   ctx.setTransform(s, 0, 0, s, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = 1;
   ctx.drawImage(paper, 0, 0, W, H);
-  ctx.fillStyle = stops(ctx.createLinearGradient(0, 606, 0, 640), [[0, 'rgba(253,243,226,0)'], [.5, 'rgba(253,243,226,.6)'], [1, 'rgba(253,243,226,.95)']]); ctx.fillRect(0, 606, W, H - 606);   // 이름 자리는 안개로 비움
+  ctx.fillStyle = stops(ctx.createLinearGradient(0, 596, 0, 626), [[0, 'rgba(253,243,226,0)'], [.5, 'rgba(253,243,226,.6)'], [1, 'rgba(253,243,226,.95)']]); ctx.fillRect(0, 596, W, H - 596);   // 이름 자리는 안개로 비움
   drawSun(ctx, d.sun ?? t);
   for (const q of list) drawStroke(ctx, q, t);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const a = soft(span(t, READ, READ + .7));
   if (a > 0) {
     ctx.save(); ctx.globalAlpha = a;
-    ctx.fillStyle = '#8f2a1b'; ctx.font = '30px "Song Myung",serif'; ctx.fillText(read, W / 2, 385);                // 읽기와 뜻: 휴대폰에서도 읽히는 크기
-    ctx.fillStyle = '#2f2318'; ctx.font = '21.5px "Gowun Dodum",sans-serif'; ctx.fillText(mean, W / 2, 420);
+    ctx.fillStyle = '#8f2a1b'; ctx.font = '30px "Song Myung",serif'; ctx.fillText(read, W / 2, 383);                // 읽기와 뜻: 휴대폰에서도 읽히는 크기
+    ctx.fillStyle = '#2f2318'; ctx.font = '21.5px "Gowun Dodum",sans-serif'; ctx.fillText(mean, W / 2, 419);
     ctx.restore();
   }
   const b1 = soft(span(t, HAIL, HAIL + .8));
   if (b1 > 0) {
     const dy = 8 * (1 - b1);
-    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#a52b1b'; yearLine(ctx, 637 + dy); ctx.restore();
+    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#a52b1b'; yearLine(ctx, 626 + dy); ctx.restore();
   }
   if (d.name) {                                                                 // 이름과 도장
-    const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 34 * mark.width / 240 : 0, gap = mark ? 9 : 0;
-    ctx.font = face(27); const w0 = ctx.measureText(sign).width, w = Math.min(w0, W - 40 - mw - gap), k = soft(span(t, SIGN, SIGN + .85)), x = (W - w - mw - gap) / 2;
+    const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 30 * mark.width / 240 : 0, gap = mark ? 9 : 0;
+    ctx.font = face(26); const w0 = ctx.measureText(sign).width, w = Math.min(w0, W - 54 - 2 * (mw + gap)), k = soft(span(t, SIGN, SIGN + .85)), x = (W - w) / 2;
     if (k > 0) {
       ctx.save(); const e = x - 8 + (w + 20) * k;
-      if (k < 1) { ctx.beginPath(); ctx.moveTo(x - 8, 648); ctx.lineTo(e + 7, 648); ctx.lineTo(e - 7, 692); ctx.lineTo(x - 8, 692); ctx.clip(); }
-      ctx.fillStyle = '#17130f'; ctx.font = face(27 * w / w0); ctx.fillText(sign, x + w / 2, 667); ctx.restore();
+      if (k < 1) { ctx.beginPath(); ctx.moveTo(x - 8, 637); ctx.lineTo(e + 7, 637); ctx.lineTo(e - 7, 682); ctx.lineTo(x - 8, 682); ctx.clip(); }
+      ctx.fillStyle = '#17130f'; ctx.font = face(26 * w / w0); ctx.fillText(sign, x + w / 2, 656); ctx.restore();
     }
     const p = span(t, SEAL, SEAL + .16);
-    if (mark && p > 0) { const z = mix(1.35, 1, p * p); ctx.save(); ctx.globalAlpha = mix(.3, 1, p); ctx.translate(x + w + gap + mw / 2, 665); ctx.rotate(-.03); ctx.scale(z, z); ctx.drawImage(mark, -mw / 2, -17, mw, 34); ctx.restore(); }
+    if (mark && p > 0) { const z = mix(1.35, 1, p * p); ctx.save(); ctx.globalAlpha = mix(.3, 1, p); ctx.translate(x + w + gap + mw / 2, 654); ctx.scale(z, z); ctx.drawImage(mark, -mw / 2, -15, mw, 30); ctx.restore(); }
   }
   const b = brushAt(list, t); if (b) drawBrush(ctx, b);
 }
