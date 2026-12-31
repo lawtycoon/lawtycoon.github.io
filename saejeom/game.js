@@ -178,15 +178,12 @@ async function picture() {
   g.textAlign = 'center'; g.fillStyle = '#fbf7e6'; g.font = '76px "Song Myung"'; g.fillText('승', 201, 217);
   g.fillStyle = '#0f2a33'; g.font = '40px "Gowun Dodum"'; g.fillText(YEAR + '년', 540, 170);
   g.font = '74px "Song Myung"';
-  name.split('/').forEach((line, i) => { let y = 250 + i * 90; for (const ch of line) { if (ch === ' ') y += 26; else { g.fillText(ch, 600 - i * 120, y); y += 74; } } });
+  name.split('/').forEach((line, i) => { let y = 290 + i * 90; for (const ch of line) { if (ch === ' ') y += 26; else { g.fillText(ch, 600 - i * 120, y); y += 74; } } });
   g.font = '39px "Gowun Dodum"';
-  let y = 900, row = '';
+  let y = 1010, row = '';
   for (const w of text.split(' ')) { if (row && g.measureText(row + ' ' + w).width > 780) { g.fillText(row, 540, y); y += 60; row = w; } else row = row ? row + ' ' + w : w; }
   g.fillText(row, 540, y);
-  g.fillStyle = '#c8412a'; g.font = '34px "Gowun Dodum"'; g.fillText('곁에 두면 좋은 것: ' + lucky, 540, 1034);
-  g.fillStyle = 'rgba(15,42,51,.3)'; g.fillRect(300, 1078, 480, 2);
-  g.fillStyle = '#0f2a33'; g.font = '44px "Song Myung"'; g.fillText('주  문', 540, 1136);
-  g.font = '34px "Gowun Dodum"'; g.fillText('새해 복은 모두 변호사님께 귀속한다.', 540, 1188); g.fillText('이 쪽지는 가집행할 수 있다.', 540, 1236);
+  g.fillStyle = '#c8412a'; g.font = '34px "Gowun Dodum"'; g.fillText('곁에 두면 좋은 것: ' + lucky, 540, 1206);
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('blob')), 'image/png'));
 }
 let url;
