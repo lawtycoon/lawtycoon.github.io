@@ -2,9 +2,9 @@
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
-const FPS = 30, LENGTH = 9.5, W = 390, H = 390 * 16 / 9;
-const CELL = 112, TOP = 34, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
-const WRITE = .35, WROTE = 5.2, READ = WROTE + .2, SIGN = WROTE + 1, SEAL = SIGN + 1.15;
+const FPS = 30, LENGTH = 10, W = 390, H = 390 * 16 / 9;
+const CELL = 104, TOP = 32, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
+const WRITE = .35, WROTE = 5.2, READ = WROTE + .2, HAIL = WROTE + .9, SIGN = WROTE + 1.9, SEAL = SIGN + 1.15;
 
 /* ---------- 해 이름: 11월부터는 다음 해 ---------- */
 const now = new Date(), year = now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0), yearIn = [(year + 6) % 10, (year + 8) % 12];
@@ -35,6 +35,29 @@ const paper = sheet(1080, 1920);
   }
   c.globalAlpha = 1;
 })();
+
+/* ---------- 새해 첫 해와 산 ---------- */
+const hills = sheet(1080, 1920);
+(function () {
+  const c = hills.getContext('2d');
+  [[1395, 105, .0042, 1.2, '#eadfc4', '#b9b39c'], [1475, 80, .0061, 3.7, '#efe5cb', '#a3a28f'], [1560, 62, .0083, .4, '#f3ead3', '#8f9283']].forEach(([y, h, f, o, low, top]) => {
+    const line = x => y - h * (Math.sin(x * f + o) * .6 + Math.sin(x * f * 2.3 + o * 2) * .28 + Math.sin(x * f * 6.1 + o) * .07) + Math.abs(x - 540) * -.08;
+    const g = c.createLinearGradient(0, y - h * 1.3, 0, y + 190); g.addColorStop(0, top); g.addColorStop(.3, mixHex(top, low, .55)); g.addColorStop(1, low);
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, 1920); for (let x = 0; x <= 1080; x += 6) c.lineTo(x, line(x)); c.lineTo(1080, 1920); c.fill();
+  });
+  const fade = c.createLinearGradient(0, 1480, 0, 1800); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)');  // 아래는 안개처럼 종이로
+  c.globalCompositeOperation = 'destination-out'; c.fillStyle = fade; c.fillRect(0, 1480, 1080, 440);
+})();
+function mixHex(a, b, k) { const v = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), p = v(a), q = v(b); return `rgb(${p.map((x, i) => Math.round(mix(x, q[i], k)))})`; }
+function drawDawn(ctx, t) {
+  const k = 1 - (1 - span(t, 0, WROTE + .4)) ** 2, x = 262, y = mix(560, 118, k), r = 76;
+  let g = ctx.createRadialGradient(x, y, r * .8, x, y, 330); g.addColorStop(0, 'rgba(238,120,70,.34)'); g.addColorStop(.5, 'rgba(244,170,110,.13)'); g.addColorStop(1, 'rgba(250,210,160,0)');
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 532); ctx.clip();                 // 산 아래로는 비치지 않게
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  g = ctx.createLinearGradient(0, y - r, 0, y + r); g.addColorStop(0, '#d63f2a'); g.addColorStop(1, '#ee8450');
+  ctx.globalAlpha = .92; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 440, W, H); ctx.clip(); ctx.drawImage(hills, 0, 0, W, H); ctx.restore();
+}
 
 /* ---------- 붓글씨 ---------- */
 const place = ([x, y]) => [x / 1024 * PX, (900 - y) / 1024 * PX];
@@ -138,29 +161,35 @@ function drawFrame(ctx, t, d) {
   const s = ctx.canvas.width / W, [word, read, mean] = d.phrase, list = plan(word);
   ctx.setTransform(s, 0, 0, s, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = 1;
   ctx.drawImage(paper, 0, 0, W, H);
+  drawDawn(ctx, t);
   for (const q of list) drawStroke(ctx, q, t);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const a = soft(span(t, READ, READ + .7));
   if (a > 0) {
     ctx.save(); ctx.globalAlpha = a;
-    ctx.fillStyle = '#8f2a1b'; ctx.font = '25px "Song Myung",serif'; ctx.fillText(read, W / 2, 514);
+    ctx.fillStyle = '#8f2a1b'; ctx.font = '25px "Song Myung",serif'; ctx.fillText(read, W / 2, 472);
     ctx.fillStyle = '#3b2c1e'; let z = 16.5; ctx.font = `${z}px "Gowun Dodum",sans-serif`; const w = ctx.measureText(mean).width;
     if (w > W - 40) ctx.font = `${z * (W - 40) / w}px "Gowun Dodum",sans-serif`;
-    ctx.fillText(mean, W / 2, 543);
-    ctx.fillStyle = '#6a4d2c'; ctx.font = '15px "Song Myung",serif'; ctx.fillText(`${year}년 ${ganji} 새해`, W / 2, d.name ? 583 : 620);
+    ctx.fillText(mean, W / 2, 499);
     ctx.restore();
+  }
+  const b1 = soft(span(t, HAIL, HAIL + .8));
+  if (b1 > 0) {
+    const dy = (d.name ? 0 : 22) + 8 * (1 - b1);
+    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#6a4d2c'; ctx.font = '15px "Song Myung",serif'; ctx.fillText(`${year}년 ${ganji}`, W / 2, 543 + dy);
+    ctx.fillStyle = '#a52b1b'; ctx.font = '35px "Song Myung",serif'; ctx.fillText('새해 복 많이 받으세요', W / 2, 575 + dy); ctx.restore();
   }
   if (d.name) {
     const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`;
-    ctx.font = face(34); const w0 = ctx.measureText(sign).width, w = Math.min(w0, W - 40), k = soft(span(t, SIGN, SIGN + 1));
+    ctx.font = face(30); const w0 = ctx.measureText(sign).width, w = Math.min(w0, W - 40), k = soft(span(t, SIGN, SIGN + 1));
     if (k > 0) {
       ctx.save(); const x = (W - w) / 2 - 8, e = x + (w + 20) * k;
-      if (k < 1) { ctx.beginPath(); ctx.moveTo(x, 585); ctx.lineTo(e + 7, 585); ctx.lineTo(e - 7, 660); ctx.lineTo(x, 660); ctx.clip(); }
-      ctx.fillStyle = '#17130f'; ctx.font = face(34 * w / w0); ctx.fillText(sign, W / 2, 622); ctx.restore();
+      if (k < 1) { ctx.beginPath(); ctx.moveTo(x, 600); ctx.lineTo(e + 7, 600); ctx.lineTo(e - 7, 672); ctx.lineTo(x, 672); ctx.clip(); }
+      ctx.fillStyle = '#17130f'; ctx.font = face(30 * w / w0); ctx.fillText(sign, W / 2, 637); ctx.restore();
     }
   }
-  const at = d.name ? SEAL : SIGN, p = span(t, at, at + .16);                    // 낙관: 넷째 글자 왼쪽 아래
-  if (p > 0) { const z = 46 * mix(1.35, 1, p * p); ctx.save(); ctx.globalAlpha = mix(.3, 1, p); ctx.translate(88, 446); ctx.rotate(-.03); ctx.drawImage(stamp, -z / 2, -z / 2, z, z); ctx.restore(); }
+  const at = d.name ? SEAL : SIGN, p = span(t, at, at + .16);                    // 낙관: 넷째 글자 왼쪽
+  if (p > 0) { const z = 46 * mix(1.35, 1, p * p); ctx.save(); ctx.globalAlpha = mix(.3, 1, p); ctx.translate(92, 420); ctx.rotate(-.03); ctx.drawImage(stamp, -z / 2, -z / 2, z, z); ctx.restore(); }
   const b = brushAt(list, t); if (b) drawBrush(ctx, b);
 }
 
@@ -169,7 +198,7 @@ const view = $('view'), vctx = view.getContext('2d'), calm = matchMedia('(prefer
 let playing = 0, phrase = null, bag = [];
 const cleanName = () => $('name').value.replace(/\s+/g, ' ').trim().replace(/\s*(변호사)?\s*(드림|올림)?$/, '').trim();
 const data = () => ({ name: cleanName(), phrase });
-function blank() { vctx.setTransform(view.width / W, 0, 0, view.width / W, 0, 0); vctx.drawImage(paper, 0, 0, W, H); drawBrush(vctx, [128, 402, 0]); }
+function blank() { vctx.setTransform(view.width / W, 0, 0, view.width / W, 0, 0); vctx.drawImage(paper, 0, 0, W, H); drawDawn(vctx, .9); drawBrush(vctx, [128, 402, 0]); }
 function still() { cancelAnimationFrame(playing); playing = 0; phrase ? drawFrame(vctx, LENGTH, data()) : blank(); }
 function next() {                                                               // 다 나올 때까지 겹치지 않게
   if (!bag.length) { bag = PHRASES.slice(); for (let i = bag.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [bag[i], bag[j]] = [bag[j], bag[i]]; } if (bag[bag.length - 1] === phrase) bag.unshift(bag.pop()); }
@@ -179,7 +208,7 @@ function write() {
   phrase = next(); $('say').textContent = ''; plan(phrase[0]);
   view.setAttribute('aria-label', `${phrase[0]} ${phrase[1]}. ${phrase[2]}`);
   $('start').hidden = true; $('after').hidden = false; $('hint').hidden = true;
-  const tell = () => { $('say').textContent = `${phrase[1]}. ${phrase[2]}`; };
+  const tell = () => { $('say').textContent = `${phrase[1]}. ${phrase[2]} 새해 복 많이 받으세요.`; };
   cancelAnimationFrame(playing);
   if (calm.matches) { still(); tell(); return; }
   const from = performance.now();
