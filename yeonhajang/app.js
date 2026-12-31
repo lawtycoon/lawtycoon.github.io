@@ -3,7 +3,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const FPS = 12.5, LENGTH = 6.8, HOLD = 5, W = 390, H = 390 * 16 / 9;
-const CELL = 92, TOP = 20, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
+const CELL = 85, TOP = 16, LEFT = (W - CELL) / 2, PX = 330;                     // 글자 칸(그림 단위), 글자 원본 크기
 const WRITE = .35, WROTE = 4.1, READ = WROTE + .1, HAIL = WROTE + .55, SIGN = WROTE + 1.15, SEAL = SIGN + .95;
 
 /* ---------- 해 이름: 11월부터는 다음 해 ---------- */
@@ -102,6 +102,34 @@ function drawBrush(ctx, [x, y, up]) {
   ctx.restore();
 }
 
+/* ---------- 해돋이: 한지에 번진 물감 같은 해가 산봉우리 뒤에서 천천히 솟아 능선에 걸려 머묾 ---------- */
+const RIDGE = [596.9, 595.1, 592.2, 589.7, 588.6, 589.3, 591.1, 592.9, 595.8, 594.8, 588.6, 583.6, 580.7, 581.4, 577.1, 570.9, 570.2, 574.2, 580.3, 582.8, 586.4, 587.2, 589.3, 590.1, 592.9, 596.9, 602.3, 605.9, 603.1, 600.5, 601.6, 604.9, 606.7, 609.9, 612.8, 612.8, 610.3, 608.8, 608.8];   // 배경 그림의 산 능선 높이(가로 10칸마다)
+const SUN = { x: 206, from: 634, to: 567, r: 41, rise: [.1, 5.4] }, SY = 400, SH = 260, SK = 1080 / W;   // SY~SY+SH: 해와 빛이 닿는 높이
+const sunDisc = (function () {
+  const n = 300, c = sheet(n, n), x = c.getContext('2d', { willReadFrequently: true }), d = x.createImageData(n, n);
+  for (let py = 0; py < n; py++) for (let px = 0; px < n; px++) {
+    const u = px - 150, v = py - 150, a = Math.atan2(v, u), wob = (grain(Math.cos(a) * 2.2 + 40, Math.sin(a) * 2.2 + 40) - .5) * 5 + (grain(px * .045, py * .045 + 30) - .5) * 3, e = (Math.hypot(u, v) + wob) / 128;
+    if (e > 1.03) continue;
+    const edge = soft(clamp((1.03 - e) / .075)), rim = clamp((e - .86) / .13) * .12, pool = (grain(px * .022 + 9, py * .022) - .5) * .26 + (grain(px * .16, py * .16 + 77) - .5) * .09, low = clamp((v / 128 + .2) * .5), i = (py * n + px) * 4;
+    d.data[i] = mix(222, 240, low); d.data[i + 1] = mix(74, 128, low); d.data[i + 2] = mix(48, 82, low); d.data[i + 3] = 255 * edge * clamp(.8 + rim + pool - low * .16);
+  }
+  x.putImageData(d, 0, 0); return c;
+})();
+const veil = (function () {                                                    // 해를 가리는 산. 그림의 능선을 그대로 따라감
+  const c = sheet(1080, SH * SK), x = c.getContext('2d'); x.scale(SK, SK); x.translate(0, -SY); x.fillStyle = x.shadowColor = '#000'; x.shadowBlur = 4;
+  x.beginPath(); x.moveTo(-20, 700); x.lineTo(-20, RIDGE[0]); RIDGE.forEach((y, i) => x.lineTo(i * 10, y + 1)); x.lineTo(W + 20, RIDGE[38]); x.lineTo(W + 20, 700); x.fill(); return c;
+})();
+const dawn = sheet(1080, SH * SK), dctx = dawn.getContext('2d');
+function drawSun(ctx, t) {
+  const k = soft(span(t, ...SUN.rise)), { x, r } = SUN, y = mix(SUN.from, SUN.to, k), R = 165;
+  dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.globalCompositeOperation = 'source-over'; dctx.clearRect(0, 0, dawn.width, dawn.height); dctx.setTransform(SK, 0, 0, SK, 0, -SY * SK);
+  const g = dctx.createRadialGradient(x, y, r * .7, x, y, R), a = mix(.35, 1, k);
+  for (const [p, c, v] of [[0, '246,160,104', .4], [.2, '248,180,126', .24], [.5, '250,202,158', .09], [.8, '250,212,174', .02], [1, '250,214,176', 0]]) g.addColorStop(p, `rgba(${c},${v * a})`);
+  dctx.fillStyle = g; dctx.fillRect(0, SY, W, SH); dctx.drawImage(sunDisc, x - r * 1.17, y - r * 1.17, r * 2.34, r * 2.34);
+  dctx.globalCompositeOperation = 'destination-out'; dctx.drawImage(veil, 0, SY, W, SH);
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(dawn, 0, SY, W, SH); ctx.restore();   // 종이결이 비치도록 겹쳐 칠함
+}
+
 /* ---------- 이름 도장 ---------- */
 const stamps = new Map();
 function stampOf(name) {                                                        // 마지막 낱말이 두 자에서 네 자면 이름으로 보고 새김
@@ -126,12 +154,13 @@ function drawFrame(ctx, t, d) {
   const s = ctx.canvas.width / W, [word, read, mean] = d.phrase, list = plan(word);
   ctx.setTransform(s, 0, 0, s, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = 1;
   ctx.drawImage(paper, 0, 0, W, H);
+  drawSun(ctx, t);
   for (const q of list) drawStroke(ctx, q, t);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const a = soft(span(t, READ, READ + .7));
   if (a > 0) {
     ctx.save(); ctx.globalAlpha = a;
-    const L = mean.split('|'), z = 21.5, y = L.length > 1 ? 411 : 420;          // 읽기와 뜻: 휴대폰에서도 읽히는 크기
+    const L = mean.split('|'), z = 21.5, y = L.length > 1 ? 378 : 388;          // 읽기와 뜻: 휴대폰에서도 읽히는 크기
     ctx.fillStyle = '#8f2a1b'; ctx.font = '30px "Song Myung",serif'; ctx.fillText(read, W / 2, y);
     ctx.fillStyle = '#2f2318'; ctx.font = `${z}px "Gowun Dodum",sans-serif`; L.forEach((l, i) => ctx.fillText(l, W / 2, y + 33 + i * 28));
     ctx.restore();
@@ -139,8 +168,8 @@ function drawFrame(ctx, t, d) {
   const b1 = soft(span(t, HAIL, HAIL + .8));
   if (b1 > 0) {
     const dy = 8 * (1 - b1);
-    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#6a4d2c'; yearLine(ctx, 515 + dy);
-    ctx.fillStyle = '#a52b1b'; ctx.font = '35px "Song Myung",serif'; ctx.fillText('새해 복 많이 받으세요', W / 2, 545 + dy); ctx.restore();
+    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#6a4d2c'; yearLine(ctx, 474 + dy);
+    ctx.fillStyle = '#a52b1b'; ctx.font = '35px "Song Myung",serif'; ctx.fillText('새해 복 많이 받으세요', W / 2, 504 + dy); ctx.restore();
   }
   if (d.name) {                                                                 // 이름과 도장
     const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 40 * mark.width / 240 : 0, gap = mark ? 9 : 0;
@@ -189,7 +218,7 @@ const rest = () => new Promise(r => { const c = new MessageChannel(); c.port1.on
 async function encode(d, onProgress) {
   const { GIFEncoder, quantize, applyPalette } = Gifenc, w = 540, h = 960, cv = sheet(w, h), ctx = cv.getContext('2d', { willReadFrequently: true }), total = Math.ceil(LENGTH * FPS);
   const shot = t => { drawFrame(ctx, t, d); return ctx.getImageData(0, 0, w, h).data; };
-  const a = shot(LENGTH), b = shot(WROTE * .55), mix2 = new Uint8ClampedArray(a.length + b.length); mix2.set(a); mix2.set(b, a.length); await rest();
+  const tries = [LENGTH, WROTE * .55, 1.1].map(shot), mix2 = new Uint8ClampedArray(tries.length * w * h * 4); tries.forEach((a, i) => mix2.set(a, i * a.length)); await rest();
   const pal = quantize(mix2, 255, { format: 'rgb565' }), gif = GIFEncoder(), table = [...pal, [0, 0, 0]], clear = pal.length; await rest();
   while (table.length < 256) table.push([0, 0, 0]);
   let old = null, held = 0, wait = null;                                         // wait: 아직 적지 않은 장(똑같은 장은 시간만 늘림)
