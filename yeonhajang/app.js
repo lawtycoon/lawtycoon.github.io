@@ -150,6 +150,11 @@ function stampOf(name) {                                                        
   c.putImageData(d, 0, 0); stamps.set(text, stamp); return stamp;
 }
 
+function yearLine(ctx, y) {                                                    // 이 글꼴은 숫자가 한글보다 작고 낮아서 키를 맞춤
+  const parts = [[String(year), 33.6], [`년 ${ganji}`, 29]], font = z => { ctx.font = `${z}px "Song Myung",serif`; }, w = parts.map(([s, z]) => { font(z); return ctx.measureText(s).width; });
+  let x = W / 2 - (w[0] + w[1]) / 2; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; parts.forEach(([s, z], i) => { font(z); ctx.fillText(s, x, y + 10.6); x += w[i]; }); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+}
+
 /* ---------- 한 장면 ---------- */
 function drawFrame(ctx, t, d) {
   const s = ctx.canvas.width / W, [word, read, mean] = d.phrase, list = plan(word);
@@ -169,7 +174,7 @@ function drawFrame(ctx, t, d) {
   const b1 = soft(span(t, HAIL, HAIL + .8));
   if (b1 > 0) {
     const dy = 8 * (1 - b1);
-    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#a52b1b'; ctx.font = '29px "Song Myung",serif'; ctx.fillText(`${ganji} 새해 아침`, W / 2, 503 + dy); ctx.restore();
+    ctx.save(); ctx.globalAlpha = b1; ctx.fillStyle = '#a52b1b'; yearLine(ctx, 503 + dy); ctx.restore();
   }
   if (d.name) {                                                                 // 이름과 도장
     const sign = `${d.name} 변호사 드림`, face = z => `${z}px "Song Myung","Gowun Dodum",serif`, mark = stampOf(d.name), mw = mark ? 34 * mark.width / 240 : 0, gap = mark ? 9 : 0;
@@ -201,7 +206,7 @@ async function write() {
   phrase = next(); $('say').textContent = ''; plan(phrase[0]);
   view.setAttribute('aria-label', `${phrase[0]} ${phrase[1]}. ${phrase[2].replace('|', ' ')}`);
   $('start').hidden = true; $('after').hidden = false; $('hint').hidden = true;
-  const tell = () => { $('say').textContent = `${phrase[1]}. ${phrase[2].replace('|', ' ')} ${ganji} 새해 아침.`; };
+  const tell = () => { $('say').textContent = `${phrase[1]}. ${phrase[2].replace('|', ' ')} ${year}년 ${ganji}.`; };
   cancelAnimationFrame(playing);
   if (calm.matches) { still(); tell(); return; }
   const from = performance.now();
