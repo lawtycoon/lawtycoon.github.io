@@ -20,11 +20,12 @@
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--desk); color: var(--paper); font: 17px/1.55 "Gowun Dodum", sans-serif; word-break: keep-all; }
 /* 휴대폰: 버튼 자리를 먼저 잡고 남는 높이에 그림을 맞춤 */
-main { display: flex; flex-direction: column; gap: 12px; height: 100vh; height: 100dvh; max-width: 900px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom)); }
+main { display: flex; flex-direction: column; gap: 12px; height: 100vh; height: var(--vh, 100dvh); max-width: 900px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom)); }
 .show { flex: 1 1 0; min-height: 120px; width: 100%; line-height: 0; container-type: size; display: grid; place-items: center; }
 canvas, #film { display: block; height: min(50vh, 142vw); height: min(100cqh, 177.7cqw); aspect-ratio: 9/16; box-shadow: 0 10px 30px rgba(0,0,0,.45); background: var(--paper); }
 canvas { cursor: pointer; }
-form { flex: none; display: grid; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; }
+a.btn.main, a.btn.sub, #send { font: 400 21px/1.2 "Song Myung", serif; }
+form { position: relative; z-index: 1; flex: none; display: grid; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; }
 input { width: 100%; min-width: 0; font: inherit; font-size: 19px; color: var(--ink); background: var(--paper); border: 0; border-radius: 4px; padding: 9px 13px; }
 input::placeholder { color: #77664f; }
 .name { display: flex; align-items: center; gap: 8px; }
@@ -37,7 +38,8 @@ button, a.btn { font: inherit; color: inherit; cursor: pointer; border: 0; borde
 :focus-visible { outline: 3px solid #f0b94a; outline-offset: 2px; }
 progress { width: 100%; height: 10px; accent-color: var(--red); }
 p { margin: 0; }
-.msg { color: #ffb39f; }
+.msg { color: #ffb39f; margin-top: 7px; }
+form.up { background: var(--desk); box-shadow: 0 0 0 12px var(--desk); }
 .done { display: grid; gap: 10px; }
 .msg:empty { display: none; }
 .pair { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
@@ -51,7 +53,9 @@ p { margin: 0; }
 @media (max-height: 540px) { .done { gap: 8px; } main { padding-top: 10px; padding-bottom: 10px; } }
 /* 표지: 글씨 왼쪽에 낙관 */
 #cover { position: fixed; inset: 0; z-index: 5; background: var(--desk); transition: opacity .6s, visibility .6s; }
-#cover.off { opacity: 0; visibility: hidden; }
+#cover.off { opacity: 0; visibility: hidden; transition-delay: .2s; }
+#leaf > * { transition: opacity .2s; }
+#cover.off #leaf > * { opacity: 0; }
 #leaf { --w: min(100vw, 64vh); --w: min(100vw, 64dvh); --u: calc(var(--w) / 390); position: absolute; inset: 0; margin: auto; width: var(--w); overflow: hidden; background: #fcf4e2; color: var(--ink); }
 #leaf::before, #leaf::after { content: ""; position: absolute; left: 0; right: 0; height: 50.2%; background: url(paper.webp) 0 0 / 100% auto no-repeat; }
 #leaf::after { bottom: 0; background-position: 0 100%; }
@@ -93,24 +97,24 @@ p { margin: 0; }
       <button type="button" class="main" id="start" hidden>붓 들기</button>
       <div class="pair" id="after" hidden>
         <button type="button" class="sub" id="redo">다시 쓰기</button>
-        <button type="button" class="main" id="make">GIF 만들기</button>
+        <button type="button" class="main" id="make">연하장 만들기</button>
       </div>
       <p class="sr" id="say" role="status"></p>
     </div>
     <div id="busy" class="done" hidden>
-      <p id="busytext" role="status">GIF를 만들고 있습니다. 화면을 켜 두세요.</p>
+      <p id="busytext" role="status">연하장을 만들고 있습니다. 화면을 켜 두세요.</p>
       <progress id="bar" max="1" value="0" aria-labelledby="busytext"></progress>
       <button type="button" class="sub" id="cancel">그만두기</button>
     </div>
     <div id="done" class="done" hidden>
-      <p role="status">연하장이 완성되었습니다.</p>
-      <div class="pair two"><button type="button" class="sub" id="back">돌아가기</button><a class="btn sub" id="save">GIF 저장</a><button type="button" class="main" id="send">보내기</button></div>
+      <p role="status" id="kept">연하장이 완성되었습니다.</p>
+      <div class="pair two"><button type="button" class="sub" id="back">돌아가기</button><a class="btn sub" id="save">저장</a><button type="button" class="main" id="send">보내기</button></div>
     </div>
   </form>
 </main>
 <dialog id="out" aria-labelledby="outh"><h2 id="outh" tabindex="-1" autofocus>마음에 드시나요?</h2><p>인터넷 창에서 저장할 수 있습니다.<br>지금 그림 그대로 이어집니다.</p><a id="outgo" href="#"><b>인터넷 창으로 열어 저장하기</b></a><button type="button" id="outno">닫기</button><p id="outhint" role="status" hidden></p></dialog>
 <script src="words.js"></script>
 <script src="gifenc.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
