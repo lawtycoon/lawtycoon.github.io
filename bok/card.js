@@ -154,6 +154,15 @@ function tick(now) {
   last = b; requestAnimationFrame(tick);
 }
 
+// 카카오톡 안에서는 저장이 막혀 있어 다른 브라우저로 넘김. 고른 글과 이름은 주소의 # 뒤에 적어 기기 밖으로 나가지 않음
+const KAKAO = /KAKAOTALK/i.test(navigator.userAgent), ANDROID = /Android/i.test(navigator.userAgent);
+function goOut(state, here) {                                                   // here: 그냥 여기서 하기
+  const q = new URLSearchParams(state), d = $('out');
+  $('outgo').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0] + '#' + q);
+  $('outno').textContent = here ? '여기서 보기만 하기' : '닫기'; $('outno').onclick = () => { d.close(); if (here) here(); }; d.showModal();
+}
+const handed = new URLSearchParams(location.hash.slice(1)); if (handed.has('go')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 그대로 둠 */ } }
+
 /* ---------- 쪽지 ---------- */
 let bag = [], cur = 0;
 const store = { get() { try { return JSON.parse(localStorage.getItem('bok.bag')); } catch (e) { return null; } }, set(v) { try { localStorage.setItem('bok.bag', JSON.stringify(v)); } catch (e) { /* 저장 안 됨 */ } } };
@@ -163,18 +172,18 @@ function draw() {                                                               
 }
 const title = i => N[i][0].replace('/', ' '), lines = i => N[i][1].split('|');
 function fill(i) { cur = i; $('name').textContent = title(i); $('text').replaceChildren(...lines(i).map(l => { const s = document.createElement('span'); s.textContent = l + ' '; return s; })); }
-const next = () => { fill(draw()); paint(); };
+const next = i => { fill(N[i] ? i : draw()); paint(); };
 const opened = () => new Promise(r => { roll.open = r; });
 
 /* ---------- 순서 ---------- */
 let busy = true;
-async function begin() {
+async function begin(i) {                                                        // i: 다른 브라우저에서 이어 온 복
   if (busy) return; busy = true; card.className = 'open';
-  next();
-  if (calm) { card.classList.add('part'); mode = 'perch'; roll = Object.assign(fresh(), { at: 'hook', u: 1, tie: 1, drop: 1 }); await wait(60); }
+  next(i);
+  if (calm || N[i]) { card.classList.add('part'); mode = 'perch'; roll = Object.assign(fresh(), { at: 'hook', u: 1, tie: 1, drop: 1 }); await wait(60); }
   else { setTimeout(() => card.classList.add('part'), 1000); await depart(onCover()); await wait(500); await arrive(); if (roll.u < 1) await opened(); await wait(900); }
   $('cover').style.visibility = 'hidden';
-  card.classList.add('greet'); await wait(calm ? 60 : 1700); card.classList.add('ready'); busy = false;
+  card.classList.add('greet'); await wait(calm || N[i] ? 60 : 1700); card.classList.add('ready'); busy = false;
 }
 const lock = v => { busy = v; $('send').disabled = $('again').disabled = $('top').disabled = v; };
 $('again').onclick = async () => {
@@ -198,7 +207,7 @@ function making(to = 'making') {                                                
   card.className = to; $('cover').style.visibility = ''; $('msg').textContent = ''; act = null; roll = null; mode = 'cover'; busy = false;
 }
 function need() { const p = join($('who').value, $('job').value); who = p || []; $('tip').textContent = p ? '' : '보내는 분 이름을 적어 주세요.'; if (!p) $('who').focus(); return p; }
-$('make').onsubmit = e => { e.preventDefault(); if (busy || !need()) return; $('who').value = who[0]; document.activeElement.blur(); mine = false; make(); };
+$('make').onsubmit = e => { e.preventDefault(); if (busy || !need()) return; $('who').value = who[0]; document.activeElement.blur(); mine = false; KAKAO ? goOut({ go: 'card', n: who[0], j: who[1] }, () => make()) : make(); };
 $('mine').onclick = () => { if (busy) return; mine = true; sign(); begin(); };
 $('give').onclick = () => { card.className = 'making'; $('who').focus({ preventScroll: true }); };
 $('home').onclick = () => { card.className = 'home'; }; $('top').onclick = () => { if (!busy) making('home'); };
@@ -252,8 +261,8 @@ async function shoot(onProgress) {
 /* ---------- 연하장 보내기 ---------- */
 let file = null, url;
 const page = id => { for (const k of ['busy', 'done']) $(k).hidden = k !== id; };
-async function make() {
-  busy = true; $('bar').value = 0; $('kept').textContent = ''; page('busy'); next();
+async function make(i) {
+  busy = true; $('bar').value = 0; $('kept').textContent = ''; page('busy'); next(i);
   try {
     const b = await shoot(k => { $('bar').value = k; }); file = new File([b], `${year} 새해인사 ${text(who)}.gif`, { type: 'image/gif' });
     if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file); $('film').src = url; $('film').alt = `완성된 움직이는 연하장. ${title(cur)}. ${lines(cur).join(' ')} ${foot()}`;
@@ -262,21 +271,27 @@ async function make() {
   busy = false;
 }
 async function keep(f, still) {
-  if (still && matchMedia('(pointer: coarse)').matches) { $('shot').querySelector('img').src = URL.createObjectURL(f); $('shot').showModal(); return ''; }
+  if (KAKAO) { goOut(still ? { go: 'mine', i: cur } : { go: 'card', i: cur, n: who[0], j: who[1] }); return ''; }
+  if (still && !ANDROID && matchMedia('(pointer: coarse)').matches) { $('shot').querySelector('img').src = URL.createObjectURL(f); $('shot').showModal(); return ''; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return still ? '저장했습니다.' : '저장이 안 되면 그림을 길게 눌러 주세요.';
 }
 $('keep').onclick = async () => { $('kept').textContent = await keep(file); };
 $('pass').onclick = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') { $('pass').hidden = true; $('kept').textContent = '저장한 뒤 대화창에서 사진으로 보내 주세요.'; } } };
-$('other').onclick = make; $('edit').onclick = () => page(''); $('end').onclick = () => { page(''); making('home'); };
+$('other').onclick = () => make(); $('edit').onclick = () => page(''); $('end').onclick = () => { page(''); making('home'); };
 $('send').onclick = async () => {
   if (busy) return; $('msg').textContent = '';
   try {
     const b = await picture(), f = new File([b], '새해인사.png', { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    if (!KAKAO && !ANDROID && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     $('msg').textContent = await keep(f, true);
   } catch (e) { console.error(e); $('msg').textContent = '그림을 만들지 못했어요. 화면을 캡처해 주세요.'; }
 };
 $('shot').querySelector('button').onclick = () => $('shot').close();
+function resume() {                                                             // 카카오톡에서 넘어왔으면 하던 데서 이어 함
+  const go = handed.get('go'), i = /^\d+$/.test(handed.get('i') || '') ? +handed.get('i') : -1;
+  if (go === 'mine' && N[i]) { mine = true; sign(); begin(i); }
+  if (go === 'card') { const p = join(handed.get('n') || '', handed.get('j') || ''); if (!p) return; who = p; $('who').value = p[0]; $('job').value = p[1]; card.className = 'making'; mine = false; make(i); }
+}
 addEventListener('resize', size); size();
-Promise.all([...['sit', 'fly', 'paper', 'scene', 'cover', 'branch'].map(k => load(src(k)).then(i => { im[k] = i; })), document.fonts.load('30px "Song Myung"', '새'), document.fonts.load('20px "Gowun Dodum"', '새')]).then(() => { sign(); making('home'); requestAnimationFrame(tick); window.READY = { picture, fill, width: () => N.map((_, i) => { fill(i); ctx.font = '30px "Song Myung"'; let w = ctx.measureText(title(i)).width; ctx.font = '21px "Gowun Dodum"'; for (const l of lines(i)) w = Math.max(w, ctx.measureText(l).width); return w / SW; }) }; });
+Promise.all([...['sit', 'fly', 'paper', 'scene', 'cover', 'branch'].map(k => load(src(k)).then(i => { im[k] = i; })), document.fonts.load('30px "Song Myung"', '새'), document.fonts.load('20px "Gowun Dodum"', '새')]).then(() => { sign(); making('home'); requestAnimationFrame(tick); resume(); window.READY = { picture, fill, width: () => N.map((_, i) => { fill(i); ctx.font = '30px "Song Myung"'; let w = ctx.measureText(title(i)).width; ctx.font = '21px "Gowun Dodum"'; for (const l of lines(i)) w = Math.max(w, ctx.measureText(l).width); return w / SW; }) }; });
 })();

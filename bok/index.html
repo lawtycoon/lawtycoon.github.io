@@ -8,7 +8,7 @@
 <meta property="og:description" content="새가 복을 물어다 줍니다. 내 복도 뽑고, 연하장도 보내세요.">
 <meta property="og:image" content="https://lawtycoon.github.io/bok/share.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="theme-color" content="#11453a">
 <style>
-@font-face{font-family:"Song Myung";src:url(title.woff2)}@font-face{font-family:"Gowun Dodum";src:url(text.woff2)}
+@font-face{font-family:"Song Myung";src:url(title.woff2)}@font-face{font-family:"Gowun Dodum";src:url(text.woff2?v=2)}
 :root{--ink:#0f2a34;--pine:#11483c;--gold:#fbdc92;--hanji:#fcf4e2;--p:176}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{background:#0d372e;overflow:hidden;color:var(--ink);word-break:keep-all;font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -53,6 +53,7 @@ button:focus-visible{outline:3px solid #ffb43c;outline-offset:-6px}
 #film{flex:0 1 auto;min-height:0;max-width:100%;height:min(calc(var(--vh,100vh) - 158px),165vw);aspect-ratio:390/660;box-shadow:0 6px 24px rgb(0 20 15/.5)}#kept{margin:0;font-size:15px;color:var(--gold)}#kept:empty{display:none}
 #done div{display:flex;gap:10px;width:min(100%,360px)}#done button{flex:1;height:48px;font-size:17px;white-space:nowrap}#pass,#keep{font:400 20px/1 "Song Myung",serif!important}#pass,#keep:only-child,#pass[hidden]+#keep{background:var(--gold);color:var(--ink)}#keep{box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}#pass[hidden]{display:none}
 #by{position:absolute;left:0;right:0;bottom:0;margin:0;padding:calc(48*var(--u)) 0 calc(15*var(--u));text-align:center;background:linear-gradient(rgb(14 54 42/0),rgb(14 54 42/.92) 62%);color:#d9d3b4;font-size:calc(14*var(--u));line-height:1.4;visibility:hidden}.home #by{visibility:visible}#by svg{height:1.22em;margin-left:.15em;vertical-align:-.24em;fill:currentColor}
+#out{border:0;margin:auto;padding:26px 22px 20px;width:min(340px,92vw);max-height:96vh;overflow:auto;background:var(--hanji);color:var(--ink);font-size:17px;line-height:1.55;text-align:center;word-break:keep-all}#out::backdrop{background:rgb(10 20 18/.8)}#out h2{margin:0 0 10px;font:400 25px/1.35 "Song Myung",serif}#out p{margin:0 0 16px}#out #outgo{display:grid;place-items:center;min-height:54px;background:var(--pine);color:var(--gold);font:400 20px/1.2 "Song Myung",serif;text-decoration:none}#out #outno{display:block;width:100%;min-height:46px;margin:6px 0;background:none;box-shadow:none;border:0;color:inherit;font-size:16px}#out .tiny{margin:0;font-size:14px;color:#5d5340}
 </style></head><body>
 <main id="card">
 <div id="world"><img id="scene" src="scene.webp" alt="">
@@ -69,4 +70,5 @@ button:focus-visible{outline:3px solid #ffb43c;outline-offset:-6px}
 <section id="busy" hidden><p role="status">연하장을 만들고 있습니다.<br>화면을 켜 두세요.</p><progress id="bar" max="1" value="0" aria-label="진행"></progress></section>
 <section id="done" hidden><img id="film" alt="완성된 움직이는 연하장"><p id="kept" role="status"></p><div><button id="pass">보내기</button><button id="keep">저장</button></div><div><button id="other">다른 글로</button><button id="edit">이름 고치기</button><button id="end">처음으로</button></div></section>
 <dialog id="shot"><img alt="저장할 카드 그림"><p>그림을 길게 눌러 저장하세요.</p><button>닫기</button></dialog>
-<script src="notes.js"></script><script src="bird.js"></script><script src="gifenc.js"></script><script src="card.js"></script></body></html>
+<dialog id="out" aria-labelledby="outh"><h2 id="outh">카카오톡 안에서는<br>저장이 안 됩니다</h2><p>아래 버튼을 누르면 인터넷 브라우저가 열리고, 거기서 바로 저장할 수 있습니다.</p><a id="outgo" href="#">브라우저로 열어 저장하기</a><button type="button" id="outno">닫기</button><p class="tiny">안 열리면 화면 아래 점 세 개를 누르고 '다른 브라우저로 열기'를 고르세요.</p></dialog>
+<script src="notes.js"></script><script src="bird.js"></script><script src="gifenc.js"></script><script src="card.js?v=2"></script></body></html>
