@@ -290,10 +290,10 @@ async function make() {
     $('film').src = url; $('save').href = url; $('save').download = file.name;
     let can = false; try { can = !!navigator.canShare && navigator.canShare({ files: [file] }); } catch (x) { /* 저장만 */ }
     $('send').hidden = !can; $('save').className = can ? 'btn sub' : 'btn main';
-    show('done');
+    $('kept').textContent = '연하장이 완성되었습니다.'; show('done');
   } catch (x) {
     console.error(x); show('edit');
-    $('err').textContent = 'GIF를 만들지 못했습니다. 크롬이나 사파리 최신 버전으로 열어 주세요.';
+    $('err').textContent = '연하장을 만들지 못했습니다. 크롬이나 사파리 최신 버전으로 열어 주세요.';
   }
 }
 $('form').addEventListener('submit', e => { e.preventDefault(); document.activeElement && document.activeElement.blur(); if (!$('edit').hidden && !phrase) write(); });
@@ -302,7 +302,12 @@ for (const id of ['name', 'job']) $(id).addEventListener('input', () => { $('err
 $('seal').src = stampOf('법대군').toDataURL();
 const enter = () => { $('cover').className = 'off'; document.querySelector('main').inert = false; };
 $('enter').addEventListener('click', () => { enter(); write(); });
-$('save').addEventListener('click', e => { if (KAKAO) { e.preventDefault(); goOut(state()); } });
+$('save').addEventListener('click', e => { if (KAKAO) { e.preventDefault(); goOut(state()); } else $('kept').textContent = '저장이 안 되면 그림을 길게 눌러 주세요.'; });
+// 글자판이 올라와도 그림이 줄지 않게 높이를 고정하고, 이름 칸을 글자판 위로 올림
+const typing = () => document.activeElement.tagName === 'INPUT', tall = () => { if (!typing()) document.documentElement.style.setProperty('--vh', innerHeight + 'px'); };
+const lift = () => { const f = $('form'), v = window.visualViewport; f.style.transform = ''; f.classList.remove('up'); if (!v || !typing()) return; const over = f.getBoundingClientRect().bottom - v.height - v.offsetTop; if (over > 0) { f.style.transform = `translateY(${-over - 10}px)`; f.classList.add('up'); } };
+addEventListener('resize', tall); tall(); if (window.visualViewport) visualViewport.addEventListener('resize', lift);
+for (const id of ['name', 'job']) $(id).addEventListener('blur', () => { setTimeout(lift, 50); setTimeout(tall, 300); });
 $('start').addEventListener('click', write); $('redo').addEventListener('click', write); $('make').addEventListener('click', make);
 view.addEventListener('click', () => { if (!playing && !$('edit').hidden) write(); });
 $('cancel').addEventListener('click', () => { stop = true; });
