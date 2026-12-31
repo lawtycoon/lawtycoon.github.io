@@ -1,0 +1,62 @@
+<!DOCTYPE html><meta charset="utf-8"><title>배경 원화 (scene.webp를 굽는 원본)</title>
+<style>body{margin:0}svg{display:block}</style>
+<!-- 1790x1010 크기로 열어 1.6배로 캡처하면 scene.webp가 됩니다. -->
+<svg id="s" width="1790" height="1010" viewBox="-700 -150 1790 1010">
+<defs>
+ <linearGradient id="dawn" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="560"><stop stop-color="#d3e5ea"/><stop offset=".28" stop-color="#eff1e0"/><stop offset=".52" stop-color="#fdeac3"/><stop offset=".78" stop-color="#fdcf9c"/><stop offset="1" stop-color="#fbb489"/></linearGradient>
+ <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4533a"/><stop offset=".75" stop-color="#f8a24a"/></linearGradient>
+ <linearGradient id="far" gradientUnits="userSpaceOnUse" x1="0" y1="450" x2="0" y2="565"><stop stop-color="#86b3a4"/><stop offset=".5" stop-color="#b3ccb0"/><stop offset="1" stop-color="#e4dcb8"/></linearGradient>
+ <linearGradient id="mid" gradientUnits="userSpaceOnUse" x1="0" y1="485" x2="0" y2="570"><stop stop-color="#5f9a88"/><stop offset="1" stop-color="#c3d2b2"/></linearGradient>
+ <linearGradient id="near" gradientUnits="userSpaceOnUse" x1="0" y1="520" x2="0" y2="575"><stop stop-color="#27614f"/><stop offset="1" stop-color="#86ab94"/></linearGradient>
+ <radialGradient id="kaki" cx=".38" cy=".3" r=".8"><stop stop-color="#fbb062"/><stop offset=".45" stop-color="#ec7a34"/><stop offset="1" stop-color="#b9431f"/></radialGradient>
+ <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#6d3522"/><stop offset=".35" stop-color="#9c5636"/><stop offset=".7" stop-color="#84432b"/><stop offset="1" stop-color="#5d2c1d"/></linearGradient>
+ <!-- 담채가 아래로 번진 결 -->
+ <filter id="wash" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".04 .012" numOctaves="4" seed="4" result="n"/><feColorMatrix in="n" values="0 0 0 0 .1  0 0 0 0 .33  0 0 0 0 .29  1.5 0 0 0 -.68" result="d"/><feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .97  0 0 0 0 .86  0 1.6 0 0 -.7" result="l"/><feComposite in="d" in2="SourceAlpha" operator="in" result="d2"/><feComposite in="l" in2="SourceAlpha" operator="in" result="l2"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="d2"/><feMergeNode in="l2"/></feMerge></filter>
+ <filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".014 .3" numOctaves="3" seed="8" result="n"/><feColorMatrix in="n" values="0 0 0 0 .16  0 0 0 0 .06  0 0 0 0 .03  2.8 0 0 0 -1.25"/><feComposite in2="SourceAlpha" operator="in" result="d"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="d"/></feMerge></filter>
+ <filter id="blot" x="-.1" y="-.1" width="1.2" height="1.2"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="3" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 .35  0 0 0 0 .09  0 0 0 0 .02  2 0 0 0 -.95"/><feComposite in2="SourceAlpha" operator="in" result="d"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="d"/></feMerge></filter>
+ <filter id="brush" x="-.02" y="-.3" width="1.04" height="1.6"><feTurbulence type="fractalNoise" baseFrequency=".045 .09" numOctaves="3" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="paper" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .22  0 0 0 0 .12  0 0 0 .34 -.115"/></filter>
+ <g id="fruit">
+  <path d="M-20 2C-23-15-11-18 0-15 11-18 23-15 20 2 18 17 8 19 0 18-8 19-18 17-20 2z" fill="url(#kaki)" stroke="#5a2416" stroke-width="1.1" filter="url(#blot)"/>
+  <path d="M-3 16C-9 8-10-4-7-12M9 14C12 6 12-3 9-11" stroke="#8e3417" stroke-width=".7" fill="none" opacity=".6"/>
+  <path d="M0-17C6-17 14-15 17-10 11-10 9-7 7-4 4-7 2-8 0-8-3-7-5-5-8-4-9-8-12-10-17-10-13-16-6-17 0-17z" fill="#6c7a45" stroke="#2f3a24" stroke-width=".9"/>
+  <path d="M0-17C-1-20 0-22 1-25" stroke="#3b2d26" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M-15-13C-13-20-5-23 2-22 10-23 16-18 16-12 10-14 7-10 2-13-4-9-9-13-15-13z" fill="#fff" stroke="#9fb0b5" stroke-width=".8"/></g>
+</defs>
+<rect x="-700" y="-150" width="1790" height="1010" fill="url(#dawn)"/>
+<g id="snow" fill="#fff"></g>
+<circle cx="284" cy="472" r="56" fill="url(#sun)"/>
+<g id="hills"></g>
+<rect x="-700" y="572" width="1790" height="300" fill="#285c4e"/><rect x="-700" y="567" width="1790" height="6" fill="#fbe08a"/>
+<g>
+ <ellipse cx="195" cy="645" rx="166" ry="11" fill="#17392f" opacity=".75"/>
+ <path d="M50 618C62 626 58 636 50 646 62 650 78 648 86 640 92 632 104 631 120 632H270C286 631 298 632 304 640 312 648 328 650 340 646 332 636 328 626 340 618z" fill="url(#wood)" stroke="#2b130c" stroke-width="1.2" filter="url(#grain)"/>
+ <ellipse cx="195" cy="614" rx="170" ry="31" fill="#5a2a1c" stroke="#2b130c" stroke-width="1.2"/>
+ <ellipse cx="195" cy="607" rx="170" ry="31" fill="url(#wood)" stroke="#2b130c" stroke-width="1.2" filter="url(#grain)"/>
+ <ellipse cx="195" cy="607.500" rx="157" ry="25.500" fill="#7a3a25" stroke="#3a190f" stroke-width="1.1" filter="url(#grain)"/>
+ <path d="M42 601C60 588 120 582 195 582" stroke="#d19a6e" stroke-width="1" fill="none" opacity=".7"/>
+</g>
+<g id="tree"></g>
+<g><use href="#fruit" x="86" y="322"/><use href="#fruit" x="143" y="497"/><use href="#fruit" x="28" y="427"/><use href="#fruit" x="333" y="384"/></g>
+<rect x="-700" y="-150" width="1790" height="1010" filter="url(#paper)" opacity=".8"/>
+</svg>
+<script>
+let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647, $ = id => document.getElementById(id), f = v => v.toFixed(1);
+// 능선: 가는 먹선 윤곽 + 담채
+function ridge(base, amp, len, p, id, ink) {
+  let line = '', j = 0;
+  for (let x = -720; x <= 1110; x += 6) { j = j * .8 + (R() - .5) * 2.6;
+    line += (line ? 'L' : 'M') + f(x) + ' ' + f(base - amp * Math.sin(x / len + p) - amp * .55 * Math.sin(x / len * 2.1 + p * 2) - amp * .2 * Math.sin(x / len * 5.3 + p) + j); }
+  return `<path d="${line}L1110 575H-720z" fill="url(#${id})" filter="url(#wash)"/><path d="${line}" fill="none" stroke="${ink}" stroke-width="1.1" stroke-linejoin="round" opacity=".7"/>`;
+}
+$('hills').innerHTML = ridge(480, 19, 78, 1.1, 'far', '#557f74') + ridge(514, 12, 60, 2.6, 'mid', '#3a6a5d') + ridge(538, 11, 92, 3.4, 'near', '#143f33');
+let s = ''; for (let i = 0; i < 190; i++) s += `<circle cx="${f(R() * 1790 - 700)}" cy="${f(R() * 560 - 130)}" r="${f(.9 + R() * 2.2)}" opacity="${f(.6 + R() * .4)}"/>`; $('snow').innerHTML = s;
+// 가지: 먹색 몸통, 마른 붓질, 쌓인 눈
+const trunk = 'M-720 290C-420 308-200 372-20 392 60 396 110 424 180 420 230 417 262 398 300 404';
+const twigs = 'M40 397C52 372 56 346 66 326 72 314 80 306 87 299M112 413C128 432 126 456 143 474M268 402C290 390 312 380 332 361M-60 387C-90 360-96 340-120 322M-250 356C-280 390-290 410-320 424M-420 324C-440 296-452 280-480 268M62 336C50 326 44 314 42 300M-10 393C10 398 22 402 28 406';
+let bark = '';
+for (let i = 0; i < 150; i++) { const x = R(); bark += `<use href="#tk" stroke-dasharray="${f(6 + R() * 26)} 3000" stroke-dashoffset="${f(-x * 1080)}" transform="translate(0 ${f(-3 + R() * 7)})" stroke="${R() < .5 ? '#1f1512' : '#a08878'}" stroke-width="${f(.6 + R())}"/>`; }
+$('tree').innerHTML = `<defs><path id="tk" d="${trunk}" fill="none"/></defs><g filter="url(#brush)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="${trunk}" stroke="#241a17" stroke-width="13.500"/><path d="${twigs}" stroke="#241a17" stroke-width="6"/><path d="${trunk}" stroke="#594339" stroke-width="11"/><path d="${twigs}" stroke="#594339" stroke-width="4"/>${bark}</g>
+<path d="M-720 284C-420 302-200 366-20 386 60 390 110 417 180 413 230 411 262 391 300 398 268 395 236 416 204 418 190 422 172 417 150 419 120 418 104 408 84 402 64 398 50 401 30 396 0 397-30 391-60 388-200 374-420 312-720 294z" fill="#fff" stroke="#9fb0b5" stroke-width=".9" filter="url(#brush)"/>`;
+</script>
