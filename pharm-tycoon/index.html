@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>약사 광고 타이쿤</title>
-<meta name="claude:search" content="약사와 건강기능식품 판매자가 광고 문구를 골라 열두 달 동안 가게를 운영하는 도트 그림 게임. 손님을 끄는 문구와 단속 위험을 저울질하고, 문구마다 근거 조문, 처분 기준, 고쳐 쓴 예시를 보여 준다. 끝나면 광고 점검표를 복사할 수 있다. 광고 규제 교육용 타이쿤.">
+<meta name="claude:search" content="제주 바다 앞 낭만약국에서 약사와 건강기능식품 판매자가 광고 문구를 골라 열두 달 동안 가게를 운영하는 도트 그림 게임. 손님을 끄는 문구와 단속 위험을 저울질하고, 문구마다 근거 조문, 처분 기준, 고쳐 쓴 예시를 보여 준다. 끝나면 광고 점검표를 복사할 수 있다. 광고 규제 교육용 타이쿤.">
 <meta name="author" content="꼬마대군">
-<meta name="description" content="약사와 건강기능식품 판매자를 위한 광고 규정 연습 게임. 광고 문구를 고르며 처분 기준과 고쳐 쓰는 법을 익힙니다. 로그인과 광고가 없습니다.">
+<meta name="description" content="제주 바다 앞 낭만약국을 열두 달 꾸리는 도트 게임. 약사와 건강기능식품 판매자를 위해 만들었습니다. 로그인과 광고가 없습니다.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://lawtycoon.github.io/pharm-tycoon/">
-<meta property="og:title" content="약사 광고 타이쿤"><meta property="og:description" content="이 문구, 걸어도 될까? 약사와 건강기능식품 판매자를 위한 5분 광고 규정 연습">
+<meta property="og:title" content="약사 광고 타이쿤"><meta property="og:description" content="이 문구, 걸어도 될까? 제주 바다 앞 낭만약국의 열두 달">
 <meta property="og:image" content="https://lawtycoon.github.io/pharm-tycoon/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f6b4f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="약사 타이쿤">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -41,7 +41,7 @@ canvas{image-rendering:pixelated}
 .wall{position:absolute;left:25%;top:8%;width:50%;height:31%;transition:transform .25s}
 .wall .pop{width:100%;height:100%;font-size:4.7cqw;padding:1cqw}
 .wall .pop small{font-size:3cqw}
-.board{position:absolute;left:17%;width:66%;top:19%;height:13%;display:grid;place-items:center;color:#fff;font-size:9cqw;line-height:1;letter-spacing:.3em;text-indent:.3em}
+.board{position:absolute;left:35.4%;width:58.4%;top:20.7%;height:13%;display:grid;place-items:center;color:#fff;font-size:8.4cqw;line-height:1;letter-spacing:.16em;text-indent:.16em}
 /* 손글씨 광고지 */
 .pop{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Jua,Body,sans-serif;line-height:1.18;white-space:pre-line;border:3px solid var(--ink)}
 .pop small{font:600 13px/1.3 Body,sans-serif;margin-top:3px}
@@ -104,7 +104,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
    <span class="sp"><button class="ic" id="snd"></button><button class="ic" id="book" aria-label="법 해설 보기"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg></button></span></div>
   <div class="year" id="year" role="img"></div>
  </header>
- <div class="scene"><canvas id="cv" width="288" height="192" aria-hidden="true"></canvas><div class="wall" id="wall" hidden></div><div class="board jua" id="board" hidden>약국</div></div>
+ <div class="scene"><canvas id="cv" width="288" height="192" aria-hidden="true"></canvas><div class="wall" id="wall" hidden></div><div class="board jua" id="board" hidden>낭만약국</div></div>
  <main class="panel" id="panel" tabindex="-1" style="outline:0"></main>
 </div>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
@@ -145,8 +145,8 @@ const dayTxt=d=>d==="close"?"영업소 폐쇄":d?`${d}일 정지`:"시정명령"
 const applied=o=>`<b>${PROD[o.p][1]}</b> (${PROD[o.p][0]})`;
 function basis(o,k){
  const ids=o.b.split(" "),K=KIND[k],ok=o.v==="g",pharm=PROD[o.p][1]==="약사법";
- return `<div class="basis"><p class="ap">적용 법: ${applied(o)}</p><p>${ok?"걸리는 금지 조항이 없어요. 견줘 본 조문이에요.":"근거 조문"}</p><ul>${ids.map(i=>`<li>${LAW[i].n}</li>`).join("")}</ul>
- <details><summary>조문 원문${ok?"":"과 처분 기준"} 보기</summary>${ids.map(i=>`<p><b>${LAW[i].n}</b><q>${LAW[i].q}</q>${LAW[i].u?`<a href="${LAW[i].u}" target="_blank" rel="noopener">국가법령정보센터에서 보기</a>`:""}</p>`).join("")}
+ return `<div class="basis"><p class="ap">적용 법: ${applied(o)}</p><p>${ok?"걸리는 금지 조항이 없어요.":"근거: "+LAW[ids[0]].n}</p>
+ <details><summary>${ok?"견줘 본 조문":"근거와 처분 기준"} 자세히 보기</summary>${ids.map(i=>`<p><b>${LAW[i].n}</b><q>${LAW[i].q}</q>${LAW[i].u?`<a href="${LAW[i].u}" target="_blank" rel="noopener">국가법령정보센터에서 보기</a>`:""}</p>`).join("")}
  ${ok||!K?"":`<p><b>행정처분</b> ${K.days.map((d,i)=>`${i+1}차 ${dayTxt(d)}`).join(", ")}<br>${K.src} ${K.at}</p><p><b>형사 벌칙</b> ${K.crime}</p>`}
  ${!ok&&!pharm?"<p>영업정지는 건강기능식품판매업처럼 신고한 영업자에게 내려요(식품표시광고법 제16조). 매장에서만 파는 약국은 판매업 신고 대상이 아니지만(건강기능식품법 제6조 제2항 단서), 광고 금지는 ‘누구든지’ 지켜야 하고 형사 벌칙도 그대로예요.</p>":""}
  ${!ok&&o.p==="hff"&&!ids.includes("f8_10")?"<p>건강기능식품 광고라서 심의 없이 걸면 제8조 제1항 제10호 위반도 따로 문제가 돼요.</p>":""}</details></div>`}
@@ -160,12 +160,12 @@ function on(sel,fn){$("panel").querySelectorAll(sel).forEach((b,i)=>b.onclick=()
 function title(){
  S.mode="title";S.actors=[];hang();$("board").hidden=false;$("hud").hidden=true;
  const best=+store.get("best")||0;
- show(`<h1>약사 광고 타이쿤</h1><p style="font-size:18px">약사와 건강기능식품 판매자를 위한 광고 규정 연습이에요. 변호사 카변의 사촌이 약국과 온라인몰을 열었어요. 열두 달을 함께 꾸려 주세요.</p>
- <ul class="how"><li>달마다 광고를 하나 골라 걸어요. 센 문구일수록 손님이 몰려요.</li><li>법을 어긴 문구는 단속에 걸려요. 같은 위반이 쌓이면 문 닫는 날도 길어져요.</li><li>헷갈리면 사촌 카변에게 물어보세요. 어떤 법이 왜 적용되는지 조문으로 알려 줘요.</li><li>상담과 안부는 느리지만 단골을 만들어요.</li></ul>
+ show(`<h1>약사 광고 타이쿤</h1><p style="font-size:18px">제주 바다가 보이는 낭만약국. 변호사 카변의 사촌이 약국과 온라인몰을 열었어요. 어떤 광고를 걸지 골라 열두 달을 함께 꾸려 주세요.</p>
+ <ul class="how"><li>달마다 광고를 하나 골라 걸어요. 센 문구일수록 손님이 몰려요.</li><li>법을 어긴 문구는 단속에 걸려요. 같은 위반이 쌓이면 문 닫는 날도 길어져요.</li><li>헷갈리면 카변에게 물어보세요. 걸어도 되는지, 어떻게 고치면 좋은지 알려 줘요.</li><li>상담과 안부는 느리지만 단골을 만들어요.</li></ul>
  <button class="btn" id="go">가게 문 열기</button>
  ${best?`<p class="note">지금까지 가장 많이 모은 단골: ${best}명</p>`:""}
- <button class="link" id="law">법 해설 먼저 보기</button>
- <p class="foot">교육용 게임이며 법률 자문이 아닙니다. 가게와 제품은 모두 지어낸 것이고, 판정은 ${ASOF} 기준 자료를 바탕으로 단순하게 만들었습니다. 로그인과 광고가 없습니다.</p>`);
+ <button class="link" id="law">광고 힌트 먼저 보기</button>
+ <p class="foot">약사와 건강기능식품 판매자를 위한 교육용 게임이며 법률 자문이 아닙니다. 가게와 제품은 모두 지어낸 것이고, 판정은 ${ASOF} 기준 자료를 바탕으로 단순하게 만들었습니다. 로그인과 광고가 없습니다.</p>`);
  on("#go",()=>{s=CORE.create();S.mode="shop";month()});on("#law",()=>book());
 }
 function month(){
