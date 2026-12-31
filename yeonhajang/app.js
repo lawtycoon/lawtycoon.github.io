@@ -259,12 +259,12 @@ async function encode(d, onProgress) {
 /* ---------- 카카오톡 ---------- */
 // 카카오톡 안에서는 저장이 막혀 있어 다른 브라우저로 넘김. 고른 글과 이름은 주소의 # 뒤에 적어 기기 밖으로 나가지 않음
 const KAKAO = /KAKAOTALK/i.test(navigator.userAgent), ANDROID = /Android/i.test(navigator.userAgent);
-function goOut(state) {                                                         // state가 없으면 처음 열었을 때, 있으면 저장을 눌렀을 때
+function goOut(state) {                                                         // 저장을 눌렀을 때만 나옴
   const d = $('out'), hint = $('outhint'); hint.hidden = true;
   hint.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? '창이 안 열리면 공유 단추를 누르고 사파리로 여세요.' : '창이 안 열리면 화면 아래 점 세 개를 누르고 다른 브라우저로 여세요.';
-  $('outgo').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0] + (state ? '#' + new URLSearchParams(state) : ''));
-  $('outgo').querySelector('small').textContent = state ? '지금 그림 그대로 이어집니다' : '저장하고 보낼 수 있습니다';
-  $('outno').querySelector('b').textContent = state ? '닫기' : '여기서 보기'; $('outno').querySelector('small').textContent = state ? '' : '저장은 안 되고 보기만 됩니다';
+  const bare = location.href.split('#')[0], full = bare + '#' + new URLSearchParams(state), put = u => { try { history.replaceState(null, '', u); } catch (e) { /* 그대로 둠 */ } };
+  put(full); d.onclose = () => put(bare);                                       // 카카오톡 메뉴로 직접 열어도 이어지도록 창이 떠 있는 동안 주소에도 적어 둠
+  $('outgo').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(full);
   $('outgo').onclick = () => setTimeout(() => { if (d.open && !document.hidden) hint.hidden = false; }, 2000);
   $('outno').onclick = () => d.close(); d.showModal();
 }
@@ -310,7 +310,6 @@ $('back').addEventListener('click', () => { show('edit'); still(); });
 $('send').addEventListener('click', async () => {
   try { await navigator.share({ files: [file] }); } catch (x) { if (x.name !== 'AbortError') { $('send').hidden = true; $('save').className = 'btn main'; } }
 });
-if (KAKAO && !handed.has('go')) goOut();
 const ready = Promise.all([new Promise((ok, no) => { paper.onload = ok; paper.onerror = no; paper.src = window.PAPER || 'paper.webp'; }), document.fonts.load('30px "Song Myung"', '새해'), document.fonts.load('30px "Gowun Dodum"', '새해')]);
 ready.then(() => {
   if (handed.get('go') === 'card') {                                            // 카카오톡에서 넘어왔으면 같은 글, 같은 이름으로 바로 만듦
