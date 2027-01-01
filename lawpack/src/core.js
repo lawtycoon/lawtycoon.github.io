@@ -336,12 +336,58 @@ export function suspects(text) {
   for (const m of text.matchAll(/(?<![A-Za-z])([A-Z][a-z]+(?:[ ][A-Z][a-z]+){1,3})(?![A-Za-z])/g)) put2(m);
   return [...found.values()].sort((a, b) => b.count - a.count).slice(0, 60);
 }
+/* ---------- 사건번호와 기관 이름 ---------- */
+// 내 사건 번호와 법원·수사기관·교육청 이름은 가리고, 인용한 대법원·헌법재판소 판례번호는 남긴다
+const AREA = ['서울중앙', '서울동부', '서울남부', '서울북부', '서울서부', '서울', '의정부', '인천', '수원', '춘천', '대전', '청주', '대구', '부산', '울산', '창원', '광주', '전주', '제주'];
+const BRANCH = '성남 여주 평택 안산 안양 고양 남양주 부천 강릉 원주 속초 영월 홍성 공주 논산 서산 천안 충주 제천 영동 안동 경주 포항 김천 상주 의성 영덕 마산 진주 통영 밀양 거창 목포 장흥 순천 해남 군산 정읍 남원 서부 동부'.split(' ');
+const alt = a => a.map(spaced).join('|'), WS = '[ \\t]*';
+const ORG = new RegExp([
+  `(?:${alt(AREA)})${WS}(?:${alt(['지방법원', '고등법원', '가정법원', '행정법원', '회생법원', '지방검찰청', '고등검찰청', '지법', '고법', '가법', '행법', '지검', '고검'])})(?:${WS}(?:${alt(BRANCH)})${WS}(?:${alt(['지원', '지청'])}))?`,
+  `(?<![가-힣])(?:${alt(BRANCH)})(?:${alt(['지원', '지청'])})`,
+  '(?<![가-힣])(?!(?:관할|해당|담당|인근|소재지|이|그|각)\\s*(?:경찰서|교육지원청|행정심판위원회))(?!중앙행정심판)[가-힣]{2,10}(?:경찰서|교육지원청|행정심판위원회)',
+].join('|').replace(/\\s\*/g, WS), 'g');
+const FILE_NO = /(?<!\d)(?:19|20)\d{2}\s?(?:년\s?)?형\s?제?\s?\d{1,7}(?!\d)/g;
+const orgKey = t => squash(t).replace(/지법/, '지방법원').replace(/고법/, '고등법원').replace(/가법/, '가정법원').replace(/행법/, '행정법원').replace(/지검/, '지방검찰청').replace(/고검/, '고등검찰청');
+const orgKind = k => (k.match(/고등법원|가정법원|행정법원|회생법원|검찰청|지청|경찰서|교육지원청|행정심판위원회/) || ['지방법원'])[0].replace('지청', '검찰청');
+export const isNo = n => /^(?:19|20)?\d{2}\s?(?:년\s?)?[가-힣]{1,3}\s?제?\s?\d+$|행심\s/.test(n);
+export const isOrg = n => /(?:법원|지원|검찰청|지청|지법|고법|가법|행법|지검|고검|경찰서|교육지원청|행정심판위원회)$/.test(squash(n));
+export const isId = n => isNo(n) || isOrg(n);
+// 머리 부분의 사건번호는 종류를 가리지 않고 내 사건으로 본다
+const ownNos = text => new Set(text.split('\n').slice(0, 30).map(l => l.replace(/^\s*(?:사\s*건\s*(?:번\s*호)?|사건명)\s*:?\s*/, '')).map(l => [findCases(l)[0], l]).filter(([n, l]) => n && squash(l).startsWith(n)).map(x => x[0]));
+export function findIds(text, alias) {
+  const names = new Map(), kept = new Set(), own = ownNos(text);
+  const add = (raw, key, kind) => { if (!names.has(raw)) names.set(raw, alias(key, kind)); };
+  for (const m of text.matchAll(ORG)) add(m[0].trim(), orgKey(m[0]), orgKind(orgKey(m[0])));
+  for (const m of text.matchAll(FILE_NO)) add(squash(m[0]), squash(m[0]), '사건번호');
+  for (const m of text.matchAll(CASE_NO)) {
+    const no = m[1] + m[2] + m[3], before = text.slice(Math.max(0, m.index - 60), m.index);
+    const top = /^(?:다|도|두|므|후|헌.)$/.test(m[2]) || (/^(?:마|모|스|그|누|재다|재도|재두)$/.test(m[2]) && /대\s*법\s*원[^\n]{0,40}$/.test(before));
+    if (top && !own.has(no)) kept.add(no); else add(no, no, '사건번호');
+  }
+  // 위에서 놓친 꼴: "2022가합5555호", 목록에 없는 사건부호
+  for (const m of text.matchAll(/(?<!\d)((?:19|20)\d{2})(?!년|월|학년|형제)([가-힣]{1,3})(\d{1,7})(?!\d)/g)) { const no = m[1] + m[2] + m[3]; if (!kept.has(no) && !names.has(no) && (!/^(?:다|도|두|므|후|헌.)$/.test(m[2]) || own.has(no))) add(no, no, '사건번호'); }
+  for (const n of findCases(text)) if (/행심/.test(n)) add(n, squash(n), '사건번호');
+  return { names, kept: [...kept] };
+}
+const CITE = /[\s\d.,자]*선\s*고\s*/.source;
+// 공개 판례로 남기기로 한 번호 앞의 법원 이름은 되돌린다
+export function showCite(t, names, no) {
+  const label = names.get(no); if (!label) return t;
+  for (const [n, l] of names) if (isOrg(n)) t = t.replace(new RegExp(`${l}(?!\\d)(${CITE})(?=${label}(?!\\d))`, 'g'), (m, a) => n + a);
+  return t.replace(new RegExp(label + '(?!\\d)', 'g'), no);
+}
+// 직접 적은 글과 예전에 저장한 글을 한 번에 가린다
+export function maskIds(text, alias, keep = new Set()) {
+  const { names } = findIds(text, alias); if (!names.size) return text;
+  let t = joined(makeNameMasker(names)(text)); for (const n of keep) t = showCite(t, names, n); return t;
+}
+const joined = t => t.replace(/(사건번호\d+(?:\s*\([^)\n]{1,8}\))?\s*,\s*)\d{2,7}(?=\s*\((?:병합|반소|본소|참가))/g, '$1[번호 가림]');
 // 직접 적은 짧은 글에서 이름처럼 보이는 말 (알림용이라 넉넉하게 찾는다)
 export const maybeNames = text => [...new Set([...text.matchAll(new RegExp(`(?<![가-힣])([${SUR}][가-힣]{2})(?=(?:은|는|이|가|을|를|의|와|과|도|씨|님|에게|한테)?(?:[\\s,.()]|$))`, 'g'))].map(m => m[1]).filter(n => !NOTNAME.has(n) && !STOP.has(n) && !/[을를은는의이가서고로면지다요음]$/.test(n)).concat(suspects(text).map(x => x.n)))].slice(0, 8);
-const nameRules = names => [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?=[^가-힣]|[은는이가의을를과와에도]|$)` : spaced(n), 'g'), r]);
+const nameRules = names => [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?=[^가-힣]|[은는이가의을를과와에도]|$)` : isNo(n) ? `(?<!\\d)${spaced(n)}(?!\\d)` : spaced(n), 'g'), r, isId(n) ? '사건번호·기관' : '이름']);
 export const makeNameMasker = names => { const rs = nameRules(names); return t => rs.reduce((x, [re, l]) => x.replace(re, l), t); };
 export function makeMasker(names) {
-  const hits = { 이름: 0, 주민번호: 0, 전화: 0, 이메일: 0, 계좌: 0, 주소: 0, 생년월일: 0, 차량번호: 0, 여권번호: 0, 학교: 0, '학년·반': 0 };
+  const hits = { 이름: 0, '사건번호·기관': 0, 주민번호: 0, 전화: 0, 이메일: 0, 계좌: 0, 주소: 0, 생년월일: 0, 차량번호: 0, 여권번호: 0, 학교: 0, '학년·반': 0 };
   const rules = nameRules(names);
   const f = t => {
     const sub = (re, k, to) => { t = t.replace(re, (...a) => { hits[k]++; return typeof to === 'function' ? to(...a) : to; }); };
@@ -358,7 +404,8 @@ export function makeMasker(names) {
     sub(/(?<![\d-])(?!(?:19|20)\d{2}-\d{1,2}-\d{1,2}(?!\d))\d{2,6}-\d{2,6}-\d{2,8}(?:-\d{1,3})?(?![\d-])/g, '계좌', '[번호 가림]');
     sub(/((?:[가-힣]{2,7}(?:시|도)\s+|(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s+)?[가-힣]{1,4}(?:시|군|구)\s+(?:[가-힣]{1,4}구\s+)?)(?:[가-힣0-9]{1,10}(?:읍|면|동|리|로|길|가)\s*)+(?:산\s*)?\d+(?:-\d+)?(?:번지)?(?:\s*,?\s*(?:제?\d+동\s*)?(?:제?\d+층\s*)?제?\d+호)?/g, '주소', (m, a) => a + '[상세주소 가림]');
     // "피고 김철수"는 "피고 피고1"이 아니라 "피고1"로
-    for (const [re, r] of rules) sub(re, '이름', r);
+    for (const [re, r, k] of rules) sub(re, k, r);
+    t = joined(t);
     t = t.replace(/(원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|변호사)\s+(?=\1\d)/g, '');
     return t;
   };
@@ -544,7 +591,7 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 너는 이 자료의 주인인 변호사를 돕는다. 일반적인 답이 아니라 **그 변호사라면 어떻게 판단할지**를 자료에 근거해서 답한다.
 
 ## 먼저 읽을 것
-- \`00_나의_스타일.md\`가 있으면 일을 시작할 때마다 읽고, 글투와 일하는 순서를 거기에 맞춘다. 내가 약점이라고 적은 것은 먼저 챙긴다.
+- \`00_나의_스타일.md\`가 있으면 일을 시작할 때마다 읽고, 문체와 일하는 순서를 거기에 맞춘다. 내가 약점이라고 적은 것은 먼저 챙긴다.
 - 특정 사건 이야기면 \`6_진행사건\`에서 그 사건 파일을 찾아 읽는다. 어느 사건인지 분명하지 않으면 묻는다.
 
 ## 서면을 쓸 때의 기본 흐름
@@ -600,8 +647,8 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 
 ## 자료의 무게
 - 판결문: 법원이 그 사건에서 한 판단. 심급과 확정 여부를 함께 밝히고, 하급심을 대법원 판례처럼 쓰지 않는다. 당사자의 주장과 법원의 판단을 구별한다.
-- 내 서면: 한쪽 당사자의 주장이다. 글투와 논리 전개를 배우는 데 쓰고, 거기 적힌 사실이나 법리를 확인된 것으로 다루지 않는다. 진 사건의 서면은 그대로 따라 쓰지 않는다.
-- 상대방 서면: 상대방의 주장이다. 무엇을 다투는지 보고 반박을 준비하는 데 쓴다. 내 글투나 내 생각으로 배우지 않는다.
+- 내 서면: 한쪽 당사자의 주장이다. 문체와 논리 전개를 배우는 데 쓰고, 거기 적힌 사실이나 법리를 확인된 것으로 다루지 않는다. 진 사건의 서면은 그대로 따라 쓰지 않는다.
+- 상대방 서면: 상대방의 주장이다. 무엇을 다투는지 보고 반박을 준비하는 데 쓴다. 내 문체나 내 생각으로 배우지 않는다.
 - 학습 노트: 책을 정해 둔 방향으로 정리한 것. AI가 정리했으므로 인용하기 전에 책의 해당 쪽을 확인한다.
 - 책: 저자의 견해. 판례나 법령과 구별해서 적는다.
 - 변시자료: 쟁점을 떠올리는 용도. 공부하던 때의 법이므로 그대로 인용하지 말고 지금의 법령과 판례를 확인한다.
@@ -615,6 +662,7 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 ## 비밀 유지
 - \`00_나의_스타일.md\`, \`0_나의노하우\`, \`3_내판결문\`, \`6_진행사건\`, \`7_내서면\`, \`8_상대방서면\`, \`A_대표님서면\`은 밖으로 내보내거나 공개 저장소에 올리지 않는다.
 - \`원고1\`, \`피고1\`, \`관련인1\`은 가린 이름이다. 실제 이름을 추측하지 않는다.
+- \`사건번호1\`, \`지방법원1\`은 가린 사건번호와 법원이다. 이 둘은 번호가 같으면 같은 사건, 같은 법원이다. 서면에 그대로 두고 추측하지 않는다.
 - 가린 이름의 번호는 파일마다 따로 매겼다. 다른 파일의 \`관련인1\`을 같은 사람으로 보지 않는다.
 `;
 export const FIRST = `# AI에게 먼저 시킬 일
@@ -665,7 +713,7 @@ CLAUDE.md의 규칙을 읽고, 2_배운것부터 8_상대방서면까지 폴더�
 1_책에서 [책 이름]을 한 장씩 읽고, 파일 맨 위의 "학습 방향"과 "특히 배울 점"에 맞춰 학습 노트를 써 줘. 책을 줄여 옮기지 말고 그 방향에 필요한 것만 네 말로 정리하고, 항목마다 쪽수를 적어 줘.
 내가 확인하면 9_학습노트에 저장해 줘.
 
-## 8. 내 서면에서 글투 배우기
+## 8. 내 서면에서 문체 배우기
 
 7_내서면을 읽고 내가 글을 쓰는 방식을 정리해 줘. 첫머리, 주장을 펴는 순서, 상대방 주장을 반박하는 방법, 자주 쓰는 표현, 쓰지 않는 표현으로 나누고 실제 문장을 예로 들어 줘.
 00_나의_스타일.md의 "내가 쓰는 글"과 다른 점도 알려 줘. 내가 맞다고 하면 그 칸에 더해 줘.

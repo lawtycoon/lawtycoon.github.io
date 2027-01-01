@@ -172,6 +172,24 @@ async function fileId(f) {
   for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); return (h >>> 0).toString(36) + f.size.toString(36);
 }
 
+/* ---------- 사건번호·법원 별칭 ---------- */
+// 같은 사건은 늘 같은 별칭이 되도록 이 브라우저에만 적어 둔다
+const aliasOf = (key, kind) => {
+  const ids = stored('ids', {}); if (ids[key]) return ids[key];
+  const used = [...Object.values(ids), ...Object.keys(lib), ...Object.values(lib)].join('\n'); let n = 1;
+  for (const m of used.matchAll(new RegExp(kind + '(\\d+)', 'g'))) n = Math.max(n, +m[1] + 1);
+  ids[key] = kind + n; try { localStorage.setItem('lawpack-ids', JSON.stringify(ids)); } catch {} return ids[key];
+};
+// 가린 번호가 실제 어느 사건인지 본인만 보는 표
+function drawIds() {
+  const q = $('idq').value.replace(/\s/g, ''), all = Object.entries(stored('ids', {})).sort((a, b) => a[1].localeCompare(b[1], 'ko', { numeric: true })), rows = all.filter(([k, l]) => !q || (k + l).includes(q));
+  $('idlist').replaceChildren(...(rows.length ? rows.map(([k, l]) => el('li', {}, el('b', { textContent: l }), ` ${k}`)) : [el('li', { textContent: all.length ? '찾는 번호가 없습니다.' : '아직 가린 번호가 없습니다.' })]));
+}
+$('idq').oninput = drawIds; $('idbox').ontoggle = drawIds;
+const keeps = () => new Set(stored('keep', []));
+const keepNo = (n, on) => { const k = keeps(); on ? k.add(n) : k.delete(n); try { localStorage.setItem('lawpack-keep', JSON.stringify([...k])); } catch {} };
+const hideIds = t => C.maskIds(t, aliasOf, keeps());
+
 /* ---------- 한 파일 처리 ---------- */
 async function processFile(it, tell) {
   const ext = it.file.name.split('.').pop().toLowerCase(), o = it.opt, review = [];
@@ -196,25 +214,28 @@ async function processFile(it, tell) {
   if (jud) { const k = paras.findIndex(p => p.lvl && p.t.replace(/\s/g, '') === '주문'); paras.slice(0, Math.max(0, k)).forEach(p => { p.lvl = 0; }); }
   // 이름 가리기는 판결문이면 기본, 나머지는 고른 경우만
   const mask = o.mask === 'yes' || (o.mask === 'auto' && (jud || brief || looks || rrn));
-  let names = new Map(), m = t => t, j = null, title = o.title || it.file.name.replace(/\.[^.]+$/, '');
+  let names = new Map(), m = t => t, j = null, rawNo = '', title = o.title || it.file.name.replace(/\.[^.]+$/, '');
   if (mask) {
-    names = C.findNames(paras, extraNames()); m = C.makeMasker(names);
+    names = C.findNames(paras, extraNames());
+    j = jud ? C.judgmentInfo(paras) : brief ? C.briefInfo(paras) : null; rawNo = j?.no;
+    it.kept = []; if (type !== 'other') { const ids = C.findIds([...paras.flatMap(p => [p.t, ...p.fns.map(f => f.t)]), title, o.group || ''].join('\n'), aliasOf); ids.names.forEach((l, n) => names.set(n, l)); it.kept = ids.kept; }
+    m = C.makeMasker(names); const mj = C.makeMasker(names); if (j) for (const k in j) j[k] = mj(j[k]);
     for (const p of paras) { p.t = m(p.t); p.fns.forEach(f => { f.t = m(f.t); }); }
   }
   if (jud) {
-    j = C.judgmentInfo(paras);
+    if (!mask) { j = C.judgmentInfo(paras); rawNo = j.no; }
     if (!o.title && j.no) title = [j.court, j.date, j.no].filter(Boolean).join(' ');
     if (!j.no) review.push('- **사건번호를 찾지 못했습니다.** 파일 맨 위 칸을 직접 채우세요.');
   }
   if (brief) {
-    j = C.briefInfo(paras);
+    if (!mask) { j = C.briefInfo(paras); rawNo = j.no; }
     if (!o.title && j.kind && (j.no || j.date)) title = [j.no, j.kind, j.date].filter(Boolean).join(' ');
     if (!j.no) review.push('- 사건번호를 찾지 못했습니다. 판결문과 묶으려면 "사건 묶음"을 적으세요.');
   }
   if ((type === 'mine' || brief) && !o.side) review.push('- "내 쪽"을 적지 않았습니다. AI가 내 전략과 상대방 전략을 헷갈릴 수 있습니다.');
   title = m(title);
   const whole = paras.map(p => p.t).join('\n');
-  if (C.hasKind(type) && !o.kind) { it.opt.kind = C.kindOf(whole.slice(0, 3000) + whole.slice(-400), j?.no); if (!o.kind) review.push('- 사건 분류를 정하지 못해 "그 밖"에 넣었습니다.'); }
+  if (C.hasKind(type) && !o.kind) { it.opt.kind = C.kindOf(whole.slice(0, 3000) + whole.slice(-400), rawNo); if (!o.kind) review.push('- 사건 분류를 정하지 못해 "그 밖"에 넣었습니다.'); }
   it.names = names; it.hits = mask ? m.hits : null; it.mask0 = m;
   it.flat = paras.map(p => ({ t: p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, ''), b: !!p.lvl })).concat(paras.flatMap(p => p.fns.map(f => ({ t: `${f.n}) ${f.t}` }))));
   if (mask) review.push(`- 개인정보 가림: ${Object.entries(m.hits).filter(x => x[1]).map(([k, v]) => `${k} ${v}곳`).join(', ') || '찾은 것 없음'}. 자동으로 찾은 것이라 빠진 이름이 있을 수 있습니다.`);
@@ -312,7 +333,7 @@ async function run(only) {
         it.state = `${msg} ${n}/${total}${left > 5 ? ` · 약 ${left > 90 ? Math.round(left / 60) + '분' : left + '초'} 남음` : ''}`;
         it.row.querySelector('.state').textContent = it.state;
       });
-      it.res = r; it.off = new Set(); it.sus = it.hits ? C.suspects(r.files.map(f => f[1].replace(/^---[\s\S]*?\n---/, '')).join('\n')) : [];
+      it.res = r; { const k = keeps(); it.off = new Set([...(it.names || [])].map(x => x[0]).filter(n => C.isNo(n) && k.has(n))); } it.sus = it.hits ? C.suspects(r.files.map(f => f[1].replace(/^---[\s\S]*?\n---/, '')).join('\n')) : [];
       it.key = stop ? '' : keyOf(it); it.done = true; it.state = `완료 · ${C.TYPES[it.type].name} · 파일 ${r.files.length}개${it.stat?.low ? ` · 확인할 쪽 ${it.stat.low}` : ''}`;
     } catch (e) { console.error(e); it.err = '처리하지 못했습니다: ' + (/[가-힣]/.test(e.message) ? e.message : '파일이 손상되었거나 열 수 없습니다.'); }
     draw();
@@ -333,7 +354,7 @@ async function run(only) {
 let own = null, mineText = [];
 const more = new Set();
 function ownFiles() {
-  const cm = C.makeMasker(C.findNames([], extraNames())), hide = c => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, k === 'id' || k === 'date' ? v : cm(v || '')]));
+  const cm = C.makeMasker(C.findNames([], extraNames())), hide = c => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, k === 'id' || k === 'date' ? v : hideIds(cm(v || ''))]));
   const out = [...cards.map((c, i) => C.renderCard(hide(c), i)), ...cases.map((c, i) => C.renderCase(hide(c), i))];
   if (hasStyle()) out.push([C.STYLE_FILE, C.renderStyle(hide(style))]);
   return out;
@@ -342,28 +363,37 @@ function ownFiles() {
 function touch(it) {
   const extra = $('extra2').value.split(/[,\n]/).map(x => x.trim()).filter(x => x.length > 1);
   // 표시한 이름과 다른 파일에서 찾은 이름은 모든 파일에 똑같이 적용한다
-  const others = [...new Set(items.filter(i => i.done && i.names).flatMap(i => [...i.names.keys()].filter(n => n.length > 2 && !i.off.has(n))))];
-  const add = new Map([...new Set([...more, ...extra, ...others])].map((n, i) => [n, `가림${String.fromCharCode(65 + i % 26)}${i > 25 ? i : ''}`]));
+  const others = [...new Set(items.filter(i => i.done && i.names).flatMap(i => [...i.names.keys()].filter(n => n.length > 2 && !i.off.has(n) && !(C.isId(n) && it.type === 'other'))))];
+  const add = new Map([...new Set([...more, ...extra, ...others])].map((n, i) => [n, C.isNo(n) ? aliasOf(n, '사건번호') : items.map(x => C.isOrg(n) && x.names?.get(n)).find(Boolean) || `가림${String.fromCharCode(65 + i % 26)}${i > 25 ? i : ''}`]));
   for (const n of [...it.names.keys(), ...it.off]) add.delete(n);
   const f = C.makeNameMasker(add);
-  return t => { t = f(t); for (const [n, label] of it.names) if (it.off.has(n)) t = t.replace(new RegExp(label + '(?!\\d)', 'g'), n); return t; };
+  return t => { t = f(t); for (const [n, label] of it.names) if (it.off.has(n)) t = C.isNo(n) ? C.showCite(t, it.names, n) : t.replace(new RegExp(label + '(?!\\d)', 'g'), n); return t; };
 }
 const plain = it => it.type !== 'book' && it.opt.mask !== 'no' && !it.hits;
 const known = it => { const t = it.res.files.map(f => f[1]).join('\n'); return items.some(i => i.done && i.names && [...i.names.keys()].some(n => n.length > 2 && t.includes(n))); };
 const maskedItems = () => [...items.filter(i => i.done && (i.hits || (plain(i) && known(i)))), ...(own && mineText.length ? [own] : [])];
+function idBoxes(it, box) {
+  const ns = [...it.names], nos = ns.filter(x => C.isNo(x[0])), orgs = ns.filter(x => C.isOrg(x[0])), kept = it.kept || [];
+  return [nos.length ? el('p', { className: 'lab', textContent: '가린 사건번호 (공개된 판례라면 표시를 푸세요)' }) : '',
+    ...nos.map(([n, l]) => box(`${n} → ${l}`, !it.off.has(n), v => { v ? it.off.delete(n) : it.off.add(n); keepNo(n, !v); })),
+    orgs.length ? el('p', { className: 'hint', textContent: `가린 기관: ${orgs.map(([n, l]) => `${n} → ${l}`).join(', ')}` }) : '',
+    kept.length ? el('p', { className: 'lab', textContent: '판례로 보고 남긴 번호 (내 사건이면 표시하세요)' }) : '',
+    ...kept.map(n => box(n, more.has(n), v => { v ? more.add(n) : more.delete(n); }, '', n))];
+}
 function drawMask() {
   const list = maskedItems(); $('maskbox').hidden = !list.length;
   $('names').replaceChildren(...list.map(it => {
     const pv = el('div', { className: 'preview', tabIndex: 0 });
     const show = () => {
       const t = touch(it)((it.own ? mineText : it.res.files).map(f => f[1].replace(/^---[\s\S]*?\n---\s*/, '')).join('\n\n'));
-      pv.replaceChildren(...t.split(/(\[[^\]]* 가림\]|가림[A-Z]?\d*|(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|변호사)(?:회사)?\d+)/).map((x, i) => i % 2 ? el('mark', { textContent: x }) : x));
+      pv.replaceChildren(...t.split(/(\[[^\]]* 가림\]|사건번호\d+|(?:지방법원|고등법원|가정법원|행정법원|회생법원|검찰청|경찰서|교육지원청|행정심판위원회)\d+|가림[A-Z]?\d*|(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|변호사)(?:회사)?\d+)/).map((x, i) => i % 2 ? el('mark', { textContent: x }) : x));
     };
     it.show = show; show();
     const tag = (n, p) => { const i = el('input', p); if (n) i.dataset.n = n; return i; };
     const box = (label, on, cb, ctx, n) => el('label', { className: 'chk' }, tag(n, {  type: 'checkbox', checked: on, onchange: e => { cb(e.target.checked); $('sure').checked = false; maskedItems().forEach(i => i.show?.()); gate(); } }, ), el('span', {}, el('b', { textContent: label }), ctx ? el('span', { className: 'sub', textContent: ' ' + ctx }) : ''));
     const d = el('details', { className: 'mk two', open: list.length < 4 }, el('summary', { textContent: `${it.own ? '직접 적은 글' : it.file.name}${it.sus.length ? ` · 확인할 말 ${it.sus.length}개` : ''}` }),
-      it.names.size ? el('p', { className: 'lab', textContent: '가린 이름 (이름이 아니면 표시를 푸세요)' }) : '', ...[...it.names].map(([n, l]) => box(`${n} → ${l}`, !it.off.has(n), v => v ? it.off.delete(n) : it.off.add(n))),
+      ...idBoxes(it, box),
+      [...it.names.keys()].some(n => !C.isId(n)) ? el('p', { className: 'lab', textContent: '가린 이름 (이름이 아니면 표시를 푸세요)' }) : '', ...[...it.names].filter(x => !C.isId(x[0])).map(([n, l]) => box(`${n} → ${l}`, !it.off.has(n), v => v ? it.off.delete(n) : it.off.add(n))),
       it.sus.length ? el('p', { className: 'lab', textContent: '이름일 수 있는 말 (이름이면 표시하세요)' }) : '', ...it.sus.map(x => box(x.n, more.has(x.n), v => { v ? more.add(x.n) : more.delete(x.n); document.querySelectorAll('.chk input').forEach(c => { if (c.dataset.n === x.n) c.checked = v; }); }, `“…${x.ctx}…” ${x.count}곳`, x.n)),
       el('p', { className: 'lab', textContent: '가린 뒤의 글' }), pv);
     return d;
@@ -374,7 +404,8 @@ const gate = () => { $('save').disabled = $('zip').disabled = !$('maskbox').hidd
 $('sure').onchange = gate;
 $('extra2').oninput = () => { $('sure').checked = false; maskedItems().forEach(i => i.show?.()); gate(); };
 function pack() {
-  const files = { ...(base || {}) }, reviews = [], used = new Set();
+  // 예전 버전으로 저장한 글에 남은 사건번호와 법원도 여기서 가린다
+  const files = Object.fromEntries(Object.entries(base || {}).map(([p, t]) => A.HIDE.test(p) ? [hideIds(p), hideIds(t)] : [p, t])), reviews = [], used = new Set();
   for (const it of items) {
     if (!it.done) continue;
     const f = it.hits || plain(it) ? touch(it) : t => t, r = it.res, want = f(r.dir), id = C.parseMeta(r.files[0][1])['자료번호'];
@@ -397,7 +428,7 @@ function pack() {
 // docx·hwpx는 모양을 유지하고, 나머지는 글만 담은 docx로 만든다
 async function maskedDoc(it) {
   const ext = it.file.name.split('.').pop().toLowerCase(), g = touch(it), f = t => g(it.mask0(t));
-  const names = [...new Set([...it.names.keys(), ...more, ...$('extra2').value.split(/[,\n]/).map(x => x.trim())])].filter(n => n.length > 2 && !it.off.has(n));
+  const names = [...new Set([...it.names.keys(), ...more, ...$('extra2').value.split(/[,\n]/).map(x => x.trim())])].filter(n => n.length > 2 && !it.off.has(n) && !(C.isOrg(n) && [...it.off].some(C.isNo)));
   let blob, warn = [], e = 'docx';
   if (ext === 'docx' || ext === 'hwpx') { ({ blob, warn } = await O.maskOffice(it.file, ext, f)); e = ext; }
   else blob = await O.makeDocx(it.flat.map(p => ({ t: g(p.t), b: p.b })));
@@ -573,8 +604,8 @@ $('case').onsubmit = e => {
 };
 $('c-cancel').onclick = () => fillCase();
 $('wipe').onclick = () => {
-  if (!confirm('이 브라우저에 저장된 나의 스타일, 노하우, 사건 계획과 이름을 모두 지울까요?\n내려받은 묶음(zip)은 지워지지 않습니다.')) return;
-  cards = []; cases = []; style = {}; try { ['synced', 'gone', 'own', 'me', 'boss'].forEach(k => localStorage.removeItem('lawpack-' + k)); } catch {} $('me').value = $('boss').value = ''; saveCards(); fill(); fillCase(); drawStyle(); drawCards(); drawCases();
+  if (!confirm('이 브라우저에 저장된 나의 스타일, 노하우, 사건 방향, 이름, 가린 번호 대조표를 모두 지울까요?\n대조표를 지우면 사건번호1이 어느 사건인지 다시 알 수 없습니다.\n내려받은 묶음(zip)은 지워지지 않습니다.')) return;
+  cards = []; cases = []; style = {}; try { ['synced', 'gone', 'own', 'me', 'boss', 'ids', 'keep'].forEach(k => localStorage.removeItem('lawpack-' + k)); } catch {} $('me').value = $('boss').value = ''; drawIds(); saveCards(); fill(); fillCase(); drawStyle(); drawCards(); drawCases();
 };
 $('pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 $('allto').onchange = e => { const v = e.target.value; if (v) items.forEach(i => { if (!i.type) { i.type = v; i.hint = ''; } }); e.target.value = ''; draw(); };
@@ -592,6 +623,12 @@ function view(v) {
   scrollTo(0, 0);
 }
 document.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => view(b.dataset.v); });
+// 메뉴를 처음 열면 설명을 펼쳐 보이고, 접은 뒤에는 "설명 보기"로 다시 연다
+document.querySelectorAll('.intro').forEach(x => {
+  const k = x.dataset.i, h = x.parentElement.querySelector('h2'), b = el('button', { type: 'button', className: 'x how', textContent: '설명 보기' });
+  const set = (open, mark) => { x.hidden = !open; b.hidden = open; if (mark) try { localStorage.setItem('lawpack-seen', JSON.stringify({ ...stored('seen', {}), [k]: !open })); } catch {} };
+  h.append(b); b.onclick = () => set(true, true); x.querySelector('button').onclick = () => { set(false, true); b.focus(); }; set(!stored('seen', {})[k]);
+});
 function drawDirty() {
   let d = false; try { d = hasMine() ? localStorage.getItem('lawpack-own') !== ownKey(Object.fromEntries(ownFiles())) : false; } catch {}
   $('dirty').hidden = !d || running; $('go2').classList.toggle('hot', d && !running); $('runbox').hidden = !items.length; $('ncase').textContent = cases.length || ''; $('nknow').textContent = cards.length || '';
@@ -671,8 +708,8 @@ function drawMats() {
 }
 const promptText = () => {
   // 직접 적은 말에도 아는 이름과 번호가 있으면 가린다
-  const ns = new Map(items.filter(i => i.names).flatMap(i => [...i.names.keys()]).concat([...more]).filter(n => n.length > 2).map(n => [n, '[이름 가림]']));
-  return A.build(lib, task, picked, C.makeMasker(ns)($('a-words').value), mode);
+  const ns = new Map(items.filter(i => i.names).flatMap(i => [...i.names.keys()]).concat([...more]).filter(n => n.length > 2 && !C.isId(n)).map(n => [n, '[이름 가림]']));
+  return A.build(lib, task, picked, hideIds(C.makeMasker(ns)($('a-words').value)), mode, hideIds);
 };
 function drawPrompt() {
   const t = promptText(); $('a-out').value = t; const big = t.length > 120000;
