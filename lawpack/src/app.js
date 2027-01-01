@@ -809,7 +809,7 @@ function logCard(c, gs) {
   const res = el('select', {}, ...[['', '아직 진행 중'], ...C.OUTCOMES.map(o => [o, o])].map(([v, t]) => el('option', { value: v, textContent: t }))); res.value = c.outcome || '';
   const why = box('why', '', '증거, 법리, 주장 방법, 바꿀 수 없었던 사정을 나눠 적으면 좋습니다', 4), name = () => { why.querySelector('span').textContent = (WHY[res.value] || '이기거나 진 이유') + ' (내 생각)'; }; name(); res.onchange = name;
   const like = el('select', {}, ...['', ...C.LIKES].map(v => el('option', { value: v, textContent: v || '고르지 않음' }))); like.value = c.like || '';
-  const line = el('input', { placeholder: '예: 2차 변론. 재판부가 통지 도달 여부를 물음', autocomplete: 'off' }), ok = el('p', { className: 'good', role: 'status', hidden: true });
+  const line = el('input', { placeholder: '예: 2차 변론, 도달 여부 물음', autocomplete: 'off' }), ok = el('p', { className: 'good', role: 'status', hidden: true });
   const keep = () => { const o = c.outcome || ''; for (const k in inputs) c[k] = inputs[k].value.trim(); c.outcome = res.value; c.like = like.value; if (c.outcome) c.done = 'yes'; else if (o) c.done = 'no'; if (c.outcome !== o) addLog(c, c.outcome ? `결과: ${c.outcome}` : '결과를 진행 중으로 되돌림'); if (line.value.trim()) addLog(c, line.value); saveCards(); drawCases(); };
   const docs = ([...gs].find(([, g]) => g.paths.some(p => p[0] === '6' && C.parseMeta(lib[p])['번호'] === c.id))?.[1].paths || []).filter(p => p[0] !== '6'), names = { 7: '내 서면', 8: '상대방 서면', 3: '판결문', A: '대표님 서면' };
   const logs = (c.log || '').split('\n').map(l => l.replace(/^- /, '').trim()).filter(Boolean);
@@ -1130,3 +1130,16 @@ $('me').value = stored('me', ''); $('me').oninput = e => { try { localStorage.se
 $('boss').value = stored('boss', ''); $('boss').oninput = e => { try { localStorage.setItem('lawpack-boss', JSON.stringify(e.target.value.trim())); } catch {} };
 look(); view('in'); setMode(stored('mode', 'solo')); fill(); fillCase(); drawStyle(); drawCards(); drawCases(); drawFolder(); drawAsk();
 if (D.canFolder()) D.saved().then(async h => { if (!h) return; if (await D.state(h) === 'granted') { folder = h; try { await loadFolder(); } catch { folder = null; waiting = null; note('지난번 저장 폴더를 찾지 못했습니다. 다시 정해 주세요.'); } } else waiting = h; drawFolder(); });
+
+/* 고른 이름이 칸보다 길면 아래에 전체 이름을 보여 준다 */
+const pen = document.createElement('canvas').getContext('2d');
+function fitNames() {
+  document.querySelectorAll('main select').forEach(x => {
+    if (!x.offsetParent) return; let n = x.nextElementSibling; const c = getComputedStyle(x), t = x.selectedOptions[0]?.textContent || ''; pen.font = c.font;
+    const long = pen.measureText(t).width * 1.1 > x.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 20;
+    if (!n?.classList.contains('fullname')) { if (!long) return; n = el('span', { className: 'fullname' }); x.after(n); }
+    if (n.textContent !== t) n.textContent = t; n.hidden = !long;
+  });
+}
+let fitAt = 0; const fitSoon = () => { cancelAnimationFrame(fitAt); fitAt = requestAnimationFrame(fitNames); };
+new MutationObserver(fitSoon).observe($('main'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); addEventListener('resize', fitSoon); document.addEventListener('change', fitSoon); fitSoon();
