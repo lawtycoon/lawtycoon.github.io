@@ -48,5 +48,5 @@ const SCENES = {
     at(604, 226, 300, PLACES.tower.d) + pine(505, 372, .8) + pine(700, 372, .8) + round(345, 385, .95) + round(862, 385, .95) + bush(545, 376, .55) + bush(665, 376, .55, '#7cc766') + bush(300, 394, .7) + bush(908, 394, .7) +
     at(436, 322, 150, PLACES.money.d) + at(774, 324, 146, PLACES.book.d) + [[520, 402], [560, 414], [640, 408], [690, 416], [350, 410], [850, 410]].map(([x, y], i) => bloom(x, y, .7, PINKS[i % 4])).join('') + tuft(590, 405, .7) + tuft(730, 412, .7) +
     `<path d="M520 486q80-52 170-6" fill="none" stroke="#e8553f" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 22"/>` + shell(900, 470, .8, '#ff9d8a') + shell(330, 470, .7, '#ffb9cf') +
-    at(462, 456, 124, CHARS.dino.d) + at(604, 462, 94, CHARS.cat.d) + at(742, 458, 122, chest(1)) + at(150, 420, 120, DECOS.ship.d)],
+    blob(ell(462, 512, 50, 8, '#c99a55') + ell(604, 512, 42, 8, '#c99a55') + ell(742, 514, 58, 8, '#c99a55'), 'shade') + at(742, 458, 122, chest(1)) + at(150, 420, 120, DECOS.ship.d)],
 };

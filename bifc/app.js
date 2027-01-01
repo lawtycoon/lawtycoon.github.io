@@ -37,7 +37,7 @@ function legs(m) {
 function itemSvg(m, it, no) {
   const z = SIZE[it.t] * it.s, done = m.go && no <= m.step;
   let d = '';
-  if (it.t === 'start') d = `<ellipse cx="0" cy="0" rx="${z * .5}" ry="${z * .3}" fill="#fff" stroke="${INK}" stroke-width="4"/>` + word(0, 9, '출발', 28 * it.s) + (m.go ? '' : at(0, -z * .64, z, favArt(m)));
+  if (it.t === 'start') d = `<ellipse cx="0" cy="0" rx="${z * .5}" ry="${z * .3}" fill="#fff" stroke="${INK}" stroke-width="4"/>` + word(0, 9, '출발', 28 * it.s) + (m.go ? '' : at(0, -z * .74, z, favArt(m)));
   if (it.t === 'chest') d = at(0, 0, z, chest(m.go && m.step > m.items.filter(i => i.t === 'place').length)) + word(0, z * .62, '보물', 32 * it.s) + (m.prize ? at(0, -z * .72, z * .8, inkSvg(m.prize)) : '');
   if (it.t === 'deco') d = at(0, 0, z, it.k === 'own' ? inkSvg(m.own) : (CHARS[it.k] || DECOS[it.k]).d);
   if (it.t === 'place') {
@@ -59,7 +59,7 @@ function mapSvg(m, edit) {
     return `<g class="it${edit && sel === it.i ? ' sel' : ''}" ${edit ? `data-i="${it.i}" tabindex="0" role="button" aria-label="${a.label}"` : ''} transform="translate(${it.x} ${it.y})">${edit ? a.ring : ''}${a.d}</g>`;
   }).join('');
   let hero = '';
-  if (m.go) { const s = stops(m)[Math.min(m.step, order.length + 1)]; hero = `<g id="walker" transform="translate(${m.step > order.length ? s.x + (s.x > 400 ? -125 : 125) : s.x} ${m.step > order.length ? s.y + 85 : s.y})">${at(0, -74, 104, favArt(m))}</g>`; }
+  if (m.go) { const s = stops(m)[Math.min(m.step, order.length + 1)]; hero = `<g id="walker" transform="translate(${m.step > order.length ? s.x + (s.x > 400 ? -125 : 125) : s.x} ${m.step > order.length ? s.y + 85 : s.y})">${at(0, -84, 104, favArt(m))}</g>`; }
   return `<g>${BACKS[m.back].d}</g><g>${inkSvg(m.ink, 'y')}</g><g>${route}</g>${items}${hero}`;
 }
 
@@ -356,7 +356,7 @@ $('adult').onclick = () => $('guide').showModal();
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 // 첫 화면 그림
-$('hero').innerHTML = `<svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="빌딩과 전시관, 서점이 있는 보물섬">${pic('b_hero', 0, 0, 1200, 560)}</svg>`;
+$('hero').innerHTML = `<svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="빌딩과 전시관, 서점이 있는 보물섬">${pic('b_hero', 0, 0, 1200, 560)}${at(460, 450, 142, CHARS.dino.d)}${at(604, 459, 120, CHARS.cat.d)}</svg>`;
 
 // 새 판으로 바뀌어도 하던 화면을 이어서 연다
 const start = d => {

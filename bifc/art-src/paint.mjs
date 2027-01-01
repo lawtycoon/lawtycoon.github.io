@@ -14,7 +14,7 @@ const filter = (id, u, { wob = 1.5, dark = .3, lite = .42, mott = .5, grain = .1
 <feMerge><feMergeNode in="w"/><feMergeNode in="sh"/><feMergeNode in="li"/><feMergeNode in="m1"/><feMergeNode in="m2"/><feMergeNode in="gr"/></feMerge></filter>`;
 const defs = '<defs>' + filter('paint', 1, {}) + filter('tiny', .5, { dark: .16, lite: .2, mott: .3 }) + filter('soft', 1.6, { wob: 1.8, dark: .26 }) + filter('land', 5, { wob: 1.6, dark: .2, lite: .3, mott: .42 }) + filter('wash', 9, { wob: 0, dark: 0, lite: 0, mott: .36 }) +
   '<filter id="ink" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="w"/><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 0 0 0 2.5"/><feComposite in="w" operator="in"/></filter>' +
-  '<filter id="mist" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1600" height="1700"><feGaussianBlur stdDeviation="38"/></filter></defs>';
+  '<filter id="shade" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="4"/></filter><filter id="mist" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1600" height="1700"><feGaussianBlur stdDeviation="38"/></filter></defs>';
 const b = await chromium.launch(), only = process.argv[2];
 const jobs = [];
 const pg0 = await b.newPage(); await pg0.addScriptTag({ content: src });
@@ -33,7 +33,7 @@ await Promise.all([0, 1, 2, 3].map(async () => {
       for (const e of [...svg.querySelectorAll('path,circle,rect,ellipse')]) {
         if (e.closest('defs,[data-f]')) continue;
         const cs = getComputedStyle(e), bb = e.getBBox(), lined = cs.stroke !== 'none', big = Math.min(bb.width, bb.height) > 13;
-        if (lined) { const i = e.cloneNode(); i.setAttribute('fill', 'none'); { const w = parseFloat(cs.strokeWidth); i.setAttribute('stroke-width', w > 3 ? w : w * .76); } i.setAttribute('filter', 'url(#ink)'); if (!i.closest('g[stroke-width]')) i.removeAttribute('filter'); e.after(i); }
+        if (lined) { const i = e.cloneNode(); i.setAttribute('fill', 'none'); { const w = parseFloat(cs.strokeWidth); i.setAttribute('stroke-width', w > 4 ? w : w * .58); } i.setAttribute('filter', 'url(#ink)'); if (!i.closest('g[stroke-width]')) i.removeAttribute('filter'); e.after(i); }
         if (cs.fill === 'none') e.remove(); else { e.setAttribute('stroke', 'none'); e.setAttribute('filter', big ? 'url(#paint)' : 'url(#tiny)'); }
       }
     });
@@ -42,4 +42,6 @@ await Promise.all([0, 1, 2, 3].map(async () => {
   }
 }));
 await b.close();
+// 캔바에서 받은 그림이 있으면 그것을 쓴다
+for (const f of fs.readdirSync(here + '/canva')) if (f.endsWith('.webp')) out[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync(here + '/canva/' + f).toString('base64');
 fs.writeFileSync(only ? process.argv[3] : here + '/../sprites.js', '// art-src/paint.mjs 가 만든 그림\nconst PX = {\n' + jobs.filter(j => out[j[0]]).map(j => `${j[0]}: '${out[j[0]]}'`).join(',\n') + '\n};\n');

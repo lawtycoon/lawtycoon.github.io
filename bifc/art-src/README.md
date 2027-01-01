@@ -4,4 +4,8 @@
 - `scenes.js`: 첫 화면과 지도 바탕
 - `paint.mjs`: 밑그림에 물감 번짐, 종이 결, 갈색 펜선을 입혀 `../sprites.js` 로 굽는다
 
+- `canva/`: 캔바 AI로 그려 오린 그림. 여기에 있는 그림이 밑그림보다 먼저 쓰인다 (파일 이름 = 그림 이름)
+
+- `cut.py`: 흰 바탕의 캔바 시트를 한 개씩 오린다
+
 고친 뒤에는 Playwright 가 있는 곳에서 `node art-src/paint.mjs` 를 실행한다.
