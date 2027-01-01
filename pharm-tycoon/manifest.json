@@ -1,7 +1,7 @@
 {
- "name": "약사 광고 타이쿤",
- "short_name": "약사 타이쿤",
- "description": "제주 바다 앞 낭만약국을 꾸리는 광고 타이쿤",
+ "name": "낭만약국 : 광고편",
+ "short_name": "낭만약국",
+ "description": "제주 바다 앞 낭만약국을 꾸리는 게임. 로타이쿤 의료시리즈",
  "lang": "ko",
  "id": "/pharm-tycoon/",
  "start_url": "./",

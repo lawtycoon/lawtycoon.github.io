@@ -5,8 +5,8 @@ const RENT=130,CHECK=20,MONTHS=12,PER=5,START=250;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const ACTS={
  consult:{name:"꼼꼼히 상담하기",note:"신뢰가 올라요"},
- care:{name:"손님 안부 챙기기",note:"믿는 손님이 단골이 돼요"},
- flyer:{name:"광고 더 퍼뜨리기",note:"손님이 늘지만 눈에도 잘 띄어요"}
+ care:{name:"손님 안부 챙기기",note:"단골이 늘어요"},
+ flyer:{name:"광고 더 퍼뜨리기",note:"손님도 단속도 늘어요"}
 };
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function create(rand){
@@ -84,13 +84,13 @@ function play(s,pick,evBad,act){
  return res;
 }
 function ending(s){
- if(s.closed==="law")return{id:"law",t:"문 닫은 가게",d:"같은 위반이 거듭돼 영업소 폐쇄 처분을 받았어요. 손님을 끌던 그 문구가 가게를 닫게 했어요."};
- if(s.closed==="money")return{id:"money",t:"텅 빈 금고",d:"임대료를 낼 돈이 떨어졌어요. 상담으로 단골을 먼저 만들면 광고가 약해도 버틸 수 있어요."};
+ if(s.closed==="law")return{id:"law",t:"문 닫은 가게",d:"같은 위반이 거듭돼 영업소 폐쇄 처분을 받았어요."};
+ if(s.closed==="money")return{id:"money",t:"텅 빈 금고",d:"임대료를 낼 돈이 떨어졌어요. 단골부터 만들어 보세요."};
  const n=s.caught.length;
- if(!n&&s.regular>=50)return{id:"best",t:"동네가 믿는 가게",d:"한 번도 걸리지 않고 단골로 가게를 채웠어요. 열심히 상담하고 잘 챙긴 덕분이에요."};
- if(!n)return{id:"clean",t:"반듯한 가게",d:"한 해 동안 처분이 한 번도 없었어요. 안부를 더 챙기면 단골이 훨씬 늘어요."};
+ if(!n&&s.regular>=50)return{id:"best",t:"동네가 믿는 가게",d:"한 번도 안 걸리고 단골로 가게를 채웠어요."};
+ if(!n)return{id:"clean",t:"반듯한 가게",d:"처분은 없었어요. 안부를 챙기면 단골이 더 늘어요."};
  if(n>=3)return{id:"risky",t:"아슬아슬한 가게",d:"문은 열려 있지만 처분이 "+n+"번 쌓였어요. 다음 적발은 더 무거워요."};
- return{id:"ok",t:"배우는 가게",d:"처분을 겪고도 한 해를 버텼어요. 이제 어떤 문구가 위험한지 알게 됐어요."};
+ return{id:"ok",t:"배우는 가게",d:"처분을 겪고도 한 해를 버텼어요."};
 }
 const CORE={create,play,ending,openDays,ACTS,RENT,CHECK,MONTHS,START,PER};
 if(typeof module!=="undefined")module.exports=CORE;else root.CORE=CORE;
