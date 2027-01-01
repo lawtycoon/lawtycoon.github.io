@@ -141,6 +141,20 @@ $('found').onclick = () => {
 $('back').onclick = () => { cur.step--; cur.prize = null; keep(); draw(); };
 const drawPrize = () => { const m = cur; openPad('내가 찾은 보물을 그려 봐!', s => { m.prize = s; keep(); draw(); }); };
 
+// ---- 화폐박물관 미리 보기 ----
+const SEE = [
+  ['hole', '옛날 돈', '아주 먼 옛날 사람들이 쓰던 돈이 있어요. 가운데에 구멍이 뻥 뚫린 돈도 있을까요?'],
+  ['world', '다른 나라 돈', '다른 나라 사람들은 어떤 돈을 쓸까요? 색깔도 그림도 달라요.'],
+  ['busan', '부산이 나오는 돈', '우리 동네 부산의 모습이 담긴 돈을 모아 둔 곳이 있어요.'],
+  ['light', '진짜 돈의 비밀', '진짜 돈에는 비밀 그림이 숨어 있어요. 가짜 돈을 찾아내는 놀이도 해 봐요.'],
+  ['press', '책갈피 만들기', '기계로 꾹 눌러 동전 무늬 책갈피를 만들어요.'],
+];
+$('seeList').innerHTML = SEE.map(([k, n, t]) => `<li><svg viewBox="0 0 100 100">${MI[k]}</svg><div><b>${n}</b><p>${t}</p></div></li>`).join('');
+$('seePic').innerHTML = PLACES.money.d;
+const openSee = () => { $('see').showModal(); $('see').scrollTop = 0; say('화폐박물관에는 뭐가 있을까? ' + SEE.map(a => a[1] + '. ' + a[2]).join(' ')); };
+$('peek').onclick = $('missionSee').onclick = openSee;
+$('see').addEventListener('close', hush);
+
 // ---- 읽어 주기 ----
 const voice = window.speechSynthesis; let speaking = false;
 $('say').hidden = !voice;
@@ -168,6 +182,7 @@ function add(key, x, y) {
   cur.items.push(it); return it;
 }
 function askMission(it, then) {
+  $('missionSee').hidden = it.k !== 'money';
   $('missionT').textContent = `${PLACES[it.k].n}에서 뭘 할까?`;
   $('missionC').innerHTML = PLACES[it.k].m.map((a, i) => { const q = mission(cur, { k: it.k, m: i }); return `<button data-m="${i}"><svg viewBox="0 0 100 100">${q.pic}</svg>${q.n}</button>`; }).join('');
   $('missionC').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; it.m = +b.dataset.m; keep(); $('mission').close(); draw(); if (then) then(); };
