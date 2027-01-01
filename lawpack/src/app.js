@@ -348,7 +348,7 @@ async function addFiles(list, quick, kind = '') {
         for (const n in z.files) if (!z.files[n].dir && /\.md$/.test(n)) files[C.memPath(n.replace(/^법률자료\//, ''))] = await z.files[n].async('string');
         if (!files['00_목차.md']) { msgs.push(`${f.name}: 이 프로그램으로 만든 묶음이 아닙니다.`); continue; }
         lib = { ...files }; takeMine(files); drawAsk();
-        base = files; msgs.push(`기존 묶음에 이어서 넣습니다. 자료 파일 ${C.buildIndex(files).count}개, 노하우 ${cards.length}개, 진행 사건 ${cases.length}건이 있습니다.`);
+        base = files; msgs.push(`기존 묶음에 이어서 넣습니다. 자료 파일 ${C.buildIndex(files).count}개, 노하우 ${myself().know}개, 진행 사건 ${cases.length}건이 있습니다.`);
       } catch { msgs.push(`${f.name}: 열 수 없는 압축 파일입니다.`); }
     } else if (!OKEXT.test(f.name)) msgs.push(`${f.name}: 넣을 수 없는 형식입니다.`);
     else { const it = { file: f, type: '', hint: '살펴보는 중…', opt: { ocr: 'auto', spread: 'auto', mask: 'auto', ...(quick && caseName() ? { group: caseName() } : {}) }, state: '', step: quick ? 'in' : 'ref' }; items.push(it); fresh.push(it); }
@@ -441,7 +441,7 @@ async function run(only) {
   if (!items.some(i => i.done) && !base && !hasMine()) return;
   mineText = ownFiles(); own = { own: true, hits: true, names: new Map(), off: new Set(), sus: C.suspects(mineText.map(f => f[1]).join('\n')) };
   const n = items.filter(i => i.done).length;
-  $('sum').textContent = `자료 ${n}건, 노하우 ${cards.length}개, 진행 사건 ${cases.length}건${hasStyle() ? ', 나의 스타일' : ''}을 정리했습니다.`;
+  $('sum').textContent = `자료 ${n}건, 노하우 ${myself().know}개, 진행 사건 ${cases.length}건${hasStyle() ? ', 나의 스타일' : ''}을 정리했습니다.`;
   { const ms = maskedItems().filter(i => i.hits && i.names), a = ms.reduce((t, i) => t + Object.values(i.hits).reduce((x, y) => x + y, 0), 0), b = ms.reduce((t, i) => t + i.sus.filter(x => x.second).length, 0); if (ms.length) $('sum').textContent += ` 두 번 훑었습니다. 첫 번째에 ${a}곳을 가렸고, 두 번째에 놓친 말 ${b}개를 더 찾았습니다.`; }
   // 적었지만 어느 파일에도 없는 말은 오타일 수 있다
   { const ms = items.filter(i => i.missing), miss = ms.length ? ms[0].missing.filter(n => ms.every(i => i.missing.includes(n))) : []; $('exmiss').textContent = miss.length ? `적으셨지만 글에 없는 말: ${miss.join(', ')}. 오타가 아닌지 확인해 주세요.` : ''; $('exmiss').hidden = !miss.length; }
@@ -625,7 +625,7 @@ const isOwn = p => p.startsWith(C.KNOW + '/') || p.startsWith(C.CASES + '/') || 
 const ownKey = f => JSON.stringify(Object.keys(f).filter(isOwn).sort().map(p => [p, f[p]]));
 const say = (t, bad) => { $('saved').textContent = t; $('saved').className = bad ? 'need' : 'good'; $('saved').hidden = false; };
 function drawFolder() {
-  const can = D.canFolder(); $('fbox').hidden = !can; $('first').hidden = (folder || !can) && !!$('me').value.trim();
+  const can = D.canFolder(); $('fbox').hidden = !can; $('first').hidden = (folder || !can) && !!$('me').value.trim(); if (!$('v-me').hidden) drawMe();
   $('fname').textContent = folder ? `저장 폴더: ${folder.name}` : waiting ? `저장 폴더 "${waiting.name}"을 다시 연결해 주세요.` : '저장 폴더를 정하면 넣는 대로 그 폴더에 저장되고, 다음에 켤 때 이어집니다.';
   $('fopen2').hidden = !!folder || !can; $('fopen2').textContent = waiting ? '저장 폴더 다시 연결' : '저장 폴더 정하기'; $('fopen').textContent = folder ? '폴더 바꾸기' : waiting ? '다시 연결' : '저장 폴더 정하기'; $('fother').hidden = !(waiting && !folder);
   $('save').textContent = folder ? '확인한 것으로 저장' : can ? '저장 폴더를 정하고 저장' : '묶음 내려받기 (zip)'; $('zip').hidden = !can;
@@ -644,7 +644,7 @@ async function loadFolder() {
   // 지난번 저장한 뒤 폴더의 내 글이 바뀌지 않았으면 화면의 글이 최신이다
   let same = false; try { same = localStorage.getItem('lawpack-synced') === ownKey(files) && hasMine(); } catch {}
   if (same) Object.keys(files).filter(isOwn).forEach(p => delete files[p]); else takeMine(files);
-  base = files; note(`폴더에서 자료 파일 ${C.buildIndex(files).count}개, 노하우 ${cards.length}개, 진행 사건 ${cases.length}건을 불러왔습니다.`); draw();
+  base = files; note(`폴더에서 자료 파일 ${C.buildIndex(files).count}개, 노하우 ${myself().know}개, 진행 사건 ${cases.length}건을 불러왔습니다.`); draw();
 }
 const choose2 = async () => { try { return await connect(await D.pick()); } catch (e) { if (e.name !== 'AbortError') { console.error(e); note('이 폴더는 쓸 수 없습니다. 바탕화면이나 문서 안에 새 폴더를 만들어 골라 주세요.'); } return false; } };
 // 확인하기 전 사본: 넣자마자 저장되지만 "확인전" 폴더에 따로 둔다
@@ -735,11 +735,12 @@ const ASK = ['사건을 처음 받으면 무엇부터 확인하나요?', '받지
 const ask = () => { $('ask').textContent = ASK[qi % ASK.length]; };
 const fill = c => { ['area', ...C.CARD.map(x => x[0])].forEach(k => { $('k-' + k).value = c?.[k] || ''; }); $('k-sure').value = c?.sure || C.SURE[1]; editing = c || null; $('k-save').textContent = c ? '고친 내용 저장' : '노하우 저장'; $('k-cancel').hidden = !c; };
 function drawCards() {
-  $('cards').replaceChildren(...cards.map(c => el('li', {}, el('div', { className: 'top' }, el('strong', { textContent: c.when }), el('span', { className: 'acts' },
+  const ks = cards.filter(c => c.area !== C.DAY_AREA);
+  $('cards').replaceChildren(...ks.map(c => el('li', {}, el('div', { className: 'top' }, el('strong', { textContent: c.when }), el('span', { className: 'acts' },
     el('button', { type: 'button', className: 'x', textContent: '고치기', onclick: () => { fill(c); $('k-when').focus(); } }),
     el('button', { type: 'button', className: 'x', textContent: '지우기', onclick: () => { if (confirm('이 노하우를 지울까요?')) { bury(c); cards = cards.filter(x => x !== c); if (editing === c) fill(); saveCards(); drawCards(); } } }))),
     el('p', { className: 'sub', textContent: c.how }))));
-  $('kcount').textContent = cards.length ? `저장한 노하우 ${cards.length}개` : ''; draw();
+  $('kcount').textContent = ks.length ? `저장한 노하우 ${ks.length}개` : ''; draw();
 }
 $('k-sure').append(...C.SURE.map(t => el('option', { value: t, textContent: t })));
 $('nextask').onclick = () => { qi++; ask(); };
@@ -833,31 +834,42 @@ function toKnow(c) {
   $('know').querySelector('details').open = true; view('know'); note('사건에서 배운 것을 옮겨 담았습니다. 읽어 보고 "노하우 저장"을 누르세요.');
 }
 /* ---------- 지금의 나 ---------- */
-// 무엇이 얼마나 쌓였고, 그것이 다음 서면에서 무슨 일을 하는지
+// 무엇이 얼마나 쌓였는지
 function myself() {
   const uniq = d => new Set(Object.keys(lib).filter(p => p.startsWith(d)).map(p => C.parseMeta(lib[p])['자료번호'] || p)).size, reasons = c => ['why', 'court', 'good', 'next'].some(k => c[k]?.trim());
-  return { brief: uniq('7_'), style: C.STYLE.filter(([k]) => style[k]?.trim()).length, know: cards.length, fix: uniq('B_'), past: cases.filter(c => c.outcome && reasons(c)).length, wait: cases.filter(c => c.outcome && !reasons(c)) };
+  return { brief: uniq('7_'), style: C.STYLE.filter(([k]) => style[k]?.trim()).length, know: cards.filter(c => !isDay(c)).length, fix: uniq('B_'), past: cases.filter(c => c.outcome && reasons(c)).length, wait: cases.filter(c => c.outcome && !reasons(c)) };
 }
+// 날마다 하나씩 묻는다. 답은 노하우와 같은 곳에 쌓되 "나를 돌아본 글"로 구별한다
+const DAY = ['오늘 내린 판단 하나와, 그렇게 정한 이유는 무엇인가요?', '오늘 새로 알게 된 것은 무엇인가요?', '오늘 스스로 잘했다고 느낀 순간은 언제인가요?', '오늘 한 일 가운데 다시 한다면 다르게 할 것은 무엇인가요?', '시간 가는 줄 모르고 한 일은 무엇인가요?', '의뢰인에게 들은 말 가운데 마음에 남는 것은 무엇인가요?', '상대방이나 재판부에게서 배운 것은 무엇인가요?', '변호사시험을 치던 때의 나보다 나아진 것과 무뎌진 것은 무엇인가요?', '요즘 자꾸 미루는 일은 무엇이고, 왜 그럴까요?', '앞으로 더 맡아 보고 싶은 사건은 어떤 사건인가요?', '요즘 내가 가장 자주 하는 실수는 무엇인가요?', '어떤 변호사로 기억되고 싶나요?'];
+let di = Math.floor(Date.now() / 864e5), dedit = null;
+const isDay = c => c.area === C.DAY_AREA, drawDay = () => { $('dq').textContent = dedit ? dedit.when : DAY[di % DAY.length]; };
+$('dnext').onclick = () => { di++; dedit = null; drawDay(); $('dtext').focus(); };
+$('day').onsubmit = e => {
+  e.preventDefault(); const t = $('dtext').value.trim(); if (!t) return;
+  if (dedit) dedit.how = t; else { cards.push({ id: 'R' + Date.now().toString(36), area: C.DAY_AREA, when: DAY[di % DAY.length], how: t, sure: C.SURE[1], why: '', not: '', proof: today() }); di++; }
+  dedit = null; $('dtext').value = ''; saveCards(); drawCards(); drawMe(); $('dok').hidden = false; $('dok').textContent = '쌓았습니다. 아래 "걸어온 길"에 남았습니다.';
+};
+$('mefirst').querySelector('button').onclick = () => view('in');
 function drawMe() {
-  const m = myself(), to = v => () => { note(''); view(v); }, voice = () => { task = 'voice'; drawAsk(); view('claude'); };
-  const rows = [['문체', m.brief, `내 서면 ${m.brief}편`, '첫머리, 반박하는 순서, 자주 쓰는 말을 내 서면에서 가져옵니다.', m.brief < 3 ? '내 서면 넣기' : '문체 배우기', m.brief < 3 ? to('in') : voice],
-    ['일하는 방식', m.style, `${C.STYLE.length}칸 중 ${m.style}칸`, '내가 중요하게 여기는 것과 절대 하지 않는 것을 지킵니다.', '적기', to('style')],
-    ['노하우', m.know, `${m.know}개`, '같은 상황이 오면 일반론보다 내 방법을 먼저 씁니다.', '더하기', to('know')],
-    ['고친 습관', m.fix, `비교한 서면 ${m.fix}건`, '지난번에 고친 곳을 처음부터 고쳐서 씁니다.', '최종본 비교', to('fix')],
-    ['이기고 진 이유', m.past, `돌아본 사건 ${m.past}건`, '비슷한 사건에서 통한 주장은 살리고, 진 이유는 피합니다.', '돌아보기', to('log')]];
-  $('melist').replaceChildren(...rows.map(([t, n, cnt, d, b, f]) => el('div', { className: 'mer' + (n ? ' on' : '') }, el('div', {}, el('h3', {}, t, el('span', { textContent: n ? cnt : '아직 없음' })), el('p', { textContent: d })), el('button', { type: 'button', className: 'x', textContent: b, onclick: f }))));
-  // 한 번에 하나만 권한다
-  const [why, b, f] = m.brief < 3 ? [`내 서면을 ${3 - m.brief}편 더 넣어 주세요. 예전에 쓴 준비서면이면 충분합니다. 가장 빨리 나를 닮게 하는 방법입니다.`, '내 서면 넣기', to('in')]
-    : m.wait.length ? [`끝난 사건 "${m.wait[0].name}"의 이유가 비어 있습니다. 한 줄이라도 적으면 비슷한 사건에서 다시 씁니다.`, '이유 적기', () => { openLog.add(m.wait[0].id); view('log'); }]
-    : m.style < 2 ? ['내가 쓰는 글과 절대 하지 않는 것, 두 칸만 적어 주세요.', '적기', to('style')]
-    : !m.fix ? ['최근에 낸 서면의 초안과 최종본을 비교해 보세요. 같은 곳을 다시 고치지 않게 됩니다.', '최종본 비교', to('fix')]
-    : m.know < 3 ? ['"이럴 때 나는 이렇게 한다"를 하나만 더 적어 주세요.', '노하우 더하기', to('know')]
-    : ['충분히 쌓였습니다. 이제 서면을 쓰면서 고친 것만 더하면 됩니다.', '내 문체로 쓰기', () => { task = 'write'; view('claude'); }];
-  $('medo').replaceChildren(el('h3', { textContent: '지금 하나만 더한다면' }), el('p', { textContent: why }), el('button', { type: 'button', className: 'solid', textContent: b, onclick: f }));
-  const logs = cases.flatMap(c => (c.log || '').split('\n').map(l => l.match(/^- (\d{4}-\d\d-\d\d)\s+(.*)/)).filter(Boolean).map(x => [x[1], x[2], c.name])).sort((x, y) => y[0].localeCompare(x[0])).slice(0, 6);
-  $('melog').replaceChildren(logs.length ? el('ol', { className: 'tl' }, ...logs.map(([d, t, n]) => el('li', {}, el('b', { textContent: d + '  ' }), t, el('span', { className: 'sub', textContent: n })))) : el('p', { className: 'sub', textContent: '아직 없습니다. 사건을 적고 서면을 쓰면 여기에 차례로 남습니다.' }));
+  const m = myself(), to = v => () => { note(''); view(v); }, voice = () => { task = 'voice'; drawAsk(); view('claude'); }, link = (t, f) => el('button', { type: 'button', className: 'link', textContent: t, onclick: f });
+  $('mefirst').hidden = $('first').hidden; $('dok').hidden = true; drawDay();
+  const say = (t, q, ...x) => el('p', { className: 'say' }, el('span', {}, t, ...x), el('q', { textContent: q }));
+  const mine = C.STYLE.filter(([k]) => k !== 'habit' && style[k]?.trim()), empty = C.STYLE.filter(([k]) => k !== 'habit' && !style[k]?.trim());
+  $('meself').replaceChildren(...mine.map(([k, t]) => say(t, style[k].trim())), empty.length ? el('p', { className: 'say' }, mine.length ? `아직 적지 않은 것: ${empty.map(x => x[1]).join(' · ')} ` : '나를 내 말로 적어 보세요. "나는 어떤 변호사인가"부터 한 줄이면 됩니다. ', link('적기', to('style'))) : link('고치기', to('style')));
+  const done = [...cases].reverse().filter(c => c.outcome), L = [['why', c => WHY[c.outcome] || '이기거나 진 이유'], ['good', () => '내가 잘한 것'], ['next', () => '다음에는 이렇게']], learn = done.flatMap(c => L.filter(([k]) => c[k]?.trim()).map(([k, t]) => say(`${c.name} · ${t(c)}`, c[k].trim())));
+  $('melearn').replaceChildren(...learn.slice(0, 6), m.wait.length ? el('p', { className: 'say' }, `끝난 사건 "${m.wait[0].name}"을 아직 돌아보지 않았습니다. `, link('돌아보기', () => { openLog.add(m.wait[0].id); view('log'); })) : learn.length ? link('모두 보기', to('log')) : el('p', { className: 'say' }, '사건이 끝나면 왜 이겼고 왜 졌는지 적어 두세요. 여기에 모입니다. ', link('사건 돌아보기', to('log'))));
+  const days = cards.filter(isDay), rows = [...cases.flatMap(c => (c.log || '').split('\n').map(l => l.match(/^- (\d{4}-\d\d-\d\d)\s+(.*)/)).filter(Boolean).map(x => [x[1], x[2], c.name])), ...days.map(c => [(c.proof || '').slice(0, 10), c.how, c.when, c])].map((x, i) => [x, i]).sort((x, y) => y[0][0].localeCompare(x[0][0]) || y[1] - x[1]).map(x => x[0]);
+  $('mesay').textContent = rows.length ? [`${rows[rows.length - 1][0]}부터`, cases.length && `맡은 사건 ${cases.length}건`, done.length && `끝난 사건 ${done.length}건`, days.length && `돌아본 글 ${days.length}편`].filter(Boolean).join(' · ') : '아직 비어 있습니다. 위의 물음에 한 줄 적는 것으로 시작하세요.';
+  const item = ([d, t, n, c]) => el('li', {}, el('b', { textContent: d + '  ' }), t, el('span', { className: 'sub' }, n, ...(c ? [link('고치기', () => { dedit = c; drawDay(); $('dok').hidden = true; $('dtext').value = c.how; $('dtext').focus(); }), link('지우기', () => { if (confirm('이 글을 지울까요?')) { bury(c); cards = cards.filter(x => x !== c); if (dedit === c) { dedit = null; $('dtext').value = ''; } saveCards(); drawCards(); drawMe(); } })] : [])));
+  const list = n => $('melog').replaceChildren(...(rows.length ? [el('ol', { className: 'tl' }, ...rows.slice(0, n).map(item)), ...(rows.length > n ? [el('button', { type: 'button', className: 'x', textContent: `더 보기 (${rows.length - n}개 남음)`, onclick: () => list(n + 20) })] : [])] : [])); list(8);
+  const own = [['문체', m.brief, `내 서면 ${m.brief}편`, '내가 어떤 순서와 말로 설득하는 사람인지 보입니다.', m.brief < 3 ? '내 서면 넣기' : '문체 배우기', m.brief < 3 ? to('in') : voice],
+    ['일하는 방식', m.style, `${C.STYLE.length}칸 중 ${m.style}칸`, '무엇을 중요하게 여기고 무엇은 절대 하지 않는지 적습니다.', '적기', to('style')],
+    ['노하우', m.know, `${m.know}개`, '겪으면서 터득한 나만의 방법입니다.', '더하기', to('know')],
+    ['고친 습관', m.fix, `비교한 서면 ${m.fix}건`, '끝내 고치고 마는 곳에서 내 기준이 드러납니다.', '최종본 비교', to('fix')],
+    ['이기고 진 이유', m.past, `돌아본 사건 ${m.past}건`, '어디서 통했고 어디서 막혔는지 남습니다.', '돌아보기', to('log')]];
+  $('melist').replaceChildren(...own.map(([t, n, cnt, d, b, f]) => el('div', { className: 'mer' + (n ? ' on' : '') }, el('div', {}, el('h3', {}, t, el('span', { textContent: n ? cnt : '아직 없음' })), el('p', { textContent: d })), el('button', { type: 'button', className: 'x', textContent: b, onclick: f }))));
 }
-const meLine = () => { const m = myself(), t = [m.brief && `서면 ${m.brief}`, m.know && `노하우 ${m.know}`, m.past && `사건 ${m.past}`].filter(Boolean).slice(0, 3).join(' · '); $('mesum').textContent = t || '쌓인 나를 한눈에'; };
+const meLine = () => { const m = myself(), t = [m.brief && `서면 ${m.brief}`, m.know && `노하우 ${m.know}`, m.past && `사건 ${m.past}`].filter(Boolean).slice(0, 3).join(' · '); $('mesum').textContent = t || '나는 어떤 변호사인가'; };
 /* ---------- 나의 강점 ---------- */
 function drawGrow() {
   const done = cases.filter(c => c.outcome), g = new Map(), put = (k, c) => { const o = g.get(k) || { n: 0, done: 0, win: 0, like: 0, no: 0 }; o.n++; if (c.outcome) o.done++; if (c.outcome === '이김') o.win++; if (c.like === C.LIKES[0]) o.like++; if (c.like === C.LIKES[2]) o.no++; g.set(k, o); };
@@ -926,7 +938,7 @@ document.querySelectorAll('.intro').forEach(x => {
 });
 function drawDirty() {
   let d = false; try { d = hasMine() ? localStorage.getItem('lawpack-own') !== ownKey(Object.fromEntries(ownFiles())) : false; } catch {}
-  $('dirty').hidden = !d || running; $('go2').classList.toggle('hot', d && !running); $('runbox').hidden = !items.some(i => !i.type || !i.step || i.step === step); $('ncase').textContent = cases.length || ''; meLine(); $('nknow').textContent = cards.length || '';
+  $('dirty').hidden = !d || running; $('go2').classList.toggle('hot', d && !running); $('runbox').hidden = !items.some(i => !i.type || !i.step || i.step === step); $('ncase').textContent = cases.length || ''; meLine(); if (!$('v-me').hidden) drawMe(); $('nknow').textContent = cards.length || '';
 }
 $('go2').onclick = () => run([]);
 let after = null; // 저장이 끝나면 이어서 갈 곳
@@ -1166,7 +1178,7 @@ qds.forEach(d => { d.querySelector('input').onchange = e => { const f = [...e.ta
 addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
 $('me').value = stored('me', ''); $('me').oninput = e => { try { localStorage.setItem('lawpack-me', JSON.stringify(e.target.value.trim())); } catch {} drawFolder(); };
 $('boss').value = stored('boss', ''); $('boss').oninput = e => { try { localStorage.setItem('lawpack-boss', JSON.stringify(e.target.value.trim())); } catch {} };
-look(); view('in'); setMode(stored('mode', 'solo')); fill(); fillCase(); drawStyle(); drawCards(); drawCases(); drawFolder(); drawAsk();
+look();  setMode(stored('mode', 'solo')); fill(); fillCase(); drawStyle(); drawCards(); drawCases(); drawFolder(); drawAsk(); view('in'); view('me');
 if (D.canFolder()) D.saved().then(async h => { if (!h) return; if (await D.state(h) === 'granted') { folder = h; try { await loadFolder(); } catch { folder = null; waiting = null; note('지난번 저장 폴더를 찾지 못했습니다. 다시 정해 주세요.'); } } else waiting = h; drawFolder(); });
 
 /* 고른 이름이 칸보다 길면 아래에 전체 이름을 보여 준다 */

@@ -15,7 +15,7 @@ export const TASKS = [
 4) 처음 정한 방향 가운데 맞은 것과 틀린 것, 의뢰인 요청사항 가운데 도움이 된 것과 해가 된 것을 알려 줘.
 5) 다음에도 그대로 할 것과 바꿀 것을 세 가지 이내로 적어 줘.
 판결문에 적힌 이유와 네 추측을 반드시 구별해 줘. 판결문이 없으면 이유를 단정하지 마. 듣기 좋게 쓰지 말고 냉정하게 써 줘.`, ['6', '7', '8', '3', 'C']],
-  ['grow', '강점과 확장 방향 찾기', '쌓인 사건에서 내 강점을 찾습니다', `내가 쌓은 사건 기록, 노하우, 스타일을 보고 변호사로서의 강점과 앞으로의 방향을 정리해 줘.
+  ['grow', '강점과 확장 방향 찾기', '쌓인 사건에서 내 강점을 찾습니다', `내가 쌓은 사건 기록, 노하우, 스타일, 나를 돌아본 글을 보고 변호사로서의 강점과 앞으로의 방향을 정리해 줘.
 1) 흥미: 내가 "또 맡고 싶다"고 한 사건들의 공통점. 분야뿐 아니라 하는 일(사실 파헤치기, 법리 다툼, 협상, 신문, 의뢰인 설득 등)로도 나눠 봐 줘.
 2) 강점: "내가 잘한 것"과 "이긴 이유"에서 되풀이되는 것. 어느 사건에서 보이는지 사건마다 근거를 대 줘.
 3) "좋아하고 잘하는 것 / 좋아하지만 아직 약한 것 / 잘하지만 좋아하지 않는 것 / 둘 다 아닌 것"으로 나눈 표.
@@ -114,7 +114,7 @@ export function suggest(lib, task, group, mode, what = '') {
     const next = progress(lib).find(b => b.next)?.next; return new Set(next ? [next] : []);
   }
   const want = TASKS.find(t => t[0] === task)[4], g = group && groups(lib).get(group), out = new Set();
-  for (const p in lib) if (p === C.STYLE_FILE || (p.startsWith(C.KNOW + '/') && task !== 'voice')) out.add(p);
+  for (const p in lib) if (p === C.STYLE_FILE || (p.startsWith(C.KNOW + '/') && task !== 'voice' && (task === 'grow' || C.parseMeta(lib[p])['분야'] !== C.DAY_AREA))) out.add(p);
   if (g) g.paths.filter(p => want.includes(p[0])).forEach(p => out.add(p));
   const boss = Object.keys(lib).filter(p => p.startsWith('A_')).sort((a, b) => !!(g && C.parseMeta(lib[a])['분류'] === g.kind) - !!(g && C.parseMeta(lib[b])['분류'] === g.kind));
   if (task === 'form') return new Set(sameKind(lib, 'A_'));
