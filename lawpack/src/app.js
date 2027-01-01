@@ -641,12 +641,20 @@ for (const k of ['theme', 'zoom']) $(k).onchange = e => { try { localStorage.set
 /* ---------- Claude에 묻기 ---------- */
 let task = 'reuse', picked = new Set();
 function drawAsk(keep) {
+  $('s-count').textContent = countText('7_');
   const has = Object.keys(lib).some(p => /^[0-9A]_|^00_나의/.test(p)); $('a-empty').hidden = has; $('a-body').hidden = !has; if (!has) return;
   const gs = A.groups(lib), cur = $('a-case').value;
   $('a-case').replaceChildren(el('option', { value: '', textContent: '사건을 고르지 않음' }), ...[...gs].map(([k, g]) => el('option', { value: k, textContent: g.kind ? `[${g.kind}] ${k}` : k }))); $('a-case').value = gs.has(cur) ? cur : '';
   $('a-tasks').replaceChildren(...A.TASKS.filter(x => !x[5] || x[5] === mode).map(([k, t, d]) => el('button', { type: 'button', className: 'task', ariaPressed: String(task === k), onclick: () => { task = k; drawAsk(); } }, el('b', { textContent: t }), el('span', { textContent: d }))));
   if (!keep) picked = A.suggest(lib, task, $('a-case').value, mode);
+  const tip = task === 'voice' || task === 'form'; $('a-tip').hidden = !tip; $('a-tipboss').hidden = task !== 'form'; if (tip) $('a-count').textContent = countText(task === 'form' ? 'A_' : '7_');
   $('a-book').hidden = task !== 'book' && task !== 'form'; $('a-caseb').hidden = task === 'book'; drawMats(); drawPrompt();
+}
+// 문체를 배우기에 서면이 충분한지 알려 준다
+function countText(dir) {
+  const ks = A.briefKinds(lib, dir); if (!ks.length) return '아직 저장한 서면이 없습니다. 같은 종류로 3건 이상 넣어 주세요.';
+  const [k, { n }] = ks[0], all = ks.map(([t, o]) => `${t} ${o.n}건`).join(', ');
+  return `모은 서면: ${all}. ` + (n < 3 ? `문체로 보려면 ${k} ${3 - n}건이 더 필요합니다.` : n < 5 ? `시작할 수 있습니다. ${k} ${5 - n}건을 더 넣으면 좋습니다.` : `${k} 문체를 배우기에 충분합니다.`);
 }
 function drawMats() {
   const q = $('a-find').value.trim(), names = { 0: '나의 스타일·노하우', 9: '학습 노트', A: '대표님이 쓴 서면', 6: '진행 사건', 7: '내가 쓴 서면', 8: '상대방이 쓴 서면', 3: '내가 받은 판결문', 4: '다른 데서 얻은 판결문', 2: '배운 것', 5: '변시·시험 공부 자료', 1: task === 'book' ? '배울 부분 (한 번에 한두 장씩)' : '책 원문 (필요할 때만 고르세요)' };
@@ -679,6 +687,7 @@ $('a-note').onclick = async () => {
   items.push(it); $('a-paste').value = ''; await run([it]); if ($('maskbox').hidden) await ($('save').onclick)();
 };
 $('a-case').onchange = () => drawAsk(); $('a-find').oninput = drawMats; $('a-words').oninput = drawPrompt;
+$('s-go').onclick = () => { task = 'voice'; drawAsk(); view('claude'); };
 $('a-go').onclick = async () => { await copy(); window.open('https://claude.ai/new', '_blank', 'noopener'); };
 $('a-copy').onclick = copy;
 $('a-file').onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob([promptText()], { type: 'text/markdown' })), download: 'Claude에_물을_것.md' }); document.body.append(a); a.click(); a.remove(); };
