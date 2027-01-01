@@ -573,8 +573,8 @@ $('case').onsubmit = e => {
 };
 $('c-cancel').onclick = () => fillCase();
 $('wipe').onclick = () => {
-  if (!confirm('이 브라우저에 저장된 나의 스타일, 노하우, 사건 계획을 모두 지울까요?\n내려받은 묶음(zip)은 지워지지 않습니다.')) return;
-  cards = []; cases = []; style = {}; try { localStorage.removeItem('lawpack-synced'); localStorage.removeItem('lawpack-gone'); } catch {} saveCards(); fill(); fillCase(); drawStyle(); drawCards(); drawCases();
+  if (!confirm('이 브라우저에 저장된 나의 스타일, 노하우, 사건 계획과 이름을 모두 지울까요?\n내려받은 묶음(zip)은 지워지지 않습니다.')) return;
+  cards = []; cases = []; style = {}; try { ['synced', 'gone', 'own', 'me', 'boss'].forEach(k => localStorage.removeItem('lawpack-' + k)); } catch {} $('me').value = $('boss').value = ''; saveCards(); fill(); fillCase(); drawStyle(); drawCards(); drawCases();
 };
 $('pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 $('allto').onchange = e => { const v = e.target.value; if (v) items.forEach(i => { if (!i.type) { i.type = v; i.hint = ''; } }); e.target.value = ''; draw(); };
