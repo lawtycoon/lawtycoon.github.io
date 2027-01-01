@@ -318,7 +318,7 @@ export function findNames(paras, extra = '') {
     if (!/[을를는과와의]$/.test(c[1]) && !STOP.has(c[1].slice(0, 2))) add(c[1], '관련인');
   for (const c of txt.matchAll(new RegExp(`(피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|사건본인)(?:의|인)?\\s+([${SUR}][가-힣][가-힣])(?=[\\s,.(은는이가의을를과와에도]|$)`, 'g')))
     if (!/[을를는과와의도]$/.test(c[2]) && !STOP.has(c[2].slice(0, 2)) && !NOTNAME.has(c[2])) add(c[2], c[1]);
-  extra.split(/[,\n]/).map(s => s.trim()).filter(s => s.length > 1).forEach(n => add(n, '가림'));
+  extra.split(/[,\n]/).map(s => s.trim()).filter(s => s.length > 1).forEach(n => { if (!map.has(n)) { cnt['가림'] = (cnt['가림'] || 0) + 1; map.set(n, `가림${cnt['가림']}`); } });
   if (W.hasWords()) moreNames(txt, map, add);
   return map;
 }
@@ -405,6 +405,61 @@ export function suspects(text, names = new Map()) {
 const LABEL = /^(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|변호사|판사|검사|소송수행자|상호|사건번호|가림[A-Z]?)(?:회사)?\d*$/;
 const COMMON_EN = /^(?:CCTV|SNS|PDF|USB|DNA|LED|CPU|CEO|CFO|ATM|ARS|SMS|MMS|LMS|KTX|SRT|TV|VAT|GPS|LTV|DSR|PF|MOU|NDA|API|URL|http|https|www|App|app|Email|email|e-mail|No|vs|Ver|ver|md|docx|hwp|hwpx|ID|id|mg|kg|cm|mm|km|ml|POS|IC|QR|AI|IT|OTP|NO|SUV|PC)$/;
 
+/* ---------- 2차 점검 ---------- */
+// 1차는 낱말의 생김새로 찾고, 2차는 가린 글을 처음부터 다시 읽으며 놓인 자리로 찾는다. skip은 이미 보여 준 말
+const WHO = '(?:원고|피고인|피고|신청인|피신청인|청구인|고소인|피고소인|피의자|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|학생|보호자|담임교사|담임|교사|대표자|관련인|변호사|판사|검사|소송수행자|가림[A-Z]?)\\d+';
+const ROLE = new Set('원고 피고 피고인 피해자 가해자 증인 신청인 청구인 고소인 피고소인 피의자 상대방 당사자 본인 자신 회사 법원 검사 변호인 변호사 판사 대리인 소송대리인 의뢰인 임차인 임대인 매수인 매도인 채권자 채무자 학생 학교 교사 부모 자녀 남편 아내 배우자 직원 대표 이사 경찰 경찰관 수사관 은행 가족 친구 지인 동료 사람 누구 제삼자 타인 상대 서로 모두 각자 이들 그들 우리 저희 귀하 조합 관리인 상속인 망인 재판부 위원회 협회 공단 공사 보험사 병원 의사 환자 사용자 근로자 아들 딸 어머니 아버지 모친 부친 할머니 할아버지 형제 자매 동생 형 누나 언니 오빠 이웃 손님 고객 업체 업주 점주 점장 사장 사장님 선생님 공무원 목격자 참고인 관계자 담당자 책임자'.split(' '));
+export function secondLook(text, names = new Map(), skip = new Set()) {
+  if (!W.hasWords()) return [];
+  const found = new Map(), real = [...names.keys()].filter(n => /^[가-힣]{3,4}$/.test(n) && !isId(n));
+  const put = (n, i, why, k = 1, on = false) => {
+    n = n.trim(); if (n.length < 2 || skip.has(n) || found.has(n) || STOP.has(n) || NOTNAME.has(n) || ROLE.has(n) || LABEL.test(n) || /가림|^\d+$/.test(n) && n.length < 3) return;
+    found.set(n, { n, k, on, why, second: true, count: text.split(n).length - 1, ctx: text.slice(Math.max(0, i - 12), i + n.length + 14).replace(/\s+/g, ' ') });
+  };
+  const odd = n => !W.common(n) && !ROLE.has(n) && !(n.length === 4 && W.common(n.slice(0, 2)) && W.common(n.slice(2))) && !(/들$|측$/.test(n) && W.known(n.slice(0, -1)));
+  const like = n => n.length === 3 && SUR.includes(n[0]) && W.given(n.slice(1)) === 2;
+  const clean = (n, i) => !/\[[^\]]*$/.test(text.slice(Math.max(0, i - 12), i)) && !/^(?:\d|\s?가림\])/.test(text.slice(i + n.length));
+  // 1) 이 글에서 이름 앞에 붙던 직함 뒤의 다른 말
+  const titles = new Set([...text.matchAll(new RegExp(`(?<![가-힣])([가-힣]{2,6})\\s${WHO}`, 'g'))].map(m => m[1]).filter(t => W.common(t) && !/(?:은|는|이|가|을|를|의|와|과|도|에|로|고|며|서|및|중|후|전|때|간|상|대한)$/.test(t) || ROLE.has(t)));
+  for (const m of text.matchAll(/(?<![가-힣])([가-힣]{2,6})\s([가-힣]{2,7})(?![가-힣])/g)) {
+    if (!titles.has(m[1])) continue; const i = m.index + m[0].length - m[2].length, n = like(m[2]) ? m[2] : W.strip(m[2]);
+    if (clean(m[2], i) && n.length < 6 && (like(n) || odd(n) && !W.known(n))) put(n, i, '직함 뒤에 있는 말', 1, like(n) && !W.common(n));
+  }
+  // 2) 사람이 올 자리: "○○에게", "○○씨", "○○의 진술", "○○가 ~라고 말했다"
+  const DO = '(?:진술|증언|말|연락|전화|서명|날인|송금|약속|폭행|욕설|고소|신고|자백|시인|부인|동의|거절|승낙|항의|사과|방문|퇴사|입사|근무|사망|동행|목격|빌려|갚|때리|때렸|밀었|보냈|받았|찾아|만났)';
+  for (const re of [/(?<![가-힣])([가-힣]{2,6}?)(?=에게서?(?![가-힣])|한테서?(?![가-힣])|께서?(?![가-힣])|\s?씨(?![가-힣])|\s님(?![가-힣])|(?:와|과)\s(?:함께|같이))/g, new RegExp(`(?<![가-힣])([가-힣]{2,5})(?=의\\s(?:진술|증언|자필|서명|인감|계좌|통장|휴대전화|집|남편|아내|처|아들|딸|부친|모친|어머니|아버지|동생|친구))`, 'g'), new RegExp(`(?<![가-힣])([가-힣]{2,5})(?=(?:은|는|이|가|도)\\s[^\\n.]{0,24}?${DO})`, 'g')])
+    for (const m of text.matchAll(re)) { const n = m[1]; if (!clean(n, m.index) || /^(?:하|되|그|이|저|위|본|각)/.test(n) && !like(n)) continue; if (n.length < 5 && (like(n) || odd(n) && (!W.known(n) || W.proper(n) && !/(?:시|도|구|군|동)$/.test(n)))) put(n, m.index, '사람이 올 자리에 있는 말'); }
+  // 보통 낱말과 똑같은 이름: "세입자 지우개는", "직원 이슬은"
+  for (const m of text.matchAll(/(?<![가-힣])[가-힣]{0,6}(?:부장|과장|차장|대리|팀장|실장|소장|점장|원장|기사|설계사|상담사|담당|담당자|세입자|배우자|남편|아내|아들|딸|동생|친구|지인|동료|이웃|이모|고모|삼촌|조카|장모|장인|며느리|사위|목격자|간호사|경비원|매니저|직원)\s([가-힣]{2,4}?)(?=(?:은|는|이|가|와|과|도|에게|씨|님)(?![가-힣]))/g)) { const i = m.index + m[0].length - m[1].length; if (!ROLE.has(m[1]) && clean(m[1], i) && W.nounOrWord(m[1]) && !/(?:자|인|원|장|금|비|들|서|권|증|성|률|액|수|것|등|하|되|점|사실|진술|주장|급여|업무|근무|관계|신분|지위|명의|회사|법인|사이|모두|전부|일부|본인|각각|여러|대부분)$/.test(m[1])) put(m[1], i, '사람 이름 자리에 있는 보통 낱말', 1); }
+  // 3) 두 낱말 외국 이름: "원고 모하메드 살라는"
+  for (const m of text.matchAll(/(?:^|[\s(])(?:원고|피고|피고인|청구인|신청인|상대방|통역인|증인|피해자|고소인|대표|직원)\s([가-힣]{2,6})\s([가-힣]{2,6})(?![가-힣])/g)) {
+    const a = m[1], b = W.strip(m[2]), i = m.index + m[0].length - m[2].length; if (!clean(m[2], i) || b === m[2] && !/^\s*(?:$|\n|[,(])/.test(text.slice(i + b.length))) continue;
+    if (W.strip(a) === a && !/[은는이가을를의와과도에로고며서한된할인]$/.test(a) && !ROLE.has(a) && odd(b) && !W.proper(b) && !/[하되다며면서로게지고있없었했]$/.test(b) && !['모두', '전부', '일부'].includes(a) && !/(?:하|되|들|측|등)$/.test(a)) { put(b, i, '외국 이름의 뒷부분일 수 있는 말'); put(a, i - a.length - 1, '외국 이름의 앞부분일 수 있는 말'); }
+  }
+  // 4) 가린 이름과 한 글자만 다른 말 (오타, 글자 인식 오류)
+  for (const m of text.matchAll(/(?<![가-힣])[가-힣]{3,8}/g)) for (const r of real) {
+    const n = m[0].slice(0, r.length); if (n.length < r.length || n === r || !(m[0].length === r.length || W.JOSA.test(m[0].slice(r.length))) || W.nounOrWord(n) || !clean(m[0], m.index)) continue;
+    if ([...r].filter((c, i) => c !== n[i]).length === 1) put(n, m.index, `가린 이름과 한 글자만 다른 말`, 1, !W.known(n));
+  }
+  // 5) 가린 상호의 앞부분만 쓴 말
+  for (const [n, l] of names) if (/상호|회사/.test(l)) { const s = n.replace(/(?:종합건설|건설|토건|건업|기업|산업|상사|물산|개발|전자|테크|에너지|시스템|솔루션|컴퍼니|그룹|푸드|식품|물류|무역|제약|유통|엔지니어링|홀딩스|로지스|네트웍스|하우징|바이오|디자인|투자|금융|캐피탈)$/, ''); if (s !== n && s.length > 1) { const m = text.match(new RegExp(`(?<![가-힣A-Za-z])${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[은는이가을를의와과도에\\s,.()])`)); if (m) put(s, m.index, '가린 상호의 앞부분', 2); } }
+  // 6) 남은 번호 조각과 호수, 동네 이름
+  for (const m of text.matchAll(/(?<![\d,.-])\d{3,4}\s?-\s?\d{4}(?![\d-])|(?:끝자리|뒷자리|뒷번호|끝번호)\s*(?:가|는|은|이|:)?\s*\d{3,}|(?<!제)(?<![\d가-힣-])\d{2,4}호(?!증|\s*법정|\s*서식)|\*{2,}\d{3,}|\d{3,}\*{2,}/g)) if (!/^(?:19|20)\d{2}-\d{4}$/.test(m[0])) put(m[0], m.index, '번호나 호수일 수 있는 말', 2);
+  for (const m of text.matchAll(/(?<![가-힣])([가-힣]{2,6}(?:동|읍|면|리))(?=\s|에|의|,|\)|소재)/g)) if (W.proper(m[1]) && clean(m[1], m.index)) put(m[1], m.index, '동네 이름', 2);
+  return [...found.values()].sort((a, b) => a.k - b.k || b.count - a.count).slice(0, 60);
+}
+// 확인 목록 가운데 먼저 가려 둘 말인지: 보통 낱말, 낱말을 이은 말, 풀이말은 표시만 해 준다
+export function preMask(x) {
+  const n = x.n, k = x.k || 1; if (k === 3) return false;
+  if (!/[가-힣]/.test(n)) return true;
+  if (k === 2) return !/원고|피고|신청인|\s.*\s/.test(n) || /상호/.test(x.why || '');
+  if (/낱말|상호|외국/.test(x.why || '')) return true;
+  const own = SUR.includes(n[0]) && W.given(n.slice(1)) === 2 && n.length === 3; if (own && !W.common(n)) return true;
+  const base = W.strip(n); if (W.common(n) || W.noun(n) && !W.alsoName(n) || base !== n && W.common(base)) return false;
+  if (/(?:[하되다며면서로게지고한함]|에도|했던|하는|되는|들|을|를)$/.test(n)) return false;
+  for (let i = 1; i < n.length; i++) { const a = n.slice(0, i), b = n.slice(i); if (a.length > 1 && W.noun(a) && (b.length > 1 && W.noun(b) || /^[서표들측적화성자인율액금비권장]$/.test(b) && n.length > 3)) return false; }
+  return true;
+}
 /* ---------- 사건번호와 기관 이름 ---------- */
 // 내 사건 번호와 법원·수사기관·교육청 이름은 가리고, 인용한 대법원·헌법재판소 판례번호는 남긴다
 const AREA = ['서울중앙', '서울동부', '서울남부', '서울북부', '서울서부', '서울', '의정부', '인천', '수원', '춘천', '대전', '청주', '대구', '부산', '울산', '창원', '광주', '전주', '제주'];

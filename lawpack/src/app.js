@@ -338,6 +338,7 @@ async function run(only) {
         it.row.querySelector('.state').textContent = it.state;
       });
       it.res = r; { const k = keeps(); it.off = new Set([...(it.names || [])].map(x => x[0]).filter(n => C.isNo(n) && k.has(n))); } it.sus = it.hits ? C.suspects(r.files.map(f => f[1].replace(/^---[\s\S]*?\n---/, '')).join('\n'), it.names) : [];
+      if (it.hits) lookAgain(it, r.files.map(f => f[1].replace(/^---[\s\S]*?\n---/, '')).join('\n'));
       it.key = stop ? '' : keyOf(it); it.done = true; it.state = `완료 · ${C.TYPES[it.type].name} · 파일 ${r.files.length}개${it.stat?.low ? ` · 확인할 쪽 ${it.stat.low}` : ''}`;
     } catch (e) { console.error(e); it.err = '처리하지 못했습니다: ' + (/[가-힣]/.test(e.message) ? e.message : '파일이 손상되었거나 열 수 없습니다.'); }
     draw();
@@ -349,9 +350,35 @@ async function run(only) {
   mineText = ownFiles(); own = { own: true, hits: true, names: new Map(), off: new Set(), sus: C.suspects(mineText.map(f => f[1]).join('\n')) };
   const n = items.filter(i => i.done).length;
   $('sum').textContent = `자료 ${n}건, 노하우 ${cards.length}개, 진행 사건 ${cases.length}건${hasStyle() ? ', 나의 스타일' : ''}을 정리했습니다.`;
+  { const ms = maskedItems().filter(i => i.hits && i.names), a = ms.reduce((t, i) => t + Object.values(i.hits).reduce((x, y) => x + y, 0), 0), b = ms.reduce((t, i) => t + i.sus.filter(x => x.second).length, 0); if (ms.length) $('sum').textContent += ` 두 번 훑었습니다. 첫 번째에 ${a}곳을 가렸고, 두 번째에 놓친 말 ${b}개를 더 찾았습니다.`; }
   $('sure').checked = false; drawMask(); $('saved').hidden = true;
   $('result').hidden = false; $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   await saveDraft();
+}
+
+/* ---------- 두 번 훑기 ---------- */
+// 가린 글을 처음부터 다시 읽어 놓친 말을 확인 목록에 더한다
+function lookAgain(it, text, names = it.names) {
+  const fresh = C.secondLook(text, names, new Set(it.sus.map(x => x.n))).filter(x => !it.sus.some(y => y.n.includes(x.n) || x.n.includes(y.n)));
+  it.sus = [...fresh, ...it.sus]; it.sus.forEach(hideFirst); return fresh;
+}
+// 이름으로 보이는 말은 묻지 않고 먼저 가린다. 사람이 표시를 푼 말은 다시 가리지 않는다
+const declined = new Set(), auto = new Set();
+// 뺀 파일에서만 나온 말은 더 가리지 않는다
+const hidden = () => [...more].filter(n => !auto.has(n) || [...items, own].some(i => i?.sus?.some(x => x.n === n)));
+function hideFirst(x) { if (!C.preMask(x)) return; x.auto = true; if (!declined.has(x.n)) { if (!more.has(x.n)) auto.add(x.n); more.add(x.n); } }
+// 저장 직전: 표시하고 적은 말까지 가린 글을 한 번 더 훑는다. 새로 찾은 것이 있으면 저장하지 않고 보여 준다
+function lastLook() {
+  const typed = $('extra2').value.split(/[,\n]/).map(x => x.trim()).filter(x => x.length > 1); let n = 0;
+  for (const it of maskedItems()) {
+    if (!it.names) continue;
+    const t = touch(it)((it.own ? mineText : it.res.files).map(f => f[1].replace(/^---[\s\S]*?\n---/, '')).join('\n'));
+    const names = new Map([...it.names, ...[...more, ...typed].map(x => [x, '가림'])]), shown = [...it.sus.map(x => x.n), ...it.names.keys(), ...typed];
+    const fresh = [...C.secondLook(t, names), ...C.suspects(t, names).filter(x => x.k === 1)].filter((x, i, a) => !shown.some(y => y.includes(x.n) || x.n.includes(y)) && a.findIndex(y => y.n === x.n) === i);
+    it.sus = [...fresh.map(x => ({ ...x, second: true, last: true })), ...it.sus]; fresh.forEach(hideFirst); n += fresh.length;
+  }
+  if (!n) return true;
+  $('sure').checked = false; drawMask(); say(`저장하기 전에 한 번 더 훑어 놓친 말 ${n}개를 더 찾았습니다. 이름으로 보이는 말은 가려 두었습니다. 아래를 보고 확인한 뒤 다시 저장해 주세요.`, true); $('maskbox').scrollIntoView({ behavior: 'smooth', block: 'start' }); return false;
 }
 
 /* ---------- 가린 결과 확인 ---------- */
@@ -368,7 +395,7 @@ function touch(it) {
   const extra = $('extra2').value.split(/[,\n]/).map(x => x.trim()).filter(x => x.length > 1);
   // 표시한 이름과 다른 파일에서 찾은 이름은 모든 파일에 똑같이 적용한다
   const others = [...new Set(items.filter(i => i.done && i.names).flatMap(i => [...i.names.keys()].filter(n => n.length > 2 && !i.off.has(n) && !(C.isId(n) && it.type === 'other'))))];
-  const add = new Map([...new Set([...more, ...extra, ...others])].map((n, i) => [n, C.isNo(n) ? aliasOf(n, '사건번호') : items.map(x => C.isOrg(n) && x.names?.get(n)).find(Boolean) || `가림${String.fromCharCode(65 + i % 26)}${i > 25 ? i : ''}`]));
+  const add = new Map([...new Set([...hidden(), ...extra, ...others])].map((n, i) => [n, C.isNo(n) ? aliasOf(n, '사건번호') : items.map(x => C.isOrg(n) && x.names?.get(n)).find(Boolean) || `가림${String.fromCharCode(65 + i % 26)}${i > 25 ? i : ''}`]));
   for (const n of [...it.names.keys(), ...it.off]) add.delete(n);
   const f = C.makeNameMasker(add);
   return t => { t = f(t); for (const [n, label] of it.names) if (it.off.has(n)) t = C.isNo(n) ? C.showCite(t, it.names, n) : t.replace(new RegExp(label + '(?!\\d)', 'g'), n); return t; };
@@ -395,11 +422,11 @@ function drawMask() {
     it.show = show; show();
     const tag = (n, p) => { const i = el('input', p); if (n) i.dataset.n = n; return i; };
     const box = (label, on, cb, ctx, n) => el('label', { className: 'chk' }, tag(n, {  type: 'checkbox', checked: on, onchange: e => { cb(e.target.checked); $('sure').checked = false; maskedItems().forEach(i => i.show?.()); gate(); } }, ), el('span', {}, el('b', { textContent: label }), ctx ? el('span', { className: 'sub', textContent: ' ' + ctx }) : ''));
-    const susBox = x => box(x.n, more.has(x.n), v => { v ? more.add(x.n) : more.delete(x.n); document.querySelectorAll('.chk input').forEach(c => { if (c.dataset.n === x.n) c.checked = v; }); }, `“…${x.ctx}…” ${x.count}곳`, x.n);
+    const susBox = x => box(x.n, more.has(x.n), v => { v ? (more.add(x.n), declined.delete(x.n)) : (more.delete(x.n), declined.add(x.n)); document.querySelectorAll('.chk input').forEach(c => { if (c.dataset.n === x.n) c.checked = v; }); }, `“…${x.ctx}…” ${x.count}곳${x.why ? ` · ${x.why}` : ''}`, x.n);
     const d = el('details', { className: 'mk two', open: list.length < 4 }, el('summary', { textContent: `${it.own ? '직접 적은 글' : it.file.name}${it.sus.length ? ` · 확인할 말 ${it.sus.length}개` : ''}` }),
       ...idBoxes(it, box),
       [...it.names.keys()].some(n => !C.isId(n)) ? el('p', { className: 'lab', textContent: '가린 이름 (이름이 아니면 표시를 푸세요)' }) : '', ...[...it.names].filter((x, i, a) => !C.isId(x[0]) && a.findIndex(y => y[1] === x[1]) === i).map(([n, l]) => box(`${n} → ${l}`, !it.off.has(n), v => v ? it.off.delete(n) : it.off.add(n))),
-      it.sus.length ? el('p', { className: 'lab', textContent: '이름일 수 있는 말 (가려야 하면 표시하세요)' }) : '', ...[1, 2, 3].flatMap(k => { const xs = it.sus.filter(x => (x.k || 1) === k); return xs.length ? [k > 1 ? el('p', { className: 'lab', textContent: k === 2 ? '상호·번호·영문일 수 있는 말' : '사전에 없는 말 (대부분 보통 낱말입니다. 훑어보고 가릴 것만 표시하세요)' }) : '', ...xs.map(susBox)] : []; }),
+      ...[['a', '알아서 더 가린 말 (가리지 않아도 되면 표시를 푸세요)'], [1, '이름일 수 있어 남겨 둔 말 (가려야 하면 표시하세요)'], [2, '상호·번호·동네 이름일 수 있는 말 (가려야 하면 표시하세요)'], [3, '사전에 없는 말 (대부분 보통 낱말입니다. 훑어보고 가릴 것만 표시하세요)']].flatMap(([k, t]) => { const xs = it.sus.filter(x => (x.auto ? 'a' : x.k || 1) === k); return xs.length ? [el('p', { className: 'lab', textContent: t }), ...xs.map(susBox)] : []; }),
       el('p', { className: 'lab', textContent: '가린 뒤의 글' }), pv);
     return d;
   }));
@@ -500,6 +527,7 @@ async function saveDraft() {
   } catch (e) { console.error(e); say('확인 전 사본을 저장하지 못했습니다. 폴더를 다시 연결하거나, 열려 있는 파일을 닫아 주세요.', true); }
 }
 async function saveAll() {
+  if (!lastLook()) return;
   if (!folder && !await (waiting ? connect(waiting) : choose2())) return;
   $('save').disabled = true; say('저장하는 중…');
   try {
@@ -515,6 +543,7 @@ async function saveAll() {
   gate(); drawDirty(); if (after && $('dirty').hidden) { const f = after; after = null; f(); }
 }
 async function saveZip() {
+  if (!lastLook()) return;
   mineText = ownFiles(); const files = pack(), docs = await maskedDocs(), z = new JSZip();
   for (const p of Object.keys(files).sort()) z.file(`${LIB}/${p}`, files[p]);
   for (const [n, b] of docs) z.file(`${DOC}/${n}`, b);
@@ -691,6 +720,8 @@ addEventListener('dragover', e => { e.preventDefault(); const q = $('qdrop').con
 addEventListener('dragleave', e => { if (!e.relatedTarget) [drop, $('qdrop')].forEach(d => d.classList.remove('on')); });
 addEventListener('drop', e => { e.preventDefault(); [drop, $('qdrop')].forEach(d => d.classList.remove('on')); if (!running) addFiles([...e.dataTransfer.files], step === 'in'); });
 $('go').onclick = () => run();
+$('extra').oninput = () => { $('again').hidden = running || !items.some(i => i.done && i.hits && i.key !== keyOf(i)); };
+$('again').onclick = () => { $('again').hidden = true; if (!running) run(); };
 
 /* ---------- 화면 이동과 보기 설정 ---------- */
 function view(v) {
