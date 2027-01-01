@@ -166,7 +166,7 @@ function frame(t){
 requestAnimationFrame(frame);
 
 function pop(c,o={}){const t=o.fix?c.fix:c.t;return `<span class="pop ${o.fix?"pfix":c.sns?"psns":"p"+c.id%5}">${t}${c.sub&&!o.fix?`<small>${c.sub}</small>`:""}</span>`}
-const dayTxt=d=>d==="close"?"영업소 폐쇄":d==="case"?"형사 고발":d?`${d}일 정지`:"시정명령";
+const dayTxt=d=>d==="close"?"영업소 폐쇄":d==="case"?"형사 고발":d==="warn"?"경고":d?`${d}일 정지`:"시정명령";
 /* 적용 법과 조문. 무엇을 광고하는지에서 시작해 금지 조항, 처분, 벌칙까지 이어 보여 준다 */
 const applied=o=>`<b>${PROD[o.p][1]}</b> (${PROD[o.p][0]})`;
 function basis(o,k){
@@ -273,7 +273,7 @@ function result(r){
  S.actors=r.hits.length?[{k:"insp",x:206,y:185,tx:206,dir:-1}]:[];S.mood=r.hits.length?"sad":r.net>=0&&r.days?"joy":"";
  beep(r.hits.length?SFX.bust:SFX.good);
  let h="";const c=r.c,tight=r.ev||r.hits.length&&innerHeight<660;
- if(r.hits.length){const sum=s.closed==="law"?"영업소 폐쇄":r.accused?"형사 고발":r.susp?`${r.susp}일 영업정지`:"시정명령";hang(`<span class="pop p2">단속!<small>${sum}</small></span>`);
+ if(r.hits.length){const sum=s.closed==="law"?"영업소 폐쇄":r.accused?"형사 고발":r.susp?`${r.susp}일 영업정지`:r.hits.every(x=>x.d==="warn")?"경고":"시정명령";hang(`<span class="pop p2">단속!<small>${sum}</small></span>`);
   h+=`<h2 class="sr">단속에 걸렸어요. ${sum}</h2><div class="bust">${r.hits.map(x=>`<p><span>${KIND[x.k].name} ${x.n}번째</span><b>${dayTxt(x.d)}</b></p>`).join("")}${r.halved?`<p><span>합계 (가벼운 쪽은 절반만)</span><b>${r.susp}일 정지</b></p>`:""}</div>`}
  if(c){const bad=r.illegal,head=bad?(c.v==="r"?c.sns?"올리면 안 되는 글이었어요":"걸면 안 되는 문구였어요":"확인이 필요한 문구였어요"):r.fixed?`고쳐서 ${c.sns?"올리길":"걸길"} 잘했어요`:c.sns?"올려도 괜찮은 글이었어요":"괜찮은 광고였어요",caught=r.hits.some(x=>x.card);
   h+=card(bad?c.v:"g",head+(bad&&!caught?' <span class="luck">이번엔 안 걸렸어요</span>':""),c.why+(bad&&c.fix&&tight?`<em>카변이라면: ${flat(c.fix)}</em>`:""),proofIn(c,c.c,1,c.k));
@@ -304,7 +304,7 @@ function end(){
   try{await navigator.clipboard.writeText(text+"\n"+url);b.textContent="복사했어요. 붙여 넣어 보내세요"}catch(x){b.textContent="이 화면을 캡처해서 보내 주세요"}})}
 
 function book(){
- const row=k=>`<tr><td>${KIND[k].name}</td><td>${KIND[k].days.map(d=>d==="close"?"폐쇄":d?d+"일":"시정명령").join(", ")}</td></tr>`;
+ const row=k=>`<tr><td>${KIND[k].name}</td><td>${KIND[k].days.map(d=>d==="close"?"폐쇄":d==="warn"?"경고":d?d+"일":"시정명령").join(", ")}</td></tr>`;
  const body=`<h2>무엇을 광고하나요?</h2>
  <table><tr><th style="width:7.6em">광고하는 것</th><th>적용 법</th></tr>
  <tr><td>건강기능식품</td><td>식품표시광고법 제8조(부당한 광고 금지), 제10조(자율심의)</td></tr>

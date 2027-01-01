@@ -16,6 +16,8 @@ const FIRST={s:[[36,23,38],[1,17,8],[6,20,33],[12,35,30]],b:[[36,37,38],[1,17,8]
 function create(rand,who="b"){
  const r=rand||Math.random;
  const open=FIRST[who].map(a=>a.map(id=>D.CARDS.find(c=>c.id===id))),fit=D.CARDS.filter(c=>c.x!==who),pool=fit.filter(c=>!open.flat().includes(c)),reds=shuffle(pool.filter(c=>c.v==="r"),r),safe=shuffle(pool.filter(c=>c.v!=="r"),r);
+ // 약국만 하는 사람은 약사법 문제를 먼저 만난다. 뒤에서부터 꺼내므로 뒤로 옮긴다
+ if(who==="s")[reds,safe].forEach(a=>a.sort((x,y)=>["name","med","shop"].includes(x.p)-["name","med","shop"].includes(y.p)));
  // 한 해에 만나는 사건 다섯. 셋은 블로그·SNS·홈페이지 일이고, 같은 종류의 위반은 두 번까지만 나온다
  let ev=[];const cnt={},web=e=>["블로그","SNS","홈페이지"].includes(D.CASES[e.c].m);
  const take=(a,n)=>a.forEach(e=>{const k=e.bad.k;if(ev.length<n&&!ev.includes(e)&&(cnt[k]||0)<2){cnt[k]=(cnt[k]||0)+1;ev.push(e)}});
@@ -75,7 +77,7 @@ function play(s,pick,evBad,act){
    // 판매업 신고를 하지 않은 약국은 식품 광고로 영업정지를 받지 않고 형사 고발로 이어진다
    const d=s.who==="s"&&!K.src.startsWith("약사법")?"case":K.days[Math.min(n,K.days.length-1)];
    res.hits.push({...h,n:n+1,d});s.caught.push({k:h.k,n:n+1,d,month:s.month});
-   if(d==="close")s.closed="law";else if(d==="case")accused++;else ds.push({d,src:K.src})});
+   if(d==="close")s.closed="law";else if(d==="case")accused++;else if(d!=="warn") ds.push({d,src:K.src})});
   // 같은 법의 위반이 여럿이면 가장 무거운 기간에 나머지의 절반씩을 더하고, 법이 다르면 따로 센다
   const by={};ds.forEach(x=>(by[x.src]=by[x.src]||[]).push(x.d));
   let tot=0;Object.values(by).forEach(a=>{a.sort((x,y)=>y-x);if(a.length>1&&a[1])res.halved=true;a.forEach((d,i)=>tot+=i?Math.floor(d/2):d)});
