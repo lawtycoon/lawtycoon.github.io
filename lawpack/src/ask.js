@@ -51,13 +51,21 @@ export const TASKS = [
   ['rebut', '상대방 서면 반박', '주장마다 반박과 약점을 정리합니다', '상대방 서면의 주장을 하나씩 나눠 "상대방 주장 / 근거 / 인정할지 다툴지 / 우리 반박 / 필요한 증거"로 정리하고, 1~2쪽 반박 뼈대를 만들어 줘.\n우리에게 가장 아픈 주장 세 가지와 대비책도 적어 줘.', ['8', '7', '6']],
   ['plan', '진행 계획 점검', '빠진 쟁점과 다음 할 일을 봅니다', '진행 계획을 점검해 줘. 빠진 쟁점, 상대방이 찌를 가장 아픈 곳, 모자란 증거, 확인할 기간, 다음에 할 일을 순서대로 적어 줘.\n내 계획과 다른 제안은 따로 표시해 줘.', ['6', '8', '7']],
   ['learn', '노하우 뽑기', '서면과 판결을 비교해 배웁니다', '내 주장, 상대방의 반박, 법원의 판단, 이유를 표로 정리하고 무엇이 통했고 무엇이 통하지 않았는지 알려 줘.\n거기서 보이는 내 전략을 노하우 카드 초안으로 써 줘. 카드는 "어떤 상황에서 / 나는 이렇게 한다 / 그렇게 하는 이유 / 이럴 때는 하지 않는다 / 겪은 사건이나 근거" 순서로 쓰고, 추측은 추측이라고 표시해 줘.', ['7', '8', '3']],
+  ['habit', '고친 습관 찾기', '초안을 고친 기록에서 되풀이되는 것을 찾습니다', `"초안을 고친 기록"은 네가 쓴 초안을 내가 직접 고친 것이다. 여기서 내가 되풀이하는 고치는 습관을 찾아 줘.
+- 서로 다른 서면 2건 이상에서 되풀이되는 것만 습관으로 보고, 한 번뿐인 것은 줄 끝에 (참고)라고 적어 줘. 기록이 1건뿐이면 모두 (참고)로 적어 줘.
+- 말투, 문장 길이, 짜임과 순서, 주장의 세기, 빼는 내용, 더하는 내용을 살펴 줘. 사실을 바로잡았거나 그 사건에만 맞는 수정은 습관이 아니니 빼 줘.
+- "내가 밝힌 고친 이유"가 있으면 네 추측보다 먼저 믿어 줘.
+- "나의 스타일"에 이미 적힌 습관은 이번 기록과 맞으면 남기고, 어긋나면 고쳐서 하나의 목록으로 합쳐 줘.
+답은 아래 꼴의 목록만 써 줘. 인사말이나 설명은 붙이지 마. 15줄을 넘기지 마.
+- (이렇게 쓴다 / 이렇게 쓰지 않는다). 예: "초안 표현" → "최종 표현"
+실제 이름, 사건번호, 사건 내용은 적지 마.`, ['B']],
   ['voice', '내 문체 배우기', '서면에서 내 글쓰기 버릇을 찾습니다', '내가 쓴 서면에서 첫머리, 주장을 펴는 순서, 반박하는 방법, 자주 쓰는 표현, 쓰지 않는 표현을 실제 문장과 함께 정리해 줘. "나의 스타일"에 적은 것과 다른 점도 알려 줘.\n- 서로 다른 서면 3건 이상에서 되풀이되는 것만 "내 문체"로 보고, 그보다 적으면 "참고"라고 표시해 줘.\n- 사건 내용이나 쟁점 때문에 나온 표현은 문체로 보지 마.\n- 서면이 3건보다 적으면 먼저 그렇다고 알려 줘.', ['7']],
   ['book', '책 학습하기', '정한 방향대로 학습 노트를 만듭니다', '', []],
   ['free', '직접 묻기', '자료만 골라 마음대로 묻습니다', '', ['6']],
 ];
 const body = t => t.replace(/^---[\s\S]*?\n---\s*/, '');
 // 내 사건 자료. 책과 공개 판결문은 인용할 번호가 있어 건드리지 않는다
-export const HIDE = /^(?:[023678A]_|00_나의)/;
+export const HIDE = /^(?:[023678AB]_|00_나의)/;
 export function groups(lib) {
   const own = Object.keys(lib).filter(p => /^[3678A]_/.test(p)).map(p => ({ p, m: C.parseMeta(lib[p]) })), byNo = new Map(), g = new Map();
   own.forEach(({ m }) => { if (m['사건 묶음'] && m['사건번호']) byNo.set(m['사건번호'], m['사건 묶음']); });
@@ -96,7 +104,10 @@ export function suggest(lib, task, group, mode, what = '') {
   if (task === 'form') return new Set(sameKind(lib, 'A_'));
   if (task === 'polish' || ((task === 'reuse' || task === 'write') && mode === 'asso')) { boss.slice(-2).forEach(p => out.add(p)); Object.keys(lib).filter(p => p.startsWith(FORM)).forEach(p => out.add(p)); }
   const mine = Object.keys(lib).filter(p => p[0] === '7' && !(g && g.paths.includes(p)) && (!g || C.parseMeta(lib[p])['분류'] === g.kind));
+  const fixes = Object.keys(lib).filter(p => p.startsWith('B_')).sort();
+  if (task === 'habit') return new Set([...(lib[C.STYLE_FILE] ? [C.STYLE_FILE] : []), ...fixes.slice(-8)]);
   if (task === 'write') {
+    const sf = fixes.filter(p => what && C.parseMeta(lib[p])['서면 종류'] === what); (sf.length ? sf : fixes).slice(-2).forEach(p => out.add(p));
     const same = mine.filter(p => what && (C.parseMeta(lib[p])['서면 종류'] || '').includes(what)); (same.length ? same : mine).slice(-3).forEach(p => out.add(p));
     if (g) related(lib, g.paths.filter(p => p[0] === '6').map(p => body(lib[p]).replace(/\n## 진행 기록[\s\S]*/, '').replace(/^## .*$/gm, '')).join('\n')).forEach(p => out.add(p));
   }
@@ -121,6 +132,7 @@ function writePrompt(what, mode) {
 - 상대방 서면이 있으면 주장마다 빠짐없이 답해 줘.
 - 참고 판결문과 책은 이번 사건에 맞는 부분만 써 줘. 하급심은 대법원 판례와 구별하고, 번호와 쪽수는 자료에 적힌 것만 써 줘. 다른 사건의 사실이 섞이지 않게 해 줘.
 - 문체와 짜임은 "내가 쓴 서면"과 "나의 스타일"을 따라 줘.${mode === 'asso' ? ' 서식은 "대표님이 쓴 서면"과 대표님 서식 노트를 따라 줘.' : ''}
+- "초안을 고칠 때 되풀이되는 습관"과 "초안을 고친 기록"이 있으면, 지난 초안을 내가 그렇게 고쳤다는 뜻이다. 같은 수정을 또 하지 않게 처음부터 그렇게 써 줘. 거기 적힌 사실은 다른 사건의 것이니 옮기지 마.
 - 모르는 사실, 날짜, 금액, 증거번호는 지어내지 말고 [확인 필요: 무엇]으로 비워 줘.
 답하는 순서
 1) 서면 전문
@@ -138,4 +150,4 @@ export function build(lib, task, paths, words, mode, hide = t => t, what = '') {
   return [COMMON, [t[3] && `# 할 일\n${t[3]}`, words.trim() && `# ${t[3] ? '내가 덧붙이는 말' : '질문'}\n${words.trim()}`].filter(Boolean).join('\n\n'), docs.length ? `# 자료\n${docs.join('\n\n')}` : ''].filter(Boolean).join('\n\n');
 }
 // 화면에 보여 주는 묶음
-export const GROUPS = [['서면 쓰기', ['write', 'rebut', 'reuse', 'polish', 'free']], ['방향 정하기', ['compare', 'compare2', 'plan']], ['배우게 하기', ['why', 'grow', 'voice', 'form', 'learn', 'book']]];
+export const GROUPS = [['서면 쓰기', ['write', 'rebut', 'reuse', 'polish', 'free']], ['방향 정하기', ['compare', 'compare2', 'plan']], ['배우게 하기', ['why', 'grow', 'habit', 'voice', 'form', 'learn', 'book']]];

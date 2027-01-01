@@ -8,6 +8,7 @@ export const TYPES = {
   brief: { dir: '7_내서면', name: '내가 쓴 서면' },
   opp: { dir: '8_상대방서면', name: '상대방이 쓴 서면' },
   digest: { dir: '9_학습노트', name: '학습 노트' },
+  fix: { dir: 'B_고친기록', name: '초안을 고친 기록' },
   boss: { dir: 'A_대표님서면', name: '대표님이 쓴 서면' },
 };
 // 사건 분류: 폴더를 나누고, 분류마다 진행 단계가 다르다
@@ -468,7 +469,7 @@ export function renderDoc(doc) {
     if (hasKind(doc.type)) meta.push(['분류', doc.kind || '그 밖']);
     if (jud) meta.push(['법원', doc.j.court], ['사건번호', doc.j.no], ['사건명', doc.j.name], ['선고일', doc.j.date], ['확정 여부', '확인 필요'], ['주문', doc.j.order]);
     else if (brief) meta.push(['서면 종류', doc.j.kind], ['낸 곳', doc.j.court], ['사건번호', doc.j.no], ['사건명', doc.j.name], ['작성일', doc.j.date], ['주장 목차', ch.paras.filter(p => p.lvl && p.lvl <= 5).map(p => p.t).join(' / ').slice(0, 300)]);
-    else { meta.push(['저자', doc.author], ['판·발행연도', doc.edition]); if (doc.type === 'book') meta.push(['쓰는 때', BOOK_USE[doc.use || 'gap'][0]], ['학습 방향', (doc.learn || ['issue', 'cases']).map(k => LEARN[k][0]).join(', ')], ['특히 배울 점', doc.focus]); if (doc.type === 'digest') meta.push(['출처 파일', (doc.from || []).join('; ')]); }
+    else { meta.push(['저자', doc.author], ['판·발행연도', doc.edition]); if (doc.type === 'book') meta.push(['쓰는 때', BOOK_USE[doc.use || 'gap'][0]], ['학습 방향', (doc.learn || ['issue', 'cases']).map(k => LEARN[k][0]).join(', ')], ['특히 배울 점', doc.focus]); if (doc.type === 'fix') meta.push(['서면 종류', doc.what]); if (doc.type === 'digest') meta.push(['출처 파일', (doc.from || []).join('; ')]); }
     if (brief || doc.type === 'mine') meta.push(['사건 묶음', doc.group], ['내 쪽', doc.side], ['결과', doc.outcome]);
     meta.push(['쪽', pr], ['쟁점', issue], ['관련 조문', findLaws(text).slice(0, 40).join('; ')], ['관련 판례', findCases(text).filter(x => x !== (doc.j && doc.j.no)).slice(0, 40).join('; ')], ['한 줄 요약', '']);
     const last = ch.path[ch.path.length - 1];
@@ -486,7 +487,7 @@ const cell = s => (s || '').replace(/\|/g, '/');
 const cut = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
 // 목차와 찾아보기는 언제나 묶음 안의 파일 전체를 다시 읽어 만든다 (이어 넣기 대응)
 export function buildIndex(files) {
-  const list = Object.keys(files).filter(p => /^[0-9A]_[^/]+\/.+\.md$/.test(p)).sort().map(p => ({ p, m: parseMeta(files[p]) }));
+  const list = Object.keys(files).filter(p => /^[0-9AB]_[^/]+\/.+\.md$/.test(p)).sort().map(p => ({ p, m: parseMeta(files[p]) }));
   let toc = '# 목차\n\n질문을 받으면 이 표에서 관련 파일을 먼저 고른 뒤, 그 파일만 읽는다.\n';
   const mineK = list.filter(x => x.p.startsWith(KNOW + '/'));
   if (mineK.length) toc += `\n## 나의 노하우 (가장 먼저 볼 것)\n\n| 파일 | 분야 | 어떤 상황에서 | 내 방식 | 확신 |\n|---|---|---|---|---|\n` + mineK.map(({ p, m }) => `| ${p} | ${cell(m['분야'])} | ${cell(m['쟁점'])} | ${cell(m['한 줄 요약'])} | ${cell(m['확신'])} |\n`).join('');
@@ -554,6 +555,7 @@ export const STYLE = [
   ['court', '법정에서의 나', '예: 구술은 세 문장 안으로. 재판장이 묻는 것에 먼저 답한다'],
   ['client', '의뢰인을 대하는 방식', '예: 질 수 있는 점을 첫 상담에서 말한다'],
   ['never', '중요하게 여기는 것, 절대 하지 않는 것', '예: 확인하지 않은 판례는 쓰지 않는다'],
+  ['habit', '초안을 고칠 때 되풀이되는 습관', '"고친 습관" 메뉴에서 채웁니다. 직접 고쳐도 됩니다'],
   ['weak', '내 약점, AI가 챙겨 줄 것', '예: 마감 직전에 몰아 쓴다. 손해액 계산을 다시 확인해 줘'],
 ];
 export const renderStyle = c => front([['종류', '나의 스타일']]) + '# 나의 스타일\n\n' + sections(STYLE, c) + '\n';
@@ -659,6 +661,7 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 - 내 서면: 한쪽 당사자의 주장이다. 문체와 논리 전개를 배우는 데 쓰고, 거기 적힌 사실이나 법리를 확인된 것으로 다루지 않는다. 진 사건의 서면은 그대로 따라 쓰지 않는다.
 - 상대방 서면: 상대방의 주장이다. 무엇을 다투는지 보고 반박을 준비하는 데 쓴다. 내 문체나 내 생각으로 배우지 않는다.
 - 학습 노트: 책을 정해 둔 방향으로 정리한 것. AI가 정리했으므로 인용하기 전에 책의 해당 쪽을 확인한다.
+- 초안을 고친 기록(\`B_고친기록\`): AI 초안을 내가 어떻게 고쳤는지 적은 것. 말투와 짜임을 배우는 데만 쓰고, 그 안의 사실은 다른 사건의 것이므로 옮기지 않는다.
 - 책: 저자의 견해. 판례나 법령과 구별해서 적는다.
 - 변시자료: 쟁점을 떠올리는 용도. 공부하던 때의 법이므로 그대로 인용하지 말고 지금의 법령과 판례를 확인한다.
 - 배운 것과 노하우: 서면의 근거로 인용하지 않는다.
@@ -669,7 +672,7 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 - 따옴표로 옮길 때는 원본 파일과 대조한다. 글자 인식 오류가 있을 수 있다.
 
 ## 비밀 유지
-- \`00_나의_스타일.md\`, \`0_나의노하우\`, \`3_내판결문\`, \`6_진행사건\`, \`7_내서면\`, \`8_상대방서면\`, \`A_대표님서면\`은 밖으로 내보내거나 공개 저장소에 올리지 않는다.
+- \`00_나의_스타일.md\`, \`0_나의노하우\`, \`3_내판결문\`, \`6_진행사건\`, \`7_내서면\`, \`8_상대방서면\`, \`A_대표님서면\`, \`B_고친기록\`은 밖으로 내보내거나 공개 저장소에 올리지 않는다.
 - \`원고1\`, \`피고1\`, \`관련인1\`은 가린 이름이다. 실제 이름을 추측하지 않는다.
 - \`사건번호1\`, \`지방법원1\`은 가린 사건번호와 법원이다. 이 둘은 번호가 같으면 같은 사건, 같은 법원이다. 서면에 그대로 두고 추측하지 않는다.
 - 가린 이름의 번호는 파일마다 따로 매겼다. 다른 파일의 \`관련인1\`을 같은 사람으로 보지 않는다.

@@ -6,12 +6,18 @@ export const saved = () => kv('readonly', s => s.get('dir')).catch(() => null);
 export const remember = h => kv('readwrite', s => s.put(h, 'dir')).catch(() => {});
 export const state = async h => h.queryPermission ? h.queryPermission({ mode: 'readwrite' }) : 'granted';
 export const allow = async h => h.requestPermission ? h.requestPermission({ mode: 'readwrite' }) : 'granted';
-export const pick = () => window.showDirectoryPicker({ id: 'lawpack', mode: 'readwrite' });
+export const pick = () => window.showDirectoryPicker({ id: 'lawpack', mode: 'readwrite', startIn: 'documents' });
 
 async function dirOf(root, parts, create) { let d = root; for (const p of parts) d = await d.getDirectoryHandle(p, { create }); return d; }
 export async function write(root, path, data) {
   const ps = path.split('/'), name = ps.pop(), d = await dirOf(root, ps, true), w = await (await d.getFileHandle(name, { create: true })).createWritable();
   await w.write(data); await w.close();
+}
+// 이미 고친 파일을 덮어쓰지 않도록, 같은 이름이 있으면 번호를 붙여 새로 만든다
+export async function writeNew(root, path, data) {
+  const ps = path.split('/'), name = ps.pop(), d = await dirOf(root, ps, true), [, a, b] = name.match(/^(.*?)(\.[^.]+)?$/); let n = name, k = 2;
+  for (;;) { try { await d.getFileHandle(n); } catch (e) { if (e.name === 'NotFoundError') break; throw e; } n = `${a} (${k++})${b || ''}`; }
+  const w = await (await d.getFileHandle(n, { create: true })).createWritable(); await w.write(data); await w.close(); return [...ps, n].join('/');
 }
 export async function remove(root, path) {
   const ps = path.split('/');
