@@ -1,0 +1,13 @@
+하늘천따지 서예방
+만든 곳: 꼬마대군
+
+그림: 이용자가 생성형 AI로 만든 그림을 오리고 다듬어 씀. 훈장님 얼굴은 상상으로 그린 모습이며 실제 영정이나 초상을 본뜨지 않음.
+획 자료: Make Me a Hanzi와 AnimCJK (Arphic Public License, LICENSE-ARPHIC.txt). 책받침, 언덕부, 보일시 같은 부분은 우리나라 글자 모양과 획수에 맞춰 두 자료를 이어 고침.
+      획순은 나라와 책마다 조금씩 다를 수 있음.
+글꼴: Song Myung, Gowun Batang (SIL Open Font License, Google Fonts)
+소리: 모두 CC0 (freesound.org). 새로 넣은 것 - 소 Hitrison 184831, 암탉 Jofae 353252, 수탉 evsecrets 346961, 병아리 TheKingOfGeeks360 826677,
+      달걀 부치기 Squidems 709951, 개구리 felix.blume 135561, 모닥불 kyles 637523, 뻥 소리 CHallSmith 870494, 풀벌레 leonelmail,
+      뻐꾸기 _o_utofbounds 841810, 도마 craigsmith 481875, 대문 qubodup 861827, 장독 뚜껑 kyles 453846, 장터 drewhalasz 433612
+글감: 교육부 한문 교육용 기초한자 1,800자와 옛 교재 사자소학의 구절. 쉬운 한자의 풀이는 직접 씀.
+      1,800자 목록은 유니코드 Unihan(Unicode License)과 한국어 위키낱말사전 '한문 교육용 기초 한자 1800'(CC BY-SA)을 맞춰 보고, 뜻은 어린이에게 맞게 다듬음.
+목소리: 한자 1,800자를 읽는 소리와 훈장님 말씀은 사람이 아니라 인공지능이 읽은 것. Supertonic 3 (Supertone, OpenRAIL-M)으로 만듦.
