@@ -294,7 +294,7 @@ body:not(.wide) .pick{grid-template-columns:1fr 1fr;max-height:none}body:not(.wi
 .big .pick em{font-size:20px;padding:7px 13px 8px}.big:not(.wide) .pick button{font-size:28px}.big:not(.wide) .pick small{font-size:20px}
 .slot.off,.part[hidden]{display:none}body:not([data-view=fix]) .slot{pointer-events:none}[data-course=king] #vsgo{display:none}
 #whygo{background:#fff;color:var(--ink);grid-column:1/-1}.vs #whygo{display:none}#nextt{grid-column:1/-1;background:#d6332a}.on .go #whygo{min-height:50px}
-#sdemo svg{display:block;width:100%;height:auto;border-radius:12px;background:#eef7fe;margin:12px 0}#sci .tabs{margin:0}#stext{margin:0 0 12px;display:flow-root}#shome{background:#fff3c4;border-radius:14px;padding:10px 14px}#shome b{font-size:19px;color:#a84300}#shome p{margin:3px 0 0!important}#shome mark{background:linear-gradient(transparent 52%,#ffd03c 52% 94%,transparent 94%)}#sci .row{margin-top:14px}#shome:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center}#shome p{grid-column:1/-1;margin-top:6px!important}#stest{min-height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:18px}#spick:not([hidden]){min-height:58px}#sci.test #stext{min-height:3.3em}#spick{display:grid;grid-template-columns:1fr 1fr;gap:10px;clear:both}#spick button{min-height:58px;padding:4px 8px;border-radius:14px;background:var(--sun);color:var(--ink);font-size:20px}#spick .dark{background:var(--ink);color:#fff}
+#sdemo svg{display:block;width:100%;height:auto;border-radius:12px;background:#eef7fe;margin:12px 0}#sci .tabs{margin:0}#stext{margin:0 0 12px;display:flow-root}#shome{background:#fff3c4;border-radius:14px;padding:10px 14px}#shome b{font-size:19px;color:#a84300}#shome p{margin:3px 0 0!important}#shome mark{background:linear-gradient(transparent 52%,#ffd03c 52% 94%,transparent 94%)}#sci .row{margin-top:14px}#shome:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center}#shome p{grid-column:1/-1;margin-top:6px!important}.wait #hud{visibility:hidden}#stest{min-height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:18px}#spick:not([hidden]){min-height:58px}#sci.test #stext{min-height:3.3em}#spick{display:grid;grid-template-columns:1fr 1fr;gap:10px;clear:both}#spick button{min-height:58px;padding:4px 8px;border-radius:14px;background:var(--sun);color:var(--ink);font-size:20px}#spick .dark{background:var(--ink);color:#fff}
 body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;text-align:center}
 #vtabs,#tabs,#sci .tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}:is(#sci .tabs,#vtabs,#tabs) button{min-height:46px;padding:0;font-size:17px}
 .wide:not(.big) .pick{grid-template-columns:repeat(6,1fr)}.wide:not(.big) .pick button{font-size:16px;padding:4px 3px 6px}.wide:not(.big) .pick i{aspect-ratio:1/1}.wide:not(.big) .pick small{font-size:13px}.wide:not(.big) .pick em{font-size:13px;left:3px;top:3px}
@@ -467,7 +467,7 @@ const setKit=n=>wear(kbody(+n));
 /* 트랙을 바꾸면 그 트랙의 진열대에 없는 부품은 떼어 놓는다. 흔들 트랙은 2층 롤러가 늘 달려 있고, 왕중왕전은 모두 보통 모터다 */
 /* 진열대: 트랙마다 정해진 부품에, 흔들 트랙이 열리면 튼튼 범퍼, 왕중왕 트랙이 열리면 가벼운 차체가 더해진다 */
 const GIFT={ice:'말랑 타이어',bump:'튼튼 범퍼',king:'가벼운 차체'},trayOf=t=>TR[t].tray+(quest?'':(isOpen('bump')&&!TR[t].tray.includes('b')?'b':'')+(isOpen('king')?'c':''));
-function enter(t){const was=track,y=trayOf(t);track=t;if(!y.includes('r')||was==='bump')roll=t==='bump';if(!y.includes('w')||t==='king'&&was!=='king')damp={back:false,front:false};if(!y.includes('t'))soft=false;if(!y.includes('b')||was!==t&&'bk'.includes(TR[was].k))firm=false;if(!y.includes('c'))lite=false;if(t==='king'&&was!=='king'){motor='m2';roll=soft=firm=lite=false}}
+function enter(t){const was=track,y=trayOf(t);track=t;warm(t);if(!y.includes('r')||was==='bump')roll=t==='bump';if(!y.includes('w')||t==='king'&&was!=='king')damp={back:false,front:false};if(!y.includes('t'))soft=false;if(!y.includes('b')||was!==t&&'bk'.includes(TR[was].k))firm=false;if(!y.includes('c'))lite=false;if(t==='king'&&was!=='king'){motor='m2';roll=soft=firm=lite=false}}
 try{log=JSON.parse(localStorage.getItem('minicar'))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem('minicar',JSON.stringify(log))}catch(e){}};
 /* 트랙은 앞에서부터 하나씩 열린다. far = 열린 트랙 수, fresh = 방금 열린 트랙 */
@@ -786,7 +786,12 @@ function drawCar(o,K,tx,ty){
   /* 그림자 */
   cx.fillStyle='rgba(16,22,48,.38)';cx.beginPath();for(const[a,b]of[[1,1],[1,-1],[-1,-1],[-1,1]]){const q=proj(o.x+ch*a*CL*.46-sh*b*CW*.46+1.5,o.y+sh*a*CL*.46+ch*b*CW*.46+1.5,o.g);cx.lineTo(q[0]*K+tx,q[1]*K+ty)}cx.fill();
   return()=>{cx.imageSmoothingEnabled=true;const k=K/Q;cx.drawImage(oc,0,0,N,N,c[0]*K+tx-H*k,c[1]*K+ty-H*k,N*k,N*k);cx.imageSmoothingEnabled=false}}
-const pics={},pic=(t,v,e)=>{const k=`${t}-${v}${e}`;if(!pics[k]){const i=pics[k]=new Image();i.onload=()=>dirty=true;i.src=`track-${k}.png`}return pics[k]};
+const pics={},pic=(t,v,e)=>{const k=`${t}-${v}${e}`;if(!pics[k]){const i=pics[k]=new Image();i.onload=i.onerror=()=>dirty=true;i.src=`track-${k}.png`}return pics[k]};
+/* 트랙 한 장면은 그림 세 장이다. 다 와야 차와 함께 그리고, 그 전에는 출발도 기다린다(못 불러온 그림은 기다리지 않는다) */
+const LAYER=['','-body','-front'],laid=()=>LAYER.map(e=>pic(track,cam,e).complete).every(Boolean);
+/* 지금 트랙의 세 카메라를 먼저, 나머지 트랙은 그다음에 미리 불러 둔다 */
+const warm=t=>Promise.all([cam,...Object.keys(CAM)].flatMap(v=>LAYER.map(e=>{const i=pic(t,v,e);return i.complete||new Promise(k=>{i.addEventListener('load',k);i.addEventListener('error',k)})})));
+(async()=>{for(const t of new Set([track,...Object.keys(TR)]))await warm(t)})();
 /* ---- 응원하는 아이들: 0 서 있기, 1 만세, 2 앗! ---- */
 const CREW=new Image();CREW.onload=()=>dirty=true;CREW.src='kids.webp';const TURNED=new Image();TURNED.onload=()=>dirty=true;TURNED.src='kids-turn.webp';   // 가로 8명 × 세로 3자세, 한 칸 216×306
 /* 모두 트랙을 본다: 앞줄은 뒷모습(kids-turn: 서기·만세). 위에서 보기에는 아이들이 없다 */
@@ -839,7 +844,7 @@ let SPIN=0;const midY=()=>track==='hill'||track==='ice'?108:115,pin=(q,S,tx,ty)=
 function upText(f,...a){cx.save();cx.setTransform(cv.width/1280,0,0,cv.width/1280,0,0);f(...a);cx.restore()}
 function paintTrack(k=1){
   dirty=false;cx.setTransform(cv.width/1280,0,0,cv.width/1280,0,0);const eye=between(eye0,eyeNow,k),pose=poseNow&&between(pose0||poseNow,poseNow,k);cx.imageSmoothingEnabled=false;const S=4*eye.z,up=upright(),pan=(v,n,half)=>n<=2*half?n/2:Math.max(half,Math.min(n-half,v)),X=rep&&cam==='near'?Math.max(160/eye.z-22,Math.min(342-160/eye.z,eye.x)):pan(eye.x,320,160/eye.z),Y=cam==='top'?midY():pan(eye.y,200,VH/8/eye.z),spare=VH-200*S,tx=up?0:640-X*S,tall=cam==='side'&&!vs&&document.body.classList.contains('on'),ty=up?0:tall?VH/2-eye.y*S:cam==='side'?spare*(spare>0?.35:1):VH/2-Y*S,im=e=>{const i=pic(track,cam,e);if(i.naturalWidth)cx.drawImage(i,tx,ty,320*S,200*S)};SPIN=up?S:0;
-  cx.fillStyle='#bee2f7';cx.fillRect(0,0,1280,VH);if(up)cx.setTransform(0,-cv.width/1280,cv.width/1280,0,(640-midY()*S)*cv.width/1280,(VH/2+160*S)*cv.width/1280);
+  cx.fillStyle='#bee2f7';cx.fillRect(0,0,1280,VH);const go=laid();document.body.classList.toggle('wait',!go);if(!go){cx.font=`${20*tagK}px Jua,JuaAll,sans-serif`;cx.textAlign='center';cx.fillStyle='#1f2a5c';cx.fillText('트랙을 준비하고 있어!',640,VH/2);cx.textAlign='left';return}if(up)cx.setTransform(0,-cv.width/1280,cv.width/1280,0,(640-midY()*S)*cv.width/1280,(VH/2+160*S)*cv.width/1280);
   /* 다시 보기는 그림 끝을 조금 넘어가므로 벽을 이어 둔다 */
   if(rep&&cam==='near'){cx.fillStyle='#e8f2f9';cx.fillRect(0,0,1280,Math.max(0,ty+30*S))}
   im('');
@@ -1196,7 +1201,7 @@ $('#slow').onclick=()=>{audio();slowly()};
 let last=0,rest=0;let lag=16;function loop(t){
   /* 달리는 동안 화면이 밀리면 캔버스를 한 단계 작게 */
   if(race&&t-last<200){lag+=(t-last-lag)*.03;if(lag>24&&cv.width>1000){cv.width-=320;cv.height=Math.round(cv.width*VH/1280);lag=16;dirty=true}}
-  rest+=Math.min(.1,(t-last)/1000);last=t;while(rest>=TICK){pose0=poseNow;eye0={...eyeNow};step(TICK);rest-=TICK}if(dirty||race)paintTrack(Math.min(1,rest/TICK));requestAnimationFrame(loop)}
+  rest+=Math.min(.1,(t-last)/1000);last=t;if((race||rep)&&!laid())rest=0;while(rest>=TICK){pose0=poseNow;eye0={...eyeNow};step(TICK);rest-=TICK}if(dirty||race)paintTrack(Math.min(1,rest/TICK));requestAnimationFrame(loop)}
 document.querySelectorAll('dialog').forEach(d=>{d.insertAdjacentHTML('afterbegin','<button class="x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button>');
   d.addEventListener('click',e=>{if(e.target.closest('.x')){audio();beep(380,.07);d.close();return}
     /* 창 바깥을 눌러도 닫힌다(배우는 중에는 실수로 닫히지 않게 둔다) */
