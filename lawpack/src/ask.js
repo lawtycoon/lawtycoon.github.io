@@ -99,6 +99,14 @@ export function progress(lib) {
   }
   return [...by.values()];
 }
+// 같은 분류의 끝난 사건 가운데 이유를 적어 둔 것. 쟁점이 겹치는 순
+const PAST = ['법원이 든 이유', '이기거나 진 이유', '내가 잘한 것', '다음에는 이렇게 한다'];
+const secs = (md, ks) => body(md).split(/^(?=## )/m).filter(x => ks.some(k => x.startsWith('## ' + k)) && x.split('\n').slice(1).join('').trim()).join('').trim();
+export function past(lib, g, max = 2) {
+  const now = new Set(g?.paths || []), me = words([...now].filter(p => p[0] === '6').map(p => secs(lib[p], ['목표', '의뢰인 요청사항', '사실관계', '핵심 쟁점', '진행 계획', '비교하고 정한 방향', '대표님 진행 방향'])).join('\n'));
+  return Object.keys(lib).filter(p => p[0] === '6' && !now.has(p) && C.parseMeta(lib[p])['결과'] && (!g?.kind || C.parseMeta(lib[p])['분류'] === g.kind) && secs(lib[p], PAST))
+    .map(p => [p, [...words(body(lib[p]))].filter(w => me.has(w)).length]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, max).map(x => x[0]);
+}
 // 할 일과 사건에 맞춰 먼저 골라 둘 자료. 책과 시험 자료는 스스로 고르지 않는다
 export const FORM = '9_학습노트/대표님 서식';
 export function suggest(lib, task, group, mode, what = '') {
@@ -117,6 +125,7 @@ export function suggest(lib, task, group, mode, what = '') {
   if (task === 'write') {
     const sf = fixes.filter(p => what && C.parseMeta(lib[p])['서면 종류'] === what); (sf.length ? sf : fixes).slice(-2).forEach(p => out.add(p));
     const same = mine.filter(p => what && (C.parseMeta(lib[p])['서면 종류'] || '').includes(what)); (same.length ? same : mine).slice(-3).forEach(p => out.add(p));
+    if (g) past(lib, g).forEach(p => out.add(p));
     if (g) related(lib, g.paths.filter(p => p[0] === '6').map(p => body(lib[p]).replace(/\n## 진행 기록[\s\S]*/, '').replace(/^## .*$/gm, '')).join('\n')).forEach(p => out.add(p));
   }
   if (task === 'grow') Object.keys(lib).filter(p => p[0] === '6').forEach(p => out.add(p));
@@ -142,6 +151,7 @@ function writePrompt(what, mode) {
 - 참고 판결문, 법률자료집, 책은 이번 사건에 맞는 부분만 써 줘. 하급심은 대법원 판례와 구별하고, 번호와 쪽수는 자료에 적힌 것만 써 줘. 다른 사건의 사실이 섞이지 않게 해 줘.
 - 문체와 짜임은 "내가 쓴 서면"과 "나의 스타일"을 따라 줘.${mode === 'asso' ? ' 서식은 "대표님이 쓴 서면"과 대표님 서식 노트를 따라 줘.' : ''}
 - "초안을 고칠 때 되풀이되는 습관"과 "초안을 고친 기록"이 있으면, 지난 초안을 내가 그렇게 고쳤다는 뜻이다. 같은 수정을 또 하지 않게 처음부터 그렇게 써 줘. 거기 적힌 사실은 다른 사건의 것이니 옮기지 마.
+- "지난 사건"이라고 표시된 자료가 있으면, 거기서 통한 주장은 이번 사건에도 맞는지 살펴 쓰고, 진 이유는 되풀이하지 않게 해 줘. 어느 사건에서 배운 것을 어디에 썼는지 서면 밖에 한 줄로 알려 줘. 지난 사건의 사실은 옮기지 마.
 - 모르는 사실, 날짜, 금액, 증거번호는 지어내지 말고 [확인 필요: 무엇]으로 비워 줘.
 답하는 순서
 1) 서면 전문
@@ -149,13 +159,14 @@ function writePrompt(what, mode) {
 3) 쓴 판례·책 목록과 출처 파일, 원문을 다시 확인할 것
 4) 내가 채우거나 정해야 할 것`;
 }
-export function build(lib, task, paths, words, mode, hide = t => t, what = '') {
+export function build(lib, task, paths, words, mode, hide = t => t, what = '', group = '') {
   const t = [...TASKS.find(x => x[0] === task)];
   if (task === 'write') t[3] = writePrompt(what, mode);
   if (task === 'book') t[3] = learnPrompt(lib, paths);
   if (task === 'reuse' && mode === 'asso') t[3] += '\n4) 서식은 "대표님이 쓴 서면"과 대표님 서식 노트를 따르고, 방향은 "대표님 진행 방향"을 따라 줘. 내 생각과 다른 점은 서면 밖에 따로 적어 줘.';
+  const own = new Set(task === 'write' && groups(lib).get(group)?.paths || []), old = p => task === 'write' && p[0] === '6' && own.size && !own.has(p);
   const docs = [...paths].filter(p => lib[p]).sort().map(p => {
-    const h = HIDE.test(p) ? hide : x => x; const m = C.parseMeta(lib[p]), info = ['종류', '쓰는 때', '학습 방향', '분류', '내 쪽', '결과', '다시 맡고 싶은 정도', '확신', '단계', '상태'].filter(k => m[k]).map(k => `${k}: ${m[k]}`).join(', '); return `<자료 파일="${h(C.diskPath(p))}">\n${info ? `(${info})\n` : ''}${h(body(lib[p]).trim())}\n</자료>`; });
+    const h = HIDE.test(p) ? hide : x => x; const m = C.parseMeta(lib[p]), info = ['종류', '쓰는 때', '학습 방향', '분류', '내 쪽', '결과', '다시 맡고 싶은 정도', '확신', '단계', '상태'].filter(k => m[k]).map(k => `${k}: ${m[k]}`).join(', '); return `<자료 파일="${h(C.diskPath(p))}">\n${info ? `(${info})\n` : ''}${old(p) ? '(지난 사건이다. 이번 사건이 아니다)\n' : ''}${h(old(p) ? secs(lib[p], ['핵심 쟁점', ...PAST]) : body(lib[p]).trim())}\n</자료>`; });
   return [COMMON, [t[3] && `# 할 일\n${t[3]}`, words.trim() && `# ${t[3] ? '내가 덧붙이는 말' : '질문'}\n${words.trim()}`].filter(Boolean).join('\n\n'), docs.length ? `# 자료\n${docs.join('\n\n')}` : ''].filter(Boolean).join('\n\n');
 }
 // 화면에 보여 주는 묶음

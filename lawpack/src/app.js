@@ -832,6 +832,32 @@ function toKnow(c) {
   fill(); $('k-when').value = c.issue?.trim() || `${c.name} 같은 사건에서`; $('k-how').value = c.next; $('k-why').value = c.why || ''; $('k-proof').value = [`${c.name}${c.outcome ? ` (${c.outcome})` : ''}`, c.court].filter(Boolean).join('\n'); $('k-area').value = c.area || c.kind || '';
   $('know').querySelector('details').open = true; view('know'); note('사건에서 배운 것을 옮겨 담았습니다. 읽어 보고 "노하우 저장"을 누르세요.');
 }
+/* ---------- 지금의 나 ---------- */
+// 무엇이 얼마나 쌓였고, 그것이 다음 서면에서 무슨 일을 하는지
+function myself() {
+  const uniq = d => new Set(Object.keys(lib).filter(p => p.startsWith(d)).map(p => C.parseMeta(lib[p])['자료번호'] || p)).size, reasons = c => ['why', 'court', 'good', 'next'].some(k => c[k]?.trim());
+  return { brief: uniq('7_'), style: C.STYLE.filter(([k]) => style[k]?.trim()).length, know: cards.length, fix: uniq('B_'), past: cases.filter(c => c.outcome && reasons(c)).length, wait: cases.filter(c => c.outcome && !reasons(c)) };
+}
+function drawMe() {
+  const m = myself(), to = v => () => { note(''); view(v); }, voice = () => { task = 'voice'; drawAsk(); view('claude'); };
+  const rows = [['문체', m.brief, `내 서면 ${m.brief}편`, '첫머리, 반박하는 순서, 자주 쓰는 말을 내 서면에서 가져옵니다.', m.brief < 3 ? '내 서면 넣기' : '문체 배우기', m.brief < 3 ? to('in') : voice],
+    ['일하는 방식', m.style, `${C.STYLE.length}칸 중 ${m.style}칸`, '내가 중요하게 여기는 것과 절대 하지 않는 것을 지킵니다.', '적기', to('style')],
+    ['노하우', m.know, `${m.know}개`, '같은 상황이 오면 일반론보다 내 방법을 먼저 씁니다.', '더하기', to('know')],
+    ['고친 습관', m.fix, `비교한 서면 ${m.fix}건`, '지난번에 고친 곳을 처음부터 고쳐서 씁니다.', '최종본 비교', to('fix')],
+    ['이기고 진 이유', m.past, `돌아본 사건 ${m.past}건`, '비슷한 사건에서 통한 주장은 살리고, 진 이유는 피합니다.', '돌아보기', to('log')]];
+  $('melist').replaceChildren(...rows.map(([t, n, cnt, d, b, f]) => el('div', { className: 'mer' + (n ? ' on' : '') }, el('div', {}, el('h3', {}, t, el('span', { textContent: n ? cnt : '아직 없음' })), el('p', { textContent: d })), el('button', { type: 'button', className: 'x', textContent: b, onclick: f }))));
+  // 한 번에 하나만 권한다
+  const [why, b, f] = m.brief < 3 ? [`내 서면을 ${3 - m.brief}편 더 넣어 주세요. 예전에 쓴 준비서면이면 충분합니다. 가장 빨리 나를 닮게 하는 방법입니다.`, '내 서면 넣기', to('in')]
+    : m.wait.length ? [`끝난 사건 "${m.wait[0].name}"의 이유가 비어 있습니다. 한 줄이라도 적으면 비슷한 사건에서 다시 씁니다.`, '이유 적기', () => { openLog.add(m.wait[0].id); view('log'); }]
+    : m.style < 2 ? ['내가 쓰는 글과 절대 하지 않는 것, 두 칸만 적어 주세요.', '적기', to('style')]
+    : !m.fix ? ['최근에 낸 서면의 초안과 최종본을 비교해 보세요. 같은 곳을 다시 고치지 않게 됩니다.', '최종본 비교', to('fix')]
+    : m.know < 3 ? ['"이럴 때 나는 이렇게 한다"를 하나만 더 적어 주세요.', '노하우 더하기', to('know')]
+    : ['충분히 쌓였습니다. 이제 서면을 쓰면서 고친 것만 더하면 됩니다.', '내 문체로 쓰기', () => { task = 'write'; view('claude'); }];
+  $('medo').replaceChildren(el('h3', { textContent: '지금 하나만 더한다면' }), el('p', { textContent: why }), el('button', { type: 'button', className: 'solid', textContent: b, onclick: f }));
+  const logs = cases.flatMap(c => (c.log || '').split('\n').map(l => l.match(/^- (\d{4}-\d\d-\d\d)\s+(.*)/)).filter(Boolean).map(x => [x[1], x[2], c.name])).sort((x, y) => y[0].localeCompare(x[0])).slice(0, 6);
+  $('melog').replaceChildren(logs.length ? el('ol', { className: 'tl' }, ...logs.map(([d, t, n]) => el('li', {}, el('b', { textContent: d + '  ' }), t, el('span', { className: 'sub', textContent: n })))) : el('p', { className: 'sub', textContent: '아직 없습니다. 사건을 적고 서면을 쓰면 여기에 차례로 남습니다.' }));
+}
+const meLine = () => { const m = myself(), t = [m.brief && `서면 ${m.brief}`, m.know && `노하우 ${m.know}`, m.past && `사건 ${m.past}`].filter(Boolean).slice(0, 3).join(' · '); $('mesum').textContent = t || '쌓인 나를 한눈에'; };
 /* ---------- 나의 강점 ---------- */
 function drawGrow() {
   const done = cases.filter(c => c.outcome), g = new Map(), put = (k, c) => { const o = g.get(k) || { n: 0, done: 0, win: 0, like: 0, no: 0 }; o.n++; if (c.outcome) o.done++; if (c.outcome === '이김') o.win++; if (c.like === C.LIKES[0]) o.like++; if (c.like === C.LIKES[2]) o.no++; g.set(k, o); };
@@ -883,9 +909,9 @@ function view(v) {
   const s = v === 'in' || v === 'ref'; if (s && step !== v) { step = v; draw(); }
   document.querySelectorAll('.view').forEach(x => { x.hidden = x.id !== 'v-' + (s ? 'in' : v); });
   if (s) { document.querySelectorAll('.st').forEach(x => { x.hidden = x.dataset.s !== v; }); $('nextb').textContent = v === 'in' ? '다음: 하급심·자료집·책 넣기' : '다음: 방향과 요청사항 적기'; $('nextb').onclick = () => view(v === 'in' ? 'ref' : 'case'); }
-  if (v === 'log') drawLogs(); if (v === 'grow') drawGrow(); if (v === 'fix') drawFix(); if (v === 'claude') drawAsk(); if (v === 'draft') drawDrafts();
+  if (v === 'log') drawLogs(); if (v === 'grow') drawGrow(); if (v === 'me') drawMe(); if (v === 'fix') drawFix(); if (v === 'claude') drawAsk(); if (v === 'draft') drawDrafts();
   // 나를 쌓기: 비슷한 화면은 한 메뉴 안의 갈래로 묶고, 갈래 단추를 지금 화면으로 옮겨 온다
-  const top = { grow: 'log', know: 'style', fix: 'style' }[v] || v, strip = document.querySelector(`.sub2:has([data-v=${v}])`);
+  const top = { grow: 'me', know: 'style', fix: 'style' }[v] || v, strip = document.querySelector(`.sub2:has([data-v=${v}])`);
   if (v === 'ref') drawLearn();
   if (strip) { const on = strip.contains(document.activeElement) && document.activeElement; $('v-' + v).querySelector('.lead').after(strip); if (on) on.focus({ preventScroll: true }); strip.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
   document.querySelectorAll('nav [data-v]').forEach(b => { b.dataset.v === top ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
@@ -900,7 +926,7 @@ document.querySelectorAll('.intro').forEach(x => {
 });
 function drawDirty() {
   let d = false; try { d = hasMine() ? localStorage.getItem('lawpack-own') !== ownKey(Object.fromEntries(ownFiles())) : false; } catch {}
-  $('dirty').hidden = !d || running; $('go2').classList.toggle('hot', d && !running); $('runbox').hidden = !items.some(i => !i.type || !i.step || i.step === step); $('ncase').textContent = cases.length || ''; $('nknow').textContent = cards.length || '';
+  $('dirty').hidden = !d || running; $('go2').classList.toggle('hot', d && !running); $('runbox').hidden = !items.some(i => !i.type || !i.step || i.step === step); $('ncase').textContent = cases.length || ''; meLine(); $('nknow').textContent = cards.length || '';
 }
 $('go2').onclick = () => run([]);
 let after = null; // 저장이 끝나면 이어서 갈 곳
@@ -991,13 +1017,14 @@ function drawCheck() {
   const row = (ok, t, v, none) => el('li', {}, el('b', { textContent: ok ? '✓' : '–' }), el('span', {}, t, ' ', ok ? '' : el('button', { type: 'button', className: 'link', textContent: none, onclick: () => view(v) })));
   $('a-check').replaceChildren(row(!!(c.decide || c.boss || c.plan), '진행 방향', 'case', '적으러 가기'), row(!!c.stress, '의뢰인 요청사항', 'case', '적으러 가기'),
     row(opp > 0, opp ? `상대방 서면 ${opp}개` : '상대방 서면 없음', 'in', '넣으러 가기'), row(n(/^C_/) > 0, n(/^C_/) ? `증거 ${n(/^C_/)}개` : '증거 없음', 'in', '넣으러 가기'), row(n(/^[1249D]_/) > 0, n(/^[1249D]_/) ? `하급심·자료집·책·메모 ${n(/^[1249D]_/)}개 (사건 내용과 겹치는 것)` : '하급심·자료집·책 없음', 'ref', '넣으러 가기'),
-    row(n(/^7_/) > 0, n(/^7_/) ? `내 서면 ${n(/^7_/)}개 (문체와 틀)` : '내 서면 없음', 'in', '넣으러 가기'));
+    row(n(/^7_/) > 0, n(/^7_/) ? `내 서면 ${n(/^7_/)}개 (문체와 틀)` : '내 서면 없음', 'in', '넣으러 가기'),
+    ((t, old) => row(!!(t || old), t || old ? `쌓아 둔 나: ${[t, old && `지난 사건에서 이기고 진 이유 ${old}건`].filter(Boolean).join(', ')}` : '쌓아 둔 나의 방식 없음', 'me', '쌓으러 가기'))([n(/^00_나의/) && '스타일', n(/^0_/) && `노하우 ${n(/^0_/)}개`, n(/^B_/) && `고친 기록 ${n(/^B_/)}건`].filter(Boolean).join(', '), ps.filter(p => p[0] === '6' && p !== cf).length));
 }
 const promptText = () => {
   // 직접 적은 말에도 아는 이름과 번호가 있으면 가린다
   const ns = new Map(items.filter(i => i.names).flatMap(i => [...i.names.keys()]).concat([...more]).filter(n => n.length > 2 && !C.isId(n)).map(n => [n, '[이름 가림]']));
   const g = $('a-case').value, t = tabBy(groupKey(g), g) || (A.groups(lib).get(g)?.paths || []).map(p => tabOfMeta(C.parseMeta(lib[p]))).find(Boolean), f = t ? C.makeNameMasker(P.seeds(t)) : x => x;
-  return A.build(lib, task, picked, hideIds(C.makeMasker(ns)(f($('a-words').value))), mode, hideIds, $('a-what').value.trim());
+  return A.build(lib, task, picked, hideIds(C.makeMasker(ns)(f($('a-words').value))), mode, hideIds, $('a-what').value.trim(), g);
 };
 function drawPrompt() {
   if (task === 'write') drawCheck();

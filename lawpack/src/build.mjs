@@ -14,6 +14,6 @@ const data = {
 };
 const app = (await bundle('app.js')).replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 const tags = Object.entries(data).map(([k, v]) => `<script type="text/plain" id="${k}">${v}</script>`).join('\n');
-const html = rd('page.html', 'utf8').replace('/*INK*/', () => ':root{' + ['mount', 'bamboo', 'plum', 'pine', 'orchid'].map(n => `--i-${n}:url(data:image/webp;base64,${b64(rd('ink/' + n + '.webp'))})`).join(';') + '}').replace('<!--DATA-->', () => tags + '\n<script>' + app + '</script>');
+const html = rd('page.html', 'utf8').replace('/*INK*/', () => ':root{' + ['mount', 'bamboo', 'plum', 'pine', 'orchid'].map(n => `--i-${n}:url(data:image/webp;base64,${b64(rd('ink/' + n + '.webp'))})`).join(';') + '}' + [['ko', ''], ['la', ';unicode-range:U+0-24F,U+2000-206F']].map(([f, r]) => `@font-face{font-family:GB;font-weight:700;src:url(data:font/woff2;base64,${b64(rd('font/' + f + '.woff2'))}) format("woff2")${r}}`).join('').replace(/^/, '/* Gowun Batang, SIL Open Font License 1.1 https://openfontlicense.org */')).replace('<!--DATA-->', () => tags + '\n<script>' + app + '</script>');
 writeFileSync('../index.html', html);
 console.log((html.length / 1e6).toFixed(1) + 'MB');
