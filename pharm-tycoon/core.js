@@ -9,18 +9,22 @@ const ACTS={
  flyer:{name:"광고 더 퍼뜨리기",note:"손님도 단속도 늘어요"}
 };
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* 약사와 판매자가 가장 궁금해할 것부터. 1~4월의 카드와 2, 4월의 사건은 정해 두고 그 뒤로는 섞는다
+   1월 SNS, 2월 약사 추천과 약국 블로그, 3월 AI 약사와 후기, 4월 다이어트와 가짜 후기 대행 */
+const FIRST=[[36,37,38],[1,17,8],[6,20,21],[12,35,34]],FIRST_EV=["blog","agency"];
 function create(rand){
  const r=rand||Math.random;
- const reds=shuffle(D.CARDS.filter(c=>c.v==="r"),r),safe=shuffle(D.CARDS.filter(c=>c.v!=="r"),r);
+ const open=FIRST.map(a=>a.map(id=>D.CARDS.find(c=>c.id===id))),pool=D.CARDS.filter(c=>!c.sns&&!open.flat().includes(c)),reds=shuffle(pool.filter(c=>c.v==="r"),r),safe=shuffle(pool.filter(c=>c.v!=="r"),r);
  // 한 해에 만나는 사건 다섯. 셋은 블로그·SNS·홈페이지 일이고, 같은 종류의 위반은 두 번까지만 나온다
  let ev=[];const cnt={},web=e=>["블로그","SNS","홈페이지"].includes(D.CASES[e.c].m);
  const take=(a,n)=>a.forEach(e=>{const k=e.bad.k;if(ev.length<n&&!ev.includes(e)&&(cnt[k]||0)<2){cnt[k]=(cnt[k]||0)+1;ev.push(e)}});
- const all=shuffle(D.EVENTS,r);take(all.filter(web),3);take(all,5);ev=shuffle(ev,r);
+ const all=shuffle(D.EVENTS,r),top=FIRST_EV.map(id=>D.EVENTS.find(e=>e.id===id));take(top,2);take(all.filter(web),3);take(all,5);ev=top.concat(shuffle(ev.slice(2),r));
  const s={r,month:1,money:START,trust:30,regular:6,heat:0,susp:0,strikes:{},caught:[],log:[],seen:{},closed:null,hands:[],events:{},crack:6+Math.floor(r()*3)};
- for(let i=0;i<MONTHS;i++){const h=[reds.pop(),safe.pop()];s.hands.push(h)}
+ const any=c=>c[Math.floor(r()*c.length)];
+ for(let i=0;i<MONTHS;i++)s.hands.push(open[i]?shuffle(open[i],r):[reds.pop(),safe.pop()||any(pool.filter(c=>c.v!=="r"))]);
  const rest=shuffle(reds.concat(safe),r);
  // 세 번째 장은 남은 카드에서 섞어 준다. 모자라면 앞서 나온 카드를 다시 쓴다
- s.hands.forEach((h,i)=>{h.push(rest[i]||D.CARDS.filter(c=>!h.includes(c))[Math.floor(r()*(D.CARDS.length-2))]);s.hands[i]=shuffle(h,r)});
+ s.hands.forEach((h,i)=>{if(open[i])return;h.push(rest.pop()||any(pool.filter(c=>!h.includes(c))));s.hands[i]=shuffle(h,r)});
  [2,4,6,8,10].forEach((m,i)=>s.events[m]=ev[i]);
  return s;
 }

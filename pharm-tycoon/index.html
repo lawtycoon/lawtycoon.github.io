@@ -67,6 +67,7 @@ details.more.more{background:none;border:0}.more>summary{min-height:36px;padding
 .ad .pop{min-height:78px;font-size:21px;padding:7px}
 .ad .pull{display:grid;place-content:center;justify-items:center;gap:5px;font-size:13px;font-weight:650;border:3px solid var(--ink);border-left:0}
 .ad .pull b{font:400 23px/1 Jua,Body;color:var(--red);white-space:nowrap}
+.psns{background:linear-gradient(100deg,#8a2387,#c2256b 55%,#c2410c);color:#fff}
 .big .pop{font-size:31px;min-height:138px;padding:12px}.big small{font-size:15px}
 .btn{display:block;width:100%;min-height:50px;padding:6px 14px;border-radius:8px;background:var(--green);color:#fff;font:400 20px/1.25 Jua,Body;text-align:center}
 .btn small{display:block;font:500 14px/1.4 Body}
@@ -164,7 +165,7 @@ function frame(t){
  ART.draw(g,S,calm?0:t);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
-function pop(c,o={}){const t=o.fix?c.fix:c.t;return `<span class="pop ${o.fix?"pfix":"p"+c.id%5}">${t}${c.sub&&!o.fix?`<small>${c.sub}</small>`:""}</span>`}
+function pop(c,o={}){const t=o.fix?c.fix:c.t;return `<span class="pop ${o.fix?"pfix":c.sns?"psns":"p"+c.id%5}">${t}${c.sub&&!o.fix?`<small>${c.sub}</small>`:""}</span>`}
 const dayTxt=d=>d==="close"?"영업소 폐쇄":d?`${d}일 정지`:"시정명령";
 /* 적용 법과 조문. 무엇을 광고하는지에서 시작해 금지 조항, 처분, 벌칙까지 이어 보여 준다 */
 const applied=o=>`<b>${PROD[o.p][1]}</b> (${PROD[o.p][0]})`;
@@ -227,14 +228,14 @@ function event(){
 function ads(){
  hang();if(S.actors[0]){S.actors[0].tx=320;S.actors[0].done=1}
  const crack=s.month===s.crack;
- show(`<h2>${s.month}월 광고 고르기${crack?'<span class="tag red">집중 점검 달</span>':""}</h2>${s.events[s.month]?"":sus()}
+ show(`<h2>${s.month===1?"1월, SNS에 뭘 올릴까요?":s.month+"월 광고 고르기"}${crack?'<span class="tag red">집중 점검 달</span>':""}</h2>${s.events[s.month]?"":sus()}
  ${s.hands[s.month-1].map((c,i)=>`<button class="ad" data-i="${i}">${pop(c)}<span class="pull">예상 손님<b>+${CORE.guests(s,c.pull)}명</b></span></button>`).join("")}`);
  on(".ad",(b,i)=>detail(s.hands[s.month-1][i]))}
 function detail(c){
  hang(pop(c));
- const nm=c.need==="s"?"자율심의 받고 걸기":"카변에게 물어보고 걸기",poor=s.money<CHECK;
- show(`<h2>그대로 걸어도 괜찮을까요?</h2><p class="note">적용 법: ${applied(c)}</p>
- <button class="btn alt" id="raw">그대로 걸기</button>
+ const go=c.sns?"올리기":"걸기",nm=(c.need==="s"?"자율심의 받고 ":"카변에게 물어보고 ")+go,poor=s.money<CHECK;
+ show(`<h2>그대로 ${c.sns?"올려도":"걸어도"} 괜찮을까요?</h2><p class="note">적용 법: ${applied(c)}</p>
+ <button class="btn alt" id="raw">그대로 ${c.sns?"올리기":"걸기"}</button>
  <button class="btn" id="chk" ${poor?"disabled style='opacity:.5'":""}>${nm}<small>${poor?"확인 비용이 모자라요":won(CHECK)+", 문제가 있으면 고쳐 줘요"}</small></button>
  <button class="link" id="back">다른 광고 보기</button>`);
  on("#raw",()=>{turn.pick={card:c,checked:false};acts()});on("#chk",()=>{if(poor)return;turn.pick={card:c,checked:true};checked(c)});on("#back",()=>ads())}
@@ -243,7 +244,7 @@ function checked(c){
  if(c.v==="r")hang(pop(c,{fix:1}));
  const h={y:"확인을 마쳤어요",g:"고칠 곳이 없어요"}[c.v];
  show(`<h2>${c.v==="r"?`이렇게 고쳤어요<span class="tag">손님 +${CORE.guests(s,c.pull)}명 → +${CORE.guests(s,CORE.fixPull(c.pull))}명</span>`:h}</h2>${c.v==="r"?`<p class="chg"><s>${flat(c.t)}</s><b>${flat(c.fix)}</b></p>`:""}
- <div class="talk"><canvas id="po"></canvas><p>${c.why}</p></div><button class="btn" id="go">이 광고 걸기</button>${proof(c,c.c,1,c.k)}`);ART.portrait($("po"),"kb",c.v==="r"?"":"joy");on("#go",()=>{S.actors.forEach(a=>{a.tx=320;a.done=1});acts()})}
+ <div class="talk"><canvas id="po"></canvas><p>${c.why}</p></div><button class="btn" id="go">이 ${c.sns?"글 올리기":"광고 걸기"}</button>${proof(c,c.c,1,c.k)}`);ART.portrait($("po"),"kb",c.v==="r"?"":"joy");on("#go",()=>{S.actors.forEach(a=>{a.tx=320;a.done=1});acts()})}
 function acts(){
  const v=VISITS[s.month-1][Math.random()*2|0];S.actors=S.actors.filter(a=>a.done).concat({k:v[0],x:292,y:182,tx:206,dir:-1});
  show(`<div class="talk"><canvas id="po"></canvas><p><b class="who">${v[1]}</b>${v[2]}</p></div><h2 class="todo">이번 달에 힘쓸 일</h2>${Object.keys(ACTS).map(k=>`<button class="btn alt" data-k="${k}">${ACTS[k].name}<small>${ACTS[k].note}</small></button>`).join("")}`);
@@ -269,7 +270,7 @@ function result(r){
  let h="";const c=r.c,tight=r.ev||r.hits.length&&innerHeight<660;
  if(r.hits.length){const sum=s.closed==="law"?"영업소 폐쇄":r.susp?`${r.susp}일 영업정지`:"시정명령";hang(`<span class="pop p2">단속!<small>${sum}</small></span>`);
   h+=`<h2 class="sr">단속에 걸렸어요. ${sum}</h2><div class="bust">${r.hits.map(x=>`<p><span>${KIND[x.k].name} ${x.n}번째</span><b>${dayTxt(x.d)}</b></p>`).join("")}${r.halved?`<p><span>합계 (가벼운 쪽은 절반만)</span><b>${r.susp}일 정지</b></p>`:""}</div>`}
- if(c){const bad=r.illegal,head=bad?(c.v==="r"?"걸면 안 되는 문구였어요":"확인이 필요한 문구였어요"):r.fixed?"고쳐서 걸길 잘했어요":"괜찮은 광고였어요",caught=r.hits.some(x=>x.card);
+ if(c){const bad=r.illegal,head=bad?(c.v==="r"?c.sns?"올리면 안 되는 글이었어요":"걸면 안 되는 문구였어요":"확인이 필요한 문구였어요"):r.fixed?`고쳐서 ${c.sns?"올리길":"걸길"} 잘했어요`:c.sns?"올려도 괜찮은 글이었어요":"괜찮은 광고였어요",caught=r.hits.some(x=>x.card);
   h+=card(bad?c.v:"g",head+(bad&&!caught?' <span class="luck">이번엔 안 걸렸어요</span>':""),c.why+(bad&&c.fix&&tight?`<em>카변이라면: ${flat(c.fix)}</em>`:""),proofIn(c,c.c,1,c.k));
   if(bad&&c.fix&&!tight)h+=tip("카변이라면 이렇게 써요",flat(c.fix))}
  if(r.ev&&r.evBad!==undefined)h+=card(r.evBad?"r":"g",r.evBad?"위험한 선택이었어요":"잘 버텼어요",r.ev.why,proofIn(r.ev,r.ev.c,0,r.ev.bad.k));
