@@ -554,7 +554,7 @@ function compareBox(c) {
     c.decide?.trim() ? el('p', { className: 'decide' }, el('b', { textContent: '정한 방향  ' }), c.decide) : '',
     el('button', { type: 'button', className: 'x', textContent: 'Claude로 비교하기', onclick: () => {
       const k = [...A.groups(lib)].find(([, g]) => g.paths.some(p => p[0] === '6' && C.parseMeta(lib[p])['번호'] === c.id))?.[0];
-      if (!k || $('dirty').hidden === false) { note('먼저 왼쪽 아래 "적은 글 저장"을 눌러 가린 결과를 확인하고 저장해 주세요. 저장한 글만 Claude에 넘길 수 있습니다.'); scrollTo(0, 0); return; }
+      if (!k || $('dirty').hidden === false) { note('먼저 메뉴의 "적은 글 저장"을 눌러 가린 결과를 확인하고 저장해 주세요. 저장한 글만 Claude에 넘길 수 있습니다.'); scrollTo(0, 0); return; }
       task = mode === 'asso' ? 'compare2' : 'compare'; view('claude'); drawAsk(); $('a-case').value = k; drawAsk();
     } }));
 }
@@ -594,7 +594,7 @@ function view(v) {
 document.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => view(b.dataset.v); });
 function drawDirty() {
   let d = false; try { d = hasMine() ? localStorage.getItem('lawpack-own') !== ownKey(Object.fromEntries(ownFiles())) : false; } catch {}
-  $('dirty').hidden = !d || running; $('ncase').textContent = cases.length || ''; $('nknow').textContent = cards.length || '';
+  $('dirty').hidden = !d || running; $('go2').classList.toggle('hot', d && !running); $('runbox').hidden = !items.length; $('ncase').textContent = cases.length || ''; $('nknow').textContent = cards.length || '';
 }
 $('go2').onclick = () => run([]);
 const look = () => { const t = stored('theme', 'light') === 'dark' ? 'dark' : 'light', z = stored('zoom', '1'); document.documentElement.dataset.theme = t; $('main').style.zoom = z; $('theme').value = t; $('zoom').value = z;
@@ -645,7 +645,8 @@ function drawAsk(keep) {
   const has = Object.keys(lib).some(p => /^[0-9A]_|^00_나의/.test(p)); $('a-empty').hidden = has; $('a-body').hidden = !has; if (!has) return;
   const gs = A.groups(lib), cur = $('a-case').value;
   $('a-case').replaceChildren(el('option', { value: '', textContent: '사건을 고르지 않음' }), ...[...gs].map(([k, g]) => el('option', { value: k, textContent: g.kind ? `[${g.kind}] ${k}` : k }))); $('a-case').value = gs.has(cur) ? cur : '';
-  $('a-tasks').replaceChildren(...A.TASKS.filter(x => !x[5] || x[5] === mode).map(([k, t, d]) => el('button', { type: 'button', className: 'task', ariaPressed: String(task === k), onclick: () => { task = k; drawAsk(); } }, el('b', { textContent: t }), el('span', { textContent: d }))));
+  const card = ([k, t, d]) => el('button', { type: 'button', className: 'task', ariaPressed: String(task === k), onclick: () => { task = k; drawAsk(); } }, el('b', { textContent: t }), el('span', { textContent: d }));
+  $('a-tasks').replaceChildren(...A.GROUPS.map(([h, ks]) => el('div', { className: 'tg' }, el('h3', { textContent: h }), ...ks.map(k => A.TASKS.find(x => x[0] === k)).filter(x => !x[5] || x[5] === mode).map(card))));
   if (!keep) picked = A.suggest(lib, task, $('a-case').value, mode);
   const tip = task === 'voice' || task === 'form'; $('a-tip').hidden = !tip; $('a-tipboss').hidden = task !== 'form'; if (tip) $('a-count').textContent = countText(task === 'form' ? 'A_' : '7_');
   $('a-book').hidden = task !== 'book' && task !== 'form'; $('a-caseb').hidden = task === 'book'; drawMats(); drawPrompt();

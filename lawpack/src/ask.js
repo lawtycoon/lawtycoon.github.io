@@ -1,4 +1,4 @@
-// "Claude에 묻기": 확인을 마치고 저장한(비식별화된) 자료만 골라 질문글 하나로 묶는다
+// "Claude에 시키기": 확인을 마치고 저장한(비식별화된) 자료만 골라 질문글 하나로 묶는다
 import * as C from './core.js';
 const COMMON = `너는 이 자료의 주인인 변호사를 돕는다. 일반론이 아니라 이 변호사라면 어떻게 판단할지를 자료에 근거해서 답해 줘.
 - 자료에 없는 내용은 "자료에 없음"이라고 하고 짐작으로 채우지 마. 내 방식이라고 말할 때는 어느 노하우인지 밝혀 줘.
@@ -86,3 +86,5 @@ export function build(lib, task, paths, words, mode) {
   const docs = [...paths].filter(p => lib[p]).sort().map(p => { const m = C.parseMeta(lib[p]), info = ['종류', '쓰는 때', '학습 방향', '분류', '내 쪽', '결과', '확신', '단계', '상태'].filter(k => m[k]).map(k => `${k}: ${m[k]}`).join(', '); return `<자료 파일="${p}">\n${info ? `(${info})\n` : ''}${body(lib[p]).trim()}\n</자료>`; });
   return [COMMON, [t[3] && `# 할 일\n${t[3]}`, words.trim() && `# ${t[3] ? '내가 덧붙이는 말' : '질문'}\n${words.trim()}`].filter(Boolean).join('\n\n'), docs.length ? `# 자료\n${docs.join('\n\n')}` : ''].filter(Boolean).join('\n\n');
 }
+// 화면에 보여 주는 묶음
+export const GROUPS = [['서면 쓰기', ['reuse', 'rebut', 'polish', 'free']], ['방향 정하기', ['compare', 'compare2', 'plan']], ['배우게 하기', ['voice', 'form', 'learn', 'book']]];
