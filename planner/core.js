@@ -9,7 +9,20 @@ const THEMES={
  yi:{pick:'이순신 장군',hero:'이순신 장군',role:'장군',accent:'#d14b52',main:'#2f66ad',soft:'#e3edf9',sub:'용감하고 씩씩하게, 포기하지 않고 끝까지 도전해요',yell:'돌격! 끝까지 해내자!'},
  sejong:{pick:'세종대왕',hero:'세종대왕',role:'임금님',accent:'#c43c36',main:'#8a5a1c',soft:'#fbf0dc',sub:'궁금한 것은 묻고, 배운 것은 나누는 사람이 되어요',yell:'오늘도 한 글자 더!'},
  dino:{pick:'아기 공룡',hero:'아기 공룡',role:'공룡',accent:'#3f8f3a',main:'#33763a',soft:'#e8f5e2',sub:'쿵쿵! 한 걸음씩 걸으면 어느새 쑥쑥 자라요',yell:'크앙! 힘이 난다!'},
- space:{pick:'토끼 우주인',hero:'우주 탐험가',role:'탐험가',accent:'#d9652a',main:'#5549a8',soft:'#ecebfa',sub:'하루에 별 하나씩, 멀리멀리 날아가요',yell:'셋, 둘, 하나, 발사!'}
+ space:{pick:'토끼 우주인',hero:'우주 탐험가',role:'탐험가',accent:'#d9652a',main:'#5549a8',soft:'#ecebfa',sub:'하루에 별 하나씩, 멀리멀리 날아가요',yell:'셋, 둘, 하나, 발사!'},
+ /* foot 이 있으면 꾸밈 그림을 다른 테마와 함께 쓴다. g 는 고르는 화면의 묶음 */
+ saimdang:{g:1,foot:'sejong',role:'화가',hero:'신사임당',accent:'#c2456b',main:'#3d7a5c',soft:'#e6f3ec',sub:'작은 풀벌레도 오래 보고, 정성껏 그려요',yell:'천천히, 정성껏!'},
+ jang:{g:1,foot:'sejong',role:'발명가',hero:'장영실',accent:'#b9791b',main:'#2c62a8',soft:'#e4edf9',sub:'왜 그럴까 생각하고, 손으로 직접 만들어 봐요',yell:'좋은 생각이 났어!'},
+ yugwansun:{g:1,foot:'sejong',role:'용사',hero:'유관순',accent:'#c23b3b',main:'#3f4656',soft:'#eceef3',sub:'옳은 일이라면 씩씩하게 말하고 행동해요',yell:'용기를 내자!'},
+ gwanggaeto:{g:1,foot:'yi',role:'대왕',hero:'광개토대왕',accent:'#b5771a',main:'#a5332c',soft:'#fbe9e4',sub:'넓은 세상을 향해 힘차게 달려 나가요',yell:'앞으로, 앞으로!'},
+ heojun:{g:1,foot:'sejong',role:'의원',hero:'허준',accent:'#3f8a3c',main:'#1f6e6a',soft:'#e1f2f0',sub:'배운 것으로 아픈 사람을 돕는 사람이 되어요',yell:'몸도 마음도 튼튼!'},
+ kimgu:{g:1,foot:'yi',role:'지킴이',hero:'김구',accent:'#2c5c9c',main:'#4b5563',soft:'#edeff3',sub:'책을 읽고 생각을 키워 나라를 사랑해요',yell:'오늘도 한 걸음!'},
+ tiger:{foot:'dino',role:'호랑이',hero:'아기 호랑이',accent:'#d2691e',main:'#a3541a',soft:'#fdeedd',sub:'어흥! 겁내지 않고 씩씩하게 해 봐요',yell:'어흥! 할 수 있어!'},
+ puppy:{foot:'space',role:'강아지',hero:'강아지',accent:'#b5712f',main:'#2f6cae',soft:'#e5effa',sub:'꼬리를 살랑살랑, 신나게 배워요',yell:'멍멍! 신난다!'},
+ cat:{foot:'space',role:'고양이',hero:'고양이',accent:'#b8860b',main:'#566074',soft:'#eceff4',sub:'살금살금, 꼼꼼하게 하나씩 해내요',yell:'야옹! 집중!'},
+ panda:{foot:'dino',role:'판다',hero:'아기 판다',accent:'#4c8f3a',main:'#3f5c3a',soft:'#e8f3e4',sub:'느려도 괜찮아요, 꾸준히 하면 돼요',yell:'천천히, 꾸준히!'},
+ penguin:{foot:'yi',role:'펭귄',hero:'아기 펭귄',accent:'#dd7a1f',main:'#365a94',soft:'#e3ecf8',sub:'뒤뚱뒤뚱 넘어져도 다시 일어나요',yell:'다시 해 보자!'},
+ fox:{foot:'dino',role:'여우',hero:'똑똑한 여우',accent:'#d0601f',main:'#7a4630',soft:'#f9ebe3',sub:'궁금한 것은 책에서 찾아봐요',yell:'반짝! 알았다!'}
 };
 const MOTTOS=['끝까지 해내는 사람','스스로 해보는 사람','날마다 자라는 사람','친구를 돕는 사람','씩씩하게 도전하는 사람','즐겁게 배우는 사람'];
 
@@ -167,10 +180,11 @@ const promise=(p,mon)=>p&&p.t?[p.t,p.b||'']:[PROMISES[p]?.[0]||'',(PROMISES[p]?.
 const imgs={};
 function img(src,cb){if(!src)return null;let i=imgs[src];if(!i){i=imgs[src]=new Image();i.ready=new Promise(r=>{i.onload=()=>{i.ok=1;r()};i.onerror=()=>r()});i.src=src}return i.ok?i:null}
 const need=async srcs=>{srcs.forEach(s=>img(s));await Promise.all(srcs.map(s=>imgs[s]&&imgs[s].ready))};
-const art=n=>(window.ART||{})[n]||`art/${n}.svg`;
+const art=n=>(window.ART||{})[n]||`art/${n}.png`;
+const footOf=t=>THEMES[t].foot||t;
 const picOf=id=>S.pics.find(p=>p.id===id);
 /* 등장인물(pic)과 꾸밈 그림(foot)은 따로 고른다. 비어 있으면 테마 그림을 쓴다. */
-const footUrl=(f,t,draw)=>f==='draw'&&draw?draw:THEMES[f]?art('foot-'+f):picOf(f)?.url||art('foot-'+t);
+const footUrl=(f,t,draw)=>f==='draw'&&draw?draw:THEMES[f]?art('foot-'+footOf(f)):picOf(f)?.url||art('foot-'+footOf(t));
 const artOf=mon=>{const t=W(mon,'theme'),d=W(mon,'draw');return {hero:picOf(W(mon,'pic'))?.url||art('hero-'+t),foot:footUrl(W(mon,'foot'),t,d),mine:d}};
 const roleOf=mon=>picOf(W(mon,'pic'))?'대장':THEMES[W(mon,'theme')].role;
 
@@ -211,7 +225,7 @@ function pen(c){
   t(t,x,y,z,{b,j,col=INK,max=9999,al='left',min=.72}={}){t=String(t||'');let s=z;while(s>z*min&&o.w(t,s,b,j)>max)s-=.5;if(o.w(t,s,b,j)>max){while(t&&o.w(t+'…',s,b,j)>max)t=t.slice(0,-1);t+='…'}
    c.textAlign=al;c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(t,x,y);return o.w(t,s,b,j)},
   lines(t,z,b,max){const r=[];let l='';font(z,b);for(const ch of String(t)){if(ch==='\n'){r.push(l);l='';continue}if(c.measureText(l+ch).width>max){const k=l.lastIndexOf(' ');if(k>l.length*.5){r.push(l.slice(0,k));l=l.slice(k+1)+ch}else{r.push(l);l=ch.trim()}}else l+=ch}if(l)r.push(l);return r},
-  im(i,x,y,w,h){if(!i)return;const k=Math.min(w/i.width,h/i.height),a=i.width*k,b=i.height*k;c.drawImage(i,x+(w-a)/2,y+(h-b)/2,a,b)},
+  im(i,x,y,w,h){if(!i)return;const k=Math.min(w/i.width,h/i.height),a=i.width*k,b=i.height*k;c.imageSmoothingQuality='high';c.drawImage(i,x+(w-a)/2,y+(h-b)/2,a,b)},
   dot(x1,x2,y,col){c.save();c.strokeStyle=col;c.setLineDash([3,3]);c.lineWidth=1;c.beginPath();c.moveTo(x1,y);c.lineTo(x2,y);c.stroke();c.restore()},
   spot(x,y,r){c.save();c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#a9b1c2';c.lineWidth=1.1;c.setLineDash([3,2.5]);c.stroke();c.restore();c.beginPath();for(let i=0;i<10;i++){const q=i%2?r*.18:r*.4,t=Math.PI*i/5-Math.PI/2;c[i?'lineTo':'moveTo'](x+Math.cos(t)*q,y+Math.sin(t)*q)}c.closePath();c.fillStyle='#d9dde6';c.fill()},
   box(x,y,r,on,col){c.beginPath();c.roundRect(x-r,y-r,r*2,r*2,r*.4);c.fillStyle=on?col:'#fff';c.fill();c.strokeStyle=on?col:'#8d96a8';c.lineWidth=1.3;c.stroke();if(on){c.beginPath();c.moveTo(x-r*.5,y);c.lineTo(x-r*.1,y+r*.42);c.lineTo(x+r*.55,y-r*.42);c.strokeStyle='#fff';c.lineWidth=r*.28;c.lineCap='round';c.lineJoin='round';c.stroke()}},
