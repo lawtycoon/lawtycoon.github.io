@@ -474,7 +474,7 @@ function pack() {
     // 제목이 같아도 다른 파일이면 번호를 붙이고, 같은 파일이면 새것으로 바꾼다
     let dir = want, k = 2; while (used.has(dir) || (holder(dir) && holder(dir) !== id)) dir = `${want} (${k++})`; used.add(dir); it.dir = dir;
     const old = {}; // 분류나 제목이 바뀌어도 같은 자료면 옮기고, 채워 둔 요약은 이어 쓴다
-    for (const p in files) { const h = C.parseMeta(files[p]); if (p.startsWith(dir + '/') || (id && h['자료번호'] === id && /^[1-9AB]_/.test(p))) { old[dir + p.slice(p.lastIndexOf('/'))] = h['한 줄 요약']; delete files[p]; } }
+    for (const p in files) { const h = C.parseMeta(files[p]); if (p.startsWith(dir + '/') || (id && h['자료번호'] === id && /^[1-9A-C]_/.test(p))) { old[dir + p.slice(p.lastIndexOf('/'))] = h['한 줄 요약']; delete files[p]; } }
     for (const [p, t] of r.files) { const q = dir + f(p.slice(r.dir.length)); files[q] = old[q] ? f(t).replace(/^한 줄 요약: *$/m, () => '한 줄 요약: ' + old[q]) : f(t); }
     reviews.push(`## ${dir}\n\n${r.review.map(f).join('\n') || '- 특이사항 없음'}`);
   }
@@ -497,13 +497,30 @@ async function maskedDoc(it) {
   if (left.length) warn.unshift(`남은 이름 ${left.join(', ')}`);
   return { blob, ext: e, warn };
 }
+// 비식별 문서는 사건마다 한 폴더에 모은다: 민사/사건번호1 보증금반환/증거
+const SUB = { brief: '내 서면', opp: '상대방 서면', evid: '증거', mine: '판결문', boss: '대표님 서면' };
+const metaOf = it => C.parseMeta(touch(it)(it.res.files[0][1]));
+function caseDirs() {
+  const ms = [...items.filter(i => i.done && i.hits && SUB[i.type]).map(metaOf), ...Object.keys(lib).filter(p => /^[378AC]_/.test(p)).map(p => C.parseMeta(lib[p]))], dirs = stored('casedir', {}), byNo = new Map();
+  for (const m of ms) if (m['사건 묶음'] && m['사건번호'] && !byNo.has(m['사건번호'])) byNo.set(m['사건번호'], m['사건 묶음']);
+  const keyOf = m => m['사건 묶음'] || byNo.get(m['사건번호']) || m['사건번호'] || '';
+  for (const m of ms) {
+    const k = keyOf(m), kind = C.KINDS[m['분류']] && m['분류'] !== '그 밖' ? C.KINDS[m['분류']].dir : ''; if (!k) continue;
+    const mates = () => ms.filter(x => keyOf(x) === k), name = mates().map(x => x['사건명']).find(Boolean) || '';
+    // 한 번 정한 폴더는 그대로 쓴다. 분류를 몰랐던 사건만 알게 되면 옮긴다
+    if (!dirs[k] || dirs[k].startsWith('그 밖/') && kind) dirs[k] = `${kind || mates().map(x => x['분류']).filter(x => x && x !== '그 밖').map(x => C.KINDS[x]?.dir).find(Boolean) || '그 밖'}/${C.safe(m['사건 묶음'] || byNo.get(m['사건번호']) ? k : `${k} ${name}`, 50)}`;
+  }
+  return { dirs, of: it => { const m = metaOf(it), k = keyOf(m); return !SUB[it.type] ? `참고 자료/${C.safe(C.TYPES[it.type].name)}` : `${dirs[k] || `${(C.KINDS[m['분류']] || C.KINDS['그 밖']).dir}/사건 미정`}/${SUB[it.type]}`; } };
+}
 async function maskedDocs() {
+  const cs = caseDirs(); docDirs = cs.dirs;
   const out = [], used = new Set(), warns = [];
   for (const it of items) {
     if (!it.done || !it.hits) continue;
     try {
-      const d = await maskedDoc(it), base = C.safe((it.dir || touch(it)(it.res.dir)).split('/').pop(), 60); let n = base, k = 2; while (used.has(n)) n = `${base} ${k++}`; used.add(n);
-      out.push([`${(C.KINDS[it.opt.kind] || C.KINDS['그 밖']).dir}/${n}_비식별.${d.ext}`, d.blob]);
+      const d = await maskedDoc(it), base = C.safe((it.dir || touch(it)(it.res.dir)).split('/').pop(), 60); at = cs.of(it); let n = base, k = 2; while (used.has(`${at}/${n}`)) n = `${base} ${k++}`; used.add(`${at}/${n}`);
+      it.docNew = `${at}/${n}_비식별.${d.ext}`;
+      out.push([it.docNew, d.blob]);
       if (d.warn.length) warns.push(`${it.file.name}: ${d.warn.map(w => /^남은/.test(w) ? `가리지 못하고 ${w}. 직접 지워 주세요.` : `${w} 안의 글자는 가리지 못합니다. 확인해 주세요.`).join(' ')}`);
     } catch (e) { console.error(e); warns.push(`${it.file.name}: 비식별 문서를 만들지 못했습니다. ${/[가-힣]/.test(e.message) ? e.message : ''}`); }
   }
@@ -512,7 +529,7 @@ async function maskedDocs() {
 }
 
 /* ---------- 저장 ---------- */
-let lib = {}, folder = null, waiting = null, drafts = [], disk = {};
+let docDirs = {}, lib = {}, folder = null, waiting = null, drafts = [], disk = {};
 const LIB = '법률자료', DOC = '비식별문서', DRAFT = DOC + '/확인전', WORD = '서면초안_실명포함', SEND = 'Claude에게_보낼_파일';
 // 폴더가 정해져 있으면 그 안에, 아니면 다운로드로. 어디에 두었는지 돌려준다
 async function deliver(path, blob) {
@@ -564,10 +581,13 @@ async function saveAll() {
     for (const p in files) if (disk[p] !== files[p]) await D.write(folder, `${LIB}/${p}`, files[p]);
     for (const p in disk) if (!(p in files)) await D.remove(folder, `${LIB}/${p}`);
     for (const [n, b] of docs) await D.write(folder, `${DOC}/${n}`, b);
+    // 분류나 사건을 고쳐 다시 저장하면 방금 만든 예전 자리의 사본은 치운다
+    const now = new Set(docs.map(d => d[0])); for (const it of items) if (it.docNew && now.has(it.docNew)) { if (it.docAt && it.docAt !== it.docNew && !now.has(it.docAt)) await D.remove(folder, `${DOC}/${it.docAt}`); it.docAt = it.docNew; }
+    try { localStorage.setItem('lawpack-casedir', JSON.stringify(docDirs)); } catch {}
     for (const p of drafts) await D.remove(folder, p); drafts = [];
     disk = { ...files }; lib = { ...files }; drawAsk(); base = Object.fromEntries(Object.entries(files).filter(([p]) => !isOwn(p)));
     try { localStorage.setItem('lawpack-synced', ownKey(files)); localStorage.setItem('lawpack-own', ownKey(Object.fromEntries(mineText))); localStorage.setItem('lawpack-words', wordKey(mineText)); localStorage.removeItem('lawpack-gone'); } catch {}
-    chime(true); say(`저장했습니다. ${folder.name} > ${LIB}${docs.length ? `, ${DOC}(${docs.length}개)` : ''}`);
+    chime(true); say(`저장했습니다. ${folder.name} > ${LIB}${docs.length ? `, ${DOC}(${docs.length}개: ${[...new Set(docs.map(d => d[0].split('/').slice(0, -2).join(' > ')))].slice(0, 4).join(', ')})` : ''}`);
   } catch (e) { console.error(e); say('저장하지 못했습니다. 워드나 한글에서 열어 둔 파일을 닫고 다시 눌러 주세요.', true); }
   gate(); drawDirty(); if (after && $('dirty').hidden) { const f = after; after = null; f(); }
 }
