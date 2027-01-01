@@ -38,7 +38,7 @@ h1,h2,.jua{font-family:Jua,Body,sans-serif;font-weight:400}
 .year i{height:8px;background:#0a4d39}.year i.now{background:#fff}.year i.g{background:#6fd3a3}.year i.y{background:var(--yel)}.year i.r{background:#ff6b5e}.year i.x{background:#8193a0}
 .scene{position:relative;container-type:inline-size;background:#24324a}
 #cv{display:block;width:100%;height:auto;aspect-ratio:3/2}
-.wall{position:absolute;left:25%;top:8%;width:50%;height:31%;transition:transform .25s}
+.wall{position:absolute;left:26%;top:4.9%;width:47.6%;height:28%;transition:transform .25s}
 .wall .pop{width:100%;height:100%;font-size:4.7cqw;padding:1cqw}
 .wall .pop small{font-size:3cqw}
 .board{position:absolute;left:35.4%;width:58.4%;top:19.4%;height:13%;display:grid;place-items:center;color:#fff;font-size:7.4cqw;line-height:1;letter-spacing:.16em;text-indent:.16em}
@@ -190,8 +190,8 @@ function size(){const c=$("cv"),t=S.mode==="title",a=$("app"),b=$("board").style
  if(!t)return;
  const u=r.width/288,hi=$("panel").firstElementChild.getBoundingClientRect().bottom-r.top,lo=$("panel").lastElementChild.getBoundingClientRect().top-r.top;
  // 가게는 버튼 바로 위 바닥에 세운다. 숫자는 가게 그림 안 간판 자리
- const d=S.deck=Math.round(lo/u-38),z=.74,x=288-204*z;S.tx=hi/u;
- b.top=(d+5-(154-37.2)*z)/h*100+"%";b.height=25*z/h*100+"%";b.left=(x+18*z)/288*100+"%";b.width=168*z/288*100+"%";b.fontSize=7.4*z+"cqw"}
+ const d=S.deck=Math.round(lo/u-38),w=158,k=w*674/900,y=d+6-k,x=287-w;S.tx=hi/u;
+ b.top=(y+.197*k)/h*100+"%";b.height=.127*k/h*100+"%";b.left=(x+.197*w)/288*100+"%";b.width=.606*w/288*100+"%";b.fontSize="4.3cqw"}
 addEventListener("resize",()=>size());document.fonts&&document.fonts.ready.then(()=>S.mode==="title"&&size());
 function title(){
  S.mode="title";S.actors=[];hang();$("board").hidden=false;$("hud").hidden=true;$("app").classList.remove("play");
