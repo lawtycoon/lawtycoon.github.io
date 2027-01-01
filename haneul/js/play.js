@@ -43,12 +43,20 @@ const Play = (() => {
   // 소와 닭은 풍경 그림 속에 함께 그려져 있다. 여기서는 눈을 깜빡이고, 여물이 여물통에 떨어진다
   const lids = (t, i = 0) => { const q = (t + i) % 5.3; return Math.max(1 - Math.abs(q - .09) / .09, 1 - Math.abs(q - 2.94) / .09, 0); };
   const lid = (g, x, y, w, h, q, col, line) => { if (q <= 0) return; g.save(); g.translate(x, y); g.beginPath(); g.ellipse(0, 0, w, h, 0, 0, TAU); g.clip(); g.fillStyle = col; g.fillRect(-w, -h, w * 2, h * 2 * q); g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.moveTo(-w, -h + h * 2 * q); g.lineTo(w, -h + h * 2 * q); g.stroke(); g.restore(); };
-  const cow = { fed: 0, fall: 0 }, straw = Array.from({ length: 90 }, () => [R() + R() + R() - 1.5, R(), R() - .5, R()]);
-  function barn() { Object.assign(cow, { fed: 0, fall: 0 }); return (g, dt) => {
-    const q = lids(Scene.time); lid(g, 1070, 473, 11, 9, q, '#a07a4c', '#3c2a18'); lid(g, 1153, 473, 10, 9, q, '#a07a4c', '#3c2a18'); cow.fall = Math.max(0, cow.fall - dt * 1.5);
+  const cow = { fed: 0, fall: 0, eat: 0, down: 0 }, straw = Array.from({ length: 90 }, () => [R() + R() + R() - 1.5, R(), R() - .5, R()]);
+  // 여물이 떨어지면 고개를 숙여 먹고 다시 든다. 머리는 윗가로대 뒤로 지나간다
+  function bow(g, dt) {
+    const Hd = I('ox-head'), N = I('ox-neck'), T = Scene.time; if (!ok(Hd) || !ok(N)) return;
+    if (!cow.fall) cow.eat = Math.max(0, cow.eat - dt); cow.down = cl(cow.down + (cow.eat > 0 && cow.fall < .35 ? dt / 1.7 : -dt / 1.9)); if (!cow.down) return;
+    const e = ss(cow.down), full = cl(cow.down * 6 - 5), chew = full * (3 * Math.sin(T * 5.2) + 5 * Math.max(0, Math.sin(T * 1.3)) ** 3), s = 1 - .035 * e;
+    g.save(); g.globalAlpha = cl(cow.down * 9); g.drawImage(N, 960, 350, 300, 264); g.restore();
+    g.save(); g.beginPath(); g.rect(900, 340, 400, 274); g.rect(900, 641, 400, 220); g.clip(); g.translate(1110 - 12 * e + full * 2 * Math.sin(T * 1.7), 469 + 248 * e - chew); g.rotate(-.05 * Math.sin(e * Math.PI) + full * .012 * Math.sin(T * 2.6)); g.scale(s, s); g.drawImage(Hd, -130, -109, 260, 230); g.restore();
+  }
+  function barn() { Object.assign(cow, { fed: 0, fall: 0, eat: 0, down: 0 }); I('ox-head'); I('ox-neck'); return (g, dt) => {
+    const q = cow.down ? 0 : lids(Scene.time); lid(g, 1070, 473, 11, 9, q, '#a07a4c', '#3c2a18'); lid(g, 1153, 473, 10, 9, q, '#a07a4c', '#3c2a18'); cow.fall = Math.max(0, cow.fall - dt * 1.5); bow(g, dt);
     const hay = (n, dy) => { g.lineCap = 'round'; g.lineWidth = 3; for (let i = 0; i < n; i++) { const [a, b, c, d] = straw[i], x = 1130 + a * 150, y = 826 - b * 26 * (1 - Math.abs(a) / 1.5) + dy; g.strokeStyle = ['#c9a552', '#a98438', '#dcc07a', '#8d6c2c'][i % 4]; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 34 * (d - .5) * 2, y - 8 * c - 4); g.stroke(); } };
     const n = cow.fall ? cow.fed - 1 : cow.fed; if (n > 0) hay(Math.min(90, 45 * n), 0); if (cow.fall) { const e = 1 - cow.fall; g.save(); g.globalAlpha = cl(e * 6); hay(45, -230 * (1 - e * e)); g.restore(); } }; }
-  function feed() { if (cow.fall) return false; cow.fall = 1; cow.fed++; return true; }
+  function feed() { if (cow.fall) return false; cow.fall = 1; cow.fed++; cow.eat = 6.5; return true; }
   /* the hen house */
   function coop() { return g => lid(g, 793, 581, 7, 6.5, lids(Scene.time, 1.7), '#a06a54', '#3a1f16'); }
 
