@@ -46,6 +46,7 @@ async function readPdf(file, opt, tell) {
   const worker = new pdfjs.PDFWorker({ port });
   const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), worker, CMapReaderFactory: CMaps, cMapPacked: true, useWorkerFetch: false, isEvalSupported: false });
   task.onPassword = (cb, why) => {
+    if (opt.quiet) return task.destroy();
     const p = prompt(`${file.name}\n${why === 2 ? '비밀번호가 맞지 않습니다. 다시 입력하세요.' : '비밀번호가 걸린 PDF입니다. 비밀번호를 입력하세요.'}`);
     p === null ? task.destroy() : cb(p);
   };
@@ -93,7 +94,7 @@ async function readPdf(file, opt, tell) {
       pg.cleanup();
     }
     await Promise.all(jobs);
-    return { pages: out };
+    return { pages: out, total: pdf.numPages };
   } finally { await task.destroy(); port.terminate(); }
 }
 async function readImage(file, tell) {
@@ -129,16 +130,37 @@ async function readOther(file, ext) {
   return { texts: s.split(/\r?\n/) };
 }
 
+/* ---------- 종류 미리 짐작 ---------- */
+// 판결문은 내 것인지 얻은 것인지 알 수 없으므로 비워 두고 사람이 고르게 한다
+async function guess(it) {
+  const ext = it.file.name.split('.').pop().toLowerCase(), nm = it.file.name;
+  let text = '', total = 0;
+  try {
+    if (ext === 'pdf') { const s = await readPdf(it.file, { from: 1, to: 4, ocr: 'never', spread: 'no', quiet: true }, () => {}); total = s.total; text = s.pages.flatMap(p => p.lines.map(l => l.t)).join('\n'); }
+    else if (!/^(jpe?g|png|webp|bmp)$/.test(ext)) text = (await readOther(it.file, ext)).texts.slice(0, 200).map(t => t.trim()).filter(Boolean).join('\n');
+  } catch {}
+  if (C.isJudgment(text) || /판결|결정문/.test(nm)) return ['', '판결문으로 보입니다. 내 사건인지 골라 주세요.'];
+  if (C.isBrief(text) || /준비서면|답변서|소장|이유서|요지서|의견서|신문사항/.test(nm)) return ['brief', '서면으로 보여 미리 골랐습니다. 상대방 서면이면 "배운 것"으로 바꿔 주세요.'];
+  if (/변시|변호사시험|모의고사|기출|사례형|기록형|선택형/.test(nm)) return ['exam', '이름을 보고 미리 골랐습니다. 다르면 바꿔 주세요.'];
+  if (total >= 60) return ['book', '쪽수를 보고 미리 골랐습니다. 다르면 바꿔 주세요.'];
+  if (text.trim() && /^(txt|md|docx|hwpx)$/.test(ext)) return ['note', '미리 골랐습니다. 다르면 바꿔 주세요.'];
+  return ['', '종류를 골라 주세요.'];
+}
+async function fileId(f) {
+  const n = 1 << 20, u = new Uint8Array(await new Blob([f.slice(0, n), f.slice(Math.max(0, f.size - n))]).arrayBuffer()); let h = 2166136261 ^ f.size;
+  for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); return (h >>> 0).toString(36) + f.size.toString(36);
+}
+
 /* ---------- 한 파일 처리 ---------- */
 async function processFile(it, tell) {
   const ext = it.file.name.split('.').pop().toLowerCase(), o = it.opt, review = [];
-  let paras, sample;
+  let paras;
   const src = ext === 'pdf' ? await readPdf(it.file, o, tell) : /^(jpe?g|png|webp|bmp)$/.test(ext) ? await readImage(it.file, tell) : await readOther(it.file, ext);
   if (src.pages) {
     const scanned = src.pages.filter(p => p.ocr), low = scanned.filter(p => p.conf < 75), empty = src.pages.filter(p => !p.lines.length);
     const { removed, basis } = C.cleanPages(src.pages, o.first);
     paras = C.buildParagraphs(src.pages);
-    review.push(`- 쪽수 기준: ${basis}${basis === 'PDF 순서' && !/other|mine/.test(it.type) ? ' (인쇄된 쪽번호를 찾지 못했습니다. 인용 전에 책 쪽수를 확인하세요)' : ''}`);
+    review.push(`- 쪽수 기준: ${basis}${basis === 'PDF 순서' && !/other|mine|brief/.test(it.type) ? ' (인쇄된 쪽번호를 찾지 못했습니다. 인용 전에 책 쪽수를 확인하세요)' : ''}`);
     if (scanned.length) review.push(`- 글자 인식(OCR)을 한 쪽: ${scanned.length}쪽. 숫자·한자·이름은 원본과 대조하세요.`);
     if (low.length) review.push(`- **인식이 불확실한 쪽**: ${low.map(p => p.label).join(', ')}`);
     if (empty.length) review.push(`- 글자가 없는 쪽: ${empty.map(p => p.label).join(', ')}`);
@@ -146,12 +168,13 @@ async function processFile(it, tell) {
     it.stat = { scanned: scanned.length, low: low.length };
   } else paras = C.plainParagraphs(src.texts);
   if (!paras.length) throw new Error('글자를 찾지 못했습니다. 글자 인식을 "모든 쪽"으로 바꿔 다시 해 보세요.');
-  sample = paras.slice(0, 60).map(p => p.t).join('\n');
-  if (it.type === 'auto') it.found = C.isJudgment(sample) ? 'other' : ext === 'pdf' ? 'book' : 'note'; else it.found = it.type;
-  const type = it.found, jud = type === 'mine' || type === 'other';
+  const sample = paras.slice(0, 60).map(p => p.t).join('\n'), type = it.type, jud = type === 'mine' || type === 'other', brief = type === 'brief';
+  // 종류를 잘못 골라도 내용이 판결문·서면이거나 주민번호가 있으면 가린다
+  const looks = C.isJudgment(sample) || C.isBrief(sample), rrn = paras.some(p => /\d{6}\s*[-–]\s*[1-8]\d{6}(?!\d)/.test(p.t));
+  if (!jud && !brief && o.mask === 'auto' && (looks || rrn)) review.push(`- **${looks ? '판결문이나 서면처럼 보여서' : '주민번호가 있어서'}** 개인정보를 가렸습니다. 고른 종류(${C.TYPES[type].name})가 맞는지 확인하세요.`);
   if (jud) { const k = paras.findIndex(p => p.lvl && p.t.replace(/\s/g, '') === '주문'); paras.slice(0, Math.max(0, k)).forEach(p => { p.lvl = 0; }); }
   // 이름 가리기는 판결문이면 기본, 나머지는 고른 경우만
-  const mask = o.mask === 'yes' || (o.mask === 'auto' && jud);
+  const mask = o.mask === 'yes' || (o.mask === 'auto' && (jud || brief || looks || rrn));
   let names = new Map(), m = t => t, j = null, title = o.title || it.file.name.replace(/\.[^.]+$/, '');
   if (mask) {
     names = C.findNames(paras, $('extra').value); m = C.makeMasker(names);
@@ -162,22 +185,28 @@ async function processFile(it, tell) {
     if (!o.title && j.no) title = [j.court, j.date, j.no].filter(Boolean).join(' ');
     if (!j.no) review.push('- **사건번호를 찾지 못했습니다.** 파일 맨 위 칸을 직접 채우세요.');
   }
+  if (brief) {
+    j = C.briefInfo(paras);
+    if (!o.title && j.kind && (j.no || j.date)) title = [j.no, j.kind, j.date].filter(Boolean).join(' ');
+    if (!j.no) review.push('- 사건번호를 찾지 못했습니다. 판결문과 묶으려면 "사건 묶음"을 적으세요.');
+  }
+  if ((type === 'mine' || brief) && !o.side) review.push('- "내 쪽"을 적지 않았습니다. AI가 내 전략과 상대방 전략을 헷갈릴 수 있습니다.');
   title = m(title);
   it.names = names; it.hits = mask ? m.hits : null;
   if (mask) review.push(`- 개인정보 가림: ${Object.entries(m.hits).filter(x => x[1]).map(([k, v]) => `${k} ${v}곳`).join(', ') || '찾은 것 없음'}. 자동으로 찾은 것이라 빠진 이름이 있을 수 있습니다.`);
-  const doc = { type, title, author: o.author, edition: o.edition, j, chunks: C.splitChunks(paras, { whole: jud }) };
+  const doc = { type, id: await fileId(it.file), group: m(o.group || ''), side: o.side, outcome: o.outcome, title, author: o.author, edition: o.edition, j, chunks: C.splitChunks(paras, { whole: jud || brief }) };
   if (stop) review.push('- **중간에 멈춰서 앞부분만 들어 있습니다.**');
   return { ...C.renderDoc(doc), title, review: review.map(m) };
 }
 
 /* ---------- 화면 ---------- */
-let items = [], base = null, stop = false, zipBlob = null, running = false;
+let items = [], base = null, stop = false, running = false;
 const OKEXT = /\.(pdf|docx|hwpx|txt|md|jpe?g|png|webp|bmp)$/i;
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const note = s => { $('note').textContent = s; $('note').hidden = !s; };
 
 async function addFiles(list) {
-  const msgs = [];
+  const msgs = [], fresh = [];
   for (const f of list) {
     if (/\.zip$/i.test(f.name)) {
       try {
@@ -189,9 +218,10 @@ async function addFiles(list) {
       } catch { msgs.push(`${f.name}: 열 수 없는 압축 파일입니다.`); }
     } else if (/\.hwp$/i.test(f.name)) msgs.push(`${f.name}: 한글에서 PDF나 HWPX로 저장한 뒤 넣어 주세요.`);
     else if (!OKEXT.test(f.name)) msgs.push(`${f.name}: 넣을 수 없는 형식입니다.`);
-    else items.push({ file: f, type: 'auto', opt: { ocr: 'auto', spread: 'auto', mask: 'auto' }, state: '' });
+    else { const it = { file: f, type: '', hint: '살펴보는 중…', opt: { ocr: 'auto', spread: 'auto', mask: 'auto' }, state: '' }; items.push(it); fresh.push(it); }
   }
   note(msgs.join('\n')); draw();
+  for (const it of fresh) { const [t, h] = await guess(it); if (!it.type) { it.type = t; it.hint = h; } draw(); }
 }
 const field = (it, label, key, props = {}) => el('label', {}, label, el('input', { value: it.opt[key] ?? '', ...props, oninput: e => { it.opt[key] = props.type === 'number' ? +e.target.value || 0 : e.target.value; } }));
 const choose = (label, val, opts, on) => { const s = el('select', { onchange: e => on(e.target.value) }, ...opts.map(([v, t]) => el('option', { value: v, textContent: t }))); s.value = val; return el('label', {}, label, s); };
@@ -200,25 +230,30 @@ function draw() {
     const row = el('li', { className: it.err ? 'bad' : it.done ? 'ok' : '' },
       el('div', { className: 'top' }, el('strong', { textContent: it.file.name }),
         el('button', { type: 'button', className: 'x', textContent: '빼기', disabled: running, onclick: () => { items.splice(i, 1); draw(); } })),
-      choose('종류', it.type, [['auto', '알아서 구분'], ...Object.entries(C.TYPES).map(([k, t]) => [k, t.name])], v => { it.type = v; }),
+      choose('종류', it.type, [['', '골라 주세요'], ...Object.entries(C.TYPES).map(([k, t]) => [k, t.name])], v => { it.type = v; it.hint = ''; draw(); }),
+      it.hint ? el('p', { className: it.type ? 'hint' : 'hint need', textContent: it.hint }) : '',
+      it.type === 'mine' || it.type === 'brief' ? el('div', { className: 'grid' },
+        field(it, '사건 묶음 (같은 사건은 같은 이름)', 'group', { placeholder: '예: 상가 명도 A' }),
+        choose('내 쪽', it.opt.side || '', [['', '고르지 않음'], ...C.SIDES.map(t => [t, t])], v => { it.opt.side = v; }),
+        choose('결과 (내 쪽 기준)', it.opt.outcome || '', [['', '고르지 않음'], ...['이김', '일부 이김', '짐', '조정·화해', '진행 중'].map(t => [t, t])], v => { it.opt.outcome = v; })) : '',
       el('details', { open: !!it.open, ontoggle: e => { it.open = e.target.open; } }, el('summary', { textContent: '자세히 정하기 (안 해도 됩니다)' }), el('div', { className: 'grid' },
         field(it, '제목', 'title', { placeholder: '비우면 파일 이름이나 사건번호' }), field(it, '저자', 'author'), field(it, '판·발행연도', 'edition', { placeholder: '예: 제5판, 2024' }),
         field(it, '몇 쪽부터 (PDF 순서)', 'from', { type: 'number', min: 1 }), field(it, '몇 쪽까지 (PDF 순서)', 'to', { type: 'number', min: 1 }),
         field(it, '첫 쪽의 실제 책 쪽수', 'first', { type: 'number', min: 1, placeholder: '비우면 자동' }),
         choose('글자 인식', it.opt.ocr, [['auto', '필요한 쪽만'], ['always', '모든 쪽'], ['never', '안 함']], v => { it.opt.ocr = v; }),
         choose('두 쪽 펼침 스캔', it.opt.spread, [['auto', '알아서 구분'], ['yes', '둘로 나누기'], ['no', '나누지 않기']], v => { it.opt.spread = v; }),
-        choose('개인정보 가리기', it.opt.mask, [['auto', '판결문만'], ['yes', '가리기'], ['no', '가리지 않기']], v => { it.opt.mask = v; }))),
+        choose('개인정보 가리기', it.opt.mask, [['auto', '판결문과 서면'], ['yes', '가리기'], ['no', '가리지 않기']], v => { it.opt.mask = v; }))),
       el('p', { className: 'state', textContent: it.err || it.state }));
     row.querySelectorAll('input,select').forEach(x => { x.disabled = running; });
     it.row = row; return row;
   }));
-  $('go').disabled = !(items.length || base || hasMine()) || running; $('go').hidden = running; $('stop').hidden = !running;
+  const need = items.filter(i => !i.type).length;
+  $('bulk').hidden = need < 2 || running; $('need').hidden = !need; $('need').textContent = need ? `종류를 고르지 않은 파일이 ${need}개 있습니다. 고르면 시작할 수 있습니다.` : '';
+  $('go').disabled = need > 0 || !(items.length || base || hasMine()) || running; $('go').hidden = running; $('stop').hidden = !running;
 }
 async function run() {
-  running = true; stop = false; zipBlob = null; $('result').hidden = true; note(''); items.forEach(i => { i.err = i.state = ''; i.done = false; }); draw();
+  running = true; stop = false; $('result').hidden = true; note(''); items.forEach(i => { i.err = i.state = ''; i.done = false; }); draw();
   let lock = null; try { lock = await navigator.wakeLock.request('screen'); } catch {}
-  const files = { ...(base || {}) }, reviews = [];
-  const used = new Set();
   for (const it of items) {
     if (stop) { it.state = '멈춰서 처리하지 않았습니다.'; continue; }
     const t0 = Date.now();
@@ -228,12 +263,8 @@ async function run() {
         it.state = `${msg} ${n}/${total}${left > 5 ? ` · 약 ${left > 90 ? Math.round(left / 60) + '분' : left + '초'} 남음` : ''}`;
         it.row.querySelector('.state').textContent = it.state;
       });
-      let dir = r.dir, k = 2; while (used.has(dir)) dir = `${r.dir} (${k++})`; used.add(dir);
-      // 같은 제목을 다시 넣으면 예전 것을 바꾼다
-      for (const p in files) if (p.startsWith(dir + '/')) delete files[p];
-      r.files.forEach(([p, t]) => { files[dir + p.slice(r.dir.length)] = t; });
-      reviews.push(`## ${dir}\n\n${r.review.join('\n') || '- 특이사항 없음'}`);
-      it.done = true; it.state = `완료 · ${C.TYPES[it.found].name} · 파일 ${r.files.length}개${it.stat?.low ? ` · 확인할 쪽 ${it.stat.low}` : ''}`;
+      it.res = r; it.off = new Set(); it.sus = it.hits ? C.suspects(r.files.map(f => f[1].replace(/^---[\s\S]*?\n---/, '')).join('\n')) : [];
+      it.done = true; it.state = `완료 · ${C.TYPES[it.type].name} · 파일 ${r.files.length}개${it.stat?.low ? ` · 확인할 쪽 ${it.stat.low}` : ''}`;
     } catch (e) { console.error(e); it.err = '처리하지 못했습니다: ' + (/[가-힣]/.test(e.message) ? e.message : '파일이 손상되었거나 열 수 없습니다.'); }
     draw();
   }
@@ -241,23 +272,78 @@ async function run() {
   if (ocrPool) { const p = ocrPool; ocrPool = null; (await p.catch(() => null))?.terminate(); }
   running = false; draw();
   if (!items.some(i => i.done) && !base && !hasMine()) return;
-  const cm = C.makeMasker(C.findNames([], $('extra').value));
-  const hide = c => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, k === 'id' || k === 'date' ? v : cm(v || '')]));
-  cards.forEach((c, i) => { const [p, t] = C.renderCard(hide(c), i); files[p] = t; });
-  cases.forEach((c, i) => { const [p, t] = C.renderCase(hide(c), i); files[p] = t; });
-  if (hasStyle()) files[C.STYLE_FILE] = C.renderStyle(hide(style));
-  const ix = C.buildIndex(files);
-  files['00_목차.md'] = ix.toc; files['00_찾아보기.md'] = ix.find; files['CLAUDE.md'] = C.RULES; files['AI에게_먼저_시킬_일.md'] = C.FIRST;
-  files['00_확인할_것.md'] = `# 확인할 것\n\n이번에 넣은 자료에서 사람이 봐야 할 부분입니다.\n\n${reviews.join('\n\n')}\n`;
-  const z = new JSZip(); for (const p of Object.keys(files).sort()) z.file('법률자료/' + p, files[p]);
-  zipBlob = await z.generateAsync({ type: 'blob', compression: 'DEFLATE' });
-  const all = items.filter(i => i.done && i.names?.size);
-  $('names').replaceChildren(...all.flatMap(i => [el('h3', { textContent: i.file.name }), el('p', { textContent: [...i.names].map(([a, b]) => `${a} → ${b}`).join(', ') })]));
-  $('maskbox').hidden = !items.some(i => i.done && i.hits);
-  if (!all.length) $('names').append(el('p', { textContent: '자동으로 찾은 이름이 없습니다. 이미 가려진 판결문이면 정상입니다.' }));
-  $('sum').textContent = `자료 ${items.filter(i => i.done).length}건과 노하우 ${cards.length}개, 진행 사건 ${cases.length}건${hasStyle() ? ', 나의 스타일' : ''}을 정리했습니다. 묶음 안의 파일은 모두 ${ix.count}개입니다.`;
+  mineText = ownFiles(); own = { own: true, hits: true, names: new Map(), off: new Set(), sus: C.suspects(mineText.map(f => f[1]).join('\n')) };
+  const n = items.filter(i => i.done).length;
+  $('sum').textContent = `자료 ${n}건, 노하우 ${cards.length}개, 진행 사건 ${cases.length}건${hasStyle() ? ', 나의 스타일' : ''}을 정리했습니다.`;
+  more.clear(); $('extra2').value = ''; $('sure').checked = false; drawMask();
   $('result').hidden = false; $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+/* ---------- 가린 결과 확인 ---------- */
+let own = null, mineText = [];
+const more = new Set();
+function ownFiles() {
+  const cm = C.makeMasker(C.findNames([], $('extra').value)), hide = c => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, k === 'id' || k === 'date' ? v : cm(v || '')]));
+  const out = [...cards.map((c, i) => C.renderCard(hide(c), i)), ...cases.map((c, i) => C.renderCase(hide(c), i))];
+  if (hasStyle()) out.push([C.STYLE_FILE, C.renderStyle(hide(style))]);
+  return out;
+}
+// 글자 인식을 다시 하지 않고, 고른 이름만 더 가리거나 되돌린다
+function touch(it) {
+  const extra = $('extra2').value.split(/[,\n]/).map(x => x.trim()).filter(x => x.length > 1);
+  // 표시한 이름과 다른 파일에서 찾은 이름은 모든 파일에 똑같이 적용한다
+  const others = [...new Set(items.filter(i => i.done && i.names).flatMap(i => [...i.names.keys()].filter(n => n.length > 2 && !i.off.has(n))))];
+  const add = new Map([...new Set([...more, ...extra, ...others])].map((n, i) => [n, `가림${String.fromCharCode(65 + i % 26)}${i > 25 ? i : ''}`]));
+  for (const n of [...it.names.keys(), ...it.off]) add.delete(n);
+  const f = C.makeNameMasker(add);
+  return t => { t = f(t); for (const [n, label] of it.names) if (it.off.has(n)) t = t.replace(new RegExp(label + '(?!\\d)', 'g'), n); return t; };
+}
+const plain = it => it.type !== 'book' && it.opt.mask !== 'no' && !it.hits;
+const known = it => { const t = it.res.files.map(f => f[1]).join('\n'); return items.some(i => i.done && i.names && [...i.names.keys()].some(n => n.length > 2 && t.includes(n))); };
+const maskedItems = () => [...items.filter(i => i.done && (i.hits || (plain(i) && known(i)))), ...(own && mineText.length ? [own] : [])];
+function drawMask() {
+  const list = maskedItems(); $('maskbox').hidden = !list.length;
+  $('names').replaceChildren(...list.map(it => {
+    const pv = el('div', { className: 'preview', tabIndex: 0 });
+    const show = () => {
+      const t = touch(it)((it.own ? mineText : it.res.files).map(f => f[1].replace(/^---[\s\S]*?\n---\s*/, '')).join('\n\n'));
+      pv.replaceChildren(...t.slice(0, 6000).split(/(\[[^\]]* 가림\]|가림[A-Z]?\d*|(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|대표자|관련인|변호사)(?:회사)?\d+)/).map((x, i) => i % 2 ? el('mark', { textContent: x }) : x), t.length > 6000 ? '\n… (앞부분만 보입니다)' : '');
+    };
+    it.show = show; show();
+    const tag = (n, p) => { const i = el('input', p); if (n) i.dataset.n = n; return i; };
+    const box = (label, on, cb, ctx, n) => el('label', { className: 'chk' }, tag(n, {  type: 'checkbox', checked: on, onchange: e => { cb(e.target.checked); $('sure').checked = false; maskedItems().forEach(i => i.show?.()); gate(); } }, ), el('span', {}, el('b', { textContent: label }), ctx ? el('span', { className: 'sub', textContent: ' ' + ctx }) : ''));
+    const d = el('details', { className: 'mk', open: list.length < 4 }, el('summary', { textContent: `${it.own ? '직접 적은 글' : it.file.name}${it.sus.length ? ` · 확인할 말 ${it.sus.length}개` : ''}` }),
+      it.names.size ? el('p', { className: 'lab', textContent: '가린 이름 (이름이 아니면 표시를 푸세요)' }) : '', ...[...it.names].map(([n, l]) => box(`${n} → ${l}`, !it.off.has(n), v => v ? it.off.delete(n) : it.off.add(n))),
+      it.sus.length ? el('p', { className: 'lab', textContent: '이름일 수 있는 말 (이름이면 표시하세요)' }) : '', ...it.sus.map(x => box(x.n, more.has(x.n), v => { v ? more.add(x.n) : more.delete(x.n); document.querySelectorAll('.chk input').forEach(c => { if (c.dataset.n === x.n) c.checked = v; }); }, `“…${x.ctx}…” ${x.count}곳`, x.n)),
+      el('p', { className: 'lab', textContent: '가린 뒤의 글' }), pv);
+    return d;
+  }));
+  gate();
+}
+const gate = () => { $('save').disabled = !$('maskbox').hidden && !$('sure').checked; };
+$('sure').onchange = gate;
+$('extra2').oninput = () => { $('sure').checked = false; maskedItems().forEach(i => i.show?.()); gate(); };
+async function pack() {
+  const files = { ...(base || {}) }, reviews = [], used = new Set();
+  for (const it of items) {
+    if (!it.done) continue;
+    const f = it.hits || plain(it) ? touch(it) : t => t, r = it.res, want = f(r.dir), id = C.parseMeta(r.files[0][1])['자료번호'];
+    const holder = d => { const p = Object.keys(files).find(x => x.startsWith(d + '/')); return p ? C.parseMeta(files[p])['자료번호'] ?? '' : null; };
+    // 제목이 같아도 다른 파일이면 번호를 붙이고, 같은 파일이면 새것으로 바꾼다
+    let dir = want, k = 2; while (used.has(dir) || (holder(dir) && holder(dir) !== id)) dir = `${want} (${k++})`; used.add(dir);
+    const old = {}; for (const p in files) if (p.startsWith(dir + '/')) { old[p] = C.parseMeta(files[p])['한 줄 요약']; delete files[p]; }
+    for (const [p, t] of r.files) { const q = dir + f(p.slice(r.dir.length)); files[q] = old[q] ? f(t).replace(/^한 줄 요약: *$/m, () => '한 줄 요약: ' + old[q]) : f(t); }
+    reviews.push(`## ${dir}\n\n${r.review.map(f).join('\n') || '- 특이사항 없음'}`);
+  }
+  if (own) { const f = touch(own); mineText.forEach(([p, t]) => { files[f(p)] = f(t); }); }
+  const ix = C.buildIndex(files);
+  files['00_목차.md'] = ix.toc; files['00_찾아보기.md'] = ix.find; files['CLAUDE.md'] = C.RULES; files['AI에게_먼저_시킬_일.md'] = C.FIRST;
+  if (ix.pairs) files['00_사건별로_모아보기.md'] = ix.pairs;
+  files['00_확인할_것.md'] = `# 확인할 것\n\n이번에 넣은 자료에서 사람이 봐야 할 부분입니다.\n\n${reviews.join('\n\n') || '(이번에 새로 넣은 자료 없음)'}\n`;
+  const z = new JSZip(); for (const p of Object.keys(files).sort()) z.file('법률자료/' + p, files[p]);
+  return z.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+}
+
 /* ---------- 나의 노하우 ---------- */
 let editing = null, qi = 0;
 const stored = (k, d) => { try { return JSON.parse(localStorage.getItem('lawpack-' + k)) || d; } catch { return d; } };
@@ -341,12 +427,14 @@ $('wipe').onclick = () => {
   cards = []; cases = []; style = {}; saveCards(); fill(); fillCase(); drawStyle(); drawCards(); drawCases();
 };
 $('pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+$('allto').onchange = e => { const v = e.target.value; if (v) items.forEach(i => { if (!i.type) { i.type = v; i.hint = ''; } }); e.target.value = ''; draw(); };
+$('allto').append(...Object.entries(C.TYPES).map(([k, t]) => el('option', { value: k, textContent: t.name })));
 const drop = $('drop');
 addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('on'); });
 addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('on'); if (!running) addFiles([...e.dataTransfer.files]); });
 $('go').onclick = run;
 $('stop').onclick = () => { stop = true; $('stop').hidden = true; };
-$('save').onclick = () => { const a = el('a', { href: URL.createObjectURL(zipBlob), download: '법률자료.zip' }); document.body.append(a); a.click(); a.remove(); };
+$('save').onclick = async () => { const a = el('a', { href: URL.createObjectURL(await pack()), download: '법률자료.zip' }); document.body.append(a); a.click(); a.remove(); };
 addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
 fill(); fillCase(); drawStyle(); drawCards(); drawCases();

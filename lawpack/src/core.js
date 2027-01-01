@@ -5,6 +5,7 @@ export const TYPES = {
   mine: { dir: '3_내판결문', name: '내가 받은 판결문' },
   other: { dir: '4_수집판결문', name: '다른 데서 얻은 판결문' },
   exam: { dir: '5_변시자료', name: '변시·시험 공부 자료' },
+  brief: { dir: '7_내서면', name: '내가 쓴 서면' },
 };
 export const KNOW = '0_나의노하우';
 const median = a => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
@@ -223,6 +224,22 @@ export function judgmentInfo(paras) {
   return { court: squash(court).replace(/법원(?=.+지원)/, '법원 '), no, date: d ? d[1].replace(/\s/g, '') : '', name: nm ? nm[1].trim() : '', order: order.trim().slice(0, 400) };
 }
 
+/* ---------- 내가 쓴 서면 ---------- */
+const KIND = /^(?:소장|(?:반소|항소|상고|고소|고발|청구|신청|재심소)장|.{0,10}준비서면.{0,6}|답변서|항소이유서|상고이유서|항소이유보충서|변론요지서|.{0,8}의견서|.{0,10}신청서|.{0,6}신문사항|참고서면|내용증명|통지서|탄원서|증거설명서|.{0,8}변경신청서?)$/;
+const strip = p => p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '');
+export function isBrief(text) {
+  return text.split('\n').slice(0, 12).some(l => KIND.test(squash(l.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '')))) && /(사\s*건|원\s*고|피\s*고|고\s*소\s*인|신\s*청\s*인|수\s*신|재\s*판\s*부|귀\s*중)/.test(text);
+}
+export function briefInfo(paras) {
+  const ls = paras.map(strip), head = ls.slice(0, 25).join('\n'), tail = ls.slice(-12).join('\n');
+  const k = ls.slice(0, 12).map(squash).find(l => KIND.test(l)) || '';
+  const no = findCases(head)[0] || '';
+  const nm = no && head.match(/사\s*건\s+\S*?\d+\s*(?:\([^)]*\)\s*)?([가-힣()·, ]{2,30}?)(?=\s*(?:\n|$))/);
+  const d = [...tail.matchAll(/\d{4}\s*\.\s*\d{1,2}\s*\.(?:\s*\d{1,2})?/g)].pop();
+  const c = tail.match(/([가-힣][가-힣 ]{2,20}(?:법원|지원|검찰청|경찰서))[^\n]{0,20}귀\s*중/);
+  return { kind: k, no, name: nm ? nm[1].trim() : '', date: d ? d[0].replace(/\s/g, '') : '', court: c ? c[1].trim() : '', order: '' };
+}
+
 /* ---------- 개인정보 가리기 ---------- */
 const SUR = '김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국';
 const STOP = new Set('소송대리 대리인 법정대리 대표이사 대표자 사내이사 주식회사 유한회사 법무법인 변호사 담당변호 선정당사 항소인 피항소인 상고인 상고 피상고인 항소 신청인 검사 검찰 공판 주문 이유 원고 피고 피고인 주소 주거 본적 등록기준 대한민국 이사 이사장 조합장 성명불상 기소 기각 지위 주장 진술 신문 지분 고의 이의 성명 소유 전부 일부 모두 사이 에게 정본 입증 증언'.split(' '));
@@ -232,8 +249,9 @@ export function findNames(paras, extra = '') {
   const add = (n, role) => { n = n.trim(); if (!n || map.has(n) || STOP.has(n)) return; cnt[role] = (cnt[role] || 0) + 1; map.set(n, `${role}${cnt[role]}`); };
   const txt = paras.map(p => p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '')).join('\n');
   const end = txt.search(/(?:^|\n)\s*주\s*문\s*(?:\n|$)/);
-  const head = txt.slice(0, end > 0 ? end : 2000);
-  const role = /(피\s*고\s*인|원\s*고|피\s*고|채\s*권\s*자|채\s*무\s*자|신\s*청\s*인|피\s*신\s*청\s*인|청\s*구\s*인|보조참가인)(?:\s*\([^)]*\))?(?:\s*[,겸]?\s*(?:피?항소인|피?상고인|반소(?:원고|피고)))*/g;
+  const start = txt.search(/위\s*사건에|다음과\s*같이|청\s*구\s*취\s*지|고\s*소\s*취\s*지|신\s*청\s*취\s*지/);
+  const head = txt.slice(0, end > 0 ? end : start > 0 ? Math.min(start, 3000) : 2000);
+  const role = /(피\s*고\s*인|원\s*고|피\s*고|채\s*권\s*자|채\s*무\s*자|신\s*청\s*인|피\s*신\s*청\s*인|청\s*구\s*인|보조참가인|고\s*소\s*인|피\s*고\s*소\s*인|피\s*의\s*자|항\s*소\s*인|피\s*항\s*소\s*인)(?:\s*\([^)]*\))?(?:\s*[,겸]?\s*(?:피?항소인|피?상고인|반소(?:원고|피고)))*/g;
   const ms = [...head.matchAll(role)];
   ms.forEach((m, i) => {
     const r = squash(m[1]), seg = head.slice(m.index + m[0].length, ms[i + 1] ? ms[i + 1].index : head.length).split(/소\s*송\s*대\s*리\s*인|변\s*호\s*인|변\s*론\s*종\s*결|검\s*사|판\s*결\s*선\s*고|제\s*1\s*심\s*판\s*결/)[0];
@@ -241,24 +259,45 @@ export function findNames(paras, extra = '') {
     for (const c of seg.matchAll(new RegExp(`(?:^|\\n)\\s*(?:\\d{1,2}\\s*\\.\\s*)?([${SUR}](?:\\s?[가-힣]){1,3})(?=\\s*(?:\\n|$|\\(|,|\\d))`, 'g'))) add(squash(c[1]), r);
     for (const c of seg.matchAll(/(?:대표이사|사내이사|대표자|이사장|법정대리인(?:\s*친권자)?(?:\s*[부모])?)\s+([가-힣]{2,4})(?=\s|,|$)/g)) add(c[1], '대표자');
   });
+  for (const c of txt.matchAll(/변\s*호\s*사\s+([가-힣]{2,4}(?:\s*,\s*[가-힣]{2,4})*)(?=\s|$|[,.()은는이가의])/g))
+    for (const n of c[1].split(/\s*,\s*/)) if (n.length === 3 && SUR.includes(n[0]) && !/[을를은는의]$/.test(n)) add(n, '변호사');
   for (const c of txt.matchAll(new RegExp(`(?:소외|소외인|증인|피해자|공소외|공소외인|참고인|망)\\s+([${SUR}][가-힣][가-힣])(?=[\\s,.(은는이가의을를과와에])`, 'g')))
     if (!/[을를는과와의]$/.test(c[1]) && !STOP.has(c[1].slice(0, 2))) add(c[1], '관련인');
   extra.split(/[,\n]/).map(s => s.trim()).filter(s => s.length > 1).forEach(n => add(n, '가림'));
   return map;
 }
+// 자동으로 가리기에는 불확실하지만 이름일 수 있는 말. 사람이 고르게 보여 준다.
+const NOTNAME = new Set('임차인 임대인 채권자 채무자 신청인 고소인 도급인 양수인 양도인 위임인 소유자 공무원 이용자 소비자 인수인 임직원 조합원 구매자 보증인 지배인 변호인 전문가 노동자 방문자 명의자 이사회 주주들 이웃들 유가족 차주들 공소외 주민들 이행자 제삼자 연대보 선정자 강제로 이사장 이사들 전득자 신탁자 수탁자 문의자 주택의 오로지 이러한 전혀는'.split(' '));
+export function suspects(text) {
+  const found = new Map(), N = `([${SUR}][가-힣]{2})`;
+  const put = (n, i) => {
+    if (NOTNAME.has(n) || STOP.has(n) || /[을를은는의]$/.test(n)) return;
+    const o = found.get(n) || { n, count: text.split(n).length - 1, ctx: text.slice(Math.max(0, i - 12), i + n.length + 14).replace(/\s+/g, ' ') }; found.set(n, o);
+  };
+  const A = new RegExp(`(?<![가-힣])(?:대표|이사|감사|부장|과장|차장|대리|팀장|실장|소장|사장|회장|원장|교수|기사|직원|배우자|처|남편|아들|딸|부친|모친|동생|형|누나|언니|자녀|중개사|공인중개사|매도인|매수인|임차인|임대인|소유자|명의자|세입자|연대보증인|보증인|상속인|의뢰인|목격자|참고인|증인|피해자|관련인|망|소외|직원인|감정인|성명)\\s*:?\\s+${N}(?=[은는이가을를의와과에도,.()\\s]|$)`, 'g');
+  const B = new RegExp(`(?<![가-힣])${N}(?=\\s?씨(?:[\\s은는이가을를의,.]|$)|에게[\\s,]|(?:의|이|가)?\\s(?:진술|증언|명의|계좌|자필|서명|작성)|\\s?\\((?:이하|남|여|\\d))`, 'g');
+  for (const re of [A, B]) for (const m of text.matchAll(re)) put(m[1], m.index + m[0].indexOf(m[1]));
+  for (const m of text.matchAll(/(?:주식회사|유한회사|㈜|\(주\))\s?([가-힣A-Za-z0-9]{2,12}?)(?=(?:은|는|이|가|을|를|의|와|과|에|로)?[\s,.()]|$)/g)) if (!/회사\d+$|^가림/.test(m[1])) put2(m);
+  function put2(m) { const n = m[1]; if (!found.has(n)) found.set(n, { n, count: text.split(n).length - 1, ctx: text.slice(Math.max(0, m.index - 6), m.index + m[0].length + 10).replace(/\s+/g, ' ') }); }
+  return [...found.values()].sort((a, b) => b.count - a.count).slice(0, 40);
+}
+const nameRules = names => [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?=[^가-힣]|[은는이가의을를과와에도]|$)` : spaced(n), 'g'), r]);
+export const makeNameMasker = names => { const rs = nameRules(names); return t => rs.reduce((x, [re, l]) => x.replace(re, l), t); };
 export function makeMasker(names) {
-  const hits = { 이름: 0, 주민번호: 0, 전화: 0, 이메일: 0, 계좌: 0, 주소: 0 };
-  const rules = [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?=[^가-힣]|[은는이가의을를과와에도]|$)` : spaced(n), 'g'), r]);
+  const hits = { 이름: 0, 주민번호: 0, 전화: 0, 이메일: 0, 계좌: 0, 주소: 0, 생년월일: 0, 차량번호: 0 };
+  const rules = nameRules(names);
   const f = t => {
     const sub = (re, k, to) => { t = t.replace(re, (...a) => { hits[k]++; return typeof to === 'function' ? to(...a) : to; }); };
     sub(/(?<!\d)\d{6}\s*[-–]\s*[1-8][\d*]{6}(?!\d)/g, '주민번호', '[주민번호 가림]');
+    sub(/(?<!\d)(?:19|20)\d{2}\s*[.년]\s*\d{1,2}\s*[.월]\s*\d{1,2}\s*[.일]?\s*생(?![가-힣])/g, '생년월일', '[생년월일 가림]');
+    sub(/((?:차량|승용차|화물차|승합차|자동차|차량번호)\s*[:(]?\s*)\d{2,3}\s?[가-힣]\s?\d{4}(?!\d)|(?<!\d)\d{2,3}\s?[가-힣]\s?\d{4}(?=\s*(?:호\s*)?(?:차량|승용|화물|승합|자동차))/g, '차량번호', (m, a) => (a || '') + '[차량번호 가림]');
     sub(/[\w.+-]+@[\w-]+\.[\w.]+/g, '이메일', '[이메일 가림]');
     sub(/(?<!\d)0\d{1,2}\s*[-).]\s*\d{3,4}\s*[-.]\s*\d{4}(?!\d)/g, '전화', '[전화 가림]');
     sub(/(?<![\d-])(?!(?:19|20)\d{2}-\d{1,2}-\d{1,2}(?!\d))\d{2,6}-\d{2,6}-\d{2,8}(?:-\d{1,3})?(?![\d-])/g, '계좌', '[번호 가림]');
     sub(/((?:[가-힣]{2,7}(?:시|도)\s+|(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s+)?[가-힣]{1,4}(?:시|군|구)\s+(?:[가-힣]{1,4}구\s+)?)(?:[가-힣0-9]{1,10}(?:읍|면|동|리|로|길|가)\s*)+(?:산\s*)?\d+(?:-\d+)?(?:번지)?(?:\s*,?\s*(?:제?\d+동\s*)?(?:제?\d+층\s*)?제?\d+호)?/g, '주소', (m, a) => a + '[상세주소 가림]');
     // "피고 김철수"는 "피고 피고1"이 아니라 "피고1"로
     for (const [re, r] of rules) sub(re, '이름', r);
-    t = t.replace(/(원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인)\s+(?=\1\d)/g, '');
+    t = t.replace(/(원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|변호사)\s+(?=\1\d)/g, '');
     return t;
   };
   f.hits = hits; return f;
@@ -292,14 +331,16 @@ const pageRange = ch => {
   const a = l[0], b = l[l.length - 1]; return a === b ? a : `${a}~${b.replace(/^(PDF )?p\./, '')}`;
 };
 export function renderDoc(doc) {
-  const T = TYPES[doc.type], files = [], jud = doc.type === 'mine' || doc.type === 'other';
+  const T = TYPES[doc.type], files = [], jud = doc.type === 'mine' || doc.type === 'other', brief = doc.type === 'brief';
   const dir = `${T.dir}/${safe(doc.title, 60)}`;
   doc.chunks.forEach((ch, i) => {
     const text = ch.paras.map(bodyOf).join('\n\n');
-    const issue = ch.path.join(' > ') || (jud && doc.j.name) || doc.title, pr = pageRange(ch);
-    const meta = [['종류', T.name], [jud ? '판결' : '서명', doc.title]];
+    const issue = ch.path.join(' > ') || (doc.j && doc.j.name) || doc.title, pr = pageRange(ch);
+    const meta = [['종류', T.name], [jud ? '판결' : brief ? '서면' : '서명', doc.title], ['자료번호', doc.id]];
     if (jud) meta.push(['법원', doc.j.court], ['사건번호', doc.j.no], ['사건명', doc.j.name], ['선고일', doc.j.date], ['확정 여부', '확인 필요'], ['주문', doc.j.order]);
+    else if (brief) meta.push(['서면 종류', doc.j.kind], ['낸 곳', doc.j.court], ['사건번호', doc.j.no], ['사건명', doc.j.name], ['작성일', doc.j.date], ['주장 목차', ch.paras.filter(p => p.lvl && p.lvl <= 5).map(p => p.t).join(' / ').slice(0, 300)]);
     else meta.push(['저자', doc.author], ['판·발행연도', doc.edition]);
+    if (brief || doc.type === 'mine') meta.push(['사건 묶음', doc.group], ['내 쪽', doc.side], ['결과', doc.outcome]);
     meta.push(['쪽', pr], ['쟁점', issue], ['관련 조문', findLaws(text).slice(0, 40).join('; ')], ['관련 판례', findCases(text).filter(x => x !== (doc.j && doc.j.no)).slice(0, 40).join('; ')], ['한 줄 요약', '']);
     const last = ch.path[ch.path.length - 1];
     const name = `${String(i + 1).padStart(3, '0')}_${safe(last || doc.title, 36)}.md`;
@@ -316,7 +357,7 @@ const cell = s => (s || '').replace(/\|/g, '/');
 const cut = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
 // 목차와 찾아보기는 언제나 묶음 안의 파일 전체를 다시 읽어 만든다 (이어 넣기 대응)
 export function buildIndex(files) {
-  const list = Object.keys(files).filter(p => /^[0-6]_[^/]+\/.+\.md$/.test(p)).sort().map(p => ({ p, m: parseMeta(files[p]) }));
+  const list = Object.keys(files).filter(p => /^[0-7]_[^/]+\/.+\.md$/.test(p)).sort().map(p => ({ p, m: parseMeta(files[p]) }));
   let toc = '# 목차\n\n질문을 받으면 이 표에서 관련 파일을 먼저 고른 뒤, 그 파일만 읽는다.\n';
   const mineK = list.filter(x => x.p.startsWith(KNOW + '/'));
   if (mineK.length) toc += `\n## 나의 노하우 (가장 먼저 볼 것)\n\n| 파일 | 분야 | 어떤 상황에서 | 내 방식 | 확신 |\n|---|---|---|---|---|\n` + mineK.map(({ p, m }) => `| ${p} | ${cell(m['분야'])} | ${cell(m['쟁점'])} | ${cell(m['한 줄 요약'])} | ${cell(m['확신'])} |\n`).join('');
@@ -325,6 +366,7 @@ export function buildIndex(files) {
   for (const k in TYPES) {
     const T = TYPES[k], rows = list.filter(x => x.p.startsWith(T.dir + '/')); if (!rows.length) continue;
     const jud = k === 'mine' || k === 'other';
+    if (k === 'brief') { toc += `\n## ${T.name}\n\n| 파일 | 서면 | 사건번호 | 작성일 | 내 쪽 | 결과 | 주장 목차 | 한 줄 요약 |\n|---|---|---|---|---|---|---|---|\n` + rows.map(({ p, m }) => `| ${p} | ${cell(m['서면 종류'])} | ${cell(m['사건번호'])} | ${cell(m['작성일'])} | ${cell(m['내 쪽'])} | ${cell(m['결과'])} | ${cell(cut(m['주장 목차'] || '', 120))} | ${cell(m['한 줄 요약'])} |\n`).join(''); continue; }
     toc += `\n## ${T.name}\n\n` + (jud ? '| 파일 | 법원·사건번호 | 선고일 | 사건명 | 쟁점 | 한 줄 요약 |\n|---|---|---|---|---|---|\n' : '| 파일 | 서명 | 쟁점 | 쪽 | 한 줄 요약 |\n|---|---|---|---|---|\n');
     for (const { p, m } of rows) toc += jud
       ? `| ${p} | ${cell(m['법원'])} ${cell(m['사건번호'])} | ${cell(m['선고일'])} | ${cell(m['사건명'])} | ${cell(cut(m['쟁점'] || '', 80))} | ${cell(m['한 줄 요약'])} |\n`
@@ -335,7 +377,19 @@ export function buildIndex(files) {
     return [...g].sort((a, b) => a[0].localeCompare(b[0], 'ko', { numeric: true })).map(([x, ps]) => `- **${x}**: ${ps.join(' / ')}`).join('\n') || '(없음)';
   };
   const find = `# 찾아보기\n\n글자 모양으로 자동 추출한 것이라 빠지거나 잘못 잡힌 것이 있을 수 있다.\n\n## 조문\n\n${inv('관련 조문')}\n\n## 판례\n\n${inv('관련 판례')}\n`;
-  return { toc, find, count: list.length };
+  // 같은 사건의 서면·판결·계획을 묶는다: 사건 묶음 이름이 먼저, 없으면 사건번호
+  const own = list.filter(x => /^[367]_/.test(x.p)), byNo = new Map();
+  own.forEach(({ m }) => { if (m['사건 묶음'] && m['사건번호']) byNo.set(m['사건번호'], m['사건 묶음']); });
+  const gs = new Map();
+  own.forEach(x => { const { m } = x, k = m['사건 묶음'] || byNo.get(m['사건번호']) || (x.p.startsWith(CASES) ? m['사건'] : m['사건번호']) || ''; if (!k) return; if (!gs.has(k)) gs.set(k, []); gs.get(k).push(x); });
+  let pairs = '# 사건별로 모아 보기\n\n같은 사건의 내 서면, 판결, 진행 계획이다. 내가 한 주장과 법원의 판단을 나란히 볼 때 쓴다.\n';
+  for (const [k, xs] of [...gs].sort((a, b) => a[0].localeCompare(b[0], 'ko'))) {
+    const get = f => [...new Set(xs.map(x => x.m[f]).filter(Boolean))].join(', ') || '적지 않음', li = d => xs.filter(x => x.p.startsWith(d)).map(x => `  - ${x.p}`).join('\n') || '  - 없음';
+    pairs += `\n## ${k}\n\n- 내 쪽: ${get('내 쪽')}\n- 결과: ${get('결과')}\n- 내 서면:\n${li('7_')}\n- 판결:\n${li('3_')}\n- 진행 계획:\n${li('6_')}\n`;
+  }
+  const alone = own.filter(x => !x.p.startsWith(CASES) && !x.m['사건 묶음'] && !x.m['사건번호']);
+  if (alone.length) pairs += `\n## 사건을 알 수 없는 파일\n\n${alone.map(x => `- ${x.p}`).join('\n')}\n`;
+  return { toc, find, pairs: own.length ? pairs : '', count: list.length };
 }
 
 /* ---------- 나의 노하우 카드 ---------- */
@@ -412,7 +466,7 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 ## 사건을 받으면 생각하는 순서
 1. **쟁점 펼치기**: \`5_변시자료\`를 점검표로 삼아 청구원인·요건사실·항변·재항변을 빠짐없이 늘어놓는다.
 2. **내 방식 적용**: \`0_나의노하우\`에서 상황이 맞는 카드를 찾아 적용하고, 어떤 카드를 썼는지 파일 이름을 적는다.
-3. **내 경험 대조**: \`3_내판결문\`에서 비슷한 사건을 찾아 무엇이 통했고 무엇이 통하지 않았는지 말한다.
+3. **내 경험 대조**: \`00_사건별로_모아보기.md\`에서 비슷한 사건을 찾고, 그 사건의 \`7_내서면\`(내 주장)과 \`3_내판결문\`(법원의 판단)을 나란히 읽어 무엇이 통했고 무엇이 통하지 않았는지 말한다.
 4. **근거 붙이기**: \`4_수집판결문\`과 \`1_책\`에서 근거를 찾는다. \`2_배운것\`은 실마리로만 쓴다.
 5. **반대로 보기**: 상대방 변호사와 판사의 눈으로 가장 아픈 지적을 적는다. 내 노하우도 틀릴 수 있다.
 
@@ -438,6 +492,7 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 
 ## 자료의 무게
 - 판결문: 법원이 그 사건에서 한 판단. 심급과 확정 여부를 함께 밝히고, 하급심을 대법원 판례처럼 쓰지 않는다. 당사자의 주장과 법원의 판단을 구별한다.
+- 내 서면: 한쪽 당사자의 주장이다. 글투와 논리 전개를 배우는 데 쓰고, 거기 적힌 사실이나 법리를 확인된 것으로 다루지 않는다. 진 사건의 서면은 그대로 따라 쓰지 않는다.
 - 책: 저자의 견해. 판례나 법령과 구별해서 적는다.
 - 변시자료: 쟁점을 떠올리는 용도. 공부하던 때의 법이므로 그대로 인용하지 말고 지금의 법령과 판례를 확인한다.
 - 배운 것과 노하우: 서면의 근거로 인용하지 않는다.
@@ -448,8 +503,9 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 - 따옴표로 옮길 때는 원본 파일과 대조한다. 글자 인식 오류가 있을 수 있다.
 
 ## 비밀 유지
-- \`00_나의_스타일.md\`, \`0_나의노하우\`, \`3_내판결문\`, \`6_진행사건\`은 밖으로 내보내거나 공개 저장소에 올리지 않는다.
+- \`00_나의_스타일.md\`, \`0_나의노하우\`, \`3_내판결문\`, \`6_진행사건\`, \`7_내서면\`은 밖으로 내보내거나 공개 저장소에 올리지 않는다.
 - \`원고1\`, \`피고1\`, \`관련인1\`은 가린 이름이다. 실제 이름을 추측하지 않는다.
+- 가린 이름의 번호는 파일마다 따로 매겼다. 다른 파일의 \`관련인1\`을 같은 사람으로 보지 않는다.
 `;
 export const FIRST = `# AI에게 먼저 시킬 일
 
@@ -462,10 +518,10 @@ CLAUDE.md의 규칙을 읽고, 1_책부터 5_변시자료까지 폴더의 파일
 판결문은 "어떤 쟁점에서 어떤 이유로 누가 이겼는지"를 적어 줘.
 본문은 한 글자도 고치지 마. 깨진 글자로 보이는 곳은 고치지 말고 목록으로 알려 줘.
 
-## 2. 내 판결문에서 노하우 뽑기
+## 2. 내 서면과 판결문에서 노하우 뽑기
 
-3_내판결문을 읽고, 사건마다 내가 어느 쪽 대리인이었는지 먼저 물어봐 줘.
-그다음 법원이 받아들인 주장과 받아들이지 않은 주장을 표로 정리하고, 거기서 보이는 내 소송 전략을 노하우 카드 초안으로 써 줘.
+00_사건별로_모아보기.md를 보고 사건마다 7_내서면과 3_내판결문을 나란히 읽어 줘. "내 쪽"이 비어 있으면 먼저 물어봐 줘.
+"내가 한 주장 / 상대방의 반박 / 법원의 판단 / 이유"를 표로 정리하고, 법원이 받아들인 주장과 받아들이지 않은 주장을 표로 정리하고, 거기서 보이는 내 소송 전략을 노하우 카드 초안으로 써 줘.
 카드는 "어떤 상황에서 / 나는 이렇게 한다 / 그렇게 하는 이유 / 이럴 때는 하지 않는다 / 겪은 사건이나 근거" 순서로 써 줘.
 추측한 부분은 추측이라고 표시하고, 내가 맞다고 한 카드만 0_나의노하우에 저장해 줘.
 
@@ -493,4 +549,9 @@ CLAUDE.md의 규칙을 읽고, 1_책부터 5_변시자료까지 폴더의 파일
 
 6_진행사건에서 끝난 사건을 골라 진행 계획, 바뀐 점, 결과를 비교해 줘.
 다음에도 쓸 만한 것은 노하우 카드 초안으로 써 줘. 내가 맞다고 한 것만 저장해 줘.
+
+## 8. 내 서면에서 글투 배우기
+
+7_내서면을 읽고 내가 글을 쓰는 방식을 정리해 줘. 첫머리, 주장을 펴는 순서, 상대방 주장을 반박하는 방법, 자주 쓰는 표현, 쓰지 않는 표현으로 나누고 실제 문장을 예로 들어 줘.
+00_나의_스타일.md의 "내가 쓰는 글"과 다른 점도 알려 줘. 내가 맞다고 하면 그 칸에 더해 줘.
 `;

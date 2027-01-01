@@ -30,17 +30,21 @@ button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--lin
 :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--main);outline-offset:2px}
 #note{white-space:pre-line;background:var(--soft);border-radius:8px;padding:10px 14px}
 #result{margin-top:28px;background:var(--card);border:2px solid var(--main);border-radius:12px;padding:20px}
-#maskbox{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.hint{font-size:15px;color:var(--sub);margin:6px 0 0}.need{color:var(--bad);font-weight:600;margin:10px 0 0}#bulk{margin-bottom:12px}
+#maskbox{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.mk{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:10px}.lab{font-weight:700;margin:12px 0 4px;font-size:15px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:5px 0;color:var(--ink)}.chk input{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--main)}.big-chk{font-weight:700;font-size:17px;margin-top:12px}
+.preview{white-space:pre-wrap;max-height:280px;overflow:auto;background:var(--bg);border-radius:8px;padding:12px;font-size:15px}mark{background:#ffe08a;color:#2b2200;border-radius:3px;padding:0 2px}
 ol{padding-left:1.3em;margin:8px 0}footer{margin-top:36px;font-size:14px;color:var(--sub)}
 </style></head><body><main>
 <h1>또 하나의 나</h1>
 <p class="sub">내가 읽은 것, 겪은 사건, 일하는 방식을 모아 AI가 나처럼 생각할 때 볼 자료 묶음을 만듭니다. 모두 이 기기 안에서만 처리되고 밖으로 전송되지 않습니다.</p>
 <details class="sec"><summary><h2>1. 나의 스타일</h2><span class="sub">내가 어떤 변호사인지 내 말로</span></summary>
 <p class="sub">아는 칸만 적으면 됩니다. 적는 대로 이 브라우저에 저장됩니다.</p><div id="style" class="box"></div></details>
-<details class="sec" open><summary><h2>2. 내가 아는 것과 겪은 것</h2><span class="sub">책, 판결문, 배운 것</span></summary><p class="sub">책, 변시 자료, 배운 것, 판결문을 섞어서 넣어도 됩니다.</p>
+<details class="sec" open><summary><h2>2. 내가 아는 것과 겪은 것</h2><span class="sub">책, 판결문, 내 서면, 배운 것</span></summary><p class="sub">책, 변시 자료, 배운 것, 내가 쓴 서면, 판결문을 섞어서 넣어도 됩니다.</p>
 <label id="drop"><b>파일 고르기</b>여러 개를 한 번에 골라도 됩니다. 끌어다 놓아도 됩니다.<br><span class="sub">PDF · 워드(docx) · 한글(hwpx) · 텍스트 · 사진 · 전에 만든 묶음(zip)</span>
 <input id="pick" type="file" multiple accept=".pdf,.docx,.hwpx,.hwp,.txt,.md,.jpg,.jpeg,.png,.webp,.bmp,.zip"></label>
 <p id="note" role="status" hidden></p>
+<label id="bulk" hidden>아직 안 고른 파일을 모두<select id="allto"><option value="">골라 주세요</option></select></label>
 <ul id="list"></ul>
 </details>
 <details class="sec"><summary><h2>3. 나의 노하우</h2><span class="sub">이럴 때 나는 이렇게 한다</span></summary>
@@ -71,14 +75,18 @@ ol{padding-left:1.3em;margin:8px 0}footer{margin-top:36px;font-size:14px;color:v
 <p id="ccount" class="sub count" role="status"></p><ul id="cases" class="saved"></ul></details>
 <h2 class="last">5. 하나로 묶기</h2>
 <label>추가로 가릴 이름 (쉼표로 구분, 안 적어도 됩니다)<input id="extra" autocomplete="off" placeholder="판결문 속 당사자 이름은 자동으로 찾습니다"></label>
+<p id="need" class="need" role="status" hidden></p>
 <button id="go" class="big" type="button" disabled>한 번에 정리하기</button>
 <button id="stop" class="big" type="button" hidden>여기서 멈추기</button>
 <section id="result" hidden>
 <h2>정리가 끝났습니다</h2><p id="sum"></p>
+<div id="maskbox"><h2>가린 결과를 확인하세요</h2><p class="sub">자동으로 찾은 것이라 빠진 이름이 있을 수 있습니다. 여기 보이는 이름 목록은 묶음에 들어가지 않습니다.</p>
+<div id="names"></div>
+<label>빠진 이름 더 가리기 (쉼표로 구분)<input id="extra2" autocomplete="off" placeholder="적으면 위 글에 바로 반영됩니다"></label>
+<label class="chk big-chk"><input id="sure" type="checkbox"><span>가린 글을 읽어 보고 확인했습니다</span></label></div>
 <button id="save" class="big" type="button">묶음 내려받기 (zip)</button>
-<div id="maskbox"><h2>가린 이름을 확인하세요</h2><p class="sub">빠진 이름이 있으면 위 칸에 적고 다시 정리하세요. 이 목록은 묶음에 들어가지 않습니다.</p><div id="names"></div></div>
 <h3>다음에 할 일</h3>
-<ol><li>압축을 풀고 <b>00_확인할_것.md</b>를 봅니다.</li><li>Claude에서 그 폴더를 열거나, 프로젝트에 파일을 올립니다.</li><li><b>AI에게_먼저_시킬_일.md</b>의 문장을 붙여 넣으면 요약을 채우고, 내 판결문에서 노하우를 뽑고, 사건 계획을 점검하게 할 수 있습니다.</li><li>다음에 더 넣을 때는 이 묶음(zip)을 새 자료와 함께 고르면 이어집니다.</li></ol>
+<ol><li>압축을 풀고 <b>00_확인할_것.md</b>를 봅니다.</li><li>Claude에서 그 폴더를 열거나, 프로젝트에 파일을 올립니다.</li><li><b>AI에게_먼저_시킬_일.md</b>의 문장을 붙여 넣으면 요약을 채우고, 내 서면과 판결문에서 노하우를 뽑고, 사건 계획을 점검하게 할 수 있습니다.</li><li>다음에 더 넣을 때는 이 묶음(zip)을 새 자료와 함께 고르면 이어집니다.</li></ol>
 </section>
 <footer><p>여러 사람이 쓰는 컴퓨터라면 묶음을 내려받은 뒤 지워 주세요. <button id="wipe" type="button" class="x">적은 내용 모두 지우기</button></p><p>스캔한 책은 글자를 인식하느라 시간이 걸립니다. 끝날 때까지 이 화면을 켜 두세요. 한자와 표는 잘못 읽힐 수 있습니다.</p><p>시판 책을 변환한 파일을 나누거나 공개된 곳에 올리면 저작권 문제가 생길 수 있습니다.</p><p>사용한 공개 소프트웨어: PDF.js, Tesseract, Tesseract.js (Apache-2.0), JSZip (MIT)</p></footer>
 </main>
