@@ -14,7 +14,7 @@ const SRC = window.SRC || {}, src = k => SRC[k] || k + '.webp', im = {};
 
 /* ---------- 새 ---------- */
 // 표지 그림(941x1672)을 화면에 맞춘 배율에 따라 새의 처음 자리도 따라감
-function onCover() { const s = Math.max(390 / 941, H / 1672); return { x: 195 + (150 + 510 / 1.5 - 470.5) * s, y: (130 + 455 / 1.5) * s, k: s / 1.5 }; }
+function onCover() { const s = Math.max(390 / 941, (reel < 0 ? H : PH) / 1672); return { x: 195 + (150 + 510 / 1.5 - 470.5) * s, y: (130 + 455 / 1.5) * s, k: s / 1.5 }; }
 let lift = P;                                                                   // 배경이 아래로 내려가 있는 만큼
 const perch = () => ({ x: X, y: B + 3 + lift * DOWN, k: K, face: -1 });
 const rest = o => ({ tilt: 0, face: 1, open: 0, flap: 0, hand: 0, lag: 0, tuck: 0, squash: 0, blink: false, head: 0, tail: 0, sweep: 0, ...o });
@@ -240,26 +240,48 @@ async function picture() {
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('blob')), 'image/png'));
 }
 const breathe = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
-// 새가 족자를 거는 장면을 한 장씩 찍어 GIF로. 바탕은 한 번만 적고 달라진 점만 덧적음
+// 연하장의 첫 장면: 첫 화면 그림에 인사말과 보내는 사람. 대화방에서 멈춰 보일 때 이 그림이 보임
+function front(w) {
+  const Z = w / 390, c = document.createElement('canvas'), g = c.getContext('2d'), s = 390 / 941, z = 44; c.width = w; c.height = Math.round(PH * Z); g.scale(Z, Z); g.imageSmoothingQuality = 'high';
+  g.drawImage(im.cover, 0, 0, im.cover.width, im.cover.width * PH / 390, 0, 0, 390, PH); g.textBaseline = 'alphabetic';
+  g.font = `${z}px "Song Myung"`; g.fillStyle = '#fff3da'; g.textAlign = 'left';
+  const a = g.measureText('새해 ').width, bw = z * 1.36 * 920 / 960, x = 195 - (a + bw) / 2, y = 318; g.fillText('새해 ', x, y);
+  g.save(); g.translate(x + a, y + z * .24 - z * 1.36); g.scale(z * 1.36 / 960, z * 1.36 / 960); g.translate(-60, 60); g.transform(1, 0, 0, -1, 0, 840); g.fillStyle = '#f0523a'; g.fill(new Path2D($('make').querySelector('h1 svg path').getAttribute('d'))); g.restore();
+  g.textAlign = 'center'; g.fillText('많이 받으세요', 195, y + 56);
+  g.fillStyle = '#fbdc92'; g.font = `${Math.min(27, nameSize() * 27 / 33)}px "Song Myung"`; g.fillText(foot(), 195, y + 122); return c;
+}
+// 첫 장면의 새가 날아오르고 문이 열린 뒤, 새가 족자를 물고 와 거는 장면을 한 장씩 찍어 GIF로. 바탕은 한 번만 적고 달라진 점만 덧적음
 async function shoot(onProgress) {
-  const W = 540, STEP = 50, LAST = 5300, [bg, bgx] = board(W), HH = bg.height, n = W * HH, still = bgx.getImageData(0, 0, W, HH).data, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = W; c.height = HH; g.imageSmoothingQuality = 'high';
-  const { GIFEncoder, quantize } = Gifenc, back = studio(() => {})[1], eyes = { ...look };
-  const take = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); g.scale(W / 390, W / 390); const b = last; Bird.draw(g, im, b); hang(g, roll); return g.getImageData(0, 0, W, HH).data; };
-  const start = () => { reel = 0; clock = 0; phase = 0; look.from = look.to = 0; arrive(); };
-  const step = ms => { for (let k = 0; k < 4; k++) { reel += ms / 4; phase += ms / 4000 * 6.283 * 4.4; look.next = look.flick = look.blink = 1e12; last = pose(reel); swingRoll(last, ms / 4000); } };
+  const W = 540, STEP = 50, UP = 1000, COME = 2650, LAST = COME + 5300, [bg, bgx] = board(W), lid = front(W), HH = bg.height, n = W * HH, still = bgx.getImageData(0, 0, W, HH).data, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = W; c.height = HH; g.imageSmoothingQuality = 'high';
+  const { GIFEncoder, quantize } = Gifenc, back = studio(() => {})[1], eyes = { ...look }; let stage = 0;   // stage 0: 첫 장면, 1: 날아오름, 2: 족자를 물고 옴
+  const take = () => {
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); const k = soft(span(reel, UP + 850, COME + 50));
+    if (k < 1) { const h = W / 2, d = h * Math.cos(k * Math.PI / 2); g.drawImage(lid, 0, 0, h, HH, 0, 0, d, HH); g.drawImage(lid, h, 0, h, HH, W - d, 0, d, HH); }
+    g.scale(W / 390, W / 390); if (last) Bird.draw(g, im, last); if (roll) hang(g, roll); return g.getImageData(0, 0, W, HH).data;
+  };
+  const start = () => { reel = 0; clock = 0; phase = 0; stage = 0; act = roll = null; last = rest(onCover()); look.from = look.to = 0; };
+  const step = ms => {
+    for (let k = 0; k < 4; k++) {
+      if (stage === 0 && reel >= UP) { stage = 1; depart(onCover()); } if (stage === 1 && reel >= COME) { stage = 2; arrive(); }
+      reel += ms / 4; phase += ms / 4000 * 6.283 * 4.4; look.next = look.flick = look.blink = 1e12; if (stage) last = pose(reel); if (roll) swingRoll(last, ms / 4000);
+    }
+  };
   try {
     start(); const mix = []; const add = (d, s, y0, y1) => { for (let i = y0 * W; i < y1 * W; i += s) mix.push(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], 255); };   // 여러 장면에서 고루 골라 색 255가지를 정함
-    add(still, 23, 0, HH); while (reel < LAST) { step(STEP); if (reel === 1500 || reel === 2100) add(take(), 5, 60 * W / 390 | 0, 200 * W / 390 | 0); } add(take(), 7, 0, HH);
+    const shut = take(); add(shut, 19, 0, HH); add(still, 23, 0, HH); while (reel < LAST) { step(STEP); if (reel === COME + 1500 || reel === COME + 2100) add(take(), 5, 60 * W / 390 | 0, 200 * W / 390 | 0); } add(take(), 7, 0, HH);
     const pal = quantize(new Uint8ClampedArray(mix), 255, { format: 'rgb565' }); while (pal.length < 256) pal.push([0, 0, 0]);
     const memo = new Int16Array(1 << 18).fill(-1), near = (r, q, b) => { const key = (r >> 2) << 12 | (q >> 2) << 6 | b >> 2; if (memo[key] >= 0) return memo[key]; let m = 0, e = 1e9; for (let i = 0; i < 255; i++) { const p = pal[i], v = 2 * (p[0] - r) ** 2 + 4 * (p[1] - q) ** 2 + 3 * (p[2] - b) ** 2; if (v < e) { e = v; m = i; } } return memo[key] = m; };
-    const ground = new Uint8Array(n), er = new Float32Array((W + 2) * 6), cl = v => v < 0 ? 0 : v > 255 ? 255 : v;   // 바탕 하늘은 점을 섞어 색 띠가 안 보이게
-    for (let y = 0; y < HH; y++) { const a = (y & 1) * (W + 2) * 3, z = (W + 2) * 3 - a; er.fill(0, z, z + (W + 2) * 3); for (let x = 0; x < W; x++) { const i = y * W + x, o = a + (x + 1) * 3, d = z + (x + 1) * 3, v = [0, 1, 2].map(k => cl(still[i * 4 + k] + er[o + k])), m = near(v[0] | 0, v[1] | 0, v[2] | 0); ground[i] = m; for (let k = 0; k < 3; k++) { const e = Math.max(-24, Math.min(24, v[k] - pal[m][k])); er[o + 3 + k] += e * .4375; er[d - 3 + k] += e * .1875; er[d + k] += e * .3125; er[d + 3 + k] += e * .0625; } } }
-    const gif = GIFEncoder(), seen = new Uint8Array(n); act = roll = null; start(); let first = true, held = 0, wait = null;
+    const cl = v => v < 0 ? 0 : v > 255 ? 255 : v, grain = src => {                // 멈춰 있는 그림은 점을 섞어 색 띠가 안 보이게
+      const out = new Uint8Array(n), er = new Float32Array((W + 2) * 6);
+      for (let y = 0; y < HH; y++) { const a = (y & 1) * (W + 2) * 3, z = (W + 2) * 3 - a; er.fill(0, z, z + (W + 2) * 3); for (let x = 0; x < W; x++) { const i = y * W + x, o = a + (x + 1) * 3, d = z + (x + 1) * 3, v = [0, 1, 2].map(k => cl(src[i * 4 + k] + er[o + k])), m = near(v[0] | 0, v[1] | 0, v[2] | 0); out[i] = m; for (let k = 0; k < 3; k++) { const e = Math.max(-24, Math.min(24, v[k] - pal[m][k])); er[o + 3 + k] += e * .4375; er[d - 3 + k] += e * .1875; er[d + k] += e * .3125; er[d + 3 + k] += e * .0625; } } } return out;
+    };
+    const bare = lid.getContext('2d').getImageData(0, 0, W, HH).data, sets = [[shut, grain(shut)], [bare, grain(bare)], [still, grain(still)]];
+    const gif = GIFEncoder(), seen = new Uint8Array(n); start(); let first = true, held = 0, wait = null;
     const flush = () => { if (wait) gif.writeFrame(wait.px, W, HH, { ...(wait.first ? { palette: pal } : {}), delay: held, transparent: !wait.first, transparentIndex: 255, dispose: 1, repeat: 0 }); };
     for (let t = 0; t < LAST; t += STEP) {
-      step(STEP); const d = take(), px = new Uint8Array(n); let same = !first;
+      if (t) step(STEP); const d = take(), px = new Uint8Array(n), use = reel > COME + 50 ? [sets[2]] : reel < UP + 900 ? [sets[0], sets[1]] : [sets[2], sets[1]]; let same = !first;
       for (let i = 0, k = 0; i < n; i++, k += 4) {
-        const v = Math.abs(d[k] - still[k]) + Math.abs(d[k + 1] - still[k + 1]) + Math.abs(d[k + 2] - still[k + 2]) < 9 ? ground[i] : near(d[k], d[k + 1], d[k + 2]);
+        let v = -1; for (const [s, q] of use) if (Math.abs(d[k] - s[k]) + Math.abs(d[k + 1] - s[k + 1]) + Math.abs(d[k + 2] - s[k + 2]) < 9) { v = q[i]; break; } if (v < 0) v = near(d[k], d[k + 1], d[k + 2]);
         if (!first && v === seen[i]) px[i] = 255; else { px[i] = seen[i] = v; same = false; }
       }
       if (!same) { flush(); wait = { px, first }; held = 0; first = false; } held += STEP; onProgress(t / LAST); await breathe();
