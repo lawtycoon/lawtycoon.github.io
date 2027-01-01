@@ -1,9 +1,7 @@
-/* 그림은 모두 캔바로 그렸다. room 실내, shop 건물과 계산대, jeju 첫 화면 바다, chars 캐릭터. 좌표는 288×192 기준이고 실제로는 K배로 그린다 */
+/* 첫 화면 바다는 코드로, 나머지 그림은 캔바로 그렸다. room 실내, shop 건물과 계산대, chars 캐릭터. 좌표는 288×192 기준이고 실제로는 K배로 그린다 */
 (function(root){
 const K=4,W=288,H=192,room=new Image(),shop=new Image();
 room.src="room.webp";shop.src="shop.webp";
-/* 첫 화면 풍경은 캔바로 그린 제주 바다 */
-const sea=new Image();sea.src="jeju.webp";
 /* 캐릭터: [x, 너비, 높이] 픽셀. 7픽셀이 그림 한 칸. 그림은 한 장씩이고 움직임은 기울이고 눌러서 만든다 */
 const cast=new Image(),U=7;cast.src="chars.webp";
 const C={kb:[0,252,483],pharm:[258,307,483],hn:[571,301,504],insp:[878,285,448],c0:[1169,249,483],c1:[1424,294,441],c2:[1724,266,434],c3:[1996,311,427],c4:[2313,283,406],seller:[2602,288,462]};
@@ -24,18 +22,16 @@ function season(g,m,t){const i=m===12||m<3?0:m<6?1:m<9?2:3,c=SEA[i];
  for(let j=0;j<13;j++){const v=(.006+j%4*.002)*(i===0?1.2:1),y=(j*29+t*v)%72,x=(j*17+Math.sin(t/900+j)*4+44)%28;g.fillStyle=c[j%2];dot(g,q4(248+x),q4(56+y),i===2?.6:1.1)}}
 /* 바다 위 반짝임 */
 function glint(g,x,y,w,h,n,t){g.fillStyle="rgba(255,250,225,.85)";for(let i=0;i<n;i++){const c=Math.floor(t/700+i*.37),q=Math.abs(Math.sin(c*12.9+i*78.2)*43758)%1,v=Math.abs(Math.sin(c*39.3+i*11.1)*24634)%1;if((t/700+i*.37)%1<.55)g.fillRect(Math.round(x+q*(w-4)),Math.round(y+v*(h-2)),2+i%3,1)}}
-function gull(g,x,y,t){const u=Math.sin(t/190)*1.6;g.strokeStyle="#fff";g.lineWidth=1.1;g.lineCap="round";g.beginPath();g.moveTo(x-5,y-2+u);g.quadraticCurveTo(x-2,y-2.5,x,y);g.quadraticCurveTo(x+2,y-2.5,x+5,y-2+u);g.stroke()}
-/* 첫 화면: 제주 바다 그림을 깔고, 아래에 나무 바닥을 놓아 가게와 식구들을 세운다. S.deck은 바닥이 시작하는 높이 */
+/* 첫 화면: 글자가 먼저 보이도록 하늘, 바다, 모래와 먼 오름 하나만 둔다. S.deck은 모래가 시작하는 높이 */
 const SW=158,SH=SW*674/900;
-function poster(g,S,t){const h=g.canvas.height/K,d=S.deck||h-120;
- if(sea.complete&&sea.naturalWidth){const q=sea.naturalHeight/sea.naturalWidth,w=Math.max(W,(d+30)/(q*.8)),b=w*q,y=Math.max(Math.min(0,d-b*.8),(S.tx||0)+8-b*.325);
-  // 일출봉이 글자에 가리지 않게 내리고, 모자란 하늘은 맨 윗줄을 늘려 채운다
-  if(y>0)g.drawImage(sea,0,0,sea.naturalWidth,8,(W-w)/2,0,w,y+1);g.drawImage(sea,(W-w)/2,y,w,b)}
- const e=(S.tx||h*.25)+10,v=g.createLinearGradient(0,0,0,e);v.addColorStop(0,"rgba(14,22,84,.92)");v.addColorStop(.6,"rgba(24,34,112,.62)");v.addColorStop(1,"rgba(40,40,120,0)");g.fillStyle=v;g.fillRect(0,0,W,e);
- for(let i=0;i<30;i++){const a=Math.abs(Math.sin(i*12.9)*43758)%1,b=Math.abs(Math.sin(i*39.3)*24634)%1,y=3+b*e*.85,x=y<(S.tx||0)?(a<.5?3+a*40:285-(1-a)*40):4+a*280;g.fillStyle=`rgba(255,250,225,${.35+.5*Math.abs(Math.sin(t/1100+i))})`;dot(g,x,y,i%5?.55:.95)}
- gull(g,(t*.011+20)%330-20,e+50+Math.sin(t/900)*4,t);gull(g,(t*.008+150)%330-20,e+36+Math.sin(t/700)*3,t+200);
- g.fillStyle="#d4a068";g.fillRect(0,d,W,h);g.fillStyle="#f0c48c";g.fillRect(0,d,W,1.6);g.fillStyle="#8d5830";g.fillRect(0,d-1.2,W,1.2);
- for(let y=d+17,i=0;y<h;y+=17,i++){g.fillStyle="#c08d57";g.fillRect(0,y,W,.8);g.fillStyle="#b78250";for(let x=(i*37)%60-20;x<W;x+=62)g.fillRect(x,y+8,11,1)}
+function poster(g,S,t){const h=g.canvas.height/K,d=S.deck||h-120,z=Math.max((S.tx||0)+12,d-98);
+ const fill=(y,b,...c)=>{const v=g.createLinearGradient(0,y,0,b);c.forEach((k,i)=>v.addColorStop(i/(c.length-1),k));g.fillStyle=v;g.fillRect(0,y,W,b-y)};
+ fill(0,z,"#a9dcf5","#eaf8fd");
+ g.fillStyle="#8cc3b4";g.beginPath();g.moveTo(14,z+.5);g.quadraticCurveTo(30,z-4,38,z-17);g.quadraticCurveTo(54,z-14,72,z-17);g.quadraticCurveTo(82,z-4,104,z+.5);g.fill();
+ fill(z,d,"#3fa9d8","#57c3de","#9fe3e4");
+ g.fillStyle="rgba(255,255,255,.55)";for(let i=0;i<7;i++){const y=z+9+i*11,x=(i*83+30)%250+Math.sin(t/1600+i)*5;if(y<d-8){g.beginPath();g.roundRect(x,y,16+i%3*7,1.3,.65);g.fill()}}
+ g.fillStyle="#fff";g.beginPath();g.moveTo(0,d-3);for(let x=0;x<=W;x+=12)g.lineTo(x,d-3+Math.sin(x/26+t/1400)*1.3);g.lineTo(W,d+3);g.lineTo(0,d+3);g.fill();
+ g.fillStyle="#f6e3bd";g.fillRect(0,d,W,h-d);
  shop.naturalWidth&&g.drawImage(shop,0,0,900,674,W-SW-1,d+6-SH,SW,SH);
  put(g,"kb",40,d+22,t);put(g,"pharm",92,d+26,t,{joy:t%4200>2800});put(g,"hn",147,d+22,t)}
 const night=g=>{g.fillStyle="rgba(12,18,54,.62)";g.fillRect(0,0,W,H)};
