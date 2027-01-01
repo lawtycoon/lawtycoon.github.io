@@ -40,23 +40,17 @@ const Play = (() => {
   function line(pics) { return (g, dt) => { const T = Scene.time, w = Scene.weather === 'rain' ? .3 : Scene.weather === 'wind' ? 1.3 : .6; if (Scene.weather === 'rain') return rise(g, dt); pics.slice(0, 3).forEach((p, i) => { if (!ok(p)) return; const x = 432 + i * 104, y = 648 + (i === 1 ? 7 : 0), a = w * (.10 * Math.sin(T * 1.5 + i * .9) + .05 * Math.sin(T * 3.7 + i)); g.save(); g.translate(x, y); g.rotate(a); g.transform(1, 0, a * .8, 1, 0, 0); g.fillStyle = 'rgba(60,44,28,.18)'; g.fillRect(-39, 5, 84, 100); g.fillStyle = '#fbf6e8'; g.strokeStyle = 'rgba(90,70,52,.7)'; g.lineWidth = 2; g.fillRect(-42, 0, 84, 100); g.strokeRect(-42, 0, 84, 100); g.drawImage(p, -36, 10, 72, 72); g.fillStyle = '#c99b5c'; for (const s of [-28, 28]) { g.fillRect(s - 4, -9, 8, 20); g.strokeRect(s - 4, -9, 8, 20); } g.restore(); }); rise(g, dt); }; }
 
   /* the byre */
-  const cow = { fed: 0, down: 0, chew: 0, hay: 0, fall: 0 };
-  function barn() { Object.assign(cow, { fed: 0, down: 0, chew: 0, hay: 0, fall: 0 }); return (g, dt) => {
-    const T = Scene.time, B = I('cow'), Hd = I('cow-head'), bg = I('barn'), x = 1010, h = 900, y0 = 292, w = h * .598; cow.fall = Math.max(0, cow.fall - dt * 1.5); const eat = cow.hay > .02 && !cow.fall; cow.down += ((eat ? 1 : 0) - cow.down) * Math.min(1, dt * 2.6); if (cow.down > .8 && eat) { cow.hay = Math.max(0, cow.hay - dt * .22); cow.chew += dt; }
-    const br = 1 + .006 * Math.sin(T * 1.5); g.save(); g.beginPath(); g.rect(560, 200, 900, 690); g.clip(); if (ok(B)) g.drawImage(B, x - w / 2 * br, y0, w * br, h); g.restore();
-    if (ok(bg)) { g.drawImage(bg, 640, 722, 750, 46, 640, 722, 750, 46); }
-    const hay = (y, n, s, a) => { for (let i = 0; i < n; i++) { const q = Math.sin(i * 12.99) * 43758.5, r = q - Math.floor(q), q2 = Math.sin(i * 78.2) * 1231.7, r2 = q2 - Math.floor(q2); g.strokeStyle = ['#d9b45c', '#c29a45', '#e8cc84', '#a88336'][i % 4]; g.globalAlpha = a; g.lineWidth = 4; g.beginPath(); g.moveTo(x + (r - .5) * s, y - r2 * 34); g.lineTo(x + (r - .5) * s + 46 * (r2 - .5) * 2, y - 14 - r2 * 46 + 22 * r); g.stroke(); } g.globalAlpha = 1; };
-    if (cow.hay > .02) hay(900, Math.round(120 * Math.min(1, cow.hay)), 540, 1);
-    if (ok(Hd)) { const d = ss(cow.down), sway = .02 * Math.sin(T * .8), nod = d * .02 * Math.sin(T * 9); g.save(); g.translate(x, y0 + 330); g.translate(0, d * 215 + d * 7 * Math.sin(T * 9)); g.rotate(sway + nod); g.scale(1, 1 - d * .08); g.drawImage(Hd, -w / 2, -330, w, h); g.restore(); }
-    if (ok(bg)) { g.save(); g.beginPath(); g.moveTo(556, 912); g.lineTo(1446, 906); g.lineTo(1436, 1030); g.lineTo(570, 1030); g.clip(); g.drawImage(bg, 550, 900, 900, 135, 550, 900, 900, 135); g.restore(); g.drawImage(bg, 584, 696, 54, 176, 584, 696, 54, 176); g.drawImage(bg, 1376, 696, 48, 176, 1376, 696, 48, 176); }
-    if (cow.fall) { const q = 1 - cow.fall; g.save(); g.translate(0, -420 * (1 - q * q)); hay(880, 60, 260, 1); g.restore(); } rise(g, dt); }; }
-  function feed() { if (cow.fall || cow.hay > .5) return false; cow.fall = 1; cow.fed++; setTimeout(() => { cow.hay = 1; }, 640); return true; }
+  // 소와 닭은 풍경 그림 속에 함께 그려져 있다. 여기서는 눈을 깜빡이고, 여물이 여물통에 떨어진다
+  const lids = (t, i = 0) => { const q = (t + i) % 5.3; return Math.max(1 - Math.abs(q - .09) / .09, 1 - Math.abs(q - 2.94) / .09, 0); };
+  const lid = (g, x, y, w, h, q, col, line) => { if (q <= 0) return; g.save(); g.translate(x, y); g.beginPath(); g.ellipse(0, 0, w, h, 0, 0, TAU); g.clip(); g.fillStyle = col; g.fillRect(-w, -h, w * 2, h * 2 * q); g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.moveTo(-w, -h + h * 2 * q); g.lineTo(w, -h + h * 2 * q); g.stroke(); g.restore(); };
+  const cow = { fed: 0, fall: 0 }, straw = Array.from({ length: 90 }, () => [R() + R() + R() - 1.5, R(), R() - .5, R()]);
+  function barn() { Object.assign(cow, { fed: 0, fall: 0 }); return (g, dt) => {
+    const q = lids(Scene.time); lid(g, 1070, 473, 11, 9, q, '#a07a4c', '#3c2a18'); lid(g, 1153, 473, 10, 9, q, '#a07a4c', '#3c2a18'); cow.fall = Math.max(0, cow.fall - dt * 1.5);
+    const hay = (n, dy) => { g.lineCap = 'round'; g.lineWidth = 3; for (let i = 0; i < n; i++) { const [a, b, c, d] = straw[i], x = 1130 + a * 150, y = 826 - b * 26 * (1 - Math.abs(a) / 1.5) + dy; g.strokeStyle = ['#c9a552', '#a98438', '#dcc07a', '#8d6c2c'][i % 4]; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 34 * (d - .5) * 2, y - 8 * c - 4); g.stroke(); } };
+    const n = cow.fall ? cow.fed - 1 : cow.fed; if (n > 0) hay(Math.min(90, 45 * n), 0); if (cow.fall) { const e = 1 - cow.fall; g.save(); g.globalAlpha = cl(e * 6); hay(45, -230 * (1 - e * e)); g.restore(); } }; }
+  function feed() { if (cow.fall) return false; cow.fall = 1; cow.fed++; return true; }
   /* the hen house */
-  const nest = { egg: false, hand: 0, grain: [] };
-  function coop(days, egg) { Object.assign(nest, { egg, hand: 0, grain: [] }); return (g, dt) => { const T = Scene.time, a = age(days), h = [190, 270, 380][a], x = 560, y = 1010, peck = nest.grain.length && nest.grain[0].t > .5 ? Math.max(0, Math.sin(T * 9)) : Math.max(0, Math.sin(T * 1.1)) ** 8; if (nest.egg) { put(g, I('eggy'), 1010, 838, 92); }
-    for (const p of nest.grain) { p.t += dt; const q = cl(p.t / .45); g.fillStyle = '#d8a53f'; g.beginPath(); g.ellipse(p.x, p.y - 260 * (1 - q * q), 7, 5, p.x, 0, TAU); g.fill(); } if (nest.grain[0]?.t > .8 && R() < dt * 4) { nest.grain.shift(); }
-    if (days) { shade(g, x, y - 4, h * .34, .3); g.save(); g.translate(x, y); g.rotate(peck * (a ? .2 : .08)); g.scale(1, 1 + .01 * Math.sin(T * 3)); const im = I(a === 0 ? (peck > .4 ? 'chick2' : 'chick1') : a === 1 ? 'chick3' : 'hen'); if (ok(im)) { const hh = im === I('chick2') ? h * .86 : h, w = hh * im.naturalWidth / im.naturalHeight; g.drawImage(im, -w / 2, -hh, w, hh); } g.restore(); } rise(g, dt); }; }
-  const scatter = () => { for (let i = 0; i < 9; i++) nest.grain.push({ x: 660 + R() * 180, y: 985 + R() * 50, t: -R() * .2 }); };
+  function coop() { return g => lid(g, 793, 581, 7, 6.5, lids(Scene.time, 1.7), '#a06a54', '#3a1f16'); }
 
   /* oranges by the fire */
   const O = [[747, 853, 45], [820, 889, 46], [1054, 934, 46], [1117, 898, 45], [1263, 767, 38]].map(([x, y, r]) => ({ x, y, r })); let burn = false, onDone = null;
@@ -82,5 +76,5 @@ const Play = (() => {
 
   /* a loud and happy bang */
   let bang = 0; function market() { bang = 0; return (g, dt) => { bang = Math.max(0, bang - dt * .5); if (bang) { const q = 1 - bang; for (let i = 0; i < 18; i++) { const a = i * 2.39, d = 60 + 330 * Math.sqrt(q) * (.5 + .5 * Math.abs(Math.sin(i * 3))), x = 345 + Math.cos(a) * d * 1.1, y = 840 + Math.sin(a) * d * .5 - 120 * q, r = 60 + 100 * q; const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, `rgba(255,253,246,${.85 * bang})`); G.addColorStop(1, 'rgba(255,253,246,0)'); g.fillStyle = G; g.fillRect(x - r, y - r, r * 2, r * 2); } for (let i = 0; i < 40; i++) { const a = -2.9 + (i / 40) * 2.7, v = 420 + (i * 37 % 200), t = q * 2, x = 345 + Math.cos(a) * v * t, y = 820 + Math.sin(a) * v * t + 330 * t * t; g.fillStyle = '#fff6df'; g.strokeStyle = 'rgba(150,110,60,.6)'; g.lineWidth = 1.4; g.globalAlpha = cl(bang * 3); g.beginPath(); g.ellipse(x, y, 9, 7, i, 0, TAU); g.fill(); g.stroke(); } g.globalAlpha = 1; } rise(g, dt); }; }
-  return { age, chick: C, spin, home, goods, line, barn, feed, cow, coop, nest, scatter, fire, O, turn, douse, kite, pull, K, market, boom: () => { bang = 1; }, cheer, rise };
+  return { age, chick: C, spin, home, goods, line, barn, feed, cow, coop, fire, O, turn, douse, kite, pull, K, market, boom: () => { bang = 1; }, cheer, rise };
 })();

@@ -332,3 +332,9 @@ button.mine{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:fl
 @media (min-aspect-ratio:1/1){#app[data-view=diary] .sheet{max-height:calc(100dvh - 190px)}}
 @media (min-aspect-ratio:1/1) and (max-height:620px){#app[data-view=diary] .sheet{max-height:none;width:100%}#app[data-view=diary] #head{justify-content:flex-start}.mood .btn{min-height:56px}.mood svg{width:24px;height:24px}}
 @media (min-width:600px) and (max-aspect-ratio:1/1){#app[data-view=diary] .sheet{max-height:calc(var(--rest) - 206px)}}
+
+/* 풍경이 바뀔 때 앞 그림이 잠깐 덮어 준다 */
+#stage>.old{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+button.mine.sum{justify-content:space-between;padding:13px 16px;background:rgba(255,252,242,.7);border:1px solid #d8c69f;border-radius:10px;font:400 19px/1.3 'Song Myung',serif;color:#4a3a26}#head button.mine.sum>b{display:block}
+@media (min-width:600px) and (min-height:600px){button.mine.sum{font-size:22px}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){button.mine.sum{padding:6px 12px;font-size:16px}}
