@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
-const FPS = 12.5, LENGTH = 6.8, HOLD = 5, W = 390, H = 390 * 16 / 9;
+const FPS = 12.5, LENGTH = 6.8, HOLD = 4, FRONT = 1, FADE = 5, W = 390, H = 390 * 16 / 9;
 const CELL = 100, INK = [62, 450], PX = 330;                                      // 글자 칸(그림 단위), 먹이 놓일 위아래 끝, 글자 원본 크기
 const WRITE = .35, WROTE = 4.1, READ = WROTE + .1, HAIL = WROTE + .55, SIGN = WROTE + 1.15, SEAL = SIGN + .95;
 
@@ -229,28 +229,31 @@ async function write() {
 /* ---------- GIF ---------- */
 let stop = false;
 const rest = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+// 첫 장면은 완성된 휘호(대화방에서 멈춰 보일 때 이 그림이 보임). 잠시 뒤 새벽으로 돌아가 붓이 쓰기 시작함.
 // 색 256가지로 줄이고, 앞 장과 달라진 점만 적어 파일을 가볍게 합니다.
 async function encode(d, onProgress) {
   const { GIFEncoder, quantize, applyPalette } = Gifenc, w = 540, h = 960, cv = sheet(w, h), ctx = cv.getContext('2d', { willReadFrequently: true }), total = Math.ceil(LENGTH * FPS);
   const shot = t => { drawFrame(ctx, t, d); return ctx.getImageData(0, 0, w, h).data; };
+  const whole = sheet(w, h); drawFrame(whole.getContext('2d'), LENGTH, { ...d, sun: LENGTH });
+  const front = k => { drawFrame(ctx, 0, { ...d, sun: 0 }); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = k; ctx.drawImage(whole, 0, 0); ctx.globalAlpha = 1; return ctx.getImageData(0, 0, w, h).data; };
   const table = raw => {                                                        // 이 장에 맞는 색 255가지(점을 띄엄띄엄 골라 셈)
     const n = 9, m = Math.floor(raw.length / 4 / n), few = new Uint8ClampedArray(m * 4); for (let i = 0; i < m; i++) { const j = i * n * 4; few[i * 4] = raw[j]; few[i * 4 + 1] = raw[j + 1]; few[i * 4 + 2] = raw[j + 2]; few[i * 4 + 3] = 255; }
     const pal = quantize(few, 255, { format: 'rgb565' }); while (pal.length < 256) pal.push([0, 0, 0]); return pal;
   };
   const gif = GIFEncoder(), seen = new Uint8Array(w * h * 3); let held = 0, wait = null, pal = null;      // seen: 지금 화면에 보이는 색, wait: 아직 적지 않은 장(똑같은 장은 시간만 늘림)
   const flush = () => { if (wait) gif.writeFrame(wait.px, w, h, { palette: wait.pal, delay: held, transparent: !wait.first, transparentIndex: wait.first ? 0 : 255, dispose: 1, repeat: 0 }); };
-  for (let i = 0; i <= total; i++) {
+  for (let i = -FADE; i <= total; i++) {
     if (stop) return null;
-    const t = Math.min(i / FPS, LENGTH); d.sun = (i >> 1) * 2 / FPS; const raw = shot(t);   // 하늘빛은 두 장에 한 번만 바꿔 파일을 가볍게 함
-    if (!pal || t < SUN.rise[1] + .1) pal = table(i && t > SUN.rise[1] ? shot(LENGTH).slice() : raw);
-    const now = applyPalette(raw, pal.slice(0, 255), 'rgb565'), first = !i, near = i === total ? 2 : 6; let same = !first;
+    const t = Math.max(0, Math.min(i / FPS, LENGTH)); d.sun = Math.max(0, (i >> 1) * 2 / FPS); const raw = i < 0 ? front(soft(-i / FADE)) : shot(t);   // 하늘빛은 두 장에 한 번만 바꿔 파일을 가볍게 함
+    if (!pal || t < SUN.rise[1] + .1) pal = table(i > 0 && t > SUN.rise[1] ? shot(LENGTH).slice() : raw);
+    const now = applyPalette(raw, pal.slice(0, 255), 'rgb565'), first = i === -FADE, near = i === total ? 2 : 6; let same = !first;
     for (let j = 0, n = 0, m = 0; j < now.length; j++, n += 4, m += 3) {        // 눈에 안 띄는 차이는 앞 장 색을 그대로 두어 파일을 가볍게 함
       const c = pal[now[j]];
       if (!first && ((c[0] === seen[m] && c[1] === seen[m + 1] && c[2] === seen[m + 2]) || (Math.abs(raw[n] - seen[m]) < near && Math.abs(raw[n + 1] - seen[m + 1]) < near && Math.abs(raw[n + 2] - seen[m + 2]) < near))) now[j] = 255;
       else { seen[m] = c[0]; seen[m + 1] = c[1]; seen[m + 2] = c[2]; same = false; }
     }
     if (!same) { flush(); wait = { px: now, pal, first }; held = 0; }
-    held += 1000 / FPS; onProgress(i / total); await rest();
+    held += first ? FRONT * 1000 : 1000 / FPS; onProgress((i + FADE) / (total + FADE)); await rest();
   }
   held += HOLD * 1000; flush(); gif.finish();
   return new Blob([gif.bytes()], { type: 'image/gif' });
