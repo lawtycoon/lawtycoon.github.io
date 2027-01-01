@@ -195,7 +195,7 @@ function title(){
  S.mode="title";S.actors=[];hang();$("board").hidden=false;$("hud").hidden=true;$("app").classList.remove("play");
  const best=+store.get("best")||0;
  show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>낭만약국 : 광고편</h1><p class="lead">센 광고일수록 손님도 단속도 몰려요</p></div>
- <div class="tbot"><button class="btn" id="go">가게 문 열기</button><button class="link" id="law">광고 힌트 보기</button>
+ <div class="tbot"><button class="btn" id="go">개국하기</button><button class="link" id="law">광고 힌트 보기</button>
  <p class="foot">${best?`최고 기록 단골 ${best}명 · `:""}교육용 게임, 법률 자문 아님</p></div>`);size();
  on("#go",()=>{s=CORE.create();S.mode="shop";size();month()});on("#law",()=>book());
 }
