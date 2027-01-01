@@ -290,18 +290,38 @@ async function getFont() {
 async function oneFont(url, range) {
   try { const b = await (await fetch(url)).blob(), data = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); }); return `@font-face{font-family:Jua;src:url(${data.replace(/^data:[^;]*/, 'data:font/woff2')});unicode-range:${range}}`; } catch { return ''; }
 }
+// 지도를 아래부터 차례로 캔버스에 옮긴다. 사파리는 SVG 속 그림을 빼먹어서, 그림은 직접 그리고 글자와 선만 SVG로 그린다.
+async function paintMap(m, x) {
+  const f = await getFont(), svg = document.createElementNS(SVGNS, 'svg');
+  for (const [k, v] of [['viewBox', '0 0 800 1000'], ['width', 1600], ['height', 2000]]) svg.setAttribute(k, v);
+  svg.style.cssText = 'position:fixed;left:-9999px;top:0;width:1600px;height:2000px;max-width:none'; svg.innerHTML = mapSvg(m); document.body.append(svg);
+  const all = [...svg.querySelectorAll('image,path,circle,ellipse,rect,text,line')], runs = [];
+  for (const e of all) {
+    if (e.localName === 'image') { const q = e.getCTM(), n = a => +e.getAttribute(a); runs.push({ src: e.getAttribute('href'), q, box: [n('x'), n('y'), n('width'), n('height')] }); }
+    else { const l = runs[runs.length - 1]; if (l && l.els) l.els.push(e); else runs.push({ els: [e] }); }
+  }
+  for (const u of runs) if (u.els) {
+    const on = new Set(u.els); for (const e of all) e.style.display = on.has(e) ? '' : 'none';
+    const copy = svg.cloneNode(true); copy.removeAttribute('style'); copy.querySelectorAll('image').forEach(e => e.remove());
+    const st = document.createElementNS(SVGNS, 'style'); st.textContent = u.els.some(e => e.localName === 'text') ? f : ''; copy.prepend(st);
+    u.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  }
+  svg.remove();
+  const imgs = await Promise.all(runs.map(async u => { const i = new Image(); i.src = u.src; await i.decode(); return i; }));
+  const go = () => runs.forEach((u, i) => {
+    if (u.els) { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(imgs[i], 0, 0, 1600, 2000); }
+    else { x.setTransform(u.q.a, u.q.b, u.q.c, u.q.d, u.q.e, u.q.f); x.drawImage(imgs[i], ...u.box); }
+  });
+  go(); await new Promise(r => setTimeout(r, 150)); go(); // 사파리는 첫 번에 글꼴을 빼먹는다
+}
 async function snapshot() {
-  const m = cur, f = await getFont();
-  const s = `<svg xmlns="${SVGNS}" viewBox="0 0 800 1000" width="1600" height="2000"><style>${f}</style>${mapSvg(m)}</svg>`;
-  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
   try {
-    await img.decode();
-    const c = document.createElement('canvas'); c.width = 1600; c.height = 2000; const x = c.getContext('2d');
-    x.drawImage(img, 0, 0); await new Promise(r => setTimeout(r, 150)); x.drawImage(img, 0, 0); // 사파리는 첫 번에 글꼴을 빼먹는다
+    const c = document.createElement('canvas'); c.width = 1600; c.height = 2000;
+    await paintMap(cur, c.getContext('2d'));
     png = await new Promise(r => c.toBlob(r, 'image/png'));
     $('shotImg').src = c.toDataURL('image/png');
     $('shotMsg').textContent = '저장 단추가 안 되면 그림을 길게 눌러 저장하세요.';
-  } catch { png = null; $('shotImg').src = img.src; $('shotMsg').textContent = '그림 파일을 만들지 못했어요. 화면을 캡처해 주세요.'; }
+  } catch { png = null; $('shotImg').removeAttribute('src'); $('shotMsg').textContent = '그림 파일을 만들지 못했어요. 화면을 캡처해 주세요.'; }
   $('shotSave').disabled = !png; $('shot').showModal();
 }
 $('save').onclick = snapshot;
@@ -335,17 +355,8 @@ $('sureOk').onclick = () => { maps = maps.filter(m => m.id !== doomed); keep(); 
 $('adult').onclick = () => $('guide').showModal();
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
-// 첫 화면 그림: 섬으로 난 보물길
-{
-  const sand = (d, f) => `<path d="${d}" fill="${f}"/>`;
-  $('hero').innerHTML = `<svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="빌딩과 전시관, 서점이 있는 보물섬"><rect width="1200" height="560" fill="#a5e8f2"/><circle cx="900" cy="200" r="50" fill="#ffd84a"/>
-  <g fill="#fff" transform="translate(0 90)"><ellipse cx="330" cy="90" rx="80" ry="24"/><ellipse cx="380" cy="72" rx="46" ry="28"/><ellipse cx="1010" cy="180" rx="76" ry="20"/><ellipse cx="960" cy="164" rx="40" ry="24"/></g>
-  ${sand('M0 330q160-70 330-20t330-30 540 40v240H0z', '#7ed3e0')}${sand('M0 400h1200v160H0z', '#19b0c8')}${[[60, 440], [1060, 450], [1120, 520], [20, 520]].map(a => wave(...a, '#8fe6ef')).join('')}
-  ${sand('M170 480q30-110 310-130 300-40 420 40 110 40 130 90 0 60-430 62T170 480z', '#ffe3a1')}${sand('M250 400q100-70 300-64 240-20 340 66-160 50-330 30-180 26-310-32z', '#a9dd7c')}
-  ${at(600, 246, 280, PLACES.tower.d)}${at(385, 315, 180, PLACES.money.d)}${at(800, 325, 170, PLACES.book.d)}${at(290, 372, 80, DECOS.tree.d)}${at(895, 382, 76, DECOS.tree.d)}
-  <path d="M470 480C540 400 680 410 750 470" fill="none" stroke="#ff4f3e" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 24"/>
-  ${at(410, 475, 124, CHARS.dino.d)}${at(610, 478, 96, CHARS.cat.d)}${at(800, 470, 128, chest(1))}${at(130, 400, 110, DECOS.ship.d)}</svg>`;
-}
+// 첫 화면 그림
+$('hero').innerHTML = `<svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="빌딩과 전시관, 서점이 있는 보물섬">${pic('b_hero', 0, 0, 1200, 560)}</svg>`;
 
 // 새 판으로 바뀌어도 하던 화면을 이어서 연다
 const start = d => {
