@@ -578,6 +578,9 @@ export function maskIds(text, alias, keep = new Set()) {
 const joined = t => t.replace(/(사건번호\d+(?:\s*\([^)\n]{1,8}\))?\s*,\s*)\d{2,7}(?=\s*\((?:병합|반소|본소|참가))/g, '$1[번호 가림]');
 // 직접 적은 짧은 글에서 이름처럼 보이는 말 (알림용이라 넉넉하게 찾는다)
 export const maybeNames = text => [...new Set([...text.matchAll(new RegExp(`(?<![가-힣])([${SUR}][가-힣]{2})(?=(?:은|는|이|가|을|를|의|와|과|도|씨|님|에게|한테)?(?:[\\s,.()]|$))`, 'g'))].map(m => m[1]).filter(n => !NOTNAME.has(n) && !STOP.has(n) && !/[을를은는의이가서고로면지다요음]$/.test(n)).concat(suspects(text).map(x => x.n)))].slice(0, 8);
+// 직접 적은 글에서 이름처럼 보이는 말. 사전에 있는 보통 낱말은 뺀다
+export const ownNames = text => [...new Set(text.split(/\n/).flatMap(l => maybeNames(l)))].filter(n => /^[가-힣]{2}[^된과안]$/.test(n) && (n === '홍길동' || !W.hasWords() || !W.nounOrWord(n) || W.alsoName(n)))
+  .map(n => { const i = text.indexOf(n); return { n, k: 1, count: text.split(n).length - 1, ctx: text.slice(Math.max(0, i - 12), i + n.length + 14).replace(/\s+/g, ' ') }; });
 // 붙여 썼거나, 성만 떨어졌거나, 모두 띄어 쓴 이름
 const wide = n => { const k = W.TWO.some(t => n.startsWith(t)) ? 2 : 1, B = '(?<![가-힣])', S = '[ \\t\\u00a0]+'; return `${n}|${B}${n.slice(0, k)}${S}${n.slice(k)}|${B}${[...n].join(S)}(?![가-힣]{3})`; };
 const nameRules = names => [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?=[^가-힣]|(?:이(?=[는가를의와도랑네]|에게)|[은는이가의을를과와에도씨님군양야아]|에게)|$)` : isNo(n) ? `(?<!\\d)${spaced(n)}(?!\\d)` : isOrg(n) ? spaced(squash(n)) : !/^[가-힣]{3,5}$/.test(n) ? spaced(n) : wide(n), 'g'), r, isId(n) ? '사건번호·기관' : '이름']);
@@ -770,7 +773,7 @@ export const CARD = [
   ['when', '어떤 상황에서'], ['how', '나는 이렇게 한다'], ['why', '그렇게 하는 이유'], ['not', '이럴 때는 하지 않는다'], ['proof', '겪은 사건이나 근거'],
 ];
 // 날마다 적는 짧은 글. 방법이 아니라 생각의 기록이라 서면에는 싣지 않는다
-export const DAY_AREA = '나를 돌아본 글';
+export const DAY_AREA = '나를 돌아본 글', STR_AREA = '나의 강점 기록', SELF = [DAY_AREA, STR_AREA];
 export const SURE = ['늘 지킨다', '대체로 그렇다', '시험해 보는 중'];
 const one = (s, n = 90) => yml(s).slice(0, n);
 const front = meta => `---\n${meta.map(([k, v]) => `${k}: ${yml(v)}`).join('\n')}\n---\n\n`;
@@ -848,7 +851,7 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 
 ## 먼저 읽을 것
 - \`00_나의_스타일.md\`가 있으면 일을 시작할 때마다 읽고, 문체와 일하는 순서를 거기에 맞춘다. 내가 약점이라고 적은 것은 먼저 챙긴다.
-- \`0_나의노하우\` 가운데 분야가 "나를 돌아본 글"인 것은 그날의 생각이지 지킬 규칙이 아니다. 나의 강점이나 변화를 물을 때만 쓴다.
+- \`0_나의노하우\` 가운데 분야가 "나를 돌아본 글"이나 "나의 강점 기록"인 것은 그때의 생각이지 지킬 규칙이 아니다. 나의 강점이나 변화를 물을 때만 쓴다.
 - 사건 자료는 \`사건별/민사/사건번호1 대여금\`처럼 사건마다 한 폴더에 있고, 그 안이 \`내 서면\`, \`상대방 서면\`, \`증거\`, \`판결문\`, \`대표님 서면\`으로 나뉜다. 어느 사건인지 모르는 것은 \`사건 미정\`에 있다.
 - 특정 사건 이야기면 그 사건 폴더와 \`6_진행사건\`에서 그 사건 파일을 찾아 읽는다. 어느 사건인지 분명하지 않으면 묻는다.
 
