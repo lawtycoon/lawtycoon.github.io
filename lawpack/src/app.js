@@ -1034,7 +1034,7 @@ $('x-file').onchange = async e => {
 };
 ['x-draft', 'x-final'].forEach(i => { $(i).oninput = () => { diff = null; $('x-res').hidden = true; }; });
 $('x-go').onclick = () => {
-  const d0 = X.cleanDraft($('x-draft').value), f0 = $('x-final').value.trim(); $('x-res').hidden = true; diff = null; if (!d0 || !f0) return say2(!d0 ? 'Claude 초안을 넣어 주세요.' : '최종본을 넣어 주세요.');
+  const d0 = X.cleanDraft($('x-draft').value), f0 = $('x-final').value.trim(); $('x-res').hidden = true; diff = null; if (!d0 || !f0) return say2(!d0 ? '받은 초안을 넣어 주세요.' : '최종본을 넣어 주세요.');
   // 최종본 전체에서 이름을 찾아 둬야, 고친 문장만 남겨도 이름이 빠짐없이 가려진다
   const names = C.findNames(C.plainParagraphs(f0.split('\n')), extraNames(), typed()); C.findIds(f0, aliasOf).names.forEach((l, n) => names.set(n, l)); const k = keeps(); for (const n of k) names.delete(n);
   const mk = C.makeMasker(names), d = X.compare(hideIds(mk(d0)), mk(f0)); d.names = names; diff = d; say2('');
