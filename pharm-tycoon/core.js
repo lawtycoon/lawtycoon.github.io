@@ -25,6 +25,10 @@ function create(rand){
  return s;
 }
 const openDays=s=>30-Math.min(30,s.susp);
+/* 광고 한 장이 더 데려오는 손님 수. 화면의 예상 숫자와 실제 계산이 같은 식을 쓴다 */
+const fixPull=p=>Math.max(3,Math.round(p*.6));
+const draw=(s,p,days)=>p*2.1*(.75+s.trust/200)*days/30;
+const guests=(s,p)=>Math.round(draw(s,p,openDays(s)));
 /* pick:{card,checked}, evBad:true|false|undefined, act */
 function play(s,pick,evBad,act){
  const r=s.r,days=openDays(s),c=pick&&pick.card,ev=s.events[s.month],res={month:s.month,days,c,checked:!!(pick&&pick.checked),ev,evBad,act};
@@ -33,7 +37,7 @@ function play(s,pick,evBad,act){
  if(c){
   const fixed=pick.checked&&c.v==="r";
   res.fixed=fixed;
-  pull=fixed?Math.max(3,Math.round(c.pull*.6)):c.pull;
+  pull=fixed?fixPull(c.pull):c.pull;
   if(pick.checked)s.money-=CHECK,res.check=CHECK;
   const illegal=(c.v==="r"||c.v==="y")&&!pick.checked;
   res.illegal=illegal;
@@ -52,8 +56,7 @@ function play(s,pick,evBad,act){
  if(act==="care")newReg=Math.round(2+s.trust/14);
  else newReg=Math.round(s.trust/40);
  if(res.illegal)newReg=Math.min(newReg,1);
- const mul=.75+s.trust/200;
- const visitors=Math.max(0,Math.round((9+pull*2.1*mul)*days/30)),regs=Math.round(s.regular*days/30);
+ const visitors=Math.max(0,Math.round(9*days/30+draw(s,pull,days))),regs=Math.round(s.regular*days/30);
  res.visitors=visitors;res.regs=regs;res.income=(visitors+regs)*PER;res.rent=RENT;
  if(days){s.regular+=newReg;res.newReg=newReg}else res.newReg=0;
  // 단속
@@ -92,6 +95,6 @@ function ending(s){
  if(n>=3)return{id:"risky",t:"아슬아슬한 가게",d:"문은 열려 있지만 처분이 "+n+"번 쌓였어요. 다음 적발은 더 무거워요."};
  return{id:"ok",t:"배우는 가게",d:"처분을 겪고도 한 해를 버텼어요."};
 }
-const CORE={create,play,ending,openDays,ACTS,RENT,CHECK,MONTHS,START,PER};
+const CORE={create,guests,fixPull,play,ending,openDays,ACTS,RENT,CHECK,MONTHS,START,PER};
 if(typeof module!=="undefined")module.exports=CORE;else root.CORE=CORE;
 })(this);

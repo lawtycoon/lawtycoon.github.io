@@ -41,6 +41,7 @@ h1,h2,.jua{font-family:Jua,Body,sans-serif;font-weight:400}
 .wall{position:absolute;left:26%;top:4.9%;width:47.6%;height:28%;transition:transform .25s}
 .wall .pop{width:100%;height:100%;font-size:4.7cqw;padding:1cqw}
 .wall .pop small{font-size:3cqw}
+.say{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#12305c;font-size:5.7cqw;line-height:1.15;text-align:center;white-space:nowrap;padding:.42em .7em .34em;border-radius:.7em}.say::after{content:"";position:absolute;left:64%;top:calc(100% - 1px);border:.32em solid transparent;border-top:.45em solid #fff;border-bottom:0}
 .board{position:absolute;left:35.4%;width:58.4%;top:19.4%;height:13%;display:grid;place-items:center;color:#fff;font-size:7.4cqw;line-height:1;letter-spacing:.16em;text-indent:.16em}
 /* 첫 화면: 그림 한 장이 화면을 채우고 제목은 하늘에, 버튼은 바닥에 놓인다 */
 .app.title{position:relative;height:100vh;height:100dvh;min-height:440px;overflow:hidden}.app.title .scene{position:absolute;inset:0}.app.title #cv{height:100%;aspect-ratio:auto}
@@ -62,7 +63,7 @@ details.more.more{background:none;border:0}.more>summary{min-height:36px;padding
 .ad{display:grid;grid-template-columns:1fr 78px;gap:0;padding:0;text-align:left;width:100%;background:#fff;border:0}
 .ad .pop{min-height:78px;font-size:21px;padding:7px}
 .ad .pull{display:grid;place-content:center;justify-items:center;gap:5px;font-size:13px;font-weight:650;border:3px solid var(--ink);border-left:0}
-.pips{display:grid;grid-template-columns:repeat(3,11px);gap:3px}.pips i{height:11px;background:#d5dfe4}.pips i.on{background:var(--red)}
+.ad .pull b{font:400 23px/1 Jua,Body;color:var(--red);white-space:nowrap}
 .big .pop{font-size:31px;min-height:138px;padding:12px}.big small{font-size:15px}
 .btn{display:block;width:100%;min-height:50px;padding:6px 14px;border-radius:8px;background:var(--green);color:#fff;font:400 20px/1.25 Jua,Body;text-align:center}
 .btn small{display:block;font:500 14px/1.4 Body}
@@ -122,7 +123,7 @@ details .case p,details .basis p{padding:0}
    <span class="sp"><button class="ic" id="snd"></button><button class="ic" id="book" aria-label="법 해설 보기"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg></button></span></div>
   <div class="year" id="year" role="img"></div>
  </header>
- <div class="scene"><canvas id="cv" width="1152" height="768" aria-hidden="true"></canvas><div class="wall" id="wall" hidden></div><div class="board jua" id="board" hidden>귤귤약국</div></div>
+ <div class="scene"><canvas id="cv" width="1152" height="768" aria-hidden="true"></canvas><div class="wall" id="wall" hidden></div><div class="board jua" id="board" hidden>귤귤약국</div><div class="say jua" id="say" hidden>카약사는<br>개국했바라~</div></div>
  <main class="panel" id="panel" tabindex="-1" style="outline:0"></main>
 </div>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
@@ -191,10 +192,11 @@ function size(){const c=$("cv"),t=S.mode==="title",a=$("app"),b=$("board").style
  const u=r.width/288,hi=$("panel").firstElementChild.getBoundingClientRect().bottom-r.top,lo=$("panel").lastElementChild.getBoundingClientRect().top-r.top;
  // 가게는 버튼 바로 위 바닥에 세운다. 숫자는 가게 그림 안 간판 자리
  const d=S.deck=Math.round(lo/u-38),w=158,k=w*674/900,y=d+6-k,x=287-w;S.tx=hi/u;
- b.top=(y+.197*k)/h*100+"%";b.height=.127*k/h*100+"%";b.left=(x+.197*w)/288*100+"%";b.width=.606*w/288*100+"%";b.fontSize="4.9cqw"}
+ b.top=(y+.197*k)/h*100+"%";b.height=.127*k/h*100+"%";b.left=(x+.197*w)/288*100+"%";b.width=.606*w/288*100+"%";b.fontSize="4.9cqw";
+ $("say").style.cssText=`left:${74/2.88}%;top:${(d-46)/h*100}%`}
 addEventListener("resize",()=>size());document.fonts&&document.fonts.ready.then(()=>S.mode==="title"&&size());
 function title(){
- S.mode="title";S.actors=[];hang();$("board").hidden=false;$("hud").hidden=true;$("app").classList.remove("play");
+ S.mode="title";S.actors=[];hang();$("board").hidden=$("say").hidden=false;$("hud").hidden=true;$("app").classList.remove("play");
  const best=+store.get("best")||0;
  show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>귤귤약국 : 광고편</h1><p class="lead">실제 사건 48건을 담은 약국 광고 게임</p></div>
  <div class="tbot"><button class="btn" id="go">개국하기</button><button class="link" id="law">광고 힌트 보기</button>
@@ -202,7 +204,7 @@ function title(){
  on("#go",()=>{s=CORE.create();S.mode="shop";size();month()});on("#law",()=>book());
 }
 function month(){
- turn={pick:null,ev:undefined};S.closed=false;S.month=s.month;S.mood="";S.actors=[];S.coins=[];hud();hang();$("board").hidden=true;
+ turn={pick:null,ev:undefined};S.closed=false;S.month=s.month;S.mood="";S.actors=[];S.coins=[];hud();hang();$("board").hidden=$("say").hidden=true;
  const d=CORE.openDays(s);
  if(!d){S.closed=true;hang('<span class="pop p1">영업정지<small>한 달 내내 쉽니다</small></span>');
   show(`<h2>${s.month}월은 문을 열 수 없어요</h2><p>영업정지 중이에요. 임대료 ${won(RENT)}은 그대로 나가요.</p><button class="btn" id="go">한 달 보내기</button>`);
@@ -219,7 +221,7 @@ function ads(){
  hang();if(S.actors[0]){S.actors[0].tx=320;S.actors[0].done=1}
  const crack=s.month===s.crack;
  show(`<h2>${s.month}월 광고 고르기${crack?'<span class="tag red">집중 점검 달</span>':""}</h2>${s.events[s.month]?"":sus()}
- ${s.hands[s.month-1].map((c,i)=>`<button class="ad" data-i="${i}">${pop(c)}<span class="pull">손님 끌림<span class="pips" aria-label="9점 만점에 ${c.pull}점">${"<i class='on'></i>".repeat(c.pull)+"<i></i>".repeat(9-c.pull)}</span></span></button>`).join("")}`);
+ ${s.hands[s.month-1].map((c,i)=>`<button class="ad" data-i="${i}">${pop(c)}<span class="pull">예상 손님<b>+${CORE.guests(s,c.pull)}명</b></span></button>`).join("")}`);
  on(".ad",(b,i)=>detail(s.hands[s.month-1][i]))}
 function detail(c){
  hang(pop(c));
@@ -233,7 +235,7 @@ function checked(c){
  S.actors=[{k:"kb",x:292,y:182,tx:206}];
  if(c.v==="r")hang(pop(c,{fix:1}));
  const h={y:"확인을 마쳤어요",g:"고칠 곳이 없어요"}[c.v];
- show(`<h2>${c.v==="r"?"이렇게 고쳤어요":h}</h2>${c.v==="r"?`<p class="chg"><s>${flat(c.t)}</s><b>${flat(c.fix)}</b></p>`:""}
+ show(`<h2>${c.v==="r"?`이렇게 고쳤어요<span class="tag">손님 +${CORE.guests(s,c.pull)}명 → +${CORE.guests(s,CORE.fixPull(c.pull))}명</span>`:h}</h2>${c.v==="r"?`<p class="chg"><s>${flat(c.t)}</s><b>${flat(c.fix)}</b></p>`:""}
  <div class="talk"><canvas id="po"></canvas><p>${c.why}</p></div><button class="btn" id="go">이 광고 걸기</button>${proof(c,c.c,1,c.k)}`);ART.portrait($("po"),"kb",c.v==="r"?"":"joy");on("#go",()=>{S.actors.forEach(a=>{a.tx=320;a.done=1});acts()})}
 function acts(){
  const v=VISITS[s.month-1][Math.random()*2|0];S.actors=S.actors.filter(a=>a.done).concat({k:v[0],x:292,y:182,tx:206,dir:-1});
@@ -301,6 +303,10 @@ function book(){
  <p><b>제품을 추천하지 말고 상담을 알려요.</b> “약사 추천”은 진짜 약사가 말해도 광고에 쓸 수 없어요. “약사에게 물어보세요”는 상담 안내예요. <span class="law">식품표시광고법 시행령 별표 1 제5호 라목</span></p>
  <p><b>병 이름은 붙이지 않아요.</b> 식품이나 건강기능식품이 병을 막거나 낫게 한다는 광고가 가장 무거워요. <span class="law">같은 법 제8조 제1항 제1호, 제26조 제1항</span></p>
  <p><b>심의받은 그대로 걸어요.</b> 건강기능식품 광고는 먼저 자율심의를 받고, 한 줄이라도 바꾸면 다시 확인해요. 법정 표시사항만 그대로 옮긴 광고는 심의 대상이 아니에요. <span class="law">같은 법 제10조 제1항, 제4항</span></p>
+ <h2>약사도 심의를 받나요?</h2>
+ <p><b>건강기능식품을 광고할 때는 약사도 받아요.</b> ‘광고하려는 자’라면 누구나 대상이에요. <span class="law">식품표시광고법 제10조 제1항</span></p>
+ <p><b>약국을 알리는 광고는 미리 심의받으라는 규정이 약사법에 없어요.</b> 대신 걸면 안 되는 내용이 정해져 있어요. <span class="law">약사법 시행규칙 제44조 제2항 제3호</span></p>
+ <p><b>의약품 광고 심의는 제조사, 허가받은 회사, 수입사가 받아요.</b> <span class="law">약사법 제68조의2 제1항</span></p>
  <h2>같은 위반을 1년 안에 되풀이하면</h2><table><tr><th>위반</th><th>영업정지 기간 (첫 번째부터)</th></tr>${Object.keys(KIND).map(row).join("")}</table>
  <p class="note">건강기능식품판매업(식품표시광고법 시행규칙 별표 7)과 약국(약사법 시행규칙 별표 3) 기준이에요. 형사 벌칙은 따로예요. 질병 효능, 의약품 오인, 건강기능식품 오인은 10년 이하 징역 또는 1억원 이하 벌금, 나머지 식품 부당광고는 5년 이하 징역 또는 5천만원 이하 벌금까지 가능해요(식품표시광고법 제26조, 제27조). 약국 이름, 약국 광고, 경품과 호객 위반은 1년 이하 징역 또는 1천만원 이하 벌금이에요(약사법 제95조 제1항 제8호). 약국은 식품 광고로 영업정지 대신 고발된다는 보도도 있어요.</p>
  <h2>실제 사건 ${Object.keys(CASES).length}건</h2>
@@ -320,7 +326,7 @@ function book(){
  // 가장 자주 볼 것부터. 제목을 누르면 펼쳐진다
  const first=parts.findIndex(p=>p[0].includes("세 가지"));parts.unshift(parts.splice(first,1)[0]);
  sheet(`<h2 id="dh">광고 힌트</h2>${parts.map((p,i)=>`<details class="sec"${i?"":" open"}><summary>${p[0]}</summary><div class="in">${p[1]}</div></details>`).join("")}
- <p class="foot">${ASOF} 기준. 교육용 게임이며 법률 자문이 아닙니다. 가게와 제품은 지어냈고, 달마다 생기는 일은 실제 사건을 짧게 각색했어요. 단속 확률, 매출, 확인 비용은 게임을 위해 지어낸 숫자예요. 글꼴은 주아와 프리텐다드(SIL OFL), 그림은 Pixelcore(MIT, github.com/xikhar/pixelcore)로 그렸습니다.</p>`)}
+ <p class="foot">${ASOF} 기준. 교육용 게임이며 법률 자문이 아닙니다. 가게와 제품은 지어냈고, 달마다 생기는 일은 실제 사건을 짧게 각색했어요. 단속 확률, 매출, 확인 비용은 게임을 위해 지어낸 숫자예요. 글꼴은 주아와 프리텐다드(SIL OFL), 그림은 캔바로 그렸습니다.</p>`)}
 function sheet(html){$("dlg").innerHTML=`<div class="dlg" tabindex="-1" autofocus style="outline:0;box-shadow:none">${html}<button class="btn" id="cl">닫기</button></div>`;$("dlg").showModal();$("dlg").scrollTop=0;$("cl").onclick=()=>$("dlg").close()}
 $("dlg").onclick=e=>{if(e.target===$("dlg"))$("dlg").close()};
 $("book").onclick=()=>{beep(SFX.tap);book()};sndIcon();title();
