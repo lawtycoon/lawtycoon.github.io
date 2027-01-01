@@ -44,9 +44,9 @@ h1,h2,.jua{font-family:Jua,Body,sans-serif;font-weight:400}
 .board{position:absolute;left:35.4%;width:58.4%;top:19.4%;height:13%;display:grid;place-items:center;color:#fff;font-size:7.4cqw;line-height:1;letter-spacing:.16em;text-indent:.16em}
 /* 첫 화면: 그림 한 장이 화면을 채우고 제목은 하늘에, 버튼은 바닥에 놓인다 */
 .app.title{position:relative;height:100vh;height:100dvh;min-height:440px;overflow:hidden}.app.title .scene{position:absolute;inset:0}.app.title #cv{height:100%;aspect-ratio:auto}
-.app.title .panel{background:none;justify-content:space-between;text-align:center;padding:clamp(14px,3.4dvh,30px) 16px calc(12px + env(safe-area-inset-bottom))}
-.ttop{display:grid;gap:14px;justify-items:center}.ttop h1{font-size:clamp(34px,12vw,56px);line-height:1.05;color:#fff;white-space:nowrap;text-shadow:0 3px 0 #1d1740,0 0 14px rgba(29,23,64,.6)}
-.series{background:var(--yel);color:#3a2140;font:400 22px/1.1 Jua,Body;padding:8px 18px 7px;border:3px solid #fff;border-radius:8px;box-shadow:0 3px 0 #1d1740}
+.app.title .panel{background:none;justify-content:space-between;text-align:center;padding:0 16px calc(12px + env(safe-area-inset-bottom))}
+.ttop{display:grid;gap:14px;justify-items:center;grid-template-columns:100%}.ttop h1{font-size:clamp(34px,12vw,56px);line-height:1.05;color:#fff;white-space:nowrap;text-shadow:0 3px 0 #1d1740,0 0 14px rgba(29,23,64,.6)}
+.series{background:var(--yel);color:#3a2140;font:400 clamp(26px,8.2vw,36px)/1.1 Jua,Body;padding:calc(11px + env(safe-area-inset-top)) 0 9px;width:calc(100% + 32px);margin:0 -16px 2px;text-align:center;border-bottom:4px solid #fff;box-shadow:0 4px 0 #1d1740}
 .lead{font-size:17px;line-height:1.4;font-weight:600;color:#fff;text-shadow:0 1px 3px #1d1740}
 .tbot{display:grid;gap:4px;justify-items:center}.tbot .btn{min-height:58px;font-size:24px;box-shadow:0 4px 0 #083d2d}.tbot .link{font-weight:650;background:#fff3d6;border-radius:8px;text-decoration:none;padding:0 20px;margin-top:8px;box-shadow:0 2px 0 #a06f3c}.tbot .foot{color:#2e2013;font-weight:600;background:#d4a068;padding:0 8px;margin-top:2px}
 .chg{background:#fff;padding:8px 12px;display:grid;gap:2px}.chg s{color:var(--soft);font-size:15px}.chg b{font:400 20px/1.25 Jua,Body;color:var(--green)}
