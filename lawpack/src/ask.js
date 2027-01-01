@@ -5,7 +5,32 @@ const COMMON = `너는 이 자료의 주인인 변호사를 돕는다. 일반론
 - 판례와 조문은 지금 유효한지 원문으로 확인하고, 확인하지 못한 것은 [확인 필요]라고 표시해 줘. 판례번호를 지어내지 마.
 - 상대방 서면과 당사자 주장은 법원의 판단과 구별해 줘.
 - 원고1, 피고1, [전화 가림] 같은 표시는 비식별화한 것이다. 그대로 두고 실제 이름을 추측하지 마. 번호는 자료마다 따로 매긴 것이다.`;
+// 네 번째 칸은 하는 일, 다섯째는 먼저 고를 자료, 여섯째는 어느 버전에서 보이는지
 export const TASKS = [
+  ['compare', '방향 비교하기', '내 방향과 의뢰인이 강조하는 것을 맞춰 봅니다', `진행 사건 파일의 "의뢰인이 강조하는 것"과 "진행 계획"(내가 진행하려는 방향)을 비교해 줘.
+1) 의뢰인이 강조하는 것마다 "내 방향에 들어 있는지 / 법적으로 의미가 있는지 / 필요한 증거 / 서면에 넣으면 좋은지, 해로운지"를 표로 보여 줘.
+2) 내 방향에서 빠진 것과, 의뢰인의 기대와 어긋나는 것을 짚어 줘.
+3) 넣지 않기로 할 것은 의뢰인에게 어떻게 설명할지 두세 문장으로 써 줘.
+4) 마지막에 하나로 합친 진행 방향을 제안해 줘.
+적혀 있지 않은 칸은 비어 있다고 말하고 짐작으로 채우지 마.`, ['6', '8', '7'], 'solo'],
+  ['compare2', '대표님 방향과 비교', '대표님 방향과 내 생각을 나란히 봅니다', `진행 사건 파일의 "대표님 진행 방향", "진행 계획"(내가 생각한 방향), "의뢰인이 강조하는 것"을 비교해 줘.
+1) "쟁점 / 대표님 방향 / 내 생각 / 같은지 다른지 / 각각의 근거와 위험 / 필요한 증거"를 표로 보여 줘. 한쪽 편을 들지 말고 같은 잣대로 봐 줘.
+2) 대표님 방향에서 내가 놓친 점과, 대표님이 그렇게 정하셨을 만한 이유를 적어 줘. 이유가 적혀 있지 않으면 추측이라고 밝혀 줘.
+3) 내 생각 가운데 말씀드릴 만한 것과, 근거가 약해 접는 게 나은 것을 나눠 줘.
+4) 대표님께 여쭐 질문을 세 개 이내로, 짧고 공손하게 써 줘.
+5) 이 사건에서 내가 배울 점을 한 줄로 적어 줘.
+적혀 있지 않은 칸은 비어 있다고 말하고 짐작으로 채우지 마.`, ['6', 'A', '8'], 'asso'],
+  ['form', '대표님 서식 익히기', '대표님 서면에서 서식 기준표를 만듭니다', `아래 "대표님이 쓴 서면"에서 서식과 글의 짜임만 뽑아 줘. 사건 내용은 옮기지 마.
+1) 서식 기준표: 제목, 사건 표시, 당사자 표시, 첫머리 문장, 목차 번호 매기는 방식, 소제목 쓰는 법, 증거 적는 법, 판례 인용하는 법, 맺음말, 날짜와 서명. 칸마다 실제 표현을 짧게 들어 줘.
+2) 글의 짜임: 결론을 어디에 두는지, 상대방 주장을 어떻게 옮기고 반박하는지, 문단 길이, 자주 쓰는 말과 쓰지 않는 말.
+3) 바로 쓸 수 있는 빈 틀 하나. 채울 곳은 [  ]로 비워 줘.
+4) 내기 전에 볼 점검표 열 줄.
+여러 서면에서 같으면 "기준", 한 번만 나오면 "참고"라고 구별해 줘. 글만 있는 자료라 글꼴, 여백, 줄 간격은 알 수 없으니 그 부분은 지어내지 마.`, ['A'], 'asso'],
+  ['polish', '대표님 서식에 맞추기', '내 초안을 대표님 서식으로 다듬습니다', `"내가 쓴 서면"을 대표님 서식 노트와 "대표님이 쓴 서면"의 서식에 맞게 고쳐 줘.
+1) 먼저 "내 표현 / 고친 표현 / 이유"를 표로 보여 줘. 그래야 내가 배울 수 있어.
+2) 고친 전문을 써 줘. 사실, 금액, 날짜, 증거번호, 법리는 바꾸지 마.
+3) "대표님 진행 방향"과 어긋나는 내용이 있으면 고치지 말고 따로 알려 줘.
+4) 다음에 혼자 쓸 때 기억할 점 세 가지를 적어 줘.`, ['7', '6'], 'asso'],
   ['reuse', '기존 서면 고쳐 쓰기', '예전에 쓴 비슷한 서면에서 시작합니다', '아래 "내가 쓴 서면"을 틀로 삼아 이번 사건의 서면 초안을 써 줘.\n1) 먼저 틀에서 그대로 쓸 부분, 바꿀 부분, 뺄 부분을 짧게 표로 보여 줘.\n2) 관련 최신 판례를 찾아 원문을 확인하고 알맞은 자리에 넣어 줘.\n3) 내 글투를 따르고, 예전 사건의 사실이 섞이지 않게 해 줘.', ['7', '6']],
   ['rebut', '상대방 서면 반박', '주장마다 반박과 약점을 정리합니다', '상대방 서면의 주장을 하나씩 나눠 "상대방 주장 / 근거 / 인정할지 다툴지 / 우리 반박 / 필요한 증거"로 정리하고, 1~2쪽 반박 뼈대를 만들어 줘.\n우리에게 가장 아픈 주장 세 가지와 대비책도 적어 줘.', ['8', '7', '6']],
   ['plan', '진행 계획 점검', '빠진 쟁점과 다음 할 일을 봅니다', '진행 계획을 점검해 줘. 빠진 쟁점, 상대방이 찌를 가장 아픈 곳, 모자란 증거, 확인할 기간, 다음에 할 일을 순서대로 적어 줘.\n내 계획과 다른 제안은 따로 표시해 줘.', ['6', '8', '7']],
@@ -16,13 +41,14 @@ export const TASKS = [
 ];
 const body = t => t.replace(/^---[\s\S]*?\n---\s*/, '');
 export function groups(lib) {
-  const own = Object.keys(lib).filter(p => /^[3678]_/.test(p)).map(p => ({ p, m: C.parseMeta(lib[p]) })), byNo = new Map(), g = new Map();
+  const own = Object.keys(lib).filter(p => /^[3678A]_/.test(p)).map(p => ({ p, m: C.parseMeta(lib[p]) })), byNo = new Map(), g = new Map();
   own.forEach(({ m }) => { if (m['사건 묶음'] && m['사건번호']) byNo.set(m['사건번호'], m['사건 묶음']); });
   own.forEach(({ p, m }) => { const k = m['사건 묶음'] || byNo.get(m['사건번호']) || (p[0] === '6' ? m['사건'] : m['사건번호']); if (!k) return; const o = g.get(k) || { kind: '', paths: [] }; o.kind ||= m['분류'] || ''; o.paths.push(p); g.set(k, o); });
   return g;
 }
 // 할 일과 사건에 맞춰 먼저 골라 둘 자료. 책과 시험 자료는 스스로 고르지 않는다
-export function suggest(lib, task, group) {
+export const FORM = '9_학습노트/대표님 서식';
+export function suggest(lib, task, group, mode) {
   if (task === 'book') { // 아직 노트를 만들지 않은 첫 부분부터
     const done = new Set(Object.keys(lib).filter(p => p[0] === '9').flatMap(p => (C.parseMeta(lib[p])['출처 파일'] || '').split('; ')));
     const next = Object.keys(lib).filter(p => p[0] === '1').sort().find(p => !done.has(p)); return new Set(next ? [next] : []);
@@ -30,6 +56,9 @@ export function suggest(lib, task, group) {
   const want = TASKS.find(t => t[0] === task)[4], g = group && groups(lib).get(group), out = new Set();
   for (const p in lib) if (p === C.STYLE_FILE || (p.startsWith(C.KNOW + '/') && task !== 'voice')) out.add(p);
   if (g) g.paths.filter(p => want.includes(p[0])).forEach(p => out.add(p));
+  const boss = Object.keys(lib).filter(p => p.startsWith('A_')).sort((a, b) => !!(g && C.parseMeta(lib[a])['분류'] === g.kind) - !!(g && C.parseMeta(lib[b])['분류'] === g.kind));
+  if (task === 'form') return new Set(boss.slice(-4));
+  if (task === 'polish' || (task === 'reuse' && mode === 'asso')) { boss.slice(-2).forEach(p => out.add(p)); Object.keys(lib).filter(p => p.startsWith(FORM)).forEach(p => out.add(p)); }
   const mine = Object.keys(lib).filter(p => p[0] === '7' && !(g && g.paths.includes(p)) && (!g || C.parseMeta(lib[p])['분류'] === g.kind));
   if (task === 'reuse') mine.slice(-2).forEach(p => out.add(p));
   if (task === 'voice') mine.slice(-4).forEach(p => out.add(p));
@@ -43,9 +72,10 @@ function learnPrompt(lib, paths) {
   }).join('\n\n');
   return `아래 책 부분을 읽고 정해 둔 방향대로 학습 노트를 만들어 줘.\n\n${dir}\n\n지킬 것\n- 책을 줄여 옮기지 말고, 위 방향에 필요한 것만 네 말로 정리해 줘. 방향과 상관없는 내용은 빼 줘.\n- 항목마다 근거 쪽수를 [p.123]처럼 적어 줘. 쪽수 표시가 없으면 쪽수를 지어내지 마.\n- 저자의 견해, 판례, 법령을 구별해 줘. 책이 나온 뒤 바뀌었을 수 있는 것은 [확인 필요]로 표시해 줘.\n- 마지막에 "이럴 때 이 노트를 본다"를 세 줄로 적어 줘.`;
 }
-export function build(lib, task, paths, words) {
+export function build(lib, task, paths, words, mode) {
   const t = [...TASKS.find(x => x[0] === task)];
   if (task === 'book') t[3] = learnPrompt(lib, paths);
+  if (task === 'reuse' && mode === 'asso') t[3] += '\n4) 서식은 "대표님이 쓴 서면"과 대표님 서식 노트를 따르고, 방향은 "대표님 진행 방향"을 따라 줘. 내 생각과 다른 점은 서면 밖에 따로 적어 줘.';
   const docs = [...paths].filter(p => lib[p]).sort().map(p => { const m = C.parseMeta(lib[p]), info = ['종류', '쓰는 때', '학습 방향', '분류', '내 쪽', '결과', '확신', '단계', '상태'].filter(k => m[k]).map(k => `${k}: ${m[k]}`).join(', '); return `<자료 파일="${p}">\n${info ? `(${info})\n` : ''}${body(lib[p]).trim()}\n</자료>`; });
   return [COMMON, [t[3] && `# 할 일\n${t[3]}`, words.trim() && `# ${t[3] ? '내가 덧붙이는 말' : '질문'}\n${words.trim()}`].filter(Boolean).join('\n\n'), docs.length ? `# 자료\n${docs.join('\n\n')}` : ''].filter(Boolean).join('\n\n');
 }
