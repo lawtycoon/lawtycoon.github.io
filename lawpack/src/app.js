@@ -613,7 +613,7 @@ async function maskedDocs(src = lib) {
 
 /* ---------- 저장 ---------- */
 let docDirs = {}, docNames = new Map(), lib = {}, folder = null, waiting = null, drafts = [], disk = {};
-const LIB = '법률자료', DOC = '비식별문서', DRAFT = DOC + '/확인전', WORD = '서면초안_실명포함', SEND = 'Claude에게_보낼_파일';
+const LIB = '법률자료', DOC = '비식별문서', DRAFT = DOC + '/확인전', WORD = '서면초안_실명포함', SEND = 'Claude에게_보낼_파일', KEEP = '초안보관';
 // 폴더가 정해져 있으면 그 안에, 아니면 다운로드로. 어디에 두었는지 돌려준다
 async function deliver(path, blob) {
   path = path.split('/').map(p => p.replace(/[\\:*?"<>|]/g, ' ').trim()).filter(Boolean).join('/');
@@ -639,7 +639,7 @@ const wordKey = l => ownKey(Object.fromEntries(l.map(([p, t]) => [p, t.replace(/
 const wordsSaved = () => { try { return !hasMine() || localStorage.getItem('lawpack-words') === wordKey(ownFiles()); } catch { return false; } };
 async function loadFolder() {
   disk = await D.readMd(folder, LIB); const files = C.toMem(disk); lib = { ...files }; drawAsk();
-  if (!Object.keys(files).length) return;
+  await syncDrafts(); if (!Object.keys(files).length) return;
   // 지난번 저장한 뒤 폴더의 내 글이 바뀌지 않았으면 화면의 글이 최신이다
   let same = false; try { same = localStorage.getItem('lawpack-synced') === ownKey(files) && hasMine(); } catch {}
   if (same) Object.keys(files).filter(isOwn).forEach(p => delete files[p]); else takeMine(files);
@@ -882,7 +882,7 @@ function view(v) {
   const s = v === 'in' || v === 'ref'; if (s && step !== v) { step = v; draw(); }
   document.querySelectorAll('.view').forEach(x => { x.hidden = x.id !== 'v-' + (s ? 'in' : v); });
   if (s) { document.querySelectorAll('.st').forEach(x => { x.hidden = x.dataset.s !== v; }); $('nextb').textContent = v === 'in' ? '다음: 하급심·책 넣기' : '다음: 방향과 요청사항 적기'; $('nextb').onclick = () => view(v === 'in' ? 'ref' : 'case'); }
-  if (v === 'log') drawLogs(); if (v === 'grow') drawGrow(); if (v === 'fix') drawFix(); if (v === 'claude') drawAsk();
+  if (v === 'log') drawLogs(); if (v === 'grow') drawGrow(); if (v === 'fix') drawFix(); if (v === 'claude') drawAsk(); if (v === 'draft') drawDrafts();
   document.querySelectorAll('nav [data-v]').forEach(b => { b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   scrollTo(0, 0);
 }
@@ -1003,17 +1003,28 @@ const ready = () => {
 const logTo = t => { const cf = [...picked].find(p => p[0] === '6'), c = cf && cases.find(x => x.id === C.parseMeta(lib[cf])['번호']); if (c) { addLog(c, t); saveCards(); } };
 $('a-what').oninput = () => { document.querySelectorAll('#a-chips button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === $('a-what').value.trim()))); drawPrompt(); }; $('a-what').onchange = () => drawAsk();
 /* ---------- 고친 습관 ---------- */
-const keepDrafts = l => { try { localStorage.setItem('lawpack-drafts', JSON.stringify(l)); } catch {} };
-function rememberDraft(text) { const what = $('a-what').value.trim(), name = $('a-case').value; keepDrafts([{ what, name, date: today(), text }, ...stored('drafts', []).filter(d => d.text !== text && !(d.what === what && d.name === name && d.date === today()))].slice(0, 8)); }
+// 초안은 가린 글 그대로 이 브라우저와 저장 폴더의 "초안보관"에 둔다. 새것이 앞에 온다
+let myDrafts = stored('drafts', []).map(d => ({ no: 1, ...d }));
+const keepDrafts = l => { myDrafts = l; for (let n = 60; n > 0; n = n >> 1) try { localStorage.setItem('lawpack-drafts', JSON.stringify(l.slice(0, n))); return; } catch {} };
+const draftName = d => `${d.date} ${d.what.replace(/[\\/:*?"<>|]/g, ' ')}_초안${d.no}`, draftKey = d => [d.name, d.what, d.date, d.no].join('|');
+// 사건 폴더 이름은 비식별문서와 똑같이 쓴다
+const caseDir = n => { const c = cases.find(x => x.name === n), g = A.groups(lib).get(n); return !n ? '사건 미정' : { ...stored('casedir', {}), ...docDirs }[n] || `${(C.KINDS[c?.kind || g?.kind] || C.KINDS['그 밖']).dir}/${C.safe(n, 50)}`; };
+const draftFile = d => `${KEEP}/${caseDir(d.name)}/${draftName(d)}.md`;
+const draftMd = d => `---\n사건: ${d.name}\n서면 종류: ${d.what}\n날짜: ${d.date}\n차례: ${d.no}\n---\n\n${d.text}\n`;
+async function syncDrafts() {
+  const files = await D.readMd(folder, KEEP), got = Object.values(files).map(t => { const m = C.parseMeta(t); return m['날짜'] && { what: m['서면 종류'] || '서면', name: m['사건'] || '', date: m['날짜'], no: +m['차례'] || 1, text: t.replace(/^---[\s\S]*?\n---\s*/, '').trim() }; }).filter(Boolean), have = new Set(got.map(draftKey));
+  const lost = myDrafts.filter(d => !have.has(draftKey(d))); for (const d of lost) try { await D.write(folder, draftFile(d), draftMd(d)); } catch (e) { console.error(e); }
+  keepDrafts([...got, ...lost].sort((a, b) => b.date.localeCompare(a.date) || b.no - a.no)); drawDrafts();
+}
 let diff = null;
 function drawFix() {
-  const ds = stored('drafts', []), cur = $('x-pick').value, n = new Set(Object.keys(lib).filter(p => p.startsWith('B_')).map(p => C.parseMeta(lib[p])['자료번호'])).size;
-  $('x-pick').replaceChildren(el('option', { value: '', textContent: '직접 붙여 넣기' }), ...ds.map((d, i) => el('option', { value: String(i), textContent: [d.date, d.what, d.name].filter(Boolean).join(' · ') }))); $('x-pick').value = ds[+cur] && cur ? cur : '';
+  const ds = myDrafts, cur = $('x-pick').value, n = new Set(Object.keys(lib).filter(p => p.startsWith('B_')).map(p => C.parseMeta(lib[p])['자료번호'])).size;
+  $('x-pick').replaceChildren(el('option', { value: '', textContent: '직접 붙여 넣기' }), ...ds.map((d, i) => el('option', { value: String(i), textContent: [d.date, `${d.what} ${d.no}번째`, d.name].filter(Boolean).join(' · ') }))); $('x-pick').value = ds[+cur] && cur ? cur : '';
   $('x-count').textContent = !n ? '쌓인 기록이 아직 없습니다.' : n < 2 ? '쌓인 기록 1건. 1건만 더 쌓이면 되풀이되는 습관을 찾을 수 있습니다.' : `쌓인 기록 ${n}건. 습관을 찾을 수 있습니다.${n < 5 ? ' 5건쯤 쌓이면 더 믿을 만합니다.' : ''}`; $('x-ask').disabled = !n;
   $('x-now').replaceChildren(...(style.habit?.trim() ? [el('h3', { textContent: '지금 저장된 습관' }), el('p', { style: 'white-space:pre-wrap', textContent: style.habit })] : []));
 }
 const say2 = t => { $('x-msg').hidden = !t; $('x-msg').textContent = t; };
-$('x-pick').onchange = () => { const d = stored('drafts', [])[+$('x-pick').value]; if ($('x-pick').value && d) { $('x-draft').value = d.text; $('x-what').value = d.what; } };
+$('x-pick').onchange = () => { const d = myDrafts[+$('x-pick').value]; if ($('x-pick').value && d) { $('x-draft').value = d.text; $('x-what').value = d.what; } };
 $('x-file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return; const ext = f.name.split('.').pop().toLowerCase(); say2('최종본을 읽는 중…');
   try {
@@ -1035,7 +1046,7 @@ $('x-go').onclick = () => {
   $('x-list').replaceChildren(...first.map(row), rest.length ? el('details', {}, el('summary', { textContent: `나머지 ${rest.length}곳 더 보기` }), ...rest.map(row)) : ''); $('x-res').hidden = false;
 };
 $('x-save').onclick = async () => {
-  if (!diff) return; const what = $('x-what').value.trim() || '서면', dr = stored('drafts', [])[+$('x-pick').value], name = $('x-pick').value ? dr?.name : '', title = `${today()} ${what}${name ? ` ${name}` : ''}`, d = diff;
+  if (!diff) return; const what = $('x-what').value.trim() || '서면', dr = myDrafts[+$('x-pick').value], name = $('x-pick').value ? dr?.name : '', title = `${today()} ${what}${name ? ` ${name}` : ''}`, d = diff;
   const it = { file: new File([X.record(d, $('x-why').value.trim())], title + '.md'), type: 'fix', step: step = 'in', hint: '', state: '', pre: d.names, opt: { ocr: 'auto', spread: 'auto', mask: 'yes', title, what } };
   const c = cases.find(x => x.name === name); if (c) { addLog(c, `${what} 최종본을 초안과 비교함 (고침 ${d.changed}, 뺌 ${d.cut}, 더함 ${d.added})`); saveCards(); }
   items.push(it); await run([it]); after = () => { ['x-draft', 'x-final', 'x-why', 'x-what', 'x-file'].forEach(i => { $(i).value = ''; }); $('x-pick').value = ''; $('x-res').hidden = true; diff = null; view('fix'); note('고친 기록을 저장했습니다. 다음 서면부터 함께 넘어갑니다.'); }; note('이름이 남지 않았는지 확인하고 저장하세요.'); scrollTo(0, 0);
@@ -1046,18 +1057,48 @@ $('x-keep').onclick = () => {
   if (style.habit?.trim() && !confirm('지금 저장된 습관을 새 목록으로 바꿀까요?')) { $('x-ok').hidden = true; return; }
   style.habit = t.replace(/\*\*/g, ''); $('x-ans').value = ''; saveCards(); drawStyle(); draw(); drawFix(); $('x-ok').textContent = '저장했습니다. 메뉴의 "적은 글 저장"을 누르면 다음 서면부터 반영됩니다.';
 };
-// Claude의 답에서 별칭을 되돌려 워드로 만든다
-$('a-docx').onclick = async () => {
-  let t = $('a-ans').value.trim(); if (!t) { $('a-done').hidden = false; $('a-done').textContent = 'Claude의 답을 먼저 붙여 넣어 주세요.'; return; }
-  rememberDraft(t);
+/* ---------- 초안 저장 ---------- */
+const say3 = (t, bad) => { $('d-msg').hidden = !t; $('d-msg').className = bad ? 'need' : 'good'; $('d-msg').textContent = t; };
+// 가린 이름을 되돌려 워드로 만든다. 어디에 두었는지와 살펴볼 점을 돌려준다
+async function draftWord(d) {
   const typedBack = $('a-names').value.split(',').map(x => x.split('=').map(y => y.trim())).filter(x => x[0] && x[1]);
   const names = new Map([...P.realNames(people), ...typedBack]), ids = new Map(Object.entries(stored('ids', {})).filter(([k]) => !k.startsWith('g:')).map(([k, l]) => [l, k.replace(/(법원|검찰청)(?=.+(?:지원|지청))/, '$1 ')]));
-  t = P.unmask(t, new Map([...ids, ...names]));
+  const t = P.unmask(d.text, new Map([...ids, ...names]));
   const lone = [...new Set(t.match(/(?<![가-힣])(?:원고|피고인|피고|신청인|피신청인|청구인|고소인|피의자|의뢰인|상대방|관련인|증인|가족|회사|상호|대화자|가림)(?:회사)?\d+(?:-\d+)?/g) || [])];
   const ps = t.split('\n').map(l => ({ b: /^\s*#{1,6}\s/.test(l) || /^\s*\*\*[^*]+\*\*\s*$/.test(l), t: l.replace(/^\s*#{1,6}\s+/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trimEnd() })).filter((l, i, a) => l.t || a[i - 1]?.t).filter(l => !/^\s*-{3,}\s*$/.test(l.t));
-  const what = $('a-what').value.trim() || '서면', at = await deliver(`${WORD}/${$('a-case').value.replace(/\//g, ' ') || '사건 미정'}/${today()} ${what.replace(/\//g, ' ')}_초안.docx`, await O.makeDocx(ps));
-  logTo(`${what} 초안을 워드로 받음`); const left = (t.match(/\[확인 필요[^\]]*\]/g) || []).length; $('a-done').hidden = false; $('a-done').textContent = `워드 파일을 만들었습니다: ${at}.${left ? ` [확인 필요] 표시가 ${left}곳 있습니다.` : ''} ${lone.length ? ` 실제 이름을 몰라 그대로 둔 이름표: ${lone.join(', ')}. "되돌릴 이름" 칸에 적고 다시 받으세요.` : ''} 이름이 맞게 돌아왔는지, 판례와 사실은 내기 전에 원문으로 확인하세요. 다 고친 뒤에는 "고친 습관"에서 비교해 보세요.`;
+  const at = await deliver(`${WORD}/${caseDir(d.name)}/${draftName(d)}.docx`, await O.makeDocx(ps)), left = (t.match(/\[확인 필요[^\]]*\]/g) || []).length;
+  return `워드 파일: ${at}.${left ? ` [확인 필요] 표시가 ${left}곳 있습니다.` : ''}${lone.length ? ` 실제 이름을 몰라 그대로 둔 이름표: ${lone.join(', ')}. "이름을 직접 정해서 되돌리기"에 적고 목록에서 다시 받으세요.` : ''} 이름이 맞게 돌아왔는지, 판례와 사실은 내기 전에 원문으로 확인하세요.`;
+}
+$('a-docx').onclick = async () => {
+  const raw = $('a-ans').value.trim(), name = $('d-case').value, what = $('d-what').value.trim(); if (!raw) return say3('Claude의 답을 붙여 넣거나 파일을 골라 주세요.', true); if (!what) return say3('서면 종류를 적어 주세요. 예: 준비서면', true);
+  // 파일에 실제 이름이 섞여 있어도 목록에는 가린 글만 남긴다
+  const mask = people.reduce((f, t) => { const g = C.makeNameMasker(new Map([...P.seeds(t)].filter(([n, l]) => n.length > 2 && P.rank(l) > 1))); return x => g(f(x)); }, x => x), tab = tabBy(groupKey(name), name), text = hideIds(mask(tab ? C.makeNameMasker(P.seeds(tab))(raw) : raw));
+  const same = myDrafts.find(d => d.name === name && d.what === what && d.text === text), d = same || { what, name, date: today(), text, no: Math.max(0, ...myDrafts.filter(x => x.name === name && x.what === what).map(x => x.no)) + 1 };
+  $('a-docx').disabled = true;
+  try {
+    if (!same) { keepDrafts([d, ...myDrafts]); if (folder) await D.write(folder, draftFile(d), draftMd(d)); }
+    const at = await draftWord(d), c = cases.find(x => x.name === name); if (c && !same) { addLog(c, `${what} ${d.no}번째 초안을 저장함`); saveCards(); }
+    say3(`${same ? '이미 저장한 초안과 같아서 워드만 다시 만들었습니다.' : `${what} ${d.no}번째 초안을 저장했습니다.`} ${at}`); $('a-ans').value = ''; $('d-file').value = '';
+  } catch (e) { console.error(e); say3('저장하지 못했습니다. 저장 폴더를 다시 연결하거나, 열려 있는 파일을 닫아 주세요.', true); }
+  $('a-docx').disabled = false; drawDrafts();
 };
+$('d-file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; say3('파일을 읽는 중…');
+  try { const t = (await readOther(f, f.name.split('.').pop().toLowerCase())).texts.map(x => x.trim()).filter(Boolean).join('\n'); $('a-ans').value = t; say3(t ? '' : '글자를 찾지 못했습니다.', true); } catch (x) { console.error(x); say3('파일을 읽지 못했습니다. 글을 복사해 붙여 넣어 주세요.', true); }
+};
+$('a-todraft').onclick = () => { drawDrafts($('a-case').value, $('a-what').value.trim()); say3(''); view('draft'); scrollTo(0, 0); };
+function drawDrafts(pick, what) {
+  const gs = A.groups(lib), cur = pick ?? $('d-case').value, ns = [...new Set([...gs.keys(), ...cases.map(c => c.name), ...myDrafts.map(d => d.name)].filter(Boolean))];
+  $('d-case').replaceChildren(el('option', { value: '', textContent: '사건을 고르지 않음' }), ...ns.map(n => el('option', { value: n, textContent: n }))); $('d-case').value = ns.includes(cur) ? cur : ''; if (what) $('d-what').value = what;
+  const kind = cases.find(c => c.name === $('d-case').value)?.kind || gs.get($('d-case').value)?.kind; $('d-whats').replaceChildren(...(A.BRIEFS[kind] || A.BRIEFS.민사).map(v => el('option', { value: v })));
+  const by = new Map(); myDrafts.forEach(d => by.set(d.name, [...(by.get(d.name) || []), d]));
+  const row = d => el('div', { className: 'pair' }, el('small', { textContent: d.date }), el('div', {}, el('b', { textContent: `${d.what} ${d.no}번째 초안` }), el('details', {}, el('summary', { textContent: '글 보기' }), el('p', { style: 'white-space:pre-wrap', textContent: d.text })), el('div', { className: 'btns' },
+    el('button', { type: 'button', className: 'x', textContent: '워드로 다시 받기', onclick: async () => { try { say3(await draftWord(d)); } catch (e) { console.error(e); say3('워드 파일을 만들지 못했습니다.', true); } $('d-msg').scrollIntoView({ block: 'center' }); } }),
+    el('button', { type: 'button', className: 'x', textContent: '최종본과 비교', onclick: () => { view('fix'); $('x-pick').value = String(myDrafts.indexOf(d)); $('x-pick').onchange(); } }),
+    el('button', { type: 'button', className: 'x', textContent: '지우기', onclick: async () => { if (!confirm(`${d.what} ${d.no}번째 초안을 목록에서 지울까요?\n이미 만든 워드 파일은 그대로 남습니다.`)) return; if (folder) for (const [p, f] of await D.list(folder, KEEP)) { const m = C.parseMeta(await f.text()); if (draftKey({ name: m['사건'] || '', what: m['서면 종류'], date: m['날짜'], no: +m['차례'] }) === draftKey(d)) await D.remove(folder, `${KEEP}/${p}`); } keepDrafts(myDrafts.filter(x => x !== d)); drawDrafts(); } }))));
+  $('d-list').replaceChildren(...(by.size ? [...by].map(([n, ds]) => el('details', { className: 'mk', open: by.size < 4 || n === $('d-case').value }, el('summary', { textContent: `${n || '사건을 고르지 않음'} · 초안 ${ds.length}개` }), ...ds.map(row))) : [el('p', { className: 'sub', textContent: '아직 저장한 초안이 없습니다.' })]));
+}
+$('d-case').onchange = () => drawDrafts();
 // 이보다 길면 붙여 넣기 대신 파일로 전달한다
 const LONG = 20000;
 const copy = async () => { if (!ready()) return false; try { await navigator.clipboard.writeText(promptText()); } catch { $('a-out').select(); document.execCommand('copy'); } $('a-done').hidden = false; $('a-done').textContent = '복사했습니다. Claude 대화창에 붙여 넣으세요. (Ctrl+V)'; return true; };
