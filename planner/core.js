@@ -180,7 +180,7 @@ const promise=(p,mon)=>p&&p.t?[p.t,p.b||'']:[PROMISES[p]?.[0]||'',(PROMISES[p]?.
 const imgs={};
 function img(src,cb){if(!src)return null;let i=imgs[src];if(!i){i=imgs[src]=new Image();i.ready=new Promise(r=>{i.onload=()=>{i.ok=1;r()};i.onerror=()=>r()});i.src=src}return i.ok?i:null}
 const need=async srcs=>{srcs.forEach(s=>img(s));await Promise.all(srcs.map(s=>imgs[s]&&imgs[s].ready))};
-const art=n=>(window.ART||{})[n]||`art/${n}.png`;
+const art=n=>(window.ART||{})[n]||`art/${n}.${/^hero-(saimdang|jang|yugwansun|gwanggaeto|heojun|kimgu)$/.test(n)?'webp':'png'}`;
 const footOf=t=>THEMES[t].foot||t;
 const picOf=id=>S.pics.find(p=>p.id===id);
 /* 등장인물(pic)과 꾸밈 그림(foot)은 따로 고른다. 비어 있으면 테마 그림을 쓴다. */

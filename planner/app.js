@@ -63,7 +63,7 @@ function bindNav(isM){$$('[data-mv]',main).forEach(b=>b.onclick=()=>{const n=+b.
 /* 아직 아무것도 적지 않은 아이에게는 빈 표 대신 시작 화면을 보여 준다 */
 const isNew=()=>!S.books.length&&!S.fixed.some(f=>f[0])&&!Object.keys(S.weeks).some(isMade);
 function hello(){
- main.innerHTML=`<section class="hello"><div class="crowd" aria-hidden="true">${['saimdang','dino','yi','tiger','jang'].map(k=>`<img alt="" src="${art('hero-'+k)}">`).join('')}</div><h2>${S.child?esc(S.child)+'의 ':''}계획표를 만들어 볼까요?</h2><p>묻는 대로 고르기만 하면 한 주 계획표가 완성돼요.</p><button class="btn sun huge" data-first>시작하기</button>
+ main.innerHTML=`<section class="hello"><div class="crowd" aria-hidden="true">${['saimdang','jang','yugwansun','heojun','kimgu'].map(k=>`<img alt="" src="${art('hero-'+k)}">`).join('')}</div><h2>${S.child?esc(S.child)+'의 ':''}계획표를 만들어 볼까요?</h2><p>묻는 대로 고르기만 하면 한 주 계획표가 완성돼요.</p><button class="btn sun huge" data-first>시작하기</button>
  <ol><li><b>1</b>수업과 공부를 적어요</li><li><b>2</b>아이가 친구와 약속을 골라요</li><li><b>3</b>스티커를 붙이고 A4로 뽑아요</li></ol><button class="link" data-bk>저장해 둔 백업 파일이 있어요</button></section>`;
  $('[data-first]').onclick=()=>make(0);$('[data-bk]').onclick=()=>{openSec.add('bk');go('set');$('#bki').scrollIntoView({block:'center'})};
 }
