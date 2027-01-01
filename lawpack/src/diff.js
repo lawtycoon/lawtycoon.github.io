@@ -7,7 +7,7 @@ export function cleanDraft(t) {
 }
 export const split = t => t.split(/\n+/).flatMap(l => l.trim().split(/(?<=[다요음함임까]\.|[?!])\s+/)).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
 // 가린 번호는 자료마다 달라 번호 차이는 고친 것으로 보지 않는다
-const key = s => s.replace(/(원고|피고인|피고|관련인|변호사|신청인|피신청인|청구인|피청구인|고소인|피의자|사건번호|법원|검찰청|경찰서|가림[A-Z]?)\d+/g, '$1').replace(/[\s.,·"'“”‘’]/g, '');
+const key = s => s.replace(/(원고|피고인|피고|관련인|변호사|신청인|피신청인|청구인|피청구인|고소인|피의자|사건번호|법원|검찰청|경찰서|가림[A-Z]?)\d+(?:-\d+)?/g, '$1').replace(/[\s.,·"'“”‘’]/g, '');
 const grams = s => { const k = key(s), g = new Map(); for (let i = 0; i < k.length - 1; i++) { const x = k.slice(i, i + 2); g.set(x, (g.get(x) || 0) + 1); } return g; };
 function alike(a, b) { let n = 0, x = 0, y = 0; a.forEach((v, k) => { x += v; n += Math.min(v, b.get(k) || 0); }); b.forEach(v => { y += v; }); return x + y ? 2 * n / (x + y) : 0; }
 function lcs(a, b) { // 같은 것끼리 짝지은 [i, j]

@@ -187,12 +187,13 @@ const aliasOf = (key, kind) => {
   for (const m of used.matchAll(new RegExp(kind + '(\\d+)', 'g'))) n = Math.max(n, +m[1] + 1);
   ids[key] = kind + n; try { localStorage.setItem('lawpack-ids', JSON.stringify(ids)); } catch {} return ids[key];
 };
+queueMicrotask(() => { if (people.some(t => !t.seq)) { people.forEach(numberTab); try { localStorage.setItem('lawpack-people', JSON.stringify(people)); } catch {} } });
 // 가린 번호가 실제 어느 사건인지 본인만 보는 표
 function drawIds() {
   const q = $('idq').value.replace(/\s/g, ''), all = Object.entries(stored('ids', {})).sort((a, b) => a[1].localeCompare(b[1], 'ko', { numeric: true })), rows = all.filter(([k, l]) => !q || (k + l).includes(q));
   const ps = people.filter(t => t.keys.length && Object.keys(t.n).length);
   $('people').replaceChildren(...ps.map(t => el('details', { className: 'mk', open: !!q }, el('summary', { textContent: t.keys.map(k => k.replace(/^g:/, '')).join(', ') }), el('ul', {}, ...[...new Set(Object.values(t.n))].sort((a, b) => a.localeCompare(b, 'ko', { numeric: true })).map(l => el('li', {}, el('b', { textContent: l }), ` ${Object.keys(t.n).filter(n => t.n[n] === l).join(', ')}`))), el('button', { type: 'button', className: 'x', textContent: '이 사건 이름표 지우기', onclick: () => { if (!confirm('이 사건의 이름표를 지울까요?\n지우면 다음에 넣는 서면과 증거의 이름표가 앞서 저장한 것과 달라질 수 있습니다.')) return; people = people.filter(x => x !== t); try { localStorage.setItem('lawpack-people', JSON.stringify(stored('people', []).filter(x => !x.keys.some(k => t.keys.includes(k))))); } catch {} drawIds(); } }))));
-  $('idlist').replaceChildren(...(rows.length ? rows.map(([k, l]) => el('li', {}, el('b', { textContent: l }), ` ${k}`)) : [el('li', { textContent: all.length ? '찾는 번호가 없습니다.' : '아직 가린 번호가 없습니다.' })]));
+  $('idlist').replaceChildren(...(rows.length ? rows.map(([k, l]) => el('li', {}, el('b', { textContent: l }), ` ${k.replace(/^g:(.*)/, '$1 (사건 묶음)')}`)) : [el('li', { textContent: all.length ? '찾는 번호가 없습니다.' : '아직 가린 번호가 없습니다.' })]));
 }
 $('idq').oninput = drawIds; $('idbox').ontoggle = drawIds;
 const keeps = () => new Set(stored('keep', []));
@@ -201,7 +202,13 @@ const hideIds = t => C.maskIds(t, aliasOf, keeps());
 // 사건마다 이름표를 하나 둔다. 저장을 누를 때만 이 PC에 적어 둔다
 const stored = (k, d) => { try { return JSON.parse(localStorage.getItem('lawpack-' + k)) || d; } catch { return d; } };
 let people = stored('people', []);
-const tabBy = (...keys) => people.find(t => keys.some(k => k && t.keys.includes(k)));
+const tabBy = (...keys) => { for (const k of keys) { const t = k && people.find(t => t.keys.includes(k)); if (t) return t; } };
+// 이름표의 앞 숫자는 사건번호1의 숫자와 같다. 사건번호가 없는 묶음도 번호 하나를 따로 받는다
+function numberTab(t) {
+  if (t.seq || !t.keys.length) return; const taken = n => people.some(x => x !== t && x.seq === n);
+  let n = +(t.keys.map(k => k.match(/^사건번호(\d+)$/)).find(Boolean) || [])[1]; if (!n || taken(n)) n = +aliasOf('g:' + (t.keys.find(k => k.startsWith('g:')) || t.keys[0]).replace(/^g:/, ''), '사건번호').match(/\d+$/)[0];
+  while (taken(n)) n++; P.setSeq(t, n);
+}
 const groupKey = g => g ? 'g:' + g : '';
 const tabOfMeta = m => tabBy(groupKey(m['사건 묶음'] || m['사건']), m['사건번호']);
 const aliasNo = n => C.isNo(n) ? aliasOf(/행심/.test(n) ? n.replace(/\s/g, '') : n.replace(/\s/g, ''), '사건번호') : n;
@@ -209,7 +216,7 @@ function savePeople() {
   const was = stored('people', []), mine = new Map();
   for (const it of items) if (it.done && it.tab?.keys.length) { const o = mine.get(it.tab) || { keep: new Set(), off: new Set() }; it.names.forEach((l, n) => o.keep.add(n)); extraFor(it).forEach(n => { P.learn(it.tab, [[n, '가림1']]); o.keep.add(n); }); it.off.forEach(n => o.off.add(n)); mine.set(it.tab, o); }
   people = people.filter(t => t.keys.length);
-  const out = people.map(t => { const o = mine.get(t), old = was.find(w => w.keys.some(k => t.keys.includes(k))); return o ? { ...t, n: Object.fromEntries(Object.entries(t.n).filter(([n]) => !o.off.has(n) && (o.keep.has(n) || old && n in old.n))) } : old || t; }).filter(t => Object.keys(t.n).length);
+  const out = people.map(t => { const o = mine.get(t) || { keep: new Set(), off: new Set() }, old = was.filter(w => w.keys.some(k => t.keys.includes(k))); return { ...t, n: Object.fromEntries(Object.entries(t.n).filter(([n]) => !o.off.has(n) && (o.keep.has(n) || old.some(w => n in w.n)))) }; }).filter(t => Object.keys(t.n).length);
   try { localStorage.setItem('lawpack-people', JSON.stringify(out)); } catch {}
 }
 
@@ -308,7 +315,7 @@ const nearNo = () => { const ns = new Set(items.filter(i => i.done && i.caseNo).
 const linkOf = it => it.link || typedNo() || nearNo();
 // 이 파일의 사건 이름표를 찾거나 새로 만든다
 function tabFor(it, no, group, raw) {
-  const names = [...raw.keys()], live = [...new Set([...people, ...items.map(i => i.tab).filter(Boolean)])]; let t = tabBy(groupKey(group), no);
+  const names = [...raw.keys()], live = [...new Set([...people, ...items.map(i => i.tab).filter(Boolean)])]; let t = tabBy(groupKey(group)); const t2 = tabBy(no); if (t && t2 && t !== t2) { P.merge(t, t2); people = people.filter(x => x !== t2); items.forEach(i => { if (i.tab === t2) i.tab = t; }); } t ||= t2;
   const noOf = x => x.keys.find(k => !k.startsWith('g:')) || '';
   // 사건번호 없는 소장을 먼저 넣고 번호 있는 서면을 나중에 넣어도 당사자가 같으면 같은 사건이다
   if (!t && no) { const x = P.match(live, names); if (x && !noOf(x) && !(group && x.keys.length)) t = x; }
@@ -317,24 +324,33 @@ function tabFor(it, no, group, raw) {
   if (t && !no) no = noOf(t);
   if (!t) t = it.tab && !it.tab.keys.length ? it.tab : P.fresh();
   for (const k of [groupKey(group), no]) if (k && !tabBy(k)) t.keys.push(k);
-  if (t.keys.length && !people.includes(t)) people.push(t);
+  if (t.keys.length && !people.includes(t)) people.push(t); numberTab(t);
   return { t, no };
 }
 const note = s => { $('note').textContent = s; $('note').hidden = !s; };
 
+// 사건 폴더 이름: 한 번 적으면 그 뒤에 넣는 파일이 모두 그 폴더로 간다
+const caseName = () => C.safe($('cname').value.trim() || ' ', 40).replace(/^자료$/, '');
+const unnamed = () => items.filter(i => i.step === 'in' && !i.docAt && i.opt.group !== caseName());
+function drawName() {
+  const n = caseName(), ps = n ? unnamed() : []; $('cbtn').hidden = !ps.length || running; $('capply').textContent = `이미 넣은 파일 ${ps.length}개도 "${n}" 폴더로`;
+  $('cnames').replaceChildren(...[...new Set(Object.values(lib).map(t => C.parseMeta(t)['사건 묶음']).concat(cases.map(c => c.name)).filter(Boolean))].map(v => el('option', { value: v })));
+}
+$('cname').oninput = drawName;
+$('capply').onclick = async () => { const ps = unnamed(); ps.forEach(i => { i.opt.group = caseName(); }); await run(ps); drawName(); };
 async function addFiles(list, quick, kind = '') {
   const msgs = [], fresh = []; view(quick ? 'in' : 'ref');
   for (const f of list) {
     if (/\.zip$/i.test(f.name)) {
       try {
         const z = await JSZip.loadAsync(f), files = {};
-        for (const n in z.files) if (!z.files[n].dir && /\.md$/.test(n)) files[n.replace(/^법률자료\//, '')] = await z.files[n].async('string');
+        for (const n in z.files) if (!z.files[n].dir && /\.md$/.test(n)) files[C.memPath(n.replace(/^법률자료\//, ''))] = await z.files[n].async('string');
         if (!files['00_목차.md']) { msgs.push(`${f.name}: 이 프로그램으로 만든 묶음이 아닙니다.`); continue; }
         lib = { ...files }; takeMine(files); drawAsk();
         base = files; msgs.push(`기존 묶음에 이어서 넣습니다. 자료 파일 ${C.buildIndex(files).count}개, 노하우 ${cards.length}개, 진행 사건 ${cases.length}건이 있습니다.`);
       } catch { msgs.push(`${f.name}: 열 수 없는 압축 파일입니다.`); }
     } else if (!OKEXT.test(f.name)) msgs.push(`${f.name}: 넣을 수 없는 형식입니다.`);
-    else { const it = { file: f, type: '', hint: '살펴보는 중…', opt: { ocr: 'auto', spread: 'auto', mask: 'auto' }, state: '', step: quick ? 'in' : 'ref' }; items.push(it); fresh.push(it); }
+    else { const it = { file: f, type: '', hint: '살펴보는 중…', opt: { ocr: 'auto', spread: 'auto', mask: 'auto', ...(quick && caseName() ? { group: caseName() } : {}) }, state: '', step: quick ? 'in' : 'ref' }; items.push(it); fresh.push(it); }
   }
   note(msgs.join('\n')); draw();
   for (const it of fresh) {
@@ -354,6 +370,7 @@ const typeList = now => Object.entries(C.TYPES).filter(([k]) => k === now || (k 
 const field = (it, label, key, props = {}) => el('label', {}, label, el('input', { value: it.opt[key] ?? '', ...props, oninput: e => { it.opt[key] = props.type === 'number' ? +e.target.value || 0 : e.target.value; } }));
 const choose = (label, val, opts, on) => { const s = el('select', { onchange: e => on(e.target.value) }, ...opts.map(([v, t]) => el('option', { value: v, textContent: t }))); s.value = val; return el('label', {}, label, s); };
 function draw() {
+  drawName();
   $('list').replaceChildren(...items.map((it, i) => {
     const row = el('li', { className: it.err ? 'bad' : it.done ? 'ok' : '' },
       el('div', { className: 'top' }, el('strong', { textContent: it.file.name }),
@@ -479,10 +496,10 @@ function touch(it) {
   // 표시한 이름과 다른 파일에서 찾은 이름은 모든 파일에 똑같이 적용한다
   const others = [...new Set(items.filter(i => i.done && i.names).flatMap(i => [...i.names.keys()].filter(n => n.length > 2 && !i.off.has(n) && !(C.isId(n) && it.type === 'other'))))];
   const all = [...new Set([...hidden(), ...extra, ...others])], t0 = it.tab, mine = t0 ? extraFor(it, all) : [], no0 = t0 ? P.nextNo(t0, '가림') : 0;
-  const add = new Map(all.map((n, i) => [n, C.isNo(n) ? aliasOf(n, '사건번호') : t0 && !C.isId(n) && (t0.n[n] || (mine.includes(n) && `가림${no0 + mine.indexOf(n)}`)) || items.map(x => C.isOrg(n) && x.names?.get(n)).find(Boolean) || `가림${String.fromCharCode(65 + i % 26)}${i > 25 ? i : ''}`]));
+  const add = new Map(all.map((n, i) => [n, C.isNo(n) ? aliasOf(n, '사건번호') : t0 && !C.isId(n) && (t0.n[n] || (mine.includes(n) && P.mk(t0, '가림', no0 + mine.indexOf(n)))) || items.map(x => C.isOrg(n) && x.names?.get(n)).find(Boolean) || `가림${String.fromCharCode(65 + i % 26)}${i > 25 ? i : ''}`]));
   for (const n of [...it.names.keys(), ...it.off]) add.delete(n);
   const f = C.makeNameMasker(add), now = P.relabel(t0 ? Object.fromEntries([...it.names].filter(([n, l]) => t0.n[n] && !C.isId(n)).map(([n, l]) => [l, t0.n[n]])) : {});
-  return t => { t = f(now(t)); for (const [n] of it.names) if (it.off.has(n)) t = C.isNo(n) ? C.showCite(t, it.names, n) : t.replace(new RegExp(labelOf(it, n) + '(?!\\d)', 'g'), n); return P.josa(t); };
+  return t => { t = f(now(t)); for (const [n] of it.names) if (it.off.has(n)) t = C.isNo(n) ? C.showCite(t, it.names, n) : t.replace(new RegExp(labelOf(it, n) + '(?!-?\\d)', 'g'), n); return P.josa(t); };
 }
 const plain = it => it.type !== 'book' && it.opt.mask !== 'no' && !it.hits;
 const known = it => { const t = it.res.files.map(f => f[1]).join('\n'); return items.some(i => i.done && i.names && [...i.names.keys()].some(n => n.length > 2 && t.includes(n))); };
@@ -501,7 +518,7 @@ function drawMask() {
     const pv = el('div', { className: 'preview', tabIndex: 0 });
     const show = () => {
       const t = touch(it)((it.own ? mineText : it.res.files).map(f => f[1].replace(/^---[\s\S]*?\n---\s*/, '')).join('\n\n'));
-      pv.replaceChildren(...t.split(/(\[[^\]]* 가림\]|사건번호\d+|(?:지방법원|고등법원|가정법원|행정법원|회생법원|검찰청|경찰서|교육지원청|행정심판위원회)\d+|가림[A-Z]?\d*|(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|의뢰인|가족|증인|회사|기관|번호|변호사|판사|검사|소송수행자|상호)(?:회사)?\d+)/).map((x, i) => i % 2 ? el('mark', { textContent: x }) : x));
+      pv.replaceChildren(...t.split(/(\[[^\]]* 가림\]|사건번호\d+|(?:지방법원|고등법원|가정법원|행정법원|회생법원|검찰청|경찰서|교육지원청|행정심판위원회)\d+|가림[A-Z]?[\d-]*|(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|의뢰인|가족|증인|회사|기관|번호|변호사|판사|검사|소송수행자|상호)(?:회사)?\d+(?:-\d+)?)/).map((x, i) => i % 2 ? el('mark', { textContent: x }) : x));
     };
     it.show = show; show();
     const tag = (n, p, q) => { const i = el('input', p); if (n) i.dataset.n = n; if (q) i.dataset.p = q; return i; };
@@ -523,16 +540,24 @@ function pack() {
   // 예전 버전으로 저장한 글에 남은 사건번호와 법원도 여기서 가린다
   const files = Object.fromEntries(Object.entries(base || {}).map(([p, t]) => A.HIDE.test(p) ? [hideIds(p), hideIds(t)] : [p, t])), reviews = [], used = new Set();
   for (const p of Object.keys(files)) if (/^[3678AC]_/.test(p)) { const t = tabOfMeta(C.parseMeta(files[p])); if (!t || !Object.keys(t.moved).length) continue; const g = P.relabel(t.moved), f = x => P.josa(g(x)), x = f(files[p]); delete files[p]; files[f(p)] = x; }
+  // 사건 자료는 사건 폴더에 모은다. 예전 버전으로 저장한 자료도 여기서 옮긴다
+  const cs = caseDirs(files), to = new Map(), taken = new Set();
+  for (const p of Object.keys(files).filter(p => /^[378AC]_[^/]+\/.+\/[^/]+\.md$/.test(p)).sort()) {
+    const from = p.slice(0, p.lastIndexOf('/')), s = from.split('/'); if (s.length < 2) continue;
+    if (!to.has(from)) { const b = `${s[0]}/${cs.at(C.parseMeta(files[p]))}/${s.at(-1)}`; let d = b, k = 2; while (taken.has(d)) d = `${b} (${k++})`; taken.add(d); to.set(from, d); }
+  }
+  const all = Object.entries(files), dirOf = p => to.get(p.slice(0, p.lastIndexOf('/'))); all.forEach(([p]) => { if (dirOf(p)) delete files[p]; });
+  for (const [p, t] of all) { const d = dirOf(p); if (d) files[d + p.slice(p.lastIndexOf('/'))] = t; }
   for (const it of items) {
     if (!it.done) continue;
-    const f = it.hits || plain(it) ? touch(it) : t => t, r = it.res, want = f(r.dir), id = C.parseMeta(r.files[0][1])['자료번호'];
+    const f = it.hits || plain(it) ? touch(it) : t => t, r = it.res, want = SUB[it.type] ? `${C.TYPES[it.type].dir}/${cs.at(metaOf(it))}/${f(r.dir).split('/').pop()}` : f(r.dir), id = C.parseMeta(r.files[0][1])['자료번호'];
     const holder = d => { const p = Object.keys(files).find(x => x.startsWith(d + '/')); return p ? C.parseMeta(files[p])['자료번호'] ?? '' : null; };
     // 제목이 같아도 다른 파일이면 번호를 붙이고, 같은 파일이면 새것으로 바꾼다
     let dir = want, k = 2; while (used.has(dir) || (holder(dir) && holder(dir) !== id)) dir = `${want} (${k++})`; used.add(dir); it.dir = dir;
     const old = {}; // 분류나 제목이 바뀌어도 같은 자료면 옮기고, 채워 둔 요약은 이어 쓴다
     for (const p in files) { const h = C.parseMeta(files[p]); if (p.startsWith(dir + '/') || (id && h['자료번호'] === id && /^[1-9A-C]_/.test(p))) { old[dir + p.slice(p.lastIndexOf('/'))] = h['한 줄 요약']; delete files[p]; } }
     for (const [p, t] of r.files) { const q = dir + f(p.slice(r.dir.length)); files[q] = old[q] ? f(t).replace(/^한 줄 요약: *$/m, () => '한 줄 요약: ' + old[q]) : f(t); }
-    reviews.push(`## ${dir}\n\n${r.review.map(f).join('\n') || '- 특이사항 없음'}`);
+    reviews.push(`## ${C.diskPath(dir + '/001_').slice(0, -5)}\n\n${r.review.map(f).join('\n') || '- 특이사항 없음'}`);
   }
   if (own) { const f = touch(own); mineText.forEach(([p, t]) => { files[f(p)] = f(t); }); }
   const ix = C.buildIndex(files);
@@ -554,10 +579,10 @@ async function maskedDoc(it) {
   return { blob, ext: e, warn };
 }
 // 비식별 문서는 사건마다 한 폴더에 모은다: 민사/사건번호1 보증금반환/증거
-const SUB = { brief: '내 서면', opp: '상대방 서면', evid: '증거', mine: '판결문', boss: '대표님 서면' };
+const SUB = C.SUB;
 const metaOf = it => C.parseMeta(touch(it)(it.res.files[0][1]));
-function caseDirs() {
-  const ms = [...items.filter(i => i.done && i.hits && SUB[i.type]).map(metaOf), ...Object.keys(lib).filter(p => /^[378AC]_/.test(p)).map(p => C.parseMeta(lib[p]))], dirs = stored('casedir', {}), byNo = new Map();
+function caseDirs(src) {
+  const ms = [...items.filter(i => i.done && SUB[i.type]).map(metaOf), ...Object.keys(src).filter(p => /^[378AC]_/.test(p)).map(p => C.parseMeta(src[p]))], dirs = stored('casedir', {}), byNo = new Map();
   for (const m of ms) if (m['사건 묶음'] && m['사건번호'] && !byNo.has(m['사건번호'])) byNo.set(m['사건번호'], m['사건 묶음']);
   const keyOf = m => m['사건 묶음'] || byNo.get(m['사건번호']) || m['사건번호'] || '';
   for (const m of ms) {
@@ -566,10 +591,11 @@ function caseDirs() {
     // 한 번 정한 폴더는 그대로 쓴다. 분류를 몰랐던 사건만 알게 되면 옮긴다
     if (!dirs[k] || dirs[k].startsWith('그 밖/') && kind) dirs[k] = `${kind || mates().map(x => x['분류']).filter(x => x && x !== '그 밖').map(x => C.KINDS[x]?.dir).find(Boolean) || '그 밖'}/${C.safe(m['사건 묶음'] || byNo.get(m['사건번호']) ? k : `${k} ${name}`, 50)}`;
   }
-  return { dirs, of: it => { const m = metaOf(it), k = keyOf(m); return !SUB[it.type] ? `참고 자료/${C.safe(C.TYPES[it.type].name)}` : `${dirs[k] || `${(C.KINDS[m['분류']] || C.KINDS['그 밖']).dir}/사건 미정`}/${SUB[it.type]}`; } };
+  const at = m => dirs[keyOf(m)] || `${(C.KINDS[m['분류']] || C.KINDS['그 밖']).dir}/사건 미정`;
+  return { dirs, at, byNo, of: it => !SUB[it.type] ? `참고 자료/${C.safe(C.TYPES[it.type].name)}` : `${at(metaOf(it))}/${SUB[it.type]}` };
 }
-async function maskedDocs() {
-  const cs = caseDirs(); docDirs = cs.dirs;
+async function maskedDocs(src = lib) {
+  const cs = caseDirs(src); docDirs = cs.dirs; docNames = cs.byNo;
   const out = [], used = new Set(), warns = [];
   for (const it of items) {
     if (!it.done || !it.hits) continue;
@@ -585,7 +611,7 @@ async function maskedDocs() {
 }
 
 /* ---------- 저장 ---------- */
-let docDirs = {}, lib = {}, folder = null, waiting = null, drafts = [], disk = {};
+let docDirs = {}, docNames = new Map(), lib = {}, folder = null, waiting = null, drafts = [], disk = {};
 const LIB = '법률자료', DOC = '비식별문서', DRAFT = DOC + '/확인전', WORD = '서면초안_실명포함', SEND = 'Claude에게_보낼_파일';
 // 폴더가 정해져 있으면 그 안에, 아니면 다운로드로. 어디에 두었는지 돌려준다
 async function deliver(path, blob) {
@@ -611,7 +637,7 @@ async function connect(h) {
 const wordKey = l => ownKey(Object.fromEntries(l.map(([p, t]) => [p, t.replace(/\n## 진행 기록[\s\S]*/, '').replace(/^관련 (?:조문|판례):.*$/gm, '').trim()])));
 const wordsSaved = () => { try { return !hasMine() || localStorage.getItem('lawpack-words') === wordKey(ownFiles()); } catch { return false; } };
 async function loadFolder() {
-  const files = await D.readMd(folder, LIB); disk = { ...files }; lib = { ...files }; drawAsk();
+  disk = await D.readMd(folder, LIB); const files = C.toMem(disk); lib = { ...files }; drawAsk();
   if (!Object.keys(files).length) return;
   // 지난번 저장한 뒤 폴더의 내 글이 바뀌지 않았으면 화면의 글이 최신이다
   let same = false; try { same = localStorage.getItem('lawpack-synced') === ownKey(files) && hasMine(); } catch {}
@@ -629,8 +655,15 @@ async function saveDraft() {
   } catch (e) { console.error(e); say('확인 전 사본을 저장하지 못했습니다. 폴더를 다시 연결하거나, 열려 있는 파일을 닫아 주세요.', true); }
 }
 // 이름표가 바뀐 사건은 앞서 저장한 비식별 문서의 이름표도 함께 바꾼다
+async function moveDocs(now) {
+  const was = stored('casedir', {}), todo = Object.keys(was).map(k => [k, was[k], docDirs[docNames.get(k) || k]]).filter(([, a, b]) => a && b && a !== b);
+  for (const [k, a, b] of todo) {
+    for (const [p, file] of await D.list(folder, `${DOC}/${a}`)) { if (!now.has(`${b}/${p}`)) await D.write(folder, `${DOC}/${b}/${p}`, new Blob([await file.arrayBuffer()])); await D.remove(folder, `${DOC}/${a}/${p}`); }
+    if (docNames.get(k)) delete docDirs[k];
+  }
+}
 async function redoDocs(now) {
-  for (const t of new Set(items.map(i => i.tab).filter(t => t && t.keys.length))) {
+  for (const t of people.filter(t => t.keys.length)) {
     const todo = Object.keys(t.moved).filter(k => !(t.redone || []).includes(k)); if (!todo.length) continue;
     const g = P.relabel(Object.fromEntries(todo.map(k => [k, t.moved[k]]))), f = x => P.josa(g(x));
     for (const d of new Set(t.keys.map(k => docDirs[k.replace(/^g:/, '')]).filter(Boolean))) for (const [p, file] of await D.list(folder, `${DOC}/${d}`)) {
@@ -645,16 +678,16 @@ async function saveAll() {
   if (!folder && !await (waiting ? connect(waiting) : choose2())) return;
   $('save').disabled = true; say('저장하는 중…');
   try {
-    mineText = ownFiles(); const files = pack(), docs = await maskedDocs();
-    for (const p in files) if (disk[p] !== files[p]) await D.write(folder, `${LIB}/${p}`, files[p]);
-    for (const p in disk) if (!(p in files)) await D.remove(folder, `${LIB}/${p}`);
+    mineText = ownFiles(); const files = pack(), docs = await maskedDocs(files);
+    const out = C.toDisk(files); for (const p in out) if (disk[p] !== out[p]) await D.write(folder, `${LIB}/${p}`, out[p]);
+    for (const p in disk) if (!(p in out)) await D.remove(folder, `${LIB}/${p}`);
     for (const [n, b] of docs) await D.write(folder, `${DOC}/${n}`, b);
     // 분류나 사건을 고쳐 다시 저장하면 방금 만든 예전 자리의 사본은 치운다
     const now = new Set(docs.map(d => d[0])); for (const it of items) if (it.docNew && now.has(it.docNew)) { if (it.docAt && it.docAt !== it.docNew && !now.has(it.docAt)) await D.remove(folder, `${DOC}/${it.docAt}`); it.docAt = it.docNew; }
-    try { localStorage.setItem('lawpack-casedir', JSON.stringify(docDirs)); } catch {}
+    await moveDocs(now); try { localStorage.setItem('lawpack-casedir', JSON.stringify(docDirs)); } catch {}
     for (const p of drafts) await D.remove(folder, p); drafts = [];
     await redoDocs(now); savePeople();
-    disk = { ...files }; lib = { ...files }; drawAsk(); base = Object.fromEntries(Object.entries(files).filter(([p]) => !isOwn(p)));
+    disk = out; lib = { ...files }; drawAsk(); base = Object.fromEntries(Object.entries(files).filter(([p]) => !isOwn(p)));
     try { localStorage.setItem('lawpack-synced', ownKey(files)); localStorage.setItem('lawpack-own', ownKey(Object.fromEntries(mineText))); localStorage.setItem('lawpack-words', wordKey(mineText)); localStorage.removeItem('lawpack-gone'); } catch {}
     chime(true); say(`저장했습니다. ${folder.name} > ${LIB}${docs.length ? `, ${DOC}(${docs.length}개: ${[...new Set(docs.map(d => d[0].split('/').slice(0, -2).join(' > ')))].slice(0, 4).join(', ')})` : ''}`);
   } catch (e) { console.error(e); say('저장하지 못했습니다. 워드나 한글에서 열어 둔 파일을 닫고 다시 눌러 주세요.', true); }
@@ -662,8 +695,8 @@ async function saveAll() {
 }
 async function saveZip() {
   if (!lastLook()) return;
-  mineText = ownFiles(); const files = pack(), docs = await maskedDocs(), z = new JSZip();
-  for (const p of Object.keys(files).sort()) z.file(`${LIB}/${p}`, files[p]);
+  mineText = ownFiles(); const files = pack(), docs = await maskedDocs(files), z = new JSZip();
+  const out = C.toDisk(files); for (const p of Object.keys(out).sort()) z.file(`${LIB}/${p}`, out[p]);
   for (const [n, b] of docs) z.file(`${DOC}/${n}`, b);
   const a = el('a', { href: URL.createObjectURL(await z.generateAsync({ type: 'blob', compression: 'DEFLATE' })), download: '법률자료.zip' }); document.body.append(a); a.click(); a.remove(); lib = { ...files }; drawAsk();
   savePeople(); try { localStorage.setItem('lawpack-own', ownKey(Object.fromEntries(mineText))); localStorage.setItem('lawpack-words', wordKey(mineText)); } catch {} drawDirty(); if (after) { const f = after; after = null; f(); }
@@ -826,7 +859,7 @@ $('case').onsubmit = e => {
 };
 $('c-cancel').onclick = () => fillCase();
 $('wipe').onclick = () => {
-  if (!confirm('이 브라우저에 저장된 나의 스타일, 노하우, 사건 방향, 이름, 가린 번호와 이름 대조표를 모두 지울까요?\n대조표를 지우면 사건번호1이 어느 사건인지, 원고1이 누구인지 다시 알 수 없습니다.\n내려받은 묶음(zip)은 지워지지 않습니다.')) return;
+  if (!confirm('이 브라우저에 저장된 나의 스타일, 노하우, 사건 방향, 이름, 가린 번호와 이름 대조표를 모두 지울까요?\n대조표를 지우면 사건번호1이 어느 사건인지, 원고1-1이 누구인지 다시 알 수 없습니다.\n내려받은 묶음(zip)은 지워지지 않습니다.')) return;
   cards = []; cases = []; style = {}; try { ['synced', 'gone', 'own', 'me', 'boss', 'ids', 'keep', 'drafts', 'words', 'people', 'casedir'].forEach(k => localStorage.removeItem('lawpack-' + k)); } catch {} people = []; $('me').value = $('boss').value = ''; drawIds(); keepDrafts([]); saveCards(); fill(); fillCase(); drawStyle(); drawCards(); drawCases();
 };
 $('pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
@@ -840,7 +873,7 @@ addEventListener('drop', e => { e.preventDefault(); const o = over(e.target); [d
 $('go').onclick = () => run();
 const exCheck = () => { $('again').hidden = running || !items.some(i => i.done && i.hits && i.key !== keyOf(i)); };
 exIn.forEach(e => { e.oninput = exCheck; });
-$('exclear').onclick = () => { exIn.forEach(e => { e.value = ''; }); $('exmiss').hidden = true; exCheck(); exIn[0].focus(); };
+$('exclear').onclick = () => { exIn.forEach(e => { e.value = ''; }); $('cname').value = ''; drawName(); $('exmiss').hidden = true; exCheck(); exIn[0].focus(); };
 $('again').onclick = () => { $('again').hidden = true; if (!running) run(); };
 
 /* ---------- 화면 이동과 보기 설정 ---------- */
@@ -1016,8 +1049,8 @@ $('x-keep').onclick = () => {
 $('a-docx').onclick = async () => {
   let t = $('a-ans').value.trim(); if (!t) { $('a-done').hidden = false; $('a-done').textContent = 'Claude의 답을 먼저 붙여 넣어 주세요.'; return; }
   rememberDraft(t);
-  const back = [...Object.entries(stored('ids', {})).map(([k, l]) => [l, k.replace(/(법원|검찰청)(?=.+(?:지원|지청))/, '$1 ')]), ...$('a-names').value.split(',').map(x => x.split('=').map(y => y.trim())).filter(x => x[0] && x[1])];
-  const map = new Map(back), re = new RegExp([...map.keys()].sort((a, b) => b.length - a.length).map(l => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\d)').join('|') || '(?!)', 'g'); t = t.replace(re, m => map.get(m));
+  const back = [...Object.entries(stored('ids', {})).filter(([k]) => !k.startsWith('g:')).map(([k, l]) => [l, k.replace(/(법원|검찰청)(?=.+(?:지원|지청))/, '$1 ')]), ...$('a-names').value.split(',').map(x => x.split('=').map(y => y.trim())).filter(x => x[0] && x[1])];
+  const map = new Map(back), re = new RegExp([...map.keys()].sort((a, b) => b.length - a.length).map(l => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!-?\\d)').join('|') || '(?!)', 'g'); t = t.replace(re, m => map.get(m));
   const ps = t.split('\n').map(l => ({ b: /^\s*#{1,6}\s/.test(l) || /^\s*\*\*[^*]+\*\*\s*$/.test(l), t: l.replace(/^\s*#{1,6}\s+/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trimEnd() })).filter((l, i, a) => l.t || a[i - 1]?.t).filter(l => !/^\s*-{3,}\s*$/.test(l.t));
   const what = $('a-what').value.trim() || '서면', at = await deliver(`${WORD}/${$('a-case').value.replace(/\//g, ' ') || '사건 미정'}/${today()} ${what.replace(/\//g, ' ')}_초안.docx`, await O.makeDocx(ps));
   logTo(`${what} 초안을 워드로 받음`); const left = (t.match(/\[확인 필요[^\]]*\]/g) || []).length; $('a-done').hidden = false; $('a-done').textContent = `워드 파일을 만들었습니다: ${at}.${left ? ` [확인 필요] 표시가 ${left}곳 있습니다.` : ''} 판례와 사실은 내기 전에 원문으로 확인하세요. 다 고친 뒤에는 "고친 습관"에서 비교해 보세요.`;
@@ -1029,7 +1062,7 @@ const copy = async () => { if (!ready()) return false; try { await navigator.cli
 $('a-note').onclick = async () => {
   const t = $('a-paste').value.trim(), form = task === 'form', from = [...picked].filter(p => p.startsWith(form ? 'A_' : '1_')); if (!t || !from.length) { $('a-done').hidden = false; $('a-done').textContent = t ? form ? '대표님 서면을 골라 주세요.' : '배운 책 부분을 골라 주세요.' : 'Claude의 답을 먼저 붙여 넣어 주세요.'; return; }
   const m0 = C.parseMeta(lib[from[0]]), part = from[0].split('/').pop().replace(/^\d+_|\.md$/g, ''), title = form ? `대표님 서식 ${new Date().toLocaleDateString('sv')}` : `${m0['서명']} - ${part}${from.length > 1 ? ` 외 ${from.length - 1}` : ''}`;
-  const it = { file: new File([t], title + '.md'), type: 'digest', step: step = 'ref', hint: '', state: '', opt: { ocr: 'auto', spread: 'auto', mask: 'no', title, from_: from } };
+  const it = { file: new File([t], title + '.md'), type: 'digest', step: step = 'ref', hint: '', state: '', opt: { ocr: 'auto', spread: 'auto', mask: 'no', title, from_: from.map(C.diskPath) } };
   items.push(it); $('a-paste').value = ''; await run([it]); if ($('maskbox').hidden) await ($('save').onclick)();
 };
 $('a-case').onchange = () => drawAsk(); $('a-find').oninput = drawMats; $('a-words').oninput = drawPrompt;
