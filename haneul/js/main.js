@@ -118,7 +118,7 @@ function home(how) { // 훈장님이 할머니 댁에 오신다. 할 일은 하�
   show('home', gran(A ? A.w : fair ? `${n}, 약속을 지켰으니 할미랑 장에 가자!` : `${n}, 오늘 참 잘했다. 더 놀다 가렴.`) + slots(), (fair ? btn('fair', '할머니랑 장에 가기', 'go') : btn('pick', '더 쓸래요', 'go')) + `<div class="row three">${fair ? b('pick', '더 쓸래요') : ''}${b('see', '풍경 보기')}${!fair && S.items.length ? b('toy', '갖고 놀기') : ''}${b('book', '내 작품')}</div>`, { ...acts, back: bye, do: { ...acts.do, see: () => seeking(scene(), true), toy: () => playing() } });
 }
 /* ---------- 할머니 댁에서 글자 찾기: 세 글자를 찾으면 그것이 오늘 쓸 글자가 된다 ---------- */
-let trip = 0; // 가는 길에 다른 곳을 누르면 그쪽을 따른다
+const WIDE = '옆으로 밀면 더 볼 수 있어요'; let trip = 0; // 가는 길에 다른 곳을 누르면 그쪽을 따른다
 async function seeking(k, extra) {
   const Q = SEEKS[k], all = Object.keys(Q.L), nm = c => `${HUN[c][0]} ${HUN[c][1]}`; if (!await need(all)) return say('글자를 불러오지 못했어요. 인터넷을 확인해 주세요', 3600);
   let first = '', word = Q.first, busy = 0; try { speechSynthesis.cancel(); } catch { } const wide = Scene.view.vw / Scene.view.vh * Scene.H;
@@ -126,7 +126,7 @@ async function seeking(k, extra) {
   const body = () => { const F = Seek.found, n = F.length; return `${Q.who ? talk(word, Q.who) : gran(word)}<div class="finds">${Array.from({ length: Math.max(3, n) }, (_, i) => F[i] ? `<button class="card" data-do="f:${F[i]}" aria-pressed="${(extra || n >= 3) && F[i] === (first || F[0])}">${glyph(F[i])}<span>${nm(F[i])}</span></button>` : `<i>${i + 1}</i>`).join('')}</div>`; };
   const foot = () => { const n = Seek.found.length; if (extra) return `<div class="row">${btn('nx', '다음 풍경', 'sm')}${n ? btn('w', `‘${nm(first || Seek.found[0])}’ 쓰기`, 'go') : '<button class="btn go" disabled>글자를 찾아요</button>'}</div>`; return n < 3 ? `<button class="btn go" disabled>${num(3 - n)} 더 찾아요</button>` : btn('w', `‘${nm(first || Seek.found[0])}’부터 쓰기`, 'go'); };
   const touch = (x, y) => { const was = Seek.found.length, c = Seek.tap(x, y); if (!c) return; if (c === 'fly') { Sound.play('page2', .25, 1.6); word = Q.some[Seek.calling - 1]; return paint(); } if (Q.X?.[c]) { Sound.play(Q.X[c].s, .4); word = Q.X[c].t; return paint(); } const o = Q.L[c], left = all.filter(q => !Seek.found.includes(q)), n = Seek.found.length; if (o.s) Sound.play(o.s, { hen: .3, gate: .5, chop: .35 }[o.s] || .5, o.rate || 1); speak(nm(c), null, true); if (n === was) return; word = n < 3 ? `${o.t} ${Q.L[left[0]].h}` : n === 3 ? `${o.t} ${Q.who ? '' : '세 글자나 찾았네! '}어느 글자부터 써 볼까?` : left.length ? `${o.t} 아직 더 숨어 있단다.` : `${o.t} 숨은 글자를 모두 찾았구나!`; paint(); };
-  view = ''; stay = ''; const id = ++trip; await Scene.preload(Q.place); if (id !== trip || view !== '') return; setPlace(k, Seek.start(k)); paint(); acts.tap = touch; if (wide < Scene.W - 60) setTimeout(() => view === 'seek' && !Seek.found.length && say('옆으로 밀면 더 볼 수 있어요', 3000), 900);
+  view = ''; stay = ''; const id = ++trip; await Scene.preload(Q.place); if (id !== trip || view !== '') return; setPlace(k, Seek.start(k)); paint(); acts.tap = (...a) => { if ($('say').textContent.replace(/\s/g, '') === WIDE.replace(/ /g, '')) $('say').classList.remove('on'); return touch(...a); }; if (wide < Scene.W - 60) setTimeout(() => view === 'seek' && !Seek.found.length && say(WIDE, 3000), 900);
 }
 /* ---------- 장에서 산 것을 갖고 놀기 ---------- */
 function playing(k) {
@@ -309,8 +309,8 @@ function page(i) { // 작품첩 한 장. 가장 새것이 0번
 
 /* ---------- 간식 ---------- */
 function snack() { // 약속한 만큼 다 쓴 날, 할머니가 차려 주신다
-  const L = ['tteok', 'gyul', 'milk', 'melon', 'egg'], k = L[S.snack++ % L.length], [title, line] = SNACKS[k]; S.plan.ate = true; keep(); let n = 0; place('yard', Play.home(S, hung())); const out = () => { Sound.play('page1', .4); home(); }; Sound.play('jar', .4);
-  show('snack', `<h2 style="text-align:center">${title}</h2><div class="tray"><img id="food" src="img/s-${k}.webp" alt="${title}"></div>${gran(`약속한 ${num(S.plan.goal)}를 다 썼구나, 애썼다! ${line}`)}`, `${btn('eat', k === 'milk' ? '호호 불어 마시기' : '냠냠 먹기', 'go')}${btn('out', '그만 먹을래요', 'sm')}`, { back: out, do: { out, eat: () => { const f = $('food'); if (n >= 3) return; n++; f.classList.remove('yum'); void f.offsetWidth; f.classList.add('yum'); f.style.opacity = [1, .72, .44, .12][n]; Sound.play('page2', .25, 1.4); say(['냠냠', '아이, 맛있어', '잘 먹었습니다!'][n - 1], 1200); if (n === 3) { $('head').querySelector('.line-t').textContent = '아이고, 잘도 먹는구나. 배부르지?'; $('foot').innerHTML = btn('out', '잘 먹었습니다', 'go'); } } } });
+  const L = ['tteok', 'gyul', 'milk', 'melon', 'egg'], k = L[S.snack++ % L.length], [title, line] = SNACKS[k]; S.plan.ate = true; keep(); place('yard', Play.home(S, hung())); const out = () => { Sound.play('page1', .4); home(); }; Sound.play('jar', .4);
+  show('snack', `<h2 style="text-align:center">${title}</h2><div class="tray"><img id="food" src="img/s-${k}.webp" alt="${title}"></div>${gran(`약속한 ${num(S.plan.goal)}를 다 썼구나, 애썼다! ${line}`)}`, btn('out', '잘 먹었습니다', 'go'), { back: out, do: { out } });
 }
 /* ---------- 그림으로 간직하기 ---------- */
 const canShare = !window.claude && (() => { try { return navigator.canShare?.({ files: [new File([new Uint8Array(1)], 'a.jpg', { type: 'image/jpeg' })] }) || false; } catch { return false; } })();
@@ -342,7 +342,7 @@ function hanging(back) { // 쓴 글자가 여섯을 넘으면 처마 밑에 걸 
 }
 function book() { place('yard', Play.home(S, hung())); const L = works.slice().reverse(); show('book', `<h2>내 작품첩</h2>${L.length ? `<p class="sub">글 쓴 날 ${S.days.length}일 · 작품 ${L.length}점</p><div class="chars album">${L.map((w, i) => `<button class="card" data-do="o:${i}"><img src="${w.diary ? Diary.photo(w).src : w.chars[0].u}" alt=""${w.diary ? ' class="dia"' : ''}><span>${w.diary ? Diary.title(w) : esc(w.read)}</span></button>`).join('')}</div>` : '<p>아직 작품이 없어요. 첫 글자를 써 볼까요?</p>'}`, L.length ? pickBtn() : btn('go', '글자 쓰러 가기', 'go'), { back: home, do: { go: today, hang: () => hanging(book), o: i => page(+i) } }); }
 function set() {
-  const T = TEACH[S.teacher], on = (k, a, b) => `<button class="btn sm" data-do="x:${k}" aria-pressed="${S[k]}">${S[k] ? a : b}</button>`; show('set', `${talk(T.story, S.teacher)}<div class="grid">${on('voice', '읽어 주기 켜짐', '읽어 주기 꺼짐')}${on('guide', '본 보고 쓰기', '본 없이 쓰기')}${on('left', '왼손잡이 자리', '오른손잡이 자리')}</div><p class="sub">훈장님 얼굴은 상상으로 그렸고, 그림은 인공지능으로 만들었어요. 목소리도 인공지능이 읽었고, 자연의 소리는 실제로 녹음했어요.</p><p class="sub">이름과 글씨는 이 기기에만 남아요. 획순은 책마다 조금 다를 수 있어요. 만든 곳은 꼬마대군이에요.</p>`, `<div class="row">${btn('who', '이름·훈장님 바꾸기', 'sm')}${btn('reset', '처음부터 다시', 'sm')}</div>`, { back: home, do: { x: k => { S[k] = !S[k]; keep(); app.classList.toggle('left', S.left); set(); }, who: () => intro(true), reset: askReset } });
+  const T = TEACH[S.teacher], on = (k, a, b) => `<button class="btn sm" data-do="x:${k}" aria-pressed="${S[k]}">${S[k] ? a : b}</button>`; show('set', `${talk(T.story, S.teacher)}<div class="grid">${on('voice', '읽어 주기', '읽기 꺼짐')}${on('guide', '본 보고 쓰기', '본 없이 쓰기')}${on('left', '왼손잡이', '오른손잡이')}</div><p class="sub">훈장님 얼굴은 상상으로 그렸어요. 그림과 목소리는 인공지능으로 만들고, 자연의 소리는 실제로 녹음했어요.</p><p class="sub">이름과 글씨는 이 기기에만 남아요. 획순은 책마다 조금 다를 수 있어요. 만든 곳은 꼬마대군이에요.</p>`, `<div class="row">${btn('who', '이름·훈장님 바꾸기', 'sm')}${btn('reset', '처음부터 다시', 'sm')}</div>`, { back: home, do: { x: k => { S[k] = !S[k]; keep(); app.classList.toggle('left', S.left); set(); }, who: () => intro(true), reset: askReset } });
 }
 
 /* ---------- 처음부터 다시 ---------- */
