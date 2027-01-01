@@ -571,12 +571,12 @@ function pack() {
 async function maskedDoc(it) {
   const ext = it.file.name.split('.').pop().toLowerCase(), g = touch(it), f = t => g(it.mask0(t));
   const names = [...new Set([...it.names.keys(), ...more, ...$('extra2').value.split(/[,\n]/).map(x => x.trim())])].filter(n => n.length > 2 && !it.off.has(n) && !(C.isOrg(n) && [...it.off].some(C.isNo)));
-  let blob, warn = [], e = 'docx';
-  if (ext === 'docx' || ext === 'hwpx') { ({ blob, warn } = await O.maskOffice(it.file, ext, f)); e = ext; }
+  let blob, warn = [], pics = 0, e = 'docx';
+  if (ext === 'docx' || ext === 'hwpx') { ({ blob, warn, pics } = await O.maskOffice(it.file, ext, f)); e = ext; }
   else blob = await O.makeDocx(it.flat.map(p => ({ t: g(p.t), b: p.b })));
   const left = await O.leftovers(blob, names);
   if (left.length) warn.unshift(`남은 이름 ${left.join(', ')}`);
-  return { blob, ext: e, warn };
+  return { blob, ext: e, warn, pics };
 }
 // 비식별 문서는 사건마다 한 폴더에 모은다: 민사/사건번호1 보증금반환/증거
 const SUB = C.SUB;
@@ -603,6 +603,7 @@ async function maskedDocs(src = lib) {
       const d = await maskedDoc(it), base = C.safe((it.dir || touch(it)(it.res.dir)).split('/').pop(), 60); at = cs.of(it); let n = base, k = 2; while (used.has(`${at}/${n}`)) n = `${base} ${k++}`; used.add(`${at}/${n}`);
       it.docNew = `${at}/${n}_비식별.${d.ext}`;
       out.push([it.docNew, d.blob]);
+      if (d.pics) warns.push(`${it.file.name}: 안에 든 그림 ${d.pics}개는 도장이나 얼굴이 보일 수 있어 비웠습니다. 원본은 그대로 있습니다.`);
       if (d.warn.length) warns.push(`${it.file.name}: ${d.warn.map(w => /^남은/.test(w) ? `가리지 못하고 ${w}. 직접 지워 주세요.` : `${w} 안의 글자는 가리지 못합니다. 확인해 주세요.`).join(' ')}`);
     } catch (e) { console.error(e); warns.push(`${it.file.name}: 비식별 문서를 만들지 못했습니다. ${/[가-힣]/.test(e.message) ? e.message : ''}`); }
   }
@@ -1049,11 +1050,13 @@ $('x-keep').onclick = () => {
 $('a-docx').onclick = async () => {
   let t = $('a-ans').value.trim(); if (!t) { $('a-done').hidden = false; $('a-done').textContent = 'Claude의 답을 먼저 붙여 넣어 주세요.'; return; }
   rememberDraft(t);
-  const back = [...Object.entries(stored('ids', {})).filter(([k]) => !k.startsWith('g:')).map(([k, l]) => [l, k.replace(/(법원|검찰청)(?=.+(?:지원|지청))/, '$1 ')]), ...$('a-names').value.split(',').map(x => x.split('=').map(y => y.trim())).filter(x => x[0] && x[1])];
-  const map = new Map(back), re = new RegExp([...map.keys()].sort((a, b) => b.length - a.length).map(l => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!-?\\d)').join('|') || '(?!)', 'g'); t = t.replace(re, m => map.get(m));
+  const typedBack = $('a-names').value.split(',').map(x => x.split('=').map(y => y.trim())).filter(x => x[0] && x[1]);
+  const names = new Map([...P.realNames(people), ...typedBack]), ids = new Map(Object.entries(stored('ids', {})).filter(([k]) => !k.startsWith('g:')).map(([k, l]) => [l, k.replace(/(법원|검찰청)(?=.+(?:지원|지청))/, '$1 ')]));
+  t = P.unmask(t, new Map([...ids, ...names]));
+  const lone = [...new Set(t.match(/(?<![가-힣])(?:원고|피고인|피고|신청인|피신청인|청구인|고소인|피의자|의뢰인|상대방|관련인|증인|가족|회사|상호|대화자|가림)(?:회사)?\d+(?:-\d+)?/g) || [])];
   const ps = t.split('\n').map(l => ({ b: /^\s*#{1,6}\s/.test(l) || /^\s*\*\*[^*]+\*\*\s*$/.test(l), t: l.replace(/^\s*#{1,6}\s+/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trimEnd() })).filter((l, i, a) => l.t || a[i - 1]?.t).filter(l => !/^\s*-{3,}\s*$/.test(l.t));
   const what = $('a-what').value.trim() || '서면', at = await deliver(`${WORD}/${$('a-case').value.replace(/\//g, ' ') || '사건 미정'}/${today()} ${what.replace(/\//g, ' ')}_초안.docx`, await O.makeDocx(ps));
-  logTo(`${what} 초안을 워드로 받음`); const left = (t.match(/\[확인 필요[^\]]*\]/g) || []).length; $('a-done').hidden = false; $('a-done').textContent = `워드 파일을 만들었습니다: ${at}.${left ? ` [확인 필요] 표시가 ${left}곳 있습니다.` : ''} 판례와 사실은 내기 전에 원문으로 확인하세요. 다 고친 뒤에는 "고친 습관"에서 비교해 보세요.`;
+  logTo(`${what} 초안을 워드로 받음`); const left = (t.match(/\[확인 필요[^\]]*\]/g) || []).length; $('a-done').hidden = false; $('a-done').textContent = `워드 파일을 만들었습니다: ${at}.${left ? ` [확인 필요] 표시가 ${left}곳 있습니다.` : ''} ${lone.length ? ` 실제 이름을 몰라 그대로 둔 이름표: ${lone.join(', ')}. "되돌릴 이름" 칸에 적고 다시 받으세요.` : ''} 이름이 맞게 돌아왔는지, 판례와 사실은 내기 전에 원문으로 확인하세요. 다 고친 뒤에는 "고친 습관"에서 비교해 보세요.`;
 };
 // 이보다 길면 붙여 넣기 대신 파일로 전달한다
 const LONG = 20000;

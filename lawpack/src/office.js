@@ -41,8 +41,13 @@ const blank = (doc, names) => { for (const e of doc.getElementsByTagName('*')) i
 
 export async function maskOffice(file, ext, f) {
   const z = await JSZip.loadAsync(file), warn = []; const names = Object.keys(z.files).filter(n => !z.files[n].dir);
+  // 도장, 신분증, 캡처에는 이름이 들어 있을 수 있어 그림은 빈 그림으로 바꾼다
+  let pics = 0; const swap = new Map(), RASTER = /\.(png|jpe?g|gif|bmp|tiff?|emf|wmf|svg|webp|heic)$/i;
+  for (const n of names) if (RASTER.test(n) && /^(?:word\/media|BinData)\//i.test(n)) { const to = n.replace(/\.([^.]+)$/, '_$1.png'); swap.set(n.split('/').pop(), to.split('/').pop()); z.remove(n); z.file(to, PNG1); pics++; } else if (/^docProps\/thumbnail/i.test(n)) z.file(n, PNG1);
+  const fix = s => { for (const [a, b] of swap) s = s.split(a + '"').join(b + '"'); return s; };
   const edit = async (n, fn) => { const d = parse(await z.file(n).async('string')); if (d.getElementsByTagName('parsererror').length) throw new Error('문서 안을 읽지 못했습니다.'); fn(d); z.file(n, text(d)); };
   for (const n of names) {
+    if (!z.file(n)) continue;
     if (ext === 'docx') {
       if (/^word\/(document|header\d*|footer\d*|footnotes|endnotes|comments)\.xml$/.test(n)) await edit(n, d => {
         maskXml(d, f); for (const e of d.getElementsByTagName('*')) for (const a of [...e.attributes]) if (/^(author|initials)$/.test(a.localName)) a.value = '가림'; else if (/^(descr|title|alias|tag)$/.test(a.localName)) a.value = f(a.value);
@@ -50,7 +55,7 @@ export async function maskOffice(file, ext, f) {
       else if (/^word\/people\.xml$/.test(n)) await edit(n, d => { for (const e of d.getElementsByTagName('*')) for (const a of [...e.attributes]) if (/^(author|userId)$/.test(a.localName)) a.value = '가림'; });
       else if (/^docProps\/(core|app)\.xml$/.test(n)) await edit(n, d => blank(d, new Set(['creator', 'lastModifiedBy', 'title', 'subject', 'keywords', 'description', 'Company', 'Manager'])));
       else if (/^docProps\/custom\.xml$/.test(n)) await edit(n, d => blank(d, new Set(['lpwstr', 'lpstr', 'bstr'])));
-      else if (/\.rels$/.test(n)) { const s = await z.file(n).async('string'); if (/mailto:/.test(s)) z.file(n, s.replace(/mailto:[^"]*/g, 'mailto:hidden')); }
+      else if (/\.rels$/.test(n)) { const s = await z.file(n).async('string'); z.file(n, fix(s).replace(/mailto:[^"]*/g, 'mailto:hidden')); }
       else if (/^word\/media\//.test(n)) warn.push('그림');
       else if (/^word\/(embeddings|charts|diagrams)\//.test(n)) warn.push('끼워 넣은 표·도형');
     } else {
@@ -62,9 +67,11 @@ export async function maskOffice(file, ext, f) {
       else if (/^(DocHistory|Contents\/history)/i.test(n)) warn.push('문서 이력');
     }
   }
+  if (pics && ext === 'docx') { const c = '[Content_Types].xml', s = await z.file(c).async('string'); if (!/Extension="png"/i.test(s)) z.file(c, s.replace(/(<Types[^>]*>)/, '$1<Default Extension="png" ContentType="image/png"/>')); }
+  if (pics && ext === 'hwpx') for (const n of names) if (/content\.hpf$/i.test(n)) z.file(n, fix(await z.file(n).async('string')).replace(/(href="BinData\/[^"]*\.png"[^>]*?media-type=")[^"]*/g, '$1image/png').replace(/(media-type=")[^"]*("[^>]*?href="BinData\/[^"]*\.png")/g, '$1image/png$2'));
   if (z.file('mimetype')) z.file('mimetype', await z.file('mimetype').async('uint8array'), { compression: 'STORE' });
   const mime = ext === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/hwp+zip';
-  return { blob: await z.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: mime }), warn: [...new Set(warn)] };
+  return { blob: await z.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: mime }), warn: [...new Set(warn)], pics };
 }
 // 저장하기 직전, 만든 파일 안을 다시 뒤져 남은 이름을 찾는다
 export async function leftovers(blob, names) {

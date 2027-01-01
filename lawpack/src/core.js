@@ -419,7 +419,7 @@ function moreNames(txt, map, add) {
   // 성을 뺀 이름: "예진이는"
   for (const [n, l] of [...map]) {
     const g = /^[가-힣]{3,4}$/.test(n) && !/회사|상호|기관/.test(l) ? n.slice(-2) : ''; if (!g || map.has(g) || !W.given(g) && (!/^(?:원고|피고|피고인|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|의뢰인|상대방|가족|증인|사건본인|피해학생|가해학생|관련학생)\d+(?:-\d+)?$/.test(l) || W.nounOrWord(g) || STOP.has(g))) continue;
-    if (W.noun(g)) { if (new RegExp(`(?<![가-힣])${g}이(?:는|가|를|와|도|에게|네)(?![가-힣])`).test(txt)) map.set(g, l); continue; }
+    if (W.noun(g)) { if (!/^(?:우리|나라|사회|모두|상대|자신|본인|회사)$/.test(g) && new RegExp(`(?<![가-힣])${g}(?:이(?:는|가|를|와|도|에게|네)|에게(?:서|는|도)?|한테|께서|\\s?씨)(?![가-힣])`).test(txt)) map.set(g, l); continue; }
     if (new RegExp(`(?<![가-힣])${g}(?=(?:이(?:는|가|를|의|와|도|에게|랑|네)|[은는이가을를의와과도]|에게|야|아|양|군|씨)(?![가-힣]))`).test(txt)) map.set(g, l);
   }
 }

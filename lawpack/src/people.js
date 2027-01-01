@@ -59,3 +59,19 @@ const PAIR = { 은: '은는', 는: '은는', 이: '이가', 가: '이가', 을: 
 export const josa = s => s.replace(/((?:원고|피고|피고인|채권자|채무자|신청인|청구인|고소인|피의자|참가인|본인|학생|의뢰인|상대방|가족|증인|회사|관련인|대화자|대표자|상속인|변호사|보호자|교사|담임|가림)[\d-]*(\d))(으로|[은는이가을를과와로])(?![가-힣])/g, (m, l, d, j) => {
   const end = '013678'.includes(d); if (/로$/.test(j)) return l + ('036'.includes(d) ? '으로' : '로'); return l + PAIR[j][end ? 0 : 1];
 });
+// 이름표를 실제 이름으로 되돌린다 (내 PC에서 만드는 워드 초안에만 쓴다). 이름이 여럿이면 성까지 적힌 긴 이름을 쓴다
+export function realNames(tabs) {
+  const out = new Map();
+  for (const t of tabs) if (t.seq) for (const l of new Set(Object.values(t.n))) { const ns = Object.keys(t.n).filter(n => t.n[n] === l), ko = ns.filter(n => /^[가-힣]+$/.test(n)); out.set(l, (ko.length ? ko : ns).sort((a, b) => b.length - a.length)[0]); }
+  return out;
+}
+const JO = '으로|[은는이가을를과와로](?![가-힣])';
+export function unmask(text, map) {
+  const ks = [...map.keys()].sort((a, b) => b.length - a.length); if (!ks.length) return text;
+  return text.replace(new RegExp(`(${ks.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?!-?\\d)(${JO})?`, 'g'), (m, l, j, i) => {
+    const name = map.get(l), role = STRONG.test(l) ? baseOf(l).replace(/회사$/, '') : '', had = new RegExp(`${role}(?:\\([^)]*\\))?\\s*\\(?\\s*$`).test(text.slice(Math.max(0, i - 30), i));
+    let out = (role && !had ? role + ' ' : '') + name; if (!j) return out;
+    const c = name.charCodeAt(name.length - 1) - 0xac00; if (c < 0 || c > 11171) return out + j;
+    const f = c % 28; return out + (/로$/.test(j) ? (f && f !== 8 ? '으로' : '로') : PAIR[j][f ? 0 : 1]);
+  });
+}
