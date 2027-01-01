@@ -2,6 +2,7 @@
 만든 곳: 꼬마대군
 
 그림: 이용자가 생성형 AI로 만든 그림을 오리고 다듬어 씀. 훈장님 얼굴은 상상으로 그린 모습이며 실제 영정이나 초상을 본뜨지 않음.
+그림 확대: 일부 풍경은 Real-ESRGAN (BSD 3-Clause)으로 해상도를 높임
 획 자료: Make Me a Hanzi와 AnimCJK (Arphic Public License, LICENSE-ARPHIC.txt). 책받침, 언덕부, 보일시 같은 부분은 우리나라 글자 모양과 획수에 맞춰 두 자료를 이어 고침.
       획순은 나라와 책마다 조금씩 다를 수 있음.
 글꼴: Song Myung, Gowun Batang (SIL Open Font License, Google Fonts)
