@@ -175,7 +175,7 @@ body:not(.wide):not(.on)[data-view=fix][data-step="3"] .shop{flex:1;justify-cont
 @media(prefers-reduced-motion:reduce){#win,#win *,#win::before{animation:none}}
 @media(prefers-reduced-motion:reduce){.slot.want .hole{animation:none}}
 .track{position:relative}
-#hud{position:absolute;left:8px;top:8px;background:var(--ink);color:#fff;border-radius:10px;padding:4px 12px;font-size:20px;display:none;font-variant-numeric:tabular-nums}.racing #hud{display:block}
+#hud{position:absolute;left:8px;top:8px;background:var(--ink);color:#fff;border-radius:10px;padding:4px 12px;font-size:20px;display:none;font-variant-numeric:tabular-nums}.racing #hud{display:block}#slow{position:absolute;left:8px;top:8px;min-height:44px;padding:0 15px;border-radius:14px;background:#fff;color:var(--ink);font-size:18px;border:2.5px solid var(--ink)}#slow:disabled{background:var(--ink);color:#fff;opacity:1}#slow[hidden],.racing #slow,body:not(.on) #slow{display:none}.big #slow{font-size:22px;min-height:54px}
 #cams button{background:#fff;border:4px solid #fff;border-radius:12px;min-height:56px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;padding:2px}
 #cams svg{width:38px;flex:none}#cams [aria-checked=true]{background:var(--sun);border-color:var(--sun)}
 .tabs,#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button,#tabs button{min-height:48px;border-radius:12px;background:#e4f1fc;font-size:18px}.tabs [aria-checked=true],#tabs [aria-checked=true]{background:var(--ink);color:#fff}
@@ -311,7 +311,7 @@ body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;
 <nav id="flow" aria-label="정비 순서"></nav>
 <div class="col">
  <div class="pick" id="pick" role="radiogroup" aria-label="트랙 고르기"></div><div id="more"><button id="about"><svg viewBox="0 60 640 206" aria-hidden="true"><use href="#car-me"/></svg>게임 소개</button><button id="inst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>홈 화면에 추가</button></div>
- <div class="track"><canvas id="track" width="1280" height="800" role="img" aria-label="입체 경주 트랙"></canvas><output id="hud"></output></div>
+ <div class="track"><canvas id="track" width="1280" height="800" role="img" aria-label="입체 경주 트랙"></canvas><output id="hud"></output><button id="slow" hidden></button></div>
  <section class="board"><h2 id="btitle"></h2>
   <p id="found"></p><button id="next"></button><div id="album"></div>
   </section>
@@ -802,7 +802,7 @@ const YELL=['힘내!','달려!','멋져!','와아!'];
 let tick=0;
 /* 아이마다 지금 자세(f), 바꿀 자세(w)와 시각(t), 신난 정도(v)를 기억해 툭툭 끊기지 않게 잇는다 */
 const mood={};
-function kids(front,S,tx,ty){if(cam==='top'||!CREW.naturalWidth||!TURNED.naturalWidth)return;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';const fly=race&&race.fly&&!race.done,car=race&&!race.fly&&pose?pin(proj(pose.x,pose.y,pose.g),S,tx,ty):null,want=fly?2:race||party>0?1:0,o=fly?race.fly.to:pose&&pose.mid?[pose.x,pose.y]:null,to=o&&pin(proj(o[0],o[1],0),S,tx,ty);let best=null,bd=60;
+function kids(front,S,tx,ty){if(cam==='top'||!CREW.naturalWidth||!TURNED.naturalWidth)return;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';const fly=race?race.fly&&!race.done:rep&&rep.done,car=race&&!race.fly&&pose?pin(proj(pose.x,pose.y,pose.g),S,tx,ty):null,want=fly?2:race||rep||party>0?1:0,end=film&&film.list?film.list[film.list.length-1]:pose,o=race?race.fly&&race.fly.to:end&&end.mid?[end.x,end.y]:null,to=o&&pin(proj(o[0],o[1],0),S,tx,ty);let best=null,bd=60;
   SPOT[cam][front].forEach(([x,y,z=1,q],j)=>{if(HIDE[track]?.(x,y,cam,q))return;
     const i=(j*3+front*5+(cam==='side'))%8,n=j*.37+front*.21,m=mood[cam+front+j]||=({f:want,w:want,t:-9,v:0,at:tick,d:0}),[X0,Y]=pin([x,y],S,tx,ty),dt=Math.min(.1,Math.max(0,tick-m.at));m.at=tick;
     /* 튕겨 나온 차가 떨어질 자리에 있으면 옆으로 비켜선다 */
@@ -825,8 +825,8 @@ function kids(front,S,tx,ty){if(cam==='top'||!CREW.naturalWidth||!TURNED.natural
 const eyeNow={z:1,x:160,y:100},eye=eyeNow;
 const upright=()=>cam==='top'&&VH>1380;
 function follow(dt){const on=race||document.body.classList.contains('on');let z=upright()?Math.min(1.6,VH/1256):Math.min(1,VH/(cam==='side'?560:800)),x=160,y=100;
-  if(on&&cam==='side'&&VH>860){z=Math.min(VH/800,1.9);const o=vs&&vs.o.poseNow,q=proj(pose.x,pose.y,pose.z),p=o?proj(o.x,o.y,o.z):q;x=(q[0]+p[0])/2}
-  if(cam==='near'&&on){const f=!race||race.fly?0:24*Math.min(1,race.v);z=Math.max(VH/800,!race?1.9:race.fly?1.8:2.3);const q=proj(pose.x+Math.cos(pose.h)*f,pose.y+Math.sin(pose.h)*f,pose.g*.6+(pose.z-(pose.jz||0))*.4+4);x=q[0];y=q[1]}
+  if(on&&cam==='side'){const o=vs&&vs.o.poseNow,q=proj(pose.x,pose.y,pose.g),p=o?proj(o.x,o.y,o.z):q;if(vs){if(VH>860)z=Math.min(VH/800,1.9);x=(q[0]+p[0])/2}else{z=Math.max(1,Math.min(2.8,VH/480));x=q[0];y=pose.mid?eyeNow.y:143+Math.min(0,q[1]-118)*.9}}
+  if(cam==='near'&&on){const f=!race||race.fly?0:24*Math.min(1,race.v);z=Math.max(VH/800,rep?rep.done?2.2:3:!race?1.9:race.fly?1.8:2.3);const q=proj(pose.x+Math.cos(pose.h)*f,pose.y+Math.sin(pose.h)*f,pose.g*.6+(pose.z-(pose.jz||0))*.4+4);x=q[0];y=q[1]}
   if(dt===1){Object.assign(eye,{z,x,y});eye0={...eye};dirty=true;return}
   if(Math.abs(eye.z-z)+Math.abs(eye.x-x)+Math.abs(eye.y-y)>.02)dirty=true;
   const a=1-Math.exp(-dt*3.2),b=1-Math.exp(-dt*6);eye.z+=(z-eye.z)*a;eye.x+=(x-eye.x)*b;eye.y+=(y-eye.y)*b}
@@ -838,17 +838,20 @@ const between=(a,b,k)=>{const o={...b};for(const q in b)if(typeof b[q]==='number
 let SPIN=0;const midY=()=>track==='hill'||track==='ice'?108:115,pin=(q,S,tx,ty)=>SPIN?[640+(q[1]-midY())*S,VH/2-(q[0]-160)*S]:[q[0]*S+tx,q[1]*S+ty];
 function upText(f,...a){cx.save();cx.setTransform(cv.width/1280,0,0,cv.width/1280,0,0);f(...a);cx.restore()}
 function paintTrack(k=1){
-  dirty=false;cx.setTransform(cv.width/1280,0,0,cv.width/1280,0,0);const eye=between(eye0,eyeNow,k),pose=poseNow&&between(pose0||poseNow,poseNow,k);cx.imageSmoothingEnabled=false;const S=4*eye.z,up=upright(),pan=(v,n,half)=>n<=2*half?n/2:Math.max(half,Math.min(n-half,v)),X=pan(eye.x,320,160/eye.z),Y=cam==='top'?midY():pan(eye.y,200,VH/8/eye.z),spare=VH-200*S,tx=up?0:640-X*S,ty=up?0:cam==='side'?spare*(spare>0?.35:1):VH/2-Y*S,im=e=>{const i=pic(track,cam,e);if(i.naturalWidth)cx.drawImage(i,tx,ty,320*S,200*S)};SPIN=up?S:0;
+  dirty=false;cx.setTransform(cv.width/1280,0,0,cv.width/1280,0,0);const eye=between(eye0,eyeNow,k),pose=poseNow&&between(pose0||poseNow,poseNow,k);cx.imageSmoothingEnabled=false;const S=4*eye.z,up=upright(),pan=(v,n,half)=>n<=2*half?n/2:Math.max(half,Math.min(n-half,v)),X=rep&&cam==='near'?Math.max(160/eye.z-22,Math.min(342-160/eye.z,eye.x)):pan(eye.x,320,160/eye.z),Y=cam==='top'?midY():pan(eye.y,200,VH/8/eye.z),spare=VH-200*S,tx=up?0:640-X*S,tall=cam==='side'&&!vs&&document.body.classList.contains('on'),ty=up?0:tall?VH/2-eye.y*S:cam==='side'?spare*(spare>0?.35:1):VH/2-Y*S,im=e=>{const i=pic(track,cam,e);if(i.naturalWidth)cx.drawImage(i,tx,ty,320*S,200*S)};SPIN=up?S:0;
   cx.fillStyle='#bee2f7';cx.fillRect(0,0,1280,VH);if(up)cx.setTransform(0,-cv.width/1280,cv.width/1280,0,(640-midY()*S)*cv.width/1280,(VH/2+160*S)*cv.width/1280);
+  /* 다시 보기는 그림 끝을 조금 넘어가므로 벽을 이어 둔다 */
+  if(rep&&cam==='near'){cx.fillStyle='#e8f2f9';cx.fillRect(0,0,1280,Math.max(0,ty+30*S))}
   im('');
   /* 옆모습이 화면보다 낮으면 위는 천장, 아래는 바닥을 이어 그린다 */
-  if(cam==='side'&&spare>0){cx.fillStyle='#e8f2f9';cx.fillRect(0,0,1280,ty+1)}
+  if(cam==='side'&&ty>0){cx.fillStyle='#e8f2f9';cx.fillRect(0,0,1280,ty+1)}
   kids(0,S,tx,ty);im('-body');upText(signs,S,tx,ty);
   if(grains&&pose){const cars=[{pose,grains,tyre,damp,roll,soft,firm,lite,ang,lane}],own=cars[0];if(vs&&vs.o.poseNow&&foeArt.grains){const o=vs.o;cars.push({...foeArt,pose:between(o.pose0||o.poseNow,o.poseNow,k),damp:o.damp,roll:o.roll,soft:o.soft,firm:o.firm,lite:o.lite,ang:o.ang,lane:o.lane})}
     cars.sort((a,b)=>proj(a.pose.x,a.pose.y,0)[1]-proj(b.pose.x,b.pose.y,0)[1]);
     const one=c=>{({grains,tyre,damp,roll,soft,firm,lite,ang,lane}=c);drawCar(c.pose,S,tx,ty)()},high=c=>c.pose.z-c.pose.g>4;
     cars.filter(c=>!high(c)).forEach(one);im('-front');cars.filter(high).forEach(one);({grains,tyre,damp,roll,soft,firm,lite,ang,lane}=own)}
   kids(1,S,tx,ty);
+  if(rep&&rep.hold>0&&!rep.done&&grains&&pose)upText(culprit,S,tx,ty,pose);
   if(grains&&pose&&rattling())upText(rattle,S,tx,ty,pose);
   if(grains&&pose&&(race||vs)){if(nick||vs)upText(nameTag,S,tx,ty,pose,NAME.me);if(vs&&vs.o.poseNow)upText(nameTag,S,tx,ty,between(vs.o.pose0||vs.o.poseNow,vs.o.poseNow,k),NAME.foe,1)}
   cx.setTransform(cv.width/1280,0,0,cv.width/1280,0,0);if(party>0)for(let i=0;i<50;i++){const t=2.6-party,y=-40+t*(310+i%7*60)*VH/800,x=(i*83)%1280+Math.sin(t*3+i)*30;cx.fillStyle=['#ffd23c','#e0322a','#fff','#59c2ef'][i%4];cx.fillRect(x,y,18,10+14*Math.abs(Math.sin(t*6+i)))}
@@ -866,9 +869,9 @@ let lane=0;const spot=s=>{const q=at(s);return{...q,x:q.x+Math.sin(q.h)*lane,y:q
 /* 흔들·왕중왕 트랙 코너의 솟은 턱. 그림과 같은 식이며 보이는 움직임에만 쓴다(계산은 TR.rough) */
 const ridge=s=>{if(!TR[track].rough)return 0;s=(s%LAP+LAP)%LAP;const u=s>L&&s<L+TURN?s-L:track==='bump'&&s>2*L+TURN?s-2*L-TURN:-1;if(u<0)return 0;const d=Math.abs(u%27.489-13.744);return d<7?1.9*(1+Math.cos(Math.PI*d/7)):0};
 /* 앞바퀴, 뒷바퀴가 차례로 턱에 올라타며 들썩인다. 휘는 범퍼는 롤러까지 출렁여 차가 비틀거린다 */
-function jolt(r,s){if(calm||!TR[track].rough||!at(s).turn)return{};const f=ridge(s+9),b=ridge(s-9),w=Math.sin(s/27.489*2*Math.PI)*(r.b.fi?.15:1)*Math.min(1,r.v);return{jz:(f+b)/2,jp:Math.atan2(f-b,18),jh:w*.085,jr:w*.07,flex:w*1.5}}
+function jolt(r,s,k=0){if(calm||!TR[track].rough||!at(s).turn)return{};const f=ridge(s+9),b=ridge(s-9),w=Math.sin(s/27.489*2*Math.PI)*(r.b.fi&&!k?.15:1)*Math.min(1,r.v)*(1+1.6*k);return{jz:(f+b)/2*(1+.5*k),jp:Math.atan2(f-b,18)*(1+.3*k),jh:w*.085,jr:w*.06+k*.3,flex:r.b.fi?w*.3:w*1.5+k*1.6}}
 function onRoad(d,e={},snap){const q=spot(d/U),g=ground(d)/U+3;put({x:q.x,y:q.y,h:q.h,g,z:g,p:pitchAt(d),...e},snap)}
-function resetCar(){party=0;$('#nextt').hidden=true;$('#win').hidden=true;vs=null;document.body.classList.remove('vs');$('#fix').textContent='고치러 가기';if(oldCam){cam=oldCam;oldCam=null;layout();draw()}onRoad(START*PM,{},1)}
+function resetCar(){party=0;rep=film=null;rec=[];$('#slow').hidden=true;$('#nextt').hidden=true;$('#win').hidden=true;vs=null;document.body.classList.remove('vs');$('#fix').textContent='고치러 가기';if(oldCam){cam=oldCam;oldCam=null;layout();draw()}onRoad(START*PM,{},1)}
 function start(guess){
   lastGuess=guess;  audio();if(!motor){step3=2;layout();return noMotor()}
   want(null);resetCar();draw();
@@ -894,12 +897,27 @@ let winT=0;function cheer(w,line){const m=w==='me'?motor:foe.m,n=w==='me'?kit():
 function finish(ok){
   if(vs){race.done=true;race.ok=ok;return}
   follow(0);const hit=race.guess===ok,n=race.k,m=motor;log[key(m,n)]=ok?1:0;save();
-  stop();say((hit?'맞혔어! ':'')+(quest?ok?`꼭대기를 넘었어! [힘이 ${POW(m)}칸]이라 ${W(n)}칸 무게를 밀어 올렸어!`:`무게는 ${W(n)}칸인데 [힘은 ${POW(m)}칸뿐]이야! 힘이 더 많은 모터를 찾아봐!`:talk(ok,m,n,count())));
+  const shot=!ok&&film;if(shot){shot.list=rec;shot.a=Math.max(0,shot.k-(track==='jump'||shot.why[1].includes('댐퍼')||shot.why[1].includes('튀')?42:54));shot.z=Math.min(rec.length-1,shot.k+50)}else film=null;
+  stop();if(shot){if(calm){$('#slow').hidden=false;$('#slow').disabled=false;$('#slow').textContent='느리게 다시 보기'}else slowly()}say((hit?'맞혔어! ':'')+(quest?ok?`꼭대기를 넘었어! [힘이 ${POW(m)}칸]이라 ${W(n)}칸 무게를 밀어 올렸어!`:`무게는 ${W(n)}칸인데 [힘은 ${POW(m)}칸뿐]이야! 힘이 더 많은 모터를 찾아봐!`:talk(ok,m,n,count())));
   if(quest&&ok)setTimeout(()=>{if(quest&&!race&&!document.querySelector('dialog[open]')){setQuest(false);home();draw();learn(5)}},5000);
   if(ok){[523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));if(!calm&&party<=0)party=2.6;const won=unlock();cheer('me',won||(quest?'꼭대기를 넘었어!':'끝까지 갔어!'));if(won&&!quest){$('#fix').textContent='다음 트랙!';say($('#say').textContent+' '+won)}draw()}
 }
+/* ---- 느리게 다시 보기: 달린 자세를 적어 두었다가, 튕겨 나가기 직전부터 천천히 돌리고 까닭이 되는 곳에서 잠깐 멈춘다 ---- */
+let rec=[],film=null,rep=null;
+function slowly(){if(!film||race)return;clearTimeout(winT);rep={i:film.a,hold:0,done:false};for(const m of Object.values(mood))m.f=m.w=1;if(cam!=='near'){oldCam=oldCam||cam;cam='near'}$('#slow').hidden=false;$('#slow').disabled=true;$('#slow').textContent='느린 화면';layout();draw();showFrame();follow(1)}
+function showFrame(){const q=film.list,i=Math.min(q.length-1,rep.i|0),n=Math.min(q.length-1,i+1);pose=poseNow=between(q[i],q[n],rep.i-(rep.i|0));if(q[i].ang!==undefined)ang=q[i].ang;dirty=true}
+function replay(dt){const f=film;if(!rep.done&&rep.i>=f.k-.5){rep.i=f.k-1;rep.hold+=dt;if(rep.hold>2.2)rep.done=true}else rep.i+=dt*60*(rep.done?.6:.35);
+  if(rep.i>=f.z){rep=null;pose=poseNow=f.list[f.list.length-1];$('#slow').disabled=false;$('#slow').textContent='느리게 다시 보기';dirty=true;return}showFrame()}
+/* 까닭이 되는 부품 자리(차 가운데에서 앞·오른쪽·위로)와 짧은 말 */
+function blame(b,tumble){const miss=[[-15,0,8],[15,0,8]];
+  if(tumble)return b.n>1?[[0,0,6],'너무 높이 튀었어!']:[miss[b.n],b.n?'댐퍼가 하나뿐이야!':'꾹 눌러 줄 댐퍼가 없어!'];
+  return TR[track].rough&&!b.fi?[[14,7,3],'범퍼가 휘었어!']:!b.ro?[[14,5,6],'기울 때 벽을 짚을 롤러가 없어!']:[[0,0,6],'너무 빨라서 기울었어!']}
+function culprit(S,tx,ty,o){const[[a,b,c],t]=film.why,ch=Math.cos(o.h),sh=Math.sin(o.h),k=Math.min(1,rep.hold/.3),e=1+(1-k)*1.2+(calm?0:.04*Math.sin(rep.hold*7)*k),f=19*tagK;
+  const[X,Y]=pin(proj(o.x+ch*a-sh*b,o.y+sh*a+ch*b,o.z+c+Math.tan(o.p)*a-Math.tan(Math.min(.9,o.roll))*b*.5),S,tx,ty),R=8*S;
+  cx.save();cx.globalAlpha=k;for(const[w,q]of[[f*.5,'#fff'],[f*.26,'#e0322a']]){cx.beginPath();cx.arc(X,Y,R*e,0,7);cx.lineWidth=w;cx.strokeStyle=q;cx.stroke()}
+  cx.font=`${f}px Jua,JuaAll,sans-serif`;const w=cx.measureText(t).width+f*1.3,h=f*1.9,x=Math.max(12,Math.min(1268-w,X-w/2)),y=Math.min(VH-h-12,Y+R+f*.7);cx.fillStyle='#ffd23c';cx.strokeStyle='#1f2a5c';cx.lineWidth=f*.13;cx.beginPath();cx.roundRect(x,y,w,h,h*.35);cx.fill();cx.stroke();cx.fillStyle='#1f2a5c';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,x+w/2,y+h*.54);cx.restore()}
 /* 트랙 밖으로: 지금 자리에서 to 까지 포물선으로 날아가 뒤집힌다 */
-function crash(r,to,tumble){humOff();beep(700,.35,0,'sine',.15);const o={...pose};r.fly={t:0,o,to,tumble,c:[o.x+Math.cos(o.h)*45,o.y+Math.sin(o.h)*45],n:0}}
+function crash(r,to,tumble){humOff();beep(700,.35,0,'sine',.15);const o={...pose};if(!vs)film={k:rec.length,why:blame(r.b,tumble)};r.fly={t:0,o,to,tumble,c:[o.x+Math.cos(o.h)*45,o.y+Math.sin(o.h)*45],n:0}}
 const AIR=.58,HOP2=.34,HOP3=.2;
 function flying(r,dt){const f=r.fly,o=f.o;f.t+=dt;const t=f.t,v=.66/AIR,D=2*.34/v,w=Math.min(1,(t-AIR)/D),e=t<AIR?v*t:.66+.34*(2*w-w*w),q=1-e,mix=(a,b,c)=>q*q*a+2*q*e*b+e*e*c;
   /* 포물선으로 난 뒤 두 번 작게 튀고 미끄러져 멈춘다 */
@@ -916,7 +934,7 @@ function step(dt){
   if(party>0)party-=dt;
   if(show)demo(dt);if(duel)duelStep(dt);follow(dt);
   if(vs&&race){if(!race.done)run(race,dt);swap();pose0=poseNow;if(!race.done){if(!race.fly)ang=(ang+(race.slip?race.mo.v:race.v)*400*dt)%360;run(race,dt)}swap();if((boardT-=dt)<0){boardT=.1;scoreboard()}if(race.done&&vs.o.race.done)endVs();return}
-  if(race)run(race,dt)}
+  if(race){run(race,dt);if(race&&pose)rec.push({...pose,ang})}else if(rep)replay(dt)}
 function run(r,dt){
   r.t+=dt;if(hum&&!lane)hum.set(Math.abs(r.v));
   if(!vs&&(hudT-=dt)<0){hudT=.1;const v=r.fly?0:Math.max(0,r.v);$('#hud').textContent=`1초에 ${f1(v)} m`;const b=$('#now');if(b)b.setAttribute('width',v*150)}
@@ -926,9 +944,11 @@ function run(r,dt){
 }
 function oval(r,dt){
   const x=r.d*PM,q=at(x/U);r.l+=(r.lean-r.l)*Math.min(1,dt*9);
-  const J=jolt(r,x/U),on=ridge(x/U+9)>1;if(on&&!r.on&&!calm)beep(85,.06,0,'triangle',.06);r.on=on;
+  /* 한계를 넘은 순간(lean>1) 결과는 정해진다. 울퉁불퉁한 코너에서는 벽에 비벼 느려지며 턱을 서너 개 더 넘고 나간다 */
+  let k=0;if(TR[track].rough){if(r.lean>1&&r.lost===undefined)r.lost=x/U;if(r.lost!==undefined){k=Math.min(1,(x/U-r.lost)/105);r.v-=Math.max(0,r.v-1.5)*dt*3.5}}
+  const J=jolt(r,x/U,k),on=ridge(x/U+9)>1;if(on&&!r.on&&!calm)beep(85,.06,0,'triangle',.06);r.on=on;
   const w=r.l>.75&&!calm?Math.sin(r.t*17)*(r.l-.75)*.3:0;onRoad(x,{roll:Math.max(0,r.l*.3+w),bob:calm?0:(.5-.5*Math.cos(r.t*13))*r.l*.8+(J.jz||0)*.4,...J});
-  if(r.lean>1)crash(r,q.x>0?[125,-88]:[-130,-88])}
+  if(TR[track].rough?r.lost!==undefined&&(k>=1||!at(x/U+8).turn):r.lean>1)crash(r,q.x>0?[125,-88]:[-130,-88])}
 function bumps(r,dt){
   const x=r.d*PM,lead=damp.back-damp.front,p=pitchAt(x),high=r.y*PM-ground(x)>2*U;if(r.hit>.25)beep(130,.12,0,'triangle',.12);
   r.ang=high?Math.atan2(r.vy,r.v)*.55+lead*.1-(r.stop?.03:0):p-(r.stop?.03:0);
@@ -1156,6 +1176,7 @@ $('#bye').onclick=()=>$('#pair').close();
 $('#match').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const n=+b.dataset.n;enter($('#pair').dataset.t);motor=b.dataset.m;setKit(n);$('#pair').close();home(3);draw();beep(520,.05);beep(780,.08,.06);say(`${nameOf(motor,n)}! 정말 그런지 달려 볼까?`)};
 $('#what').onclick=()=>{if(race)return;audio();$('#why').showModal();dropAgain();say('댐퍼는 위아래로 움직이는 무거운 추야. 댐퍼가 없으면 차가 통통 튀어. 댐퍼가 있으면 꾹 눌러 줘서 덜 튀어!','댐퍼를 달면 덜 튀어!')};
 $('#drop').onclick=()=>{audio();dropAgain()};$('#shut').onclick=()=>$('#why').close();$('#why').onclose=()=>show=null;
+$('#slow').onclick=()=>{audio();slowly()};
 let last=0,rest=0;let lag=16;function loop(t){
   /* 달리는 동안 화면이 밀리면 캔버스를 한 단계 작게 */
   if(race&&t-last<200){lag+=(t-last-lag)*.03;if(lag>24&&cv.width>1000){cv.width-=320;cv.height=Math.round(cv.width*VH/1280);lag=16;dirty=true}}
