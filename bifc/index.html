@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내가 만드는 보물지도</title>
+<meta name="claude:search" content="아이가 좋아하는 캐릭터를 고르고 BIFC 몰의 장소와 미션을 놓아 자기만의 보물지도를 만드는 놀이 앱. 지도를 다 만들면 장소마다 도장을 찍고 마지막에 보물상자를 연다. 그림 스티커, 크레용, 그림으로 저장하기가 있다. 어린이 보물찾기, 스탬프 투어, 지도 만들기.">
+<meta name="description" content="좋아하는 친구를 고르고, 갈 곳과 미션을 직접 놓아 보물지도를 만들어요. BIFC 몰 나들이용 어린이 보물찾기. 로그인과 광고가 없습니다.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://lawtycoon.github.io/bifc/"><meta property="og:title" content="내가 만드는 보물지도: BIFC 몰 탐험">
+<meta property="og:description" content="좋아하는 친구를 고르고, 갈 곳과 미션을 직접 놓아 보물지도를 만들어요."><meta property="og:image" content="https://lawtycoon.github.io/bifc/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="theme-color" content="#19b0c8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="보물지도">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Jua;src:url(jua.woff2) format("woff2");font-display:swap;unicode-range:U+AC00-D7A3}
+@font-face{font-family:Jua;src:url(jua-basic.woff2) format("woff2");font-display:swap;unicode-range:U+20-7E}
+:root{color-scheme:light;--sea:#19b0c8;--deep:#0b6f86;--ink:#16324f;--sand:#ffe3a1;--red:#ff4f3e;--sun:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:18px/1.35 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;background:#fff;border-radius:14px;padding:6px 14px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.4}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+svg,canvas{display:block;user-select:none;-webkit-user-select:none}
+h1,h2,p{margin:0;font-weight:400}
+[hidden]{display:none!important}
+.go{background:var(--red);color:#fff;box-shadow:0 5px 0 #b92c1e;font-size:24px;padding:12px 26px;min-height:60px;border-radius:20px}
+main{height:100%}
+.wrap{max-width:900px;margin:auto;padding:16px}
+
+/* 첫 화면 */
+#home{min-height:100%;background:var(--sea)}
+#home .hero svg{width:100%;height:min(54vh,520px)}
+#home .wrap{text-align:center;display:grid;gap:14px;justify-items:center}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.05;color:#fff}
+#home p{color:#fff;font-size:20px}
+#maps{display:flex;gap:14px;overflow-x:auto;max-width:100%;padding:6px 4px 12px}
+#maps div{position:relative;flex:none;width:120px}
+#maps .open{padding:5px;width:120px;border-radius:12px}
+#maps .open svg{width:100%;border-radius:8px}
+#maps .del{position:absolute;right:-4px;top:-6px;width:44px;padding:0;border-radius:50%;box-shadow:0 2px 0 #0003}
+#adult{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px}
+
+/* 친구 고르기 */
+#pick{min-height:100%;background:var(--sand)}
+#pick .wrap{max-width:620px;display:grid;gap:14px}
+#pick h2{font-size:clamp(28px,7vw,40px);line-height:1.1;text-align:center}
+#favs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#favs button{padding:8px;font-size:20px;border-radius:20px;box-shadow:0 5px 0 #e2b95c}
+#favs svg{width:100%;max-height:17vh}
+
+/* 지도 만들기와 탐험 */
+#board{height:100%;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);background:var(--deep)}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 10px}
+.bar .sp{flex:1}.bar button{white-space:nowrap;flex:none}
+@media(max-width:480px){.bar{gap:5px;padding:8px}.bar button{font-size:16px;padding:6px 9px}}
+.bar .main{background:var(--red);color:#fff}
+#stage{display:grid;place-items:center;min-height:0;padding:0 10px}
+#map{max-width:100%;max-height:100%;height:100%;border-radius:16px;touch-action:none}
+#map .it{cursor:grab}#map:not(.edit) .it{cursor:default}
+#map .it:focus{outline:none}#map .it:focus-visible .ring,#map .sel .ring{opacity:1}
+#map .ring{opacity:0}
+.panel{background:#fff;border-radius:22px 22px 0 0;padding:10px 12px max(12px,env(safe-area-inset-bottom,0px));display:grid;gap:8px;align-content:start}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tabs button{background:#e3f4f7;padding:4px 2px}
+.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+#tray{display:grid;gap:6px;height:154px;align-content:center}
+#tray button{padding:3px;font-size:15px;line-height:1.1;display:grid;justify-items:center;align-content:center;border-radius:12px;background:#f1f9fa}
+#tray button svg{height:48px;width:100%;pointer-events:none}
+#tray .drag{touch-action:none}
+#tray.place{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tray.place button{height:74px}
+#tray.deco{grid-template-columns:repeat(6,minmax(0,1fr))}#tray.deco button{height:74px}
+#tray.back{grid-template-columns:repeat(4,minmax(0,1fr))}#tray.back button{height:140px}#tray.back svg{height:104px}
+#tray.back [aria-pressed=true],#tray .on{outline:4px solid var(--red);outline-offset:-3px}
+#tray.pen{grid-template-columns:repeat(6,minmax(0,1fr))}#tray.pen button{height:66px}
+#tray.pen i{display:block;border-radius:50%;width:38px;height:38px;border:3px solid var(--ink)}
+#edit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#edit button{background:var(--sun);padding:4px 2px}
+#ask{display:grid;grid-template-columns:76px 1fr;gap:4px 12px;align-items:center}
+#ask svg{width:76px}
+#ask p{font-size:clamp(21px,5.4vw,28px);line-height:1.2}
+#ask .btns{grid-column:1/-1;display:flex;gap:10px;align-items:center}
+#ask .go{flex:1}
+
+/* 말풍선 창 */
+dialog{border:0;border-radius:26px;padding:18px;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:#fff}
+dialog::backdrop{background:#0b3a4bcc}
+dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices button{background:#e3f4f7;border-radius:18px;padding:10px 6px;font-size:19px;display:grid;justify-items:center;gap:4px}
+.choices svg{height:84px;width:100%}
+.row{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+.row button{background:#e3f4f7}.row .go{background:var(--red);min-height:52px;font-size:21px}
+#pad{width:100%;max-height:52vh;aspect-ratio:1;background:#f1f9fa;border:4px dashed var(--sea);border-radius:20px;touch-action:none}
+.inks{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.inks button{width:44px;padding:0;border-radius:50%;border:3px solid var(--ink)}
+.inks .on{outline:4px solid var(--sun);outline-offset:1px}
+#shot img{display:block;max-width:100%;max-height:56vh;margin:auto;border-radius:12px}
+#shot p{text-align:center;margin-top:8px;font-size:16px}
+#guide{font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.55}
+#guide h2{font-family:Jua,sans-serif}#guide h3{margin:16px 0 2px;font-size:17px}#guide ul{margin:0;padding-left:20px}
+.conf{position:fixed;top:-20px;width:12px;height:18px;pointer-events:none;animation:fall 2.6s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+@media(min-width:760px) and (orientation:landscape){
+ #board{grid-template:auto minmax(0,1fr)/minmax(0,1fr) min(400px,42vw)}
+ #board .bar{grid-column:1/-1}.panel{border-radius:22px 0 0 0;padding:16px;gap:14px;overflow:auto}#stage{padding-bottom:10px}
+ #tray{height:auto}#tray.place{grid-template-columns:repeat(2,minmax(0,1fr))}#tray.place button{height:136px;font-size:19px}#tray.place button svg{height:96px}
+ #tray.deco,#tray.pen{grid-template-columns:repeat(3,minmax(0,1fr))}#tray.back{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ask{grid-template-columns:1fr;text-align:center;justify-items:center}#ask svg{width:150px}#ask .btns{flex-wrap:wrap;justify-content:center;width:100%}#ask .go{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){.conf{display:none}button:active{transform:none}}
+@media print{@page{size:A4;margin:10mm}body{background:#fff}main,dialog:not(#shot),#shot>:not(img){display:none!important}#shot{position:static;max-height:none;padding:0;width:100%;overflow:visible}#shot img{max-height:270mm;width:auto}}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+ <div class="hero" id="hero"></div>
+ <div class="wrap">
+  <h1>내가 만드는 보물지도</h1>
+  <p>BIFC 몰로 보물 찾으러 가자!</p>
+  <button class="go" id="new">새 지도 만들기</button>
+  <div id="maps"></div>
+  <button id="adult">어른이 볼 안내</button>
+ </div>
+</section>
+<section id="pick" hidden><div class="wrap">
+ <div><button id="pickBack">처음으로</button></div>
+ <h2>누구랑 보물을 찾을까?</h2>
+ <div id="favs"></div>
+</div></section>
+<section id="board" hidden>
+ <div class="bar"><button id="toHome">처음으로</button><button id="undo">되돌리기</button><span class="sp"></span><button id="say" aria-pressed="false">읽어 줘</button><button id="save">저장</button><button id="next" class="main">출발!</button></div>
+ <div id="stage"><svg id="map" viewBox="0 0 800 1000" role="group" aria-label="보물지도"></svg></div>
+ <div class="panel" id="make">
+  <div class="tabs" id="tabs"></div>
+  <div id="edit" hidden><button id="small">작게</button><button id="large">크게</button><button id="change">바꾸기</button><button id="del">빼기</button></div>
+  <div id="tray"></div>
+ </div>
+ <div class="panel" id="play" hidden><div id="ask"><svg id="askPic" viewBox="0 0 100 100"></svg><p id="askText" aria-live="polite"></p><div class="btns"><button id="back">하나 전으로</button><button class="go" id="found">찾았다!</button></div></div></div>
+</section>
+</main>
+
+<dialog id="mission"><h2 id="missionT"></h2><div class="choices" id="missionC"></div></dialog>
+<dialog id="draw"><h2 id="drawT"></h2><svg id="pad" viewBox="0 0 100 100" aria-label="그림 그리는 곳"></svg><div class="inks" id="inks"></div><div class="row"><button id="padUndo">한 줄 지우기</button><button id="padNo">그만하기</button><button id="padOk" class="go">다 그렸어!</button></div></dialog>
+<dialog id="shot"><h2>내 보물지도</h2><img id="shotImg" alt="완성한 보물지도"><p id="shotMsg" role="status"></p><div class="row"><button id="shotSave" class="go">그림으로 저장</button><button id="shotPrint">종이에 인쇄</button><button data-close>닫기</button></div></dialog>
+<dialog id="sure"><h2>이 지도를 지울까?</h2><div class="row"><button data-close>아니, 그냥 둘래</button><button id="sureOk" class="go">지우기</button></div></dialog>
+<dialog id="guide"><h2>어른이 볼 안내</h2>
+ <h3>가기 전, 집에서</h3><ul><li>아이가 좋아하는 친구를 고르고 갈 곳을 2~4곳 놓게 해 주세요. 놓은 순서가 탐험 순서가 됩니다.</li><li>저장을 누르면 그림으로 간직하거나 인쇄할 수 있어요.</li><li>작은 간식이나 스티커를 보물로 미리 준비해 주세요.</li></ul>
+ <h3>BIFC 몰에서</h3><ul><li>화면은 어른이 들고, 아이는 눈으로 찾게 해 주세요. 도장을 찍을 때만 보여 주면 됩니다.</li><li>못 찾아도 괜찮아요. 비슷한 것을 찾으면 도장을 찍어 주세요.</li><li>지도는 상상으로 만든 그림이에요. 실제 길은 몰의 안내판을 따라 주세요.</li></ul>
+ <h3>가는 곳</h3><ul><li><b>화폐박물관</b>: 한국은행 부산본부 1층 화폐전시관(문현금융로 25). 평일 10~16시, 12~13시 휴게, 주말과 공휴일 휴무로 안내됩니다. 단체는 하루 전까지 예약하세요. 051-240-3809</li><li><b>종로문고 스퀘어가든점</b>: BIFC2 3층</li><li>시간과 전시품, 책갈피 체험은 바뀔 수 있으니 가기 전에 전화로 확인해 주세요.</li></ul>
+ <h3>저장</h3><p>지도는 이 기기의 브라우저에만 남고 어디로도 보내지 않아요.</p>
+ <div class="row"><button data-close>닫기</button></div></dialog>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
