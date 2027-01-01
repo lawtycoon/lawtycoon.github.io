@@ -75,7 +75,8 @@ function show(v) {
 function drawHome() {
   $('maps').innerHTML = maps.map(m => `<div><button class="open" data-open="${m.id}" aria-label="지도 열기"><svg viewBox="0 0 800 1000">${mapSvg(m)}</svg></button><button class="del" data-del="${m.id}" aria-label="지도 지우기"><svg viewBox="0 0 40 40" width="22" style="margin:auto"><path d="M9 9l22 22M31 9L9 31" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></svg></button></div>`).join('');
 }
-const TABS = { place: '갈 곳', deco: '스티커', pen: '그리기', back: '바탕' };
+const FIXED = ['money', 'book']; // 정해진 갈 곳. 이 순서로 간다
+const TABS = { place: '찾을 것', deco: '스티커', pen: '그리기', back: '바탕' };
 function draw() {
   const edit = !cur.go;
   $('map').innerHTML = mapSvg(cur, edit);
@@ -89,11 +90,11 @@ function draw() {
 function drawTray() {
   const it = cur.items.find(i => i.i === sel);
   $('tabs').hidden = !!it; $('edit').hidden = !it;
-  if (it) { $('del').disabled = it.t === 'start' || it.t === 'chest'; $('change').disabled = it.t !== 'place'; }
+  if (it) { $('del').disabled = it.t === 'start' || it.t === 'chest' || FIXED.includes(it.k) && it.t === 'place'; $('change').disabled = it.t !== 'place'; }
   $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${n}</button>`).join('');
   const t = $('tray'); t.className = tab;
   const pic = (d, n, x) => `<button ${x}><svg viewBox="0 0 100 100">${d}</svg>${n}</button>`;
-  if (tab === 'place') t.innerHTML = Object.entries(PLACES).map(([k, a]) => pic(a.d, a.n, `class="drag" data-add="place:${k}" ${cur.items.some(i => i.t === 'place' && i.k === k) ? 'disabled' : ''}`)).join('');
+  if (tab === 'place') t.innerHTML = cur.items.filter(i => i.t === 'place').map(i => { const q = mission(cur, i); return `<button data-ask="${i.i}"><span><svg viewBox="0 0 100 100">${PLACES[i.k].d}</svg><svg viewBox="0 0 100 100">${q.pic}</svg></span>${PLACES[i.k].n}<b>${q.n}</b></button>`; }).join('');
   if (tab === 'deco') {
     const all = { ...CHARS, ...DECOS }; if (cur.fav === 'own') delete all.ship;
     t.innerHTML = (cur.fav === 'own' ? pic(inkSvg(cur.own), '', 'class="drag" data-add="deco:own" aria-label="내 그림"') : '') + Object.entries(all).map(([k, a]) => pic(a.d, '', `class="drag" data-add="deco:${k}" aria-label="${a.n}"`)).join('');
@@ -145,7 +146,7 @@ const voice = window.speechSynthesis; let speaking = false;
 $('say').hidden = !voice;
 function hush() { if (voice) voice.cancel(); }
 function speak() {
-  const t = cur && cur.go ? $('askText').textContent : { place: '가고 싶은 곳을 눌러 지도에 놓아요', deco: '스티커를 눌러 지도를 꾸며요', pen: '크레용으로 지도에 그림을 그려요', back: '마음에 드는 바탕을 골라요' }[tab];
+  const t = cur && cur.go ? $('askText').textContent : { place: '무엇을 찾을지 골라요', deco: '스티커를 눌러 지도를 꾸며요', pen: '크레용으로 지도에 그림을 그려요', back: '마음에 드는 바탕을 골라요' }[tab];
   say(t);
 }
 function say(t) { if (!speaking || !voice) return; voice.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .9; voice.speak(u); }
@@ -166,10 +167,10 @@ function add(key, x, y) {
   if (t === 'place') it.m = 0;
   cur.items.push(it); return it;
 }
-function askMission(it) {
+function askMission(it, then) {
   $('missionT').textContent = `${PLACES[it.k].n}에서 뭘 할까?`;
   $('missionC').innerHTML = PLACES[it.k].m.map((a, i) => { const q = mission(cur, { k: it.k, m: i }); return `<button data-m="${i}"><svg viewBox="0 0 100 100">${q.pic}</svg>${q.n}</button>`; }).join('');
-  $('missionC').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; it.m = +b.dataset.m; keep(); $('mission').close(); draw(); };
+  $('missionC').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; it.m = +b.dataset.m; keep(); $('mission').close(); draw(); if (then) then(); };
   $('mission').showModal(); say($('missionT').textContent);
 }
 let trayDrag = null;
@@ -194,6 +195,7 @@ addEventListener('pointercancel', e => { if (trayDrag && trayDrag.id === e.point
 const placed = it => { keep(); sel = null; draw(); if (it.t === 'place') askMission(it); };
 $('tray').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.ask) return askMission(cur.items.find(i => i.i === d.ask));
   if (d.add) return placed(add(d.add, ...freeSpot()));
   if (d.back && d.back !== cur.back) { mark(); cur.back = d.back; }
   if (d.pen) { pen = d.pen; rub = false; }
@@ -298,8 +300,8 @@ $('shotPrint').onclick = () => print();
 
 // ---- 처음, 고르기 ----
 $('favs').innerHTML = Object.entries(CHARS).map(([k, a]) => `<button data-f="${k}"><svg viewBox="0 0 100 100">${a.d}</svg>${a.n}</button>`).join('') + `<button data-f="own"><svg viewBox="0 0 100 100">${g(p('M18 82l6-22L68 14l18 18-46 44z', '#ffd84a') + p('M18 82l6-22 16 16z', '#ffe0c7') + p('M58 24l18 18', 'none') + p('M50 90q20-12 40 0', 'none', 'stroke="#ff4f3e" stroke-width="6"'))}</svg>내가 그릴래</button>`;
-const fresh = (fav, own = null) => ({ id: Date.now().toString(36), fav, own, back: 'sea', ink: [], go: false, step: 0, prize: null, items: [{ i: 'start', t: 'start', x: 210, y: 850, s: 1 }, { i: 'chest', t: 'chest', x: 570, y: 190, s: 1 }] });
-const begin = m => { cur = m; maps.unshift(m); past = []; sel = null; tab = 'place'; keep(); show('board'); if (speaking) speak(); };
+const fresh = (fav, own = null) => ({ id: Date.now().toString(36), fav, own, back: 'sea', ink: [], go: false, step: 0, prize: null, items: [{ i: 'start', t: 'start', x: 210, y: 850, s: 1 }, { i: 'money', t: 'place', k: 'money', x: 570, y: 680, s: 1, m: 0 }, { i: 'book', t: 'place', k: 'book', x: 250, y: 430, s: 1, m: 0 }, { i: 'chest', t: 'chest', x: 570, y: 190, s: 1 }] });
+const begin = m => { cur = m; maps.unshift(m); past = []; sel = null; tab = 'place'; keep(); show('board'); const [a, b] = m.items.filter(i => i.t === 'place'); askMission(a, () => askMission(b)); };
 $('favs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; if (b.dataset.f === 'own') openPad('좋아하는 걸 그려 봐!', s => begin(fresh('own', s))); else begin(fresh(b.dataset.f)); };
 $('new').onclick = () => show('pick');
 $('pickBack').onclick = $('toHome').onclick = () => show('home');
