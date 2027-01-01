@@ -184,9 +184,8 @@ async function addFiles(list) {
         const z = await JSZip.loadAsync(f), files = {};
         for (const n in z.files) if (!z.files[n].dir && /\.md$/.test(n)) files[n.replace(/^법률자료\//, '')] = await z.files[n].async('string');
         if (!files['00_목차.md']) { msgs.push(`${f.name}: 이 프로그램으로 만든 묶음이 아닙니다.`); continue; }
-        for (const n in files) if (n.startsWith(C.KNOW + '/')) { const c = C.parseCard(files[n], n); delete files[n]; if (!cards.some(x => x.id === c.id)) cards.push(c); }
-        saveCards(); drawCards();
-        base = files; msgs.push(`기존 묶음에 이어서 넣습니다. 자료 파일 ${C.buildIndex(files).count}개, 노하우 ${cards.length}개가 있습니다.`);
+        takeMine(files);
+        base = files; msgs.push(`기존 묶음에 이어서 넣습니다. 자료 파일 ${C.buildIndex(files).count}개, 노하우 ${cards.length}개, 진행 사건 ${cases.length}건이 있습니다.`);
       } catch { msgs.push(`${f.name}: 열 수 없는 압축 파일입니다.`); }
     } else if (/\.hwp$/i.test(f.name)) msgs.push(`${f.name}: 한글에서 PDF나 HWPX로 저장한 뒤 넣어 주세요.`);
     else if (!OKEXT.test(f.name)) msgs.push(`${f.name}: 넣을 수 없는 형식입니다.`);
@@ -213,7 +212,7 @@ function draw() {
     row.querySelectorAll('input,select').forEach(x => { x.disabled = running; });
     it.row = row; return row;
   }));
-  $('go').disabled = !(items.length || cards.length) || running; $('go').hidden = running; $('stop').hidden = !running;
+  $('go').disabled = !(items.length || base || hasMine()) || running; $('go').hidden = running; $('stop').hidden = !running;
 }
 async function run() {
   running = true; stop = false; zipBlob = null; $('result').hidden = true; note(''); items.forEach(i => { i.err = i.state = ''; i.done = false; }); draw();
@@ -241,9 +240,12 @@ async function run() {
   try { lock?.release(); } catch {}
   if (ocrPool) { const p = ocrPool; ocrPool = null; (await p.catch(() => null))?.terminate(); }
   running = false; draw();
-  if (!items.some(i => i.done) && !cards.length) return;
+  if (!items.some(i => i.done) && !base && !hasMine()) return;
   const cm = C.makeMasker(C.findNames([], $('extra').value));
-  cards.forEach((c, i) => { const [p, t] = C.renderCard(Object.fromEntries(Object.entries(c).map(([k, v]) => [k, k === 'id' ? v : cm(v || '')])), i); files[p] = t; });
+  const hide = c => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, k === 'id' || k === 'date' ? v : cm(v || '')]));
+  cards.forEach((c, i) => { const [p, t] = C.renderCard(hide(c), i); files[p] = t; });
+  cases.forEach((c, i) => { const [p, t] = C.renderCase(hide(c), i); files[p] = t; });
+  if (hasStyle()) files[C.STYLE_FILE] = C.renderStyle(hide(style));
   const ix = C.buildIndex(files);
   files['00_목차.md'] = ix.toc; files['00_찾아보기.md'] = ix.find; files['CLAUDE.md'] = C.RULES; files['AI에게_먼저_시킬_일.md'] = C.FIRST;
   files['00_확인할_것.md'] = `# 확인할 것\n\n이번에 넣은 자료에서 사람이 봐야 할 부분입니다.\n\n${reviews.join('\n\n')}\n`;
@@ -253,13 +255,35 @@ async function run() {
   $('names').replaceChildren(...all.flatMap(i => [el('h3', { textContent: i.file.name }), el('p', { textContent: [...i.names].map(([a, b]) => `${a} → ${b}`).join(', ') })]));
   $('maskbox').hidden = !items.some(i => i.done && i.hits);
   if (!all.length) $('names').append(el('p', { textContent: '자동으로 찾은 이름이 없습니다. 이미 가려진 판결문이면 정상입니다.' }));
-  $('sum').textContent = `자료 ${items.filter(i => i.done).length}건과 노하우 ${cards.length}개를 정리했습니다. 묶음 안의 파일은 모두 ${ix.count}개입니다.`;
+  $('sum').textContent = `자료 ${items.filter(i => i.done).length}건과 노하우 ${cards.length}개, 진행 사건 ${cases.length}건${hasStyle() ? ', 나의 스타일' : ''}을 정리했습니다. 묶음 안의 파일은 모두 ${ix.count}개입니다.`;
   $('result').hidden = false; $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 /* ---------- 나의 노하우 ---------- */
-const KEY = 'lawpack-cards'; let cards = [], editing = null, qi = 0;
-try { cards = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
-const saveCards = () => { try { localStorage.setItem(KEY, JSON.stringify(cards)); } catch { note('이 브라우저에서는 노하우가 자동 저장되지 않습니다. 묶음으로 내려받아 두세요.'); } };
+let editing = null, qi = 0;
+const stored = (k, d) => { try { return JSON.parse(localStorage.getItem('lawpack-' + k)) || d; } catch { return d; } };
+let cards = stored('cards', []), cases = stored('cases', []), style = stored('style', {});
+const hasStyle = () => C.STYLE.some(([k]) => style[k]?.trim()), hasMine = () => cards.length || cases.length || hasStyle();
+const saveCards = () => { try { for (const [k, v] of Object.entries({ cards, cases, style })) localStorage.setItem('lawpack-' + k, JSON.stringify(v)); } catch { note('이 브라우저에서는 적은 내용이 자동 저장되지 않습니다. 묶음으로 내려받아 두세요.'); } };
+// 묶음 안의 내 글을 화면으로 되읽는다. 화면 내용과 다르면 어느 쪽을 쓸지 묻는다.
+function takeMine(files) {
+  const got = { cards: [], cases: [], style: null };
+  for (const n of Object.keys(files).sort()) {
+    if (n.startsWith(C.KNOW + '/')) got.cards.push(C.parseCard(files[n], n));
+    else if (n.startsWith(C.CASES + '/')) got.cases.push(C.parseCase(files[n], n));
+    else if (n === C.STYLE_FILE) got.style = C.parseStyle(files[n]);
+    else continue;
+    delete files[n];
+  }
+  const same = (a, b, F) => F.every(k => (a[k] || '').trim() === (b[k] || '').trim());
+  const ck = ['area', 'sure', ...C.CARD.map(x => x[0])], sk = ['name', 'area', 'side', 'stage', 'done', 'date', ...C.CASE.map(x => x[0])], yk = C.STYLE.map(x => x[0]);
+  const clash = (mine, theirs, F) => theirs.some(t => { const m = mine.find(x => x.id === t.id); return m && !same(m, t, F); });
+  const styleClash = got.style && hasStyle() && !same(style, got.style, yk);
+  const useZip = (clash(cards, got.cards, ck) || clash(cases, got.cases, sk) || styleClash) && confirm('묶음에 든 내 글(스타일·노하우·사건 계획)이 이 화면의 글과 다릅니다.\n\n확인: 묶음의 글로 바꾸기\n취소: 이 화면의 글 그대로 두기');
+  const merge = (mine, theirs) => { for (const t of theirs) { const i = mine.findIndex(x => x.id === t.id); if (i < 0) mine.push(t); else if (useZip) mine[i] = t; } };
+  merge(cards, got.cards); merge(cases, got.cases);
+  if (got.style && (useZip || !hasStyle())) style = got.style;
+  fill(); fillCase(); drawStyle(); saveCards(); drawCards(); drawCases();
+}
 const ASK = ['사건을 처음 받으면 무엇부터 확인하나요?', '받지 말아야 할 사건은 어떻게 알아보나요?', '불리한 사실은 먼저 밝히나요, 기다리나요?', '주위적 주장과 예비적 주장은 어떻게 나누나요?', '상대방 서면에서 가장 먼저 찾는 약점은 무엇인가요?', '증인신문에서 꼭 지키는 것은 무엇인가요?', '석명이나 문서제출명령은 언제 신청하나요?', '조정을 받아들일지는 무엇으로 정하나요?', '재판부의 태도를 보고 전략을 바꾼 적이 있나요?', '서면에서 일부러 쓰지 않는 말은 무엇인가요?', '항소할지 말지는 무엇으로 정하나요?', '졌던 사건에서 배워 지금은 다르게 하는 것은 무엇인가요?'];
 const ask = () => { $('ask').textContent = ASK[qi % ASK.length]; };
 const fill = c => { ['area', ...C.CARD.map(x => x[0])].forEach(k => { $('k-' + k).value = c?.[k] || ''; }); $('k-sure').value = c?.sure || C.SURE[1]; editing = c || null; $('k-save').textContent = c ? '고친 내용 저장' : '노하우 저장'; $('k-cancel').hidden = !c; };
@@ -281,6 +305,41 @@ $('know').onsubmit = e => {
 };
 $('k-cancel').onclick = () => fill();
 ask();
+
+/* ---------- 나의 스타일 ---------- */
+function drawStyle() {
+  $('style').replaceChildren(...C.STYLE.map(([k, t, ph]) => el('label', {}, t, el('textarea', { rows: 3, value: style[k] || '', placeholder: ph, oninput: e => { style[k] = e.target.value; saveCards(); draw(); } }))));
+}
+
+/* ---------- 사건별 진행 계획 ---------- */
+let editCase = null;
+const CF = ['name', 'area', 'side', 'stage', 'done', 'date', ...C.CASE.map(x => x[0])];
+const MAIN = ['goal', 'issue', 'plan', 'todo'];
+for (const [k, t, ph] of C.CASE) $(MAIN.includes(k) ? 'c-main' : 'c-more').append(el('label', {}, t, el('textarea', { id: 'c-' + k, rows: k === 'plan' ? 5 : 3, placeholder: ph, required: k === 'plan' })));
+for (const [id, list] of [['c-side', C.SIDES], ['c-stage', C.STAGES]]) $(id).append(...list.map(t => el('option', { value: t, textContent: t })));
+function fillCase(c) {
+  CF.forEach(k => { $('c-' + k).value = c?.[k] || ''; });
+  if (!c?.side) $('c-side').value = C.SIDES[0]; if (!c?.stage) $('c-stage').value = C.STAGES[0]; $('c-done').value = c?.done || 'no';
+  editCase = c || null; $('c-save').textContent = c ? '고친 내용 저장' : '사건 저장'; $('c-cancel').hidden = !c;
+}
+function drawCases() {
+  $('cases').replaceChildren(...cases.map(c => el('li', {}, el('div', { className: 'top' }, el('strong', { textContent: c.name }), el('span', { className: 'acts' },
+    el('button', { type: 'button', className: 'x', textContent: '고치기', onclick: () => { fillCase(c); $('c-name').focus(); } }),
+    el('button', { type: 'button', className: 'x', textContent: '지우기', onclick: () => { if (confirm(`"${c.name}" 계획을 지울까요?`)) { cases = cases.filter(x => x !== c); if (editCase === c) fillCase(); saveCards(); drawCases(); } } }))),
+    el('p', { className: 'sub', textContent: [c.side, c.stage, c.done === 'yes' ? '끝남' : '진행 중', c.date && `다음 기일 ${c.date}`].filter(Boolean).join(' · ') }), el('p', { textContent: c.plan }))));
+  $('ccount').textContent = cases.length ? `저장한 사건 ${cases.length}건` : ''; draw();
+}
+$('case').onsubmit = e => {
+  e.preventDefault(); const c = editCase || { id: 'C' + Date.now().toString(36) };
+  CF.forEach(k => { c[k] = $('c-' + k).value.trim(); });
+  if (!editCase) cases.push(c);
+  saveCards(); fillCase(); drawCases();
+};
+$('c-cancel').onclick = () => fillCase();
+$('wipe').onclick = () => {
+  if (!confirm('이 브라우저에 저장된 나의 스타일, 노하우, 사건 계획을 모두 지울까요?\n내려받은 묶음(zip)은 지워지지 않습니다.')) return;
+  cards = []; cases = []; style = {}; saveCards(); fill(); fillCase(); drawStyle(); drawCards(); drawCases();
+};
 $('pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 const drop = $('drop');
 addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
@@ -290,4 +349,4 @@ $('go').onclick = run;
 $('stop').onclick = () => { stop = true; $('stop').hidden = true; };
 $('save').onclick = () => { const a = el('a', { href: URL.createObjectURL(zipBlob), download: '법률자료.zip' }); document.body.append(a); a.click(); a.remove(); };
 addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
-fill(); drawCards();
+fill(); fillCase(); drawStyle(); drawCards(); drawCases();
