@@ -948,14 +948,14 @@ function oval(r,dt){
   let k=0;if(TR[track].rough){if(r.lean>1&&r.lost===undefined)r.lost=x/U;if(r.lost!==undefined){k=Math.min(1,(x/U-r.lost)/105);r.v-=Math.max(0,r.v-1.5)*dt*3.5}}
   const J=jolt(r,x/U,k),on=ridge(x/U+9)>1;if(on&&!r.on&&!calm)beep(85,.06,0,'triangle',.06);r.on=on;
   const w=r.l>.75&&!calm?Math.sin(r.t*17)*(r.l-.75)*.3:0;onRoad(x,{roll:Math.max(0,r.l*.3+w),bob:calm?0:(.5-.5*Math.cos(r.t*13))*r.l*.8+(J.jz||0)*.4,...J});
-  if(TR[track].rough?r.lost!==undefined&&(k>=1||!at(x/U+8).turn):r.lean>1)crash(r,q.x>0?[125,-88]:[-130,-88])}
+  if(TR[track].rough?r.lost!==undefined&&(k>=1||r.v<.3||!at(x/U+8).turn):r.lean>1)crash(r,q.x>0?[125,-88]:[-130,-88])}
 function bumps(r,dt){
   const x=r.d*PM,lead=damp.back-damp.front,p=pitchAt(x),high=r.y*PM-ground(x)>2*U;if(r.hit>.25)beep(130,.12,0,'triangle',.12);
   r.ang=high?Math.atan2(r.vy,r.v)*.55+lead*.1-(r.stop?.03:0):p-(r.stop?.03:0);
   r.bob+=((r.air?3:0)-r.bob)*Math.min(1,dt*(r.air?9:16));const q=at(x/U);onRoad(x,{z:r.y*PM/U+3,p:r.ang,bob:r.bob});
   if(r.hit>HOP)crash(r,[Math.max(-85,Math.min(85,q.x+Math.cos(q.h)*40)),q.y*.2],1)}
 /* 왕중왕: 덜컹 코너, 점프, 얼음 언덕이 차례로 나온다 */
-function course(r,dt){const x=r.d*PM/U%LAP;(icy(x)?climb:at(x).turn?oval:bumps)(r,dt)}
+function course(r,dt){const x=r.d*PM/U%LAP;(r.lost!==undefined||r.lean>1?oval:icy(x)?climb:at(x).turn?oval:bumps)(r,dt)}
 function climb(r,dt){
   const x=r.d*PM;if(track==='hill'&&!r.low&&!vs&&x>258*U){r.low=1;beep(660,.06);beep(880,.1,.07);say('낮은 언덕을 넘었어! 이제 높은 언덕이야!')}if(!r.back&&r.v<=0&&r.t>1){r.back=r.t;beep(240,.5,0,'sine',.15)}
   onRoad(x,{z:ground(x)/U+3+(r.v<.6&&!r.back&&r.t>1&&!calm?(.5-.5*Math.cos(r.t*22))*.35:0)});
