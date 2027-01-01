@@ -212,6 +212,7 @@ async function processFile(it, tell) {
     if (removed.length) review.push(`- 머리말·쪽번호로 보고 지운 줄 ${removed.length}개:\n${removed.slice(0, 400).map(r => '  - ' + r).join('\n')}`);
     it.stat = { scanned: scanned.length, low: low.length };
   } else paras = C.plainParagraphs(src.texts);
+  if (!paras.length && it.type === 'evid') { paras = C.plainParagraphs(['(글자가 없는 증거입니다. 사진이나 그림은 원본을 보세요.)']); review.push('- 글자를 찾지 못한 증거입니다. 입증취지를 적어 두면 Claude가 무엇인지 알 수 있습니다.'); }
   if (!paras.length) throw new Error('글자를 찾지 못했습니다. 글자 인식을 "모든 쪽"으로 바꿔 다시 해 보세요.');
   const sample = paras.slice(0, 60).map(p => p.t).join('\n'), type = it.type, jud = type === 'mine' || type === 'other', brief = C.isOurs(type);
   // 종류를 잘못 골라도 내용이 판결문·서면이거나 주민번호가 있으면 가린다
@@ -219,11 +220,11 @@ async function processFile(it, tell) {
   if (!jud && !brief && o.mask === 'auto' && (looks || rrn)) review.push(`- **${looks ? '판결문이나 서면처럼 보여서' : '주민번호가 있어서'}** 개인정보를 가렸습니다. 고른 종류(${C.TYPES[type].name})가 맞는지 확인하세요.`);
   if (jud) { const k = paras.findIndex(p => p.lvl && p.t.replace(/\s/g, '') === '주문'); paras.slice(0, Math.max(0, k)).forEach(p => { p.lvl = 0; }); }
   // 이름 가리기는 판결문이면 기본, 나머지는 고른 경우만
-  const mask = o.mask === 'yes' || (o.mask === 'auto' && (jud || brief || looks || rrn));
+  const mask = o.mask === 'yes' || (o.mask === 'auto' && (jud || brief || type === 'evid' || looks || rrn));
   let names = new Map(), m = t => t, j = null, rawNo = '', title = o.title || it.file.name.replace(/\.[^.]+$/, '');
   if (mask) {
     const ty = typed(), flat = [title, ...paras.flatMap(p => [p.t, ...p.fns.map(f => f.t)])].join('\n').replace(/\s/g, ''); it.missing = [...ty.keys()].filter(n => !flat.includes(n.replace(/\s/g, '')));
-    names = new Map([...C.findNames(paras, extraNames(), (it.past = new Map([...(it.past || []), ...ty]))), ...(it.pre || [])]);
+    names = new Map([...C.findNames(paras, extraNames(), (it.past = new Map([...(it.past || []), ...ty])), type === 'evid'), ...(it.pre || [])]);
     j = jud ? C.judgmentInfo(paras) : brief ? C.briefInfo(paras) : null; rawNo = j?.no;
     it.kept = []; if (type !== 'other') { const ids = C.findIds([...paras.flatMap(p => [p.t, ...p.fns.map(f => f.t)]), title, o.group || ''].join('\n'), aliasOf); ids.names.forEach((l, n) => names.set(n, l)); it.kept = ids.kept; }
     m = C.makeMasker(names); const mj = C.makeMasker(names); if (j) for (const k in j) j[k] = mj(j[k]);
@@ -240,13 +241,21 @@ async function processFile(it, tell) {
     if (!j.no) review.push('- 사건번호를 찾지 못했습니다. 판결문과 묶으려면 "사건 묶음"을 적으세요.');
   }
   if ((type === 'mine' || brief) && !o.side) review.push('- "내 쪽"을 적지 않았습니다. AI가 내 전략과 상대방 전략을 헷갈릴 수 있습니다.');
+  let exhibit = '', evNo = '';
+  if (type === 'evid') {
+    const nm = it.file.name.replace(/\.[^.]+$/, '').normalize('NFC'); exhibit = o.exhibit ? C.exhibitNo(o.exhibit) || o.exhibit : C.exhibitNo(nm) || C.exhibitNo(paras.slice(0, 3).map(p => p.t).join('\n').slice(0, 60));
+    if (!o.title) { const rest = nm.replace(/^[\s\d._(\[-]*(?:소?갑|소?을|병|증)\s*(?:제\s*)?\d{1,3}\s*(?:호증|호)?(?:\s*(?:의|-|_(?=\d))\s*\d{1,2})?[\s._)\]-]*/, '').trim(); title = [exhibit, rest].filter(Boolean).join(' ') || nm; }
+    const l = linkOf(it); if (l) { evNo = C.isNo(l) ? aliasOf(l, '사건번호') : l; it.link = evNo; const k = items.find(i => i.caseNo === evNo)?.opt.kind; if (!o.kind) { const g = k || C.kindOf('', l); if (g) it.opt.kind = g; } }
+    else if (!o.group) review.push('- 어느 사건의 증거인지 알 수 없습니다. 사건번호를 적거나 "사건 묶음"을 적으세요.');
+  }
   title = m(title);
   const whole = paras.map(p => p.t).join('\n');
   if (C.hasKind(type) && !o.kind) { it.opt.kind = C.kindOf(whole.slice(0, 3000) + whole.slice(-400), rawNo); if (!o.kind) review.push('- 사건 분류를 정하지 못해 "그 밖"에 넣었습니다.'); }
+  it.caseNo = type !== 'evid' && type !== 'other' && j?.no || '';
   it.names = names; it.hits = mask ? m.hits : null; it.mask0 = m;
   it.flat = paras.map(p => ({ t: p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, ''), b: !!p.lvl })).concat(paras.flatMap(p => p.fns.map(f => ({ t: `${f.n}) ${f.t}` }))));
   if (mask) review.push(`- 개인정보 가림: ${Object.entries(m.hits).filter(x => x[1]).map(([k, v]) => `${k} ${v}곳`).join(', ') || '찾은 것 없음'}. 자동으로 찾은 것이라 빠진 이름이 있을 수 있습니다.`);
-  const doc = { type, id: await fileId(it.file), group: m(o.group || ''), side: o.side, outcome: o.outcome, kind: o.kind, use: o.use || 'gap', learn: o.learn, from: o.from_, focus: m(o.focus || ''), what: m(o.what || ''), title, author: o.author, edition: o.edition, j, chunks: C.splitChunks(paras, { whole: jud || brief }) };
+  const doc = { type, id: await fileId(it.file), group: m(o.group || ''), side: o.side, outcome: o.outcome, kind: o.kind, use: o.use || 'gap', learn: o.learn, from: o.from_, focus: m(o.focus || ''), what: m(o.what || ''), exhibit, by: o.by, no: evNo, title, author: o.author, edition: o.edition, j, chunks: C.splitChunks(paras, { whole: jud || brief || type === 'evid' }) };
   if (type === 'digest' || type === 'fix') doc.chunks = [{ path: [], paras: [], raw: m(src.texts.join('\n')).trim() }];
   if (type === 'book' && doc.use === 'map') {
     const hs = paras.filter(p => p.lvl);
@@ -260,11 +269,14 @@ async function processFile(it, tell) {
 /* ---------- 화면 ---------- */
 let items = [], base = null, stop = false, running = false;
 let step = 'in'; // 지금 단계: in 비식별화, ref 자료 넣기
-const OKEXT = /\.(pdf|docx|hwpx|hwp|txt|md|jpe?g|png|webp|bmp)$/i;
+const OKEXT = /\.(pdf|docx|hwpx|hwp|txt|csv|md|jpe?g|png|webp|bmp)$/i;
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const f2 = it => it.file.name.split('.').pop();
+// 증거가 어느 사건 것인지: 적은 사건번호, 없으면 함께 넣은 서면이 한 사건일 때 그 사건
+const linkOf = it => { if (it.link) return it.link; const t = [...C.typedNames({ no: typedRaw().no }, k => k).keys()]; if (t.length === 1) return t[0]; const ns = new Set(items.filter(i => i.done && i.caseNo).map(i => i.caseNo)); return !t.length && ns.size === 1 ? [...ns][0] : ''; };
 const note = s => { $('note').textContent = s; $('note').hidden = !s; };
 
-async function addFiles(list, quick) {
+async function addFiles(list, quick, kind = '') {
   const msgs = [], fresh = []; view(quick ? 'in' : 'ref');
   for (const f of list) {
     if (/\.zip$/i.test(f.name)) {
@@ -281,10 +293,15 @@ async function addFiles(list, quick) {
   note(msgs.join('\n')); draw();
   for (const it of fresh) {
     const [t, h] = await guess(it);
-    if (quick) { it.type = ['mine', 'brief', 'opp', 'boss'].includes(t) ? t : /판결문으로/.test(h) ? 'mine' : 'brief'; it.hint = t === it.type ? h : `"${C.TYPES[it.type].name}"으로 넣었습니다. 다르면 바꾼 뒤 "한 번에 정리하기"를 누르세요.`; it.opt.mask = 'yes'; } else if (!it.type) { it.type = t; it.hint = h; }
+    if (quick) {
+      // 고른 칸이 있으면 그 종류로, 없으면 증거번호나 사진인지 먼저 본다
+      const ev = /^(?:jpe?g|png|webp|bmp|csv)$/i.test(f2(it)) || t === 'note' || /^[\s\d._(\[-]*(?:소?갑|소?을|병|증)\s*(?:제\s*)?\d/.test(it.file.name.normalize('NFC'));
+      it.type = kind || (ev ? 'evid' : ['mine', 'brief', 'opp', 'boss'].includes(t) ? t : /판결문으로/.test(h) ? 'mine' : 'brief');
+      it.hint = kind || t === it.type ? (kind ? '' : h) : `"${C.TYPES[it.type].name}"으로 넣었습니다. 다르면 바꾼 뒤 "한 번에 정리하기"를 누르세요.`; if (kind) it.opt.side = ''; it.opt.mask = 'yes'; } else if (!it.type) { it.type = t; it.hint = h; }
     draw();
   }
-  if (quick && fresh.length) await run(fresh);
+  // 증거는 사건번호가 없으니 서면을 먼저 정리해 같은 사건에 묶는다
+  if (quick && fresh.length) { const late = i => i.type === 'evid'; await run([...fresh.filter(i => !late(i)), ...items.filter(i => late(i) && (fresh.includes(i) || i.done))]); }
 }
 const typeList = now => Object.entries(C.TYPES).filter(([k]) => k === now || (k !== 'digest' && k !== 'fix' && (k !== 'boss' || mode === 'asso'))).map(([k, t]) => [k, t.name]);
 const field = (it, label, key, props = {}) => el('label', {}, label, el('input', { value: it.opt[key] ?? '', ...props, oninput: e => { it.opt[key] = props.type === 'number' ? +e.target.value || 0 : e.target.value; } }));
@@ -304,6 +321,12 @@ function draw() {
       it.type === 'book' ? el('div', { className: 'grid' },
         field(it, '넣을 쪽: 부터 (PDF 순서)', 'from', { type: 'number', min: 1 }), field(it, '까지', 'to', { type: 'number', min: 1 })) : '',
 
+      it.type === 'evid' && it.done && !it.link && !it.opt.group ? el('p', { className: 'hint need', style: 'margin:12px 0', textContent: '어느 사건의 증거인지 정하지 못했습니다. 위의 사건번호 칸이나 아래 사건 묶음을 적고 "한 번에 정리하기"를 눌러 주세요.' }) : '',
+      it.type === 'evid' ? el('div', { className: 'exgrid' },
+        field(it, '증거번호', 'exhibit', { placeholder: '예: 갑 3 (비워도 됨)' }),
+        choose('누가 낸 증거', it.opt.by || '', [['', '고르지 않음'], ['우리', '우리'], ['상대방', '상대방']], v => { it.opt.by = v; }),
+        field(it, '입증취지 (무엇을 보여 주는 증거인지)', 'what', { placeholder: '예: 보증금을 모두 낸 사실' }),
+        field(it, '사건 묶음 (같은 사건은 같은 이름)', 'group', { placeholder: '비우면 사건번호로 묶음' })) : '',
       it.type === 'opp' ? field(it, '사건 묶음 (같은 사건은 같은 이름)', 'group', { placeholder: '예: 상가 명도 A' }) : '',
       it.type === 'mine' || it.type === 'brief' || it.type === 'boss' ? el('div', { className: 'grid' },
         field(it, '사건 묶음 (같은 사건은 같은 이름)', 'group', { placeholder: '예: 상가 명도 A' }),
@@ -311,12 +334,12 @@ function draw() {
         choose('결과 (내 쪽 기준)', it.opt.outcome || '', [['', '고르지 않음'], ...['이김', '일부 이김', '짐', '조정·화해', '진행 중'].map(t => [t, t])], v => { it.opt.outcome = v; })) : '',
       el('details', { open: !!it.open, ontoggle: e => { it.open = e.target.open; } }, el('summary', { textContent: '자세히 정하기 (안 해도 됩니다)' }), el('div', { className: 'grid' },
         it.type === 'book' ? choose('책 원문을 꺼내 볼 때', it.opt.use || 'gap', Object.entries(C.BOOK_USE).map(([k, t]) => [k, t[0]]), v => { it.opt.use = v; }) : '',
-        field(it, '제목', 'title', { placeholder: '비우면 파일 이름이나 사건번호' }), field(it, '저자', 'author'), field(it, '판·발행연도', 'edition', { placeholder: '예: 제5판, 2024' }),
+        field(it, '제목', 'title', { placeholder: '비워도 됩니다' }), field(it, '저자', 'author'), field(it, '판·발행연도', 'edition', { placeholder: '예: 제5판, 2024' }),
         ...(it.type === 'book' ? [] : [field(it, '몇 쪽부터 (PDF 순서)', 'from', { type: 'number', min: 1 }), field(it, '몇 쪽까지 (PDF 순서)', 'to', { type: 'number', min: 1 })]),
         field(it, '첫 쪽의 실제 책 쪽수', 'first', { type: 'number', min: 1, placeholder: '비우면 자동' }),
         choose('글자 인식', it.opt.ocr, [['auto', '필요한 쪽만'], ['always', '모든 쪽'], ['never', '안 함']], v => { it.opt.ocr = v; }),
         choose('두 쪽 펼침 스캔', it.opt.spread, [['auto', '알아서 구분'], ['yes', '둘로 나누기'], ['no', '나누지 않기']], v => { it.opt.spread = v; }),
-        choose('개인정보 가리기', it.opt.mask, [['auto', '판결문과 서면'], ['yes', '가리기'], ['no', '가리지 않기']], v => { it.opt.mask = v; }))),
+        choose('개인정보 가리기', it.opt.mask, [['auto', '판결문, 서면, 증거'], ['yes', '가리기'], ['no', '가리지 않기']], v => { it.opt.mask = v; }))),
       el('p', { className: 'state', textContent: it.err || it.state }));
     row.querySelectorAll('input,select').forEach(x => { x.disabled = running; });
     row.hidden = !!it.type && !!it.step && it.step !== step; it.row = row; return row;
@@ -326,7 +349,7 @@ function draw() {
   drawDirty();
   $('go').disabled = need > 0 || !(items.length || base || hasMine()) || running; $('go').hidden = running; $('stop').hidden = !running;
 }
-const keyOf = it => JSON.stringify([it.type, it.opt, extraNames(), newTyped(it)]);
+const keyOf = it => JSON.stringify([it.type, it.opt, extraNames(), newTyped(it), it.type === 'evid' && (it.link ? 'ok' : linkOf(it))]);
 async function run(only) {
   // 이미 정리했고 설정이 그대로인 파일은 다시 읽지 않는다
   const todo = (only || items).filter(i => !(i.done && i.key === keyOf(i))); view(step);
@@ -722,9 +745,10 @@ $('pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; 
 $('allto').onchange = e => { const v = e.target.value; if (v) items.forEach(i => { if (!i.type) { i.type = v; i.hint = ''; } }); e.target.value = ''; draw(); };
 $('allto').append(...Object.entries(C.TYPES).filter(([k]) => k !== 'digest' && k !== 'fix').map(([k, t]) => el('option', { value: k, textContent: t.name })));
 const drop = $('drop');
-addEventListener('dragover', e => { e.preventDefault(); const q = $('qdrop').contains(e.target); drop.classList.toggle('on', !q); $('qdrop').classList.toggle('on', q); });
-addEventListener('dragleave', e => { if (!e.relatedTarget) [drop, $('qdrop')].forEach(d => d.classList.remove('on')); });
-addEventListener('drop', e => { e.preventDefault(); [drop, $('qdrop')].forEach(d => d.classList.remove('on')); if (!running) addFiles([...e.dataTransfer.files], step === 'in'); });
+const qds = [...document.querySelectorAll('.qd')], over = t => t.closest?.('.qd') || (step === 'in' ? $('qdrop') : drop);
+addEventListener('dragover', e => { e.preventDefault(); const o = over(e.target); [drop, ...qds].forEach(d => d.classList.toggle('on', d === o)); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) [drop, ...qds].forEach(d => d.classList.remove('on')); });
+addEventListener('drop', e => { e.preventDefault(); const o = over(e.target); [drop, ...qds].forEach(d => d.classList.remove('on')); if (!running) addFiles([...e.dataTransfer.files], step === 'in', o.dataset.kind || ''); });
 $('go').onclick = () => run();
 const exCheck = () => { $('again').hidden = running || !items.some(i => i.done && i.hits && i.key !== keyOf(i)); };
 exIn.forEach(e => { e.oninput = exCheck; });
@@ -798,7 +822,7 @@ for (const k of ['theme', 'zoom']) $(k).onchange = e => { try { localStorage.set
 let task = 'write', picked = new Set();
 function drawAsk(keep) {
   $('s-count').textContent = countText('7_');
-  const has = Object.keys(lib).some(p => /^[0-9AB]_|^00_나의/.test(p)); $('a-empty').hidden = has; $('a-body').hidden = !has; if (!has) return;
+  const has = Object.keys(lib).some(p => /^[0-9A-C]_|^00_나의/.test(p)); $('a-empty').hidden = has; $('a-body').hidden = !has; if (!has) return;
   const gs = A.groups(lib), cur = $('a-case').value;
   $('a-case').replaceChildren(el('option', { value: '', textContent: '사건을 고르지 않음' }), ...[...gs].map(([k, g]) => el('option', { value: k, textContent: g.kind ? `[${g.kind}] ${k}` : k }))); const live = cases.filter(c => !c.outcome && c.done !== 'yes' && gs.has(c.name)); $('a-case').value = gs.has(cur) ? cur : task === 'write' && live.length === 1 ? live[0].name : '';
   const card = ([k, t, d]) => el('button', { type: 'button', className: 'task', ariaPressed: String(task === k), onclick: () => { task = k; drawAsk(); } }, el('b', { textContent: t }), el('span', { textContent: d }));
@@ -817,9 +841,9 @@ function countText(dir) {
   return `모은 서면: ${all}. ` + (n < 3 ? `문체로 보려면 ${k} ${3 - n}건이 더 필요합니다.` : n < 5 ? `시작할 수 있습니다. ${k} ${5 - n}건을 더 넣으면 좋습니다.` : `${k} 문체를 배우기에 충분합니다.`);
 }
 function drawMats() {
-  const q = $('a-find').value.trim(), names = { 0: '나의 스타일·노하우', 9: '학습 노트', A: '대표님이 쓴 서면', B: '초안을 고친 기록', 6: '진행 사건', 7: '내가 쓴 서면', 8: '상대방이 쓴 서면', 3: '내가 받은 판결문', 4: '다른 데서 얻은 판결문', 2: '배운 것', 5: '변시·시험 공부 자료', 1: task === 'book' ? '배울 부분 (한 번에 한두 장씩)' : '책 원문 (필요할 때만 고르세요)' };
-  const all = Object.keys(lib).filter(p => /^[0-9AB]_.+\/|^00_나의/.test(p) && (!q || (p + lib[p]).includes(q)));
-  $('a-mats').replaceChildren(...(task === 'book' ? ['1', '9'] : ['0', 'B', '6', 'A', '7', '8', '3', '4', '9', '2', '5', '1']).map(n => {
+  const q = $('a-find').value.trim(), names = { 0: '나의 스타일·노하우', 9: '학습 노트', A: '대표님이 쓴 서면', B: '초안을 고친 기록', 6: '진행 사건', 7: '내가 쓴 서면', 8: '상대방이 쓴 서면', C: '증거', 3: '내가 받은 판결문', 4: '다른 데서 얻은 판결문', 2: '배운 것', 5: '변시·시험 공부 자료', 1: task === 'book' ? '배울 부분 (한 번에 한두 장씩)' : '책 원문 (필요할 때만 고르세요)' };
+  const all = Object.keys(lib).filter(p => /^[0-9A-C]_.+\/|^00_나의/.test(p) && (!q || (p + lib[p]).includes(q)));
+  $('a-mats').replaceChildren(...(task === 'book' ? ['1', '9'] : ['0', 'B', '6', 'A', '7', '8', 'C', '3', '4', '9', '2', '5', '1']).map(n => {
     const ps = all.filter(p => p[0] === n).sort(); if (!ps.length) return '';
     const on = ps.filter(p => picked.has(p)).length;
     return el('details', { className: 'mk', open: on > 0 || !!q }, el('summary', { textContent: `${names[n]} ${on}/${ps.length}` }), ...ps.slice(0, 200).map(p => {
@@ -833,7 +857,7 @@ function drawCheck() {
   const ps = [...picked], n = re => ps.filter(p => re.test(p)).length, cf = ps.find(p => p[0] === '6'), c = cf ? C.parseCase(lib[cf], cf) : {}, g = A.groups(lib).get($('a-case').value), opp = ps.filter(p => p[0] === '8').length;
   const row = (ok, t, v, none) => el('li', {}, el('b', { textContent: ok ? '✓' : '–' }), el('span', {}, t, ' ', ok ? '' : el('button', { type: 'button', className: 'link', textContent: none, onclick: () => view(v) })));
   $('a-check').replaceChildren(row(!!(c.decide || c.boss || c.plan), '진행 방향', 'case', '적으러 가기'), row(!!c.stress, '의뢰인 요청사항', 'case', '적으러 가기'),
-    row(opp > 0, opp ? `상대방 서면 ${opp}개` : '상대방 서면 없음', 'in', '넣으러 가기'), row(n(/^[1249]_/) > 0, n(/^[1249]_/) ? `하급심·책·메모 ${n(/^[1249]_/)}개 (사건 내용과 겹치는 것)` : '하급심·책 없음', 'ref', '넣으러 가기'),
+    row(opp > 0, opp ? `상대방 서면 ${opp}개` : '상대방 서면 없음', 'in', '넣으러 가기'), row(n(/^C_/) > 0, n(/^C_/) ? `증거 ${n(/^C_/)}개` : '증거 없음', 'in', '넣으러 가기'), row(n(/^[1249]_/) > 0, n(/^[1249]_/) ? `하급심·책·메모 ${n(/^[1249]_/)}개 (사건 내용과 겹치는 것)` : '하급심·책 없음', 'ref', '넣으러 가기'),
     row(n(/^7_/) > 0, n(/^7_/) ? `내 서면 ${n(/^7_/)}개 (문체와 틀)` : '내 서면 없음', 'in', '넣으러 가기'));
 }
 const promptText = () => {
@@ -934,7 +958,7 @@ $('save').onclick = () => D.canFolder() ? saveAll() : saveZip();
 $('zip').onclick = saveZip;
 $('fopen').onclick = () => waiting && !folder ? connect(waiting) : choose2();
 $('fother').onclick = choose2; $('fopen2').onclick = () => $('fopen').onclick();
-$('quick').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (!running) addFiles(f, true); };
+qds.forEach(d => { d.querySelector('input').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (!running) addFiles(f, true, d.dataset.kind); }; });
 addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
 $('me').value = stored('me', ''); $('me').oninput = e => { try { localStorage.setItem('lawpack-me', JSON.stringify(e.target.value.trim())); } catch {} drawFolder(); };
 $('boss').value = stored('boss', ''); $('boss').oninput = e => { try { localStorage.setItem('lawpack-boss', JSON.stringify(e.target.value.trim())); } catch {} };
