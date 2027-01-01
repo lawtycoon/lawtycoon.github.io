@@ -1,19 +1,23 @@
-/* art.webp 한 장에서 잘라 그린다. 그림은 Pixelcore(MIT, https://github.com/xikhar/pixelcore)로 그리고 xBRjs(MIT)로 4배 키운 것. 좌표는 288×192 기준이고 실제로는 K배로 그린다 */
+/* 배경은 art.webp(Pixelcore, MIT로 그려 xBRjs, MIT로 4배 키움), 제주 바다는 jeju.webp, 캐릭터는 chars.webp(둘 다 캔바). 좌표는 288×192 기준이고 실제로는 K배로 그린다 */
 (function(root){
-const K=4,W=288,H=192,CW=54,CH=75,Y0=384,img=new Image();
+const K=4,W=288,H=192,img=new Image();
 img.src="art.webp";
 /* 첫 화면 풍경은 캔바로 그린 제주 바다 */
 const sea=new Image();sea.src="jeju.webp";
-// [서기, 걷기1, 걷기2, 기쁨, 슬픔]
-const SEQ={pharm:[0,4,5,2,3],kb:[8,8,8,10,8],insp:[11,12,13,14,11],seller:[16,17,18,19,16],rival:[20,21,22,23,20]};
-for(let i=0;i<5;i++){const n=24+i*4;SEQ["c"+i]=[n,n+1,n+2,n+3,n]}
-SEQ.hn=[44,45,46,47,44]; // 해녀토끼
-const cell=n=>[n%8*CW,Y0+Math.floor(n/8)*CH];
+/* 캐릭터: [x, 너비, 높이] 픽셀. 7픽셀이 그림 한 칸. 그림은 한 장씩이고 움직임은 기울이고 눌러서 만든다 */
+const cast=new Image(),U=7;cast.src="chars.webp";
+const C={kb:[0,252,483],pharm:[258,307,483],hn:[571,301,504],insp:[878,285,448],c0:[1169,249,483],c1:[1424,294,441],c2:[1724,266,434],c3:[1996,311,427],c4:[2313,283,406],seller:[2602,288,462]};
 const q4=v=>Math.round(v*K)/K,di=(g,a,b,w,h,x,y)=>g.drawImage(img,a*K,b*K,w*K,h*K,x,y,w,h);
 function dot(g,x,y,r,r2){g.beginPath();g.ellipse(x,y,r,r2||r,0,0,7);g.fill()}
-function put(g,n,x,y){const[a,b]=cell(n);x=q4(x);y=q4(y);
- g.fillStyle="rgba(20,20,50,.22)";dot(g,x,y,15,3);di(g,a,b,CW,CH,x-CW/2,y-CH+2)}
-const idle=(k,t)=>k==="pharm"&&t%2600>2050?1:SEQ[k][0];
+function put(g,k,x,y,t,o){o=o||{};const[a,w,h]=C[k],W2=w/U,H2=h/U;let up=0,r=0,sy=1+Math.sin(t/620+x)*.008;
+ if(o.walk){const p=t/150;r=Math.sin(p)*.07;up=Math.abs(Math.sin(p))*2.2}
+ else if(o.joy){const p=t%700/700;if(p<.5){up=Math.sin(p*6.283)*5;sy=1.02}else if(p<.62)sy=.95}
+ else if(o.sad)r=Math.sin(t/90)*.012;
+ g.fillStyle="rgba(20,20,50,.24)";dot(g,x,y,W2*.36-up*.5,2.6);
+ if(!cast.complete||!cast.naturalWidth)return;
+ g.save();g.imageSmoothingQuality="high";g.translate(x,y+1.5-up);g.rotate(r);g.scale(2-sy,sy);g.drawImage(cast,a,0,w,h,-W2/2,-H2,W2,H2);g.restore();
+ if(o.sad)drop(g,x+W2*.38,y-H2*.72+(t%1400)/1400*5)}
+function drop(g,x,y){g.fillStyle="#5bb8ee";g.strokeStyle="#1f5f8c";g.lineWidth=.7;g.beginPath();g.moveTo(x,y-4.6);g.quadraticCurveTo(x+3.4,y,x,y+2.2);g.quadraticCurveTo(x-3.4,y,x,y-4.6);g.fill();g.stroke()}
 /* 문밖 풍경: 봄 꽃잎, 여름 반딧불, 가을 낙엽, 겨울 눈 */
 const SEA=[["#fff","#e4f2ff"],["#ff9fb8","#ffd0da"],["#fff6a8","#c8f080"],["#e8772e","#f0b43c"]];
 function season(g,m,t){const i=m===12||m<3?0:m<6?1:m<9?2:3,c=SEA[i];
@@ -35,23 +39,22 @@ function poster(g,S,t){const h=g.canvas.height/K,d=S.deck||h-120;
  g.fillStyle="#d4a068";g.fillRect(0,d,W,h);g.fillStyle="#f0c48c";g.fillRect(0,d,W,1.6);g.fillStyle="#8d5830";g.fillRect(0,d-1.2,W,1.2);
  for(let y=d+17,i=0;y<h;y+=17,i++){g.fillStyle="#c08d57";g.fillRect(0,y,W,.8);g.fillStyle="#b78250";for(let x=(i*37)%60-20;x<W;x+=62)g.fillRect(x,y+8,11,1)}
  g.drawImage(img,84*K,204*K,204*K,142*K,W-204*Z,d+5-142*Z,204*Z,142*Z);
- put(g,8+(t%4200>3300?1:0),38,d+22);put(g,t%3000>2000?2:7,92,d+25);put(g,t%2600>1900?47:44,146,d+22)}
+ put(g,"kb",40,d+22,t);put(g,"pharm",92,d+26,t,{joy:t%4200>2800});put(g,"hn",147,d+22,t)}
 function draw(g,S,t){
  if(!img.complete||!img.naturalWidth)return;
  g.setTransform(K,0,0,K,0,0);g.imageSmoothingEnabled=true;
  if(S.mode==="title")return poster(g,S,t);
  di(g,S.closed?W:0,0,W,H,0,0);
  if(!S.closed){season(g,S.month||1,t);glint(g,73,106,42,17,3,t);glint(g,161,106,38,17,3,t+300)}
- if(S.closed){const d=dark.getContext("2d");d.setTransform(K,0,0,K,0,0);d.globalCompositeOperation="source-over";d.clearRect(0,0,W,H);put(d,3,124,149);di(d,W,192,W,H,0,0);
+ if(S.closed){const d=dark.getContext("2d");d.setTransform(K,0,0,K,0,0);d.globalCompositeOperation="source-over";d.clearRect(0,0,W,H);put(d,"pharm",124,149,t,{sad:1});di(d,W,192,W,H,0,0);
   d.globalCompositeOperation="source-atop";d.fillStyle="rgba(18,24,54,.58)";d.fillRect(0,0,W,H);g.drawImage(dark,0,0,W,H);return}
- put(g,S.mood==="joy"?(t%700<350?2:6):S.mood==="sad"?3:idle("pharm",t),124,149);
+ put(g,"pharm",124,149,t,{joy:S.mood==="joy",sad:S.mood==="sad"});
  di(g,W,192,W,H,0,0);
- S.actors.slice().sort((a,b)=>a.y-b.y).forEach(a=>{const q=SEQ[a.k],up=a.mood==="joy"&&t%700<350?2:0;
-  put(g,a.moving?q[1+Math.floor(t/150)%2]:a.mood==="joy"?q[3]:q[0],a.x,a.y-up)});
+ S.actors.slice().sort((a,b)=>a.y-b.y).forEach(a=>put(g,a.k,a.x,a.y,t,{walk:a.moving,joy:a.mood==="joy"}));
  S.coins.forEach(c=>{const x=q4(c.x)+4,y=q4(c.y)+4;g.fillStyle="#7c4c10";dot(g,x,y,5.2);g.fillStyle="#fcc43c";dot(g,x,y,4.2);g.fillStyle="#fff4c0";dot(g,x-1.5,y-.8,.9,2)})}
 /* 대화창 얼굴 */
-function portrait(el,k,mood){el.width=el.height=48*K;const g=el.getContext("2d"),q=SEQ[k],n=mood==="joy"?q[3]:mood==="sad"?q[4]:q[0],[a,b]=cell(n);
- const go=()=>{g.setTransform(K,0,0,K,0,0);g.fillStyle="#cfeadd";g.fillRect(0,0,48,48);di(g,a+3,b+(k==="pharm"||k==="kb"?1:6),48,48,0,0)};
- img.complete&&img.naturalWidth?go():img.addEventListener("load",go)}
+function portrait(el,k,mood){const N=216;el.width=el.height=N;const g=el.getContext("2d"),[a,w]=C[k];
+ const go=()=>{g.imageSmoothingQuality="high";g.fillStyle="#cfeadd";g.fillRect(0,0,N,N);const s=Math.max(w,k==="hn"||k==="c0"?300:270),z=N/s;g.drawImage(cast,a,0,w,s,(N-w*z)/2,6,w*z,N);if(mood==="sad"){g.setTransform(4,0,0,4,0,0);drop(g,46,16)}};
+ cast.complete&&cast.naturalWidth?go():cast.addEventListener("load",go)}
 root.ART={W,H,K,draw,portrait,img};
 })(this);
