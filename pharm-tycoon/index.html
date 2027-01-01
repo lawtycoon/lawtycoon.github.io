@@ -74,6 +74,10 @@ canvas{image-rendering:pixelated}
 .basis ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px}.basis li{padding-left:14px;position:relative;line-height:1.45}.basis li:before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;background:var(--green)}
 .basis details{background:none;border:0;margin-top:4px}.basis summary{padding:8px 0;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px}.basis details p{padding:0 0 8px;font-size:15px}
 .basis q{display:block;quotes:none;background:#fff;padding:8px 10px;margin-top:4px;border-left:3px solid var(--line);line-height:1.6}.basis a{color:var(--green);display:inline-block;padding:6px 0}
+.case{margin-top:10px;padding:10px 12px;background:#fff8e3;border-left:5px solid #c98a1b;font-size:16px;display:grid;gap:5px}
+.case .no{font-size:14px;color:var(--soft)}.tag{justify-self:start;display:inline-block;background:#7a4a10;color:#fff;font-size:14px;font-weight:600;padding:2px 9px;border-radius:4px}
+.out{font-weight:700}.out.keep,.out.guilty,.out.redo{color:#a81d1d}.out.cut{color:#7a5200}.out.off{color:#14704b}
+.cases details p{font-size:16px}
 .bust{background:#8f1418;color:#fff;padding:12px}.bust h2{font-size:23px}.bust li{list-style:none;margin-top:5px}
 .led{display:grid;grid-template-columns:1fr auto;gap:3px 10px;background:#fff;padding:12px;font-variant-numeric:tabular-nums}
 .led b{text-align:right;font-weight:650}.led .t{border-top:2px solid var(--ink);padding-top:5px;margin-top:3px;font:400 19px/1.3 Jua,Body}
@@ -112,7 +116,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 <script src="data.js"></script><script src="core.js"></script><script src="art.js"></script>
 <script>
 "use strict";
-const $=i=>document.getElementById(i),{KIND,CARDS,LAW,PROD,ASOF}=DATA,{ACTS,CHECK,MONTHS,RENT,PER}=CORE;
+const $=i=>document.getElementById(i),{KIND,CARDS,LAW,PROD,CASES,ASOF}=DATA,{ACTS,CHECK,MONTHS,RENT,PER}=CORE;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const store={get(k){try{return localStorage.getItem("pharm-"+k)}catch(e){return null}},set(k,v){try{localStorage.setItem("pharm-"+k,v)}catch(e){}}};
 const CHECKS=[["상품명, 상세페이지, 배너에 ‘약사 추천’, ‘약사 픽’, ‘약사가 먹는’ 같은 말이 없다","식품표시광고법 시행령 별표 1 제5호 라목"],["병 이름이나 ‘치료’, ‘예방’, ‘약 대신’이라는 말이 없다","식품표시광고법 제8조 제1항 제1호, 제2호"],["건강기능식품 광고는 자율심의를 받았고, 심의받은 문구 그대로 올렸다","식품표시광고법 제10조 제1항, 제4항"],["블로그와 인스타그램에서 구매 링크가 걸린 글도 함께 확인했다","식품표시광고법 제2조 제10호 (광고의 뜻)"],["골라서 보여주는 후기에 효능이나 체중 변화 이야기가 없다","식품표시광고법 시행령 별표 1 제1호, 제5호 다목"],["‘1위’, ‘최고’에는 조사 기관과 기간을 밝힌 자료가 있다","식품표시광고법 제9조 제1항, 식약처 고시 제2조 제4호 나목"],["AI로 만든 약사나 의사가 제품을 권하는 영상과 사진이 없다","식품표시광고법 제8조 제1항 제11호, 약사법 제68조 제7항"],["약국 이름과 광고에 특정 질병 전문, 약값 비교, 사은품 이야기가 없다","약사법 제47조 제1항, 시행규칙 제44조"]];
@@ -150,6 +154,11 @@ function basis(o,k){
  ${ok||!K?"":`<p><b>행정처분</b> ${K.days.map((d,i)=>`${i+1}차 ${dayTxt(d)}`).join(", ")}<br>${K.src} ${K.at}</p><p><b>형사 벌칙</b> ${K.crime}</p>`}
  ${!ok&&!pharm?"<p>영업정지는 건강기능식품판매업처럼 신고한 영업자에게 내려요(식품표시광고법 제16조). 매장에서만 파는 약국은 판매업 신고 대상이 아니지만(건강기능식품법 제6조 제2항 단서), 광고 금지는 ‘누구든지’ 지켜야 하고 형사 벌칙도 그대로예요.</p>":""}
  ${!ok&&o.p==="hff"&&!ids.includes("f8_10")?"<p>건강기능식품 광고라서 심의 없이 걸면 제8조 제1항 제10호 위반도 따로 문제가 돼요.</p>":""}</details></div>`}
+/* 실제 사건과 결과 */
+const OLD=x=>`<p class="no">적용한 법: ${x.l||(x.o?"옛 "+x.o+". 지금의 식품표시광고법이 생기기 전 일이에요.":"식품표시광고법")}</p>${x.y?`<p class="no">식품이 아니라 ${x.y} 광고 사건이라 적용 법이 달라요.</p>`:""}${x.x?`<p class="no">${x.x}</p>`:""}`;
+const caseIn=x=>`<p>${x.f}</p><p>${x.w}</p><p class="out ${x.t}">결과: ${x.r}</p>${OLD(x)}<p class="no">${x.n} (${x.d})</p>`;
+const caseBox=(k,like)=>k?`<div class="case"><span class="tag">${like?"비슷한 실제 사건":"실제 사건"}${CASES[k].m==="그 밖"?"":" · "+CASES[k].m}</span>${caseIn(CASES[k])}</div>`:"";
+const noCase=c=>c.v!=="g"&&!c.c?'<p class="note" style="margin-top:8px">이 문구와 꼭 맞는 실제 사건은 아직 찾지 못했어요. 판정은 법 조문을 따랐어요.</p>':"";
 function hang(html){$("wall").hidden=!html;$("wall").innerHTML=html||""}
 function yearHTML(){let h="";for(let i=0;i<MONTHS;i++){const r=s.log[i];h+=`<i class="${r?(r.hits.length?"r":r.viol?"y":r.days?"g":"x"):i===s.month-1?"now":""}"></i>`}return h}
 function hud(){$("hud").hidden=false;$("mon").textContent=Math.min(MONTHS,s.month)+"월";$("money").textContent=won(s.money);$("reg").textContent=s.regular+"명";$("trust").textContent=s.trust;$("year").innerHTML=yearHTML();
@@ -165,7 +174,7 @@ function title(){
  <button class="btn" id="go">가게 문 열기</button>
  ${best?`<p class="note">지금까지 가장 많이 모은 단골: ${best}명</p>`:""}
  <button class="link" id="law">광고 힌트 먼저 보기</button>
- <p class="foot">약사와 건강기능식품 판매자를 위한 교육용 게임이며 법률 자문이 아닙니다. 가게와 제품은 모두 지어낸 것이고, 판정은 ${ASOF} 기준 자료를 바탕으로 단순하게 만들었습니다. 로그인과 광고가 없습니다.</p>`);
+ <p class="foot">약사와 건강기능식품 판매자를 위한 교육용 게임이며 법률 자문이 아닙니다. 가게와 제품은 모두 지어낸 것이고, 달마다 생기는 일은 실제 사건을 짧게 각색했습니다. 판정은 ${ASOF} 기준 자료를 바탕으로 단순하게 만들었습니다. 로그인과 광고가 없습니다.</p>`);
  on("#go",()=>{s=CORE.create();S.mode="shop";month()});on("#law",()=>book());
 }
 function month(){
@@ -179,7 +188,7 @@ const sus=()=>{const d=CORE.openDays(s);return d<30?`<p class="warn">영업정�
 function event(){
  const e=s.events[s.month];S.actors=[{k:e.who==="customer"?"c1":e.who,x:292,y:182,tx:206,dir:-1}];
  const good=`<button class="btn alt" data-b="0">${e.good.b}</button>`,bad=`<button class="btn alt" data-b="1">${e.bad.b}</button>`;
- show(`<h2>${{customer:"어떻게 할까요?",seller:"솔깃한 제안이 왔어요",rival:"옆 가게가 움직였어요"}[e.who]}</h2>${sus()}<div class="talk"><canvas id="po"></canvas><p>${e.t}</p></div>${s.month%4?bad+good:good+bad}`);
+ show(`<h2>${{customer:"어떻게 할까요?",seller:"솔깃한 제안이 왔어요",insp:"지적을 받았어요"}[e.who]}</h2><span class="tag">실제 있었던 사건을 바탕으로 했어요</span>${sus()}<div class="talk"><canvas id="po"></canvas><p>${e.t}</p></div>${s.month%4?bad+good:good+bad}`);
  ART.portrait($("po"),e.who==="customer"?"pharm":e.who);
  on("[data-b]",b=>{turn.ev=b.dataset.b==="1";ads()})}
 function ads(){
@@ -201,7 +210,7 @@ function checked(c){
  if(c.v==="r")hang(pop(c,{fix:1}));
  const h={r:"이대로는 걸 수 없어요",y:"확인을 마쳤어요",g:"고칠 곳이 없어요"}[c.v];
  show(`<h2>${h}</h2>${c.v==="r"?`<p>문구를 이렇게 고쳤어요. 손님 끌림은 조금 줄어요.</p><div class="big">${pop(c,{fix:1})}</div>`:`<div class="big">${pop(c)}</div>`}
- <div class="talk"><canvas id="po"></canvas><p>${c.why}</p></div>${basis(c,c.k)}<button class="btn" id="go">이 광고 걸기</button>`);ART.portrait($("po"),"kb",c.v==="r"?"":"joy");on("#go",()=>{S.actors.forEach(a=>{a.tx=320;a.done=1});acts()})}
+ <div class="talk"><canvas id="po"></canvas><p>${c.why}</p></div>${caseBox(c.c,1)}${noCase(c)}${basis(c,c.k)}<button class="btn" id="go">이 광고 걸기</button>`);ART.portrait($("po"),"kb",c.v==="r"?"":"joy");on("#go",()=>{S.actors.forEach(a=>{a.tx=320;a.done=1});acts()})}
 function acts(){
  show(`<h2>이번 달은 무엇에 힘쓸까요?</h2>${Object.keys(ACTS).map(k=>`<button class="btn alt" data-k="${k}">${ACTS[k].name}<small>${ACTS[k].note}</small></button>`).join("")}`);
  on("[data-k]",b=>finish(b.dataset.k))}
@@ -226,8 +235,8 @@ function result(r){
  if(r.hits.length)h+=`<div class="bust"><h2>단속에 걸렸어요</h2><ul>${r.hits.map(x=>`<li>${KIND[x.k].name}, ${x.n}번째: <b>${dayTxt(x.d)}</b></li>`).join("")}</ul>${r.susp?`<p style="margin-top:6px">다음 달부터 모두 ${r.susp}일을 쉬어요.${r.halved?" 같은 법 위반이 두 건이라 무거운 쪽에 나머지의 절반을 더했어요.":""}</p>`:s.closed==="law"?"":'<p style="margin-top:6px">이번에는 고치라는 명령으로 끝났어요. 다음에는 문을 닫아야 해요.</p>'}<p class="law" style="color:#ffd9d6">기준: ${[...new Set(r.hits.map(x=>KIND[x.k].src+" "+KIND[x.k].at))].join(", ")}</p></div>`;
  if(c){const bad=r.illegal,head=bad?(c.v==="r"?"걸면 안 되는 문구였어요":"확인이 필요한 문구였어요"):r.fixed?"고쳐서 걸길 잘했어요":c.v==="y"?"확인을 거쳐 괜찮은 광고예요":"괜찮은 문구였어요";
   const caught=r.hits.some(x=>x.card);
-  h+=`<div class="verdict ${bad?c.v:"g"}"><h2>${head}</h2><p class="q">“${flat(r.fixed?c.fix:c.t).replace(/[“”]/g,"")}”</p><p>${c.why}</p>${bad&&!caught?"<p><b>이번에는 안 걸렸을 뿐이에요.</b> 처분 기준은 "+dayTxt(KIND[c.k].days[Math.min(s.strikes[c.k]||0,KIND[c.k].days.length-1)])+"입니다.</p>":""}${bad&&c.fix?`<p>고쳐 쓰면: ${flat(c.fix)}</p>`:""}${basis(c,c.k)}</div>`}
- if(r.ev&&r.evBad!==undefined)h+=`<div class="verdict ${r.evBad?"r":"g"}"><h2>${r.evBad?"위험한 선택이었어요":"잘 버텼어요"}</h2><p class="q">${(r.evBad?r.ev.bad:r.ev.good).b}</p><p>${r.ev.why}</p>${/위원회/.test(r.ev.src)?`<p class="law">실제 사례: ${r.ev.src}</p>`:""}${basis(r.ev,r.ev.bad.k)}</div>`;
+  h+=`<div class="verdict ${bad?c.v:"g"}"><h2>${head}</h2><p class="q">“${flat(r.fixed?c.fix:c.t).replace(/[“”]/g,"")}”</p><p>${c.why}</p>${bad&&!caught?"<p><b>이번에는 안 걸렸을 뿐이에요.</b> 처분 기준은 "+dayTxt(KIND[c.k].days[Math.min(s.strikes[c.k]||0,KIND[c.k].days.length-1)])+"입니다.</p>":""}${bad&&c.fix?`<p>고쳐 쓰면: ${flat(c.fix)}</p>`:""}${caseBox(c.c,1)}${noCase(c)}${basis(c,c.k)}</div>`}
+ if(r.ev&&r.evBad!==undefined)h+=`<div class="verdict ${r.evBad?"r":"g"}"><h2>${r.evBad?"위험한 선택이었어요":"잘 버텼어요"}</h2><p class="q">${(r.evBad?r.ev.bad:r.ev.good).b}</p><p>${r.ev.why}</p>${caseBox(r.ev.c)}${basis(r.ev,r.ev.bad.k)}</div>`;
  h+=`<div class="led"><span>새 손님 ${r.visitors}명, 단골 ${r.regs}명</span><b>+${won(r.income)}</b><span>임대료</span><b>${won(-r.rent)}</b>${r.check?`<span>광고 확인 비용</span><b>${won(-r.check)}</b>`:""}<span class="t">${r.month}월 남은 돈</span><b class="t">${won(r.net)}</b></div>`;
  h+=`<p class="note">${r.newReg?`새 단골 ${r.newReg}명이 생겼어요. `:""}${r.gone?`처분 소식에 단골 ${r.gone}명이 떠났어요. `:""}${r.days?`신뢰 ${r.dTrust>=0?"+":"−"}${Math.abs(r.dTrust)}`:""}</p>`;
  h+=`<button class="btn" id="go">${r.over?"한 해 돌아보기":s.month+"월로 넘어가기"}</button>`;
@@ -244,7 +253,7 @@ function end(){
  <div class="year" aria-hidden="true">${yearHTML()}</div><p class="note">초록은 무사한 달, 노랑은 위반했지만 안 걸린 달, 빨강은 단속된 달이에요.</p>
  <button class="btn" id="again">다시 한 해 시작하기</button><button class="btn alt" id="share">결과 알리기</button>
  <h2 style="font-size:22px;margin-top:6px">내가 고른 광고 다시 보기</h2>
- ${seen.map(c=>`<details class="${c.v}"><summary>${flat(c.t)} <span>${lab[c.v]}</span></summary><p>${c.why}</p>${c.fix?`<p>이렇게 바꿔 보세요: ${flat(c.fix)}</p>`:""}${basis(c,c.k)}</details>`).join("")}
+ ${seen.map(c=>`<details class="${c.v}"><summary>${flat(c.t)} <span>${lab[c.v]}</span></summary><p>${c.why}</p>${c.fix?`<p>이렇게 바꿔 보세요: ${flat(c.fix)}</p>`:""}<div style="padding:0 12px 10px">${caseBox(c.c,1)}${noCase(c)}${basis(c,c.k)}</div></details>`).join("")}
  <h2 style="font-size:22px;margin-top:6px">지금 걸어 둔 광고 점검하기</h2><ul class="chk">${CHECKS.map((t,i)=>`<li><label><input type="checkbox"> <span>${t[0]}<small class="law" style="display:block;margin:2px 0 0">${t[1]}</small></span></label></li>`).join("")}</ul><button class="btn alt" id="copy">점검표 복사하기</button><button class="link" id="law">법 해설과 처분 기준 보기</button>
  <p class="foot">교육용 게임이며 법률 자문이 아닙니다. 판정은 ${ASOF} 기준이며, 실제 광고는 전체 내용에 따라 달라질 수 있습니다.</p></div>`);
  on("#copy",async b=>{try{await navigator.clipboard.writeText("광고 점검표\n"+CHECKS.map(t=>"□ "+t[0]+" ["+t[1]+"]").join("\n")+"\n("+ASOF+" 기준, 법률 자문 아님)");b.textContent="복사했어요"}catch(x){b.textContent="복사가 안 돼요. 화면을 캡처해 주세요"}});
@@ -263,17 +272,25 @@ function book(){
  <tr><td>약국 이름</td><td>약사법 제47조 제1항 제5호 (2026년 12월 23일 시행)</td></tr>
  <tr><td>약국 광고</td><td>약사법 제47조 제1항 제4호 나목, 시행규칙 제44조 제2항</td></tr></table>
  <p>같은 약국에 놓인 제품이라도 영양제가 건강기능식품이면 식품표시광고법을, 의약품이면 약사법을 봐요. 식품 광고 금지는 ‘누구든지’ 지켜야 해서 약사와 판매자를 가리지 않아요.</p>
- <p class="note">식품표시광고법은 「식품 등의 표시ㆍ광고에 관한 법률」, 건강기능식품법은 「건강기능식품에 관한 법률」, 식약처 고시는 「식품등의 부당한 표시 또는 광고의 내용 기준」의 줄임말이에요. 화장품과 의료기기 광고는 다른 법을 따르고, 이 게임에서는 다루지 않아요.</p>
+ <p class="note">식품표시광고법은 「식품 등의 표시ㆍ광고에 관한 법률」, 건강기능식품법은 「건강기능식품에 관한 법률」, 식약처 고시는 「식품등의 부당한 표시 또는 광고의 내용 기준」의 줄임말이에요. 화장품과 의료 광고는 다른 법을 따라요. 이 게임의 광고 카드에는 없고, 실제 사건 목록에만 참고로 넣었어요.</p>
  <h2>광고 걸기 전에 볼 세 가지</h2>
  <p><b>제품을 추천하지 말고 상담을 알려요.</b> “약사 추천”은 진짜 약사가 말해도 광고에 쓸 수 없어요. “약사에게 물어보세요”는 상담 안내예요. <span class="law">식품표시광고법 시행령 별표 1 제5호 라목</span></p>
  <p><b>병 이름은 붙이지 않아요.</b> 식품이나 건강기능식품이 병을 막거나 낫게 한다는 광고가 가장 무거워요. <span class="law">같은 법 제8조 제1항 제1호, 제26조 제1항</span></p>
  <p><b>심의받은 그대로 걸어요.</b> 건강기능식품 광고는 먼저 자율심의를 받고, 한 줄이라도 바꾸면 다시 확인해요. 법정 표시사항만 그대로 옮긴 광고는 심의 대상이 아니에요. <span class="law">같은 법 제10조 제1항, 제4항</span></p>
  <h2>같은 위반을 1년 안에 되풀이하면</h2><table><tr><th>위반</th><th>영업정지 기간 (첫 번째부터)</th></tr>${Object.keys(KIND).map(row).join("")}</table>
  <p class="note">건강기능식품판매업(식품표시광고법 시행규칙 별표 7)과 약국(약사법 시행규칙 별표 3) 기준이에요. 형사 벌칙은 따로예요. 질병 효능, 의약품 오인, 건강기능식품 오인은 10년 이하 징역 또는 1억원 이하 벌금, 나머지 식품 부당광고는 5년 이하 징역 또는 5천만원 이하 벌금까지 가능해요(식품표시광고법 제26조, 제27조). 약국 이름, 약국 광고, 경품과 호객 위반은 1년 이하 징역 또는 1천만원 이하 벌금이에요(약사법 제95조 제1항 제8호). 약국은 식품 광고로 영업정지 대신 고발된다는 보도도 있어요.</p>
+ <h2>실제 사건 ${Object.keys(CASES).length}건</h2>
+ <p>행정심판 재결과 법원 판결, 헌법재판소 결정이에요. 누르면 무슨 일이 있었고 어떻게 끝났는지 볼 수 있어요. 왼쪽 줄이 빨간색이면 광고한 쪽이 졌고, 노란색이면 처분이 줄었고, 초록색이면 광고한 쪽 손을 들어 준 사건이에요.</p>
+ <div class="cases" style="display:grid;gap:8px">${[["블로그와 SNS",["블로그","SNS"]],["홈페이지",["홈페이지"]],["쇼핑몰, 검색 광고, 앱",["쇼핑몰","검색 광고","앱"]],["매장, 신문, 그 밖",["그 밖"]]].map(([h,ms])=>{const a=Object.values(CASES).filter(x=>ms.includes(x.m)).sort((p,q)=>!!p.y-!!q.y);return `<h3 style="font-size:17px;margin-top:6px">${h} (${a.length}건)</h3>`+a.map(x=>`<details class="${x.t==="off"?"g":x.t==="cut"?"y":"r"}"><summary>${x.r}<br><span>${x.y?x.y+" 광고, ":""}${x.n}</span></summary>${caseIn(x)}</details>`).join("")}).join("")}</div>
+ <p class="note">식품과 건강기능식품 광고에서 광고한 쪽 손을 들어 준 사건은 모두 옛 법을 적용했어요. 지금도 똑같이 판단할지는 알 수 없으니 따라 쓰지 마세요. 실제 처분 기간은 업종과 당시 법, 사정에 따라 게임 속 기간과 달라요.</p>
+ <h2>그사이 판례가 바뀐 것</h2>
+ <p><b>건강기능식품 사전심의는 바뀌었어요.</b> 헌법재판소는 2010년에 괜찮다고 했다가(2006헌바75), 2018년 6월 28일에 그 결정을 바꿔 위헌이라고 했어요(2016헌가8 등). 심의를 아예 안 받은 광고를 처벌하던 조항도 2019년 5월 30일에 위헌이 됐어요(2019헌가4).</p>
+ <p><b>그래도 심의는 받아야 해요.</b> 지금은 민간 기구가 맡는 자율심의로 바뀌었고, 안 받으면 지금 법으로 처분받아요. <span class="law">식품표시광고법 제10조 제1항, 제8조 제1항 제10호</span></p>
+ <p><b>식품의 효능 광고는 법이 바뀌었어요.</b> 대법원은 2006년 무렵부터 약으로 헷갈리게 하는 광고만 금지된다고 좁혀 봤고, 이 기준을 뒤집은 판결은 찾지 못했어요. 다만 지금 법은 ‘질병의 예방ㆍ치료에 효능이 있는 것으로 인식할 우려’가 있으면 금지한다고 따로 적었고, 헌법재판소도 2022년 12월 22일에 합헌이라고 했어요(2019헌마1328).</p>
  <h2>행정심판에서 통하지 않은 말</h2>
  <p>약국 운영자가 온라인몰을 블로그로 홍보하다 영업정지 5일을 받은 사건(경기도행정심판위원회 2019경기행심2102)이에요. 청구는 기각됐어요.</p>
  <table><tr><th>주장</th><th>위원회 판단</th></tr><tr><td>이미 심의받은 내용에 설명만 덧붙였다</td><td>편집하고 자기 견해를 더했으니 새로운 저작물이다</td></tr><tr><td>광고가 아니라 정보 글이다</td><td>구매 링크와 상담으로 이어져 판매 목적이 있다</td></tr><tr><td>사전심의는 위헌이다</td><td>위헌 결정이 없으면 법을 적용해야 한다</td></tr></table>
- <h2>매장에서 말로 권하는 건요?</h2><p>손님과 마주 앉아 권하는 말은 광고로 보기 어렵다는 의견이 있고, 그래도 위법이 될 수 있다는 의견도 있어요. 견해가 갈려서 게임 점수에는 넣지 않았어요.</p>
+ <h2>매장에서 말로 권하는 건요?</h2><p>손님과 마주 앉아 권하는 말은 광고로 보기 어렵다는 의견이 있고, 그래도 위법이 될 수 있다는 의견도 있어요. 견해가 갈려서 게임 점수에는 넣지 않았어요. 대법원 2013도15002 판결은 특정 손님에게 한 설명과 상담이 옛 식품위생법에서 금지한 광고는 아니라고 봤어요.</p>
  <p class="foot">${ASOF} 기준. 교육용 게임이며 법률 자문이 아닙니다. 단속 확률, 매출, 확인 비용은 게임을 위해 지어낸 숫자예요. 글꼴은 주아와 프리텐다드(SIL OFL), 그림은 Pixelcore(MIT, github.com/xikhar/pixelcore)로 그렸습니다.</p>
  <button class="btn" id="cl">닫기</button></div>`;
  $("dlg").showModal();$("dlg").scrollTop=0;$("cl").onclick=()=>$("dlg").close()}

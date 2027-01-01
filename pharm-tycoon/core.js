@@ -12,7 +12,10 @@ function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.flo
 function create(rand){
  const r=rand||Math.random;
  const reds=shuffle(D.CARDS.filter(c=>c.v==="r"),r),safe=shuffle(D.CARDS.filter(c=>c.v!=="r"),r);
- const ev=shuffle(D.EVENTS,r);
+ // 한 해에 만나는 사건 다섯. 셋은 블로그·SNS·홈페이지 일이고, 같은 종류의 위반은 두 번까지만 나온다
+ let ev=[];const cnt={},web=e=>["블로그","SNS","홈페이지"].includes(D.CASES[e.c].m);
+ const take=(a,n)=>a.forEach(e=>{const k=e.bad.k;if(ev.length<n&&!ev.includes(e)&&(cnt[k]||0)<2){cnt[k]=(cnt[k]||0)+1;ev.push(e)}});
+ const all=shuffle(D.EVENTS,r);take(all.filter(web),3);take(all,5);ev=shuffle(ev,r);
  const s={r,month:1,money:START,trust:30,regular:6,heat:0,susp:0,strikes:{},caught:[],log:[],seen:{},closed:null,hands:[],events:{},crack:6+Math.floor(r()*3)};
  for(let i=0;i<MONTHS;i++){const h=[reds.pop(),safe.pop()];s.hands.push(h)}
  const rest=shuffle(reds.concat(safe),r);
