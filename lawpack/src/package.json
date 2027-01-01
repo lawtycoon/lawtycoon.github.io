@@ -1,0 +1,8 @@
+{
+  "name": "lawpack", "private": true, "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@tesseract.js-data/kor": "1.0.0",
+    "esbuild": "0", "jszip": "3", "pdfjs-dist": "4.10.38", "tesseract.js": "5"
+  }
+}

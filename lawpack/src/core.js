@@ -1,0 +1,421 @@
+// 글자 처리 규칙 모음. 화면(DOM)과 무관한 순수 함수만 둔다.
+export const TYPES = {
+  book: { dir: '1_책', name: '책' },
+  note: { dir: '2_배운것', name: '배운 것' },
+  mine: { dir: '3_내판결문', name: '내가 받은 판결문' },
+  other: { dir: '4_수집판결문', name: '다른 데서 얻은 판결문' },
+  exam: { dir: '5_변시자료', name: '변시·시험 공부 자료' },
+};
+export const KNOW = '0_나의노하우';
+const median = a => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
+const pct = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))]; };
+const squash = s => s.replace(/\s+/g, '');
+
+/* ---------- PDF 글자 조각 → 줄 ---------- */
+// item: {s, x, y(기준선, 위에서부터), w, h}
+export function itemsToLines(items) {
+  const lines = [];
+  for (const it of items.filter(i => i.s.trim()).sort((a, b) => a.y - b.y)) {
+    let best = null;
+    for (let k = lines.length - 1; k >= 0 && k > lines.length - 6; k--) {
+      const l = lines[k];
+      if (Math.abs(it.y - l.y) < 0.55 * Math.max(it.h, l.h)) { best = l; break; }
+    }
+    if (best) {
+      best.items.push(it);
+      if (it.h > best.h) { best.h = it.h; best.y = it.y; }
+    } else lines.push({ y: it.y, h: it.h, items: [it] });
+  }
+  return lines.map(l => {
+    l.items.sort((a, b) => a.x - b.x);
+    const hs = []; l.items.forEach(i => { for (let n = 0; n < i.s.length; n++) hs.push(i.h); });
+    const h = median(hs);
+    let t = '', end = null;
+    for (const i of l.items) {
+      let s = i.s;
+      const sup = i.h < 0.78 * h && s.trim().match(/^[(\[]?(\d{1,3})\s*[)\]]?$/);
+      if (sup) s = `[각주 ${sup[1]}]`;
+      if (end !== null && i.x - end > 0.2 * h && !/\s$/.test(t) && !/^\s/.test(s) && !sup) t += ' ';
+      t += s; end = i.x + i.w;
+    }
+    return { t: t.replace(/\s+/g, ' ').trim(), x0: l.items[0].x, x1: Math.max(...l.items.map(i => i.x + i.w)), y: l.y, h };
+  }).filter(l => l.t).sort((a, b) => a.y - b.y);
+}
+
+export function looksBroken(lines) {
+  const s = lines.map(l => l.t).join('').replace(/\s/g, '');
+  if (s.length < 25) return true;
+  const bad = (s.match(/[\uE000-\uF8FF\uFFFD\u0000-\u001f]/g) || []).length;
+  const ok = (s.match(/[가-힣0-9A-Za-z\u4e00-\u9fff]/g) || []).length;
+  return bad / s.length > 0.05 || ok / s.length < 0.5;
+}
+
+/* ---------- 쪽번호·머리말 ---------- */
+const pageNumOf = t => {
+  let m = t.match(/^[-–—\s·|]*(\d{1,4})[-–—\s·|]*(?:쪽|면)?$/) || t.match(/^(\d{1,4})\s+\D/) || t.match(/\D\s+(\d{1,4})$/);
+  return m ? +m[1] : null;
+};
+export function cleanPages(pages, firstPage) {
+  const removed = [], keyCount = new Map(), votes = new Map();
+  const edge = p => p.lines.filter((l, i) => (i < 2 && l.y < p.h * 0.14) || (i >= p.lines.length - 2 && l.y > p.h * 0.86));
+  const key = t => squash(t).replace(/\d+/g, '');
+  const body = median(pages.flatMap(p => p.lines.map(l => l.h)));
+  // 본문과 떨어져 있는 줄만 머리말·꼬리말로 본다 (각주를 지우지 않기 위해)
+  const apart = (p, l) => { const i = p.all.indexOf(l), up = p.all[i - 1], dn = p.all[i + 1]; return l.y < p.h / 2 ? !dn || dn.y - dn.h - l.y > 0.9 * l.h : !up || l.y - l.h - up.y > 0.9 * l.h; };
+  const isNote = t => /^(\[각주|\d{1,3}\s*\))/.test(t);
+  pages.forEach((p, i) => {
+    p.all = p.lines; p.edge = edge(p); const seen = new Set();
+    for (const l of p.edge) {
+      const k = key(l.t); if (k.length > 1) seen.add(k);
+      const n = pageNumOf(l.t); if (n !== null) votes.set(n - i, (votes.get(n - i) || 0) + 1);
+    }
+    seen.forEach(k => keyCount.set(k, (keyCount.get(k) || 0) + 1));
+  });
+  let off = null, basis = 'PDF 순서';
+  const top = [...votes].sort((a, b) => b[1] - a[1])[0];
+  if (top && (top[1] >= Math.max(3, pages.length * 0.3) || (pages.length < 6 && top[1] >= 2 && top[1] >= pages.length * 0.6))) { off = top[0]; basis = '인쇄된 쪽번호'; }
+  const seen = off;
+  if (firstPage) { off = firstPage - 1; basis = '직접 입력'; }
+  pages.forEach((p, i) => {
+    p.label = off !== null && i + off > 0 ? `p.${i + off}` : `PDF p.${p.pdf}${p.half ? (p.half === 1 ? '왼쪽' : '오른쪽') : ''}`;
+    p.lines = p.lines.filter(l => {
+      if (!p.edge.includes(l)) return true;
+      const n = pageNumOf(l.t), k = key(l.t);
+      const isNo = n !== null && !isNote(l.t) && ((seen !== null && n === i + seen && l.t.length < 50) || /^[-–—\s]*\d{1,4}[-–—\s]*$/.test(l.t));
+      const isRepeat = l.t.length < 60 && !isNote(l.t) && apart(p, l) && (keyCount.get(k) || 0) >= (l.h < body * 0.95 ? 2 : 3) && !/[다요]\.$/.test(l.t);
+      if (isNo || isRepeat) { removed.push(`${p.label}: ${l.t}`); return false; }
+      return true;
+    });
+  });
+  return { removed, basis };
+}
+
+/* ---------- 제목 판별 ---------- */
+const JUDG = /^(주문|이유|청구취지|항소취지|상고취지|청구취지및항소취지|제1심판결|원심판결|범죄사실|증거의요지|법령의적용|양형의이유|무죄부분|유죄부분|별지|결론|판시사항|판결요지|참조조문|참조판례|전문)$/;
+export function headingLevel(t) {
+  const s = t.trim();
+  if (s.length > 48 || /(니다|[가-힣][다라까]|[요함음임됨])\.$|[,;:]$/.test(s) || /[.·…]{4,}|(?:[.·…]\s){4,}/.test(s)) return 0;
+  const q = squash(s).replace(/^[【\[<〈]|[】\]>〉]$/g, '');
+  if (JUDG.test(q)) return 3;
+  let m = s.match(/^제\s*\d+\s*(편|장|절|관|항)(?:\s+\S|$)/);
+  if (m) return { 편: 1, 장: 2, 절: 3, 관: 4, 항: 5 }[m[1]];
+  if (/선고|결정|판결|참조/.test(s) && /\d{4}|\d{2}[가-힣]/.test(s)) return 0;
+  if (/^[Ⅰ-Ⅻ]\s*[.．]?\s*\S/.test(s) || /^(?:I{1,3}|IV|VI{0,3}|IX|X)\s*[.．]\s*\S/.test(s)) return 4;
+  if (/^\d{1,2}\s*[.．]\s+?[^\d\s]/.test(s) || /^\d{1,2}[.．][가-힣]/.test(s)) return 5;
+  if (/^[가나다라마바사아자차카타파하]\s*[.．]\s*\S/.test(s)) return 6;
+  return 0;
+}
+const ENUM = /^(?:\d{1,2}\s*[.．)]|[가나다라마바사아자차카타파하]\s*[.．)]|\(\d{1,2}\)|\([가-하]\)|[①-⑳■□▶●○◆◇※•]|제\s*\d+\s*[편장절관]\s|【)/;
+
+/* ---------- 줄 → 문단 ---------- */
+export function buildParagraphs(pages) {
+  const all = pages.flatMap(p => p.lines);
+  if (!all.length) return [];
+  const wt = new Map(); all.forEach(l => { const k = Math.round(l.h * 2) / 2; wt.set(k, (wt.get(k) || 0) + l.t.length); });
+  const anyOcr = pages.some(p => p.ocr);
+  const bodyText = [...wt].sort((a, b) => b[1] - a[1])[0][0];
+  const vocab = new Map();
+  all.forEach(l => { const w = l.t.split(' '); w.slice(1, -1).forEach(x => vocab.set(x, (vocab.get(x) || 0) + 1)); });
+  const paras = [];
+  let cur = null;
+  const close = () => { if (cur) { paras.push(cur); cur = null; } };
+
+  let prevShort = true;
+  for (const p of pages) {
+    const body = p.ocr ? median(p.lines.filter(l => l.t.length > 12).map(l => l.h)) || bodyText : anyOcr ? pct(p.lines.map(l => l.h), 0.6) || bodyText : bodyText;
+    // 각주 분리: 아래쪽에서 번호로 시작하고 본문보다 작은 글자
+    const isFn = t => t.match(/^(?:\[각주 (\d{1,3})\]|(\d{1,3})\s*\))\s*(.*)$/);
+    const notes = []; let cut = -1;
+    for (let i = 0; i < p.lines.length; i++) {
+      const l = p.lines[i];
+      if (l.y < p.h * 0.3 || !isFn(l.t)) continue;
+      if (median(p.lines.slice(i).map(x => x.h)) < body * 0.92 && l.h < body * 0.95) { cut = i; break; }
+    }
+    if (cut >= 0) {
+      for (const l of p.lines.slice(cut)) {
+        const m = isFn(l.t);
+        if (m) notes.push({ n: m[1] || m[2], t: m[3] }); else notes[notes.length - 1].t += ' ' + l.t;
+      }
+    }
+    const lines = cut >= 0 ? p.lines.slice(0, cut) : p.lines;
+    const long = lines.filter(l => l.t.length > 12);
+    const R = long.length ? pct(long.map(l => l.x1), 0.85) : 0, L = long.length ? pct(long.map(l => l.x0), 0.2) : 0;
+    const first = paras.length; let marked = false;
+    const startIdx = cur ? paras.length : first;
+    lines.forEach((l, i) => {
+      const prev = lines[i - 1];
+      const short = l.x1 < R - 1.8 * l.h;
+      const prevEnds = !cur || prevShort || /[.다\]】]$/.test(cur.t);
+      const dateWrap = cur && /\d{4}\s*\.(\s*\d{1,2}\s*\.)?$/.test(cur.t);
+      let lvl = prevEnds && !dateWrap && (short || l.h > body * 1.1) ? headingLevel(l.t) : 0;
+      if (!lvl && short && l.h > body * 1.1 && /^제\s*\d+\s*[편장절]\s/.test(l.t)) lvl = headingLevel(l.t);
+      const gap = prev ? l.y - prev.y : 0;
+      const isEnum = prevEnds && !dateWrap && ENUM.test(l.t);
+      const indent = l.x0 > L + 0.6 * l.h && !(prev && Math.abs(prev.x0 - l.x0) < 0.4 * l.h);
+      const brk = !cur || lvl || cur.lvl || isEnum || prevShort || (indent && prevEnds) || (prev && gap > 2.6 * l.h && prevEnds);
+      // "제1장" 다음 줄에 제목이 따로 있는 경우 합치기
+      if (cur && cur.lvl && cur.lvl <= 4 && /^제\s*\d+\s*[편장절관]$/.test(cur.t) && !lvl && l.t.length < 40 && short) {
+        cur.t += ' ' + l.t; prevShort = true; return;
+      }
+      if (brk) {
+        close(); cur = { t: l.t, lvl, pages: [p.label], fns: [] };
+        if (!marked) { if (!lvl) { cur.t = `[${p.label}] ` + cur.t; marked = true; } }
+      } else {
+        const a = cur.t.match(/\S*$/)[0], b = l.t.match(/^\S*/)[0];
+        const glue = /^(은|는|을|를|의|에|에서|에게|와|과|으로|다[.,)]?)$/.test(b) || (/(^|[^가-힣])제$/.test(a) && /^\d/.test(b)) || (vocab.get(a + b) || 0) > Math.min(vocab.get(a) || 0, vocab.get(b) || 0);
+        const mark = marked ? '' : `[${p.label}] `; marked = true;
+        if (glue) cur.t += b + (mark || l.t.length > b.length ? ' ' : '') + mark + l.t.slice(b.length).trim();
+        else cur.t += ' ' + mark + l.t;
+        if (!cur.pages.includes(p.label)) cur.pages.push(p.label);
+      }
+      prevShort = short || !!lvl;
+    });
+    // 각주를 해당 문단에 붙이기
+    const here = paras.slice(startIdx).concat(cur ? [cur] : []);
+    for (const f of notes) {
+      let tgt = here.find(q => q.t.includes(`[각주 ${f.n}]`));
+      if (!tgt) {
+        const re = new RegExp(`([가-힣.,”"’」』)])${f.n}\\)`);
+        tgt = here.find(q => !q.lvl && re.test(q.t));
+        if (tgt) tgt.t = tgt.t.replace(re, `$1[각주 ${f.n}]`);
+      }
+      (tgt || here[here.length - 1] || (cur = { t: `[${p.label}]`, lvl: 0, pages: [p.label], fns: [] })).fns.push(f);
+    }
+  }
+  close();
+  return paras;
+}
+export function plainParagraphs(texts) {
+  return texts.map(t => t.replace(/[ \t\u00a0]+/g, ' ').trim()).filter(Boolean).map(t => {
+    const m = t.match(/^(#{1,6})\s+(.*)/);
+    return { t: m ? m[2] : t, lvl: m ? m[1].length : headingLevel(t), pages: [], fns: [] };
+  });
+}
+
+/* ---------- 조문·판례 ---------- */
+const CASE = /(?<![\d가-힣])((?:19|20)?\d{2})\s?(가합|가단|가소|나|다|라|마|그|카합|카단|카기|카불|고합|고단|고정|고약|노|도|로|모|보|오|초기|구합|구단|누|두|루|무|아|드합|드단|르|므|스|느합|느단|브|허|후|재다|재나|재두|재도|헌가|헌나|헌다|헌라|헌마|헌바|헌사|차|차전|타경|타채|타기|하합|하단|개회|회합|회단|비합|비단)\s?(\d{1,7})(?!\d|\s*[조항호년월일원])/g;
+export const findCases = t => [...new Set([...t.matchAll(CASE)].map(m => m[1] + m[2] + m[3]))];
+export function findLaws(t) {
+  const out = new Set();
+  const re = /(?:「([^」]{2,40})」|((?:상가건물 임대차보호법|집합건물의 소유 및 관리에 관한 법률|도시 및 주거환경정비법|특정범죄 가중처벌 등에 관한 법률|특정경제범죄 가중처벌 등에 관한 법률|성폭력범죄의 처벌 등에 관한 특례법|아동·청소년의 성보호에 관한 법률|부동산 실권리자명의 등기에 관한 법률|채무자 회생 및 파산에 관한 법률|독점규제 및 공정거래에 관한 법률|국토의 계획 및 이용에 관한 법률|부정경쟁방지 및 영업비밀보호에 관한 법률|약관의 규제에 관한 법률|소송촉진 등에 관한 특례법|학교폭력예방 및 대책에 관한 법률|정보통신망 이용촉진 및 정보보호 등에 관한 법률|공익사업을 위한 토지 등의 취득 및 보상에 관한 법률)(?: 시행령| 시행규칙)?|(?:[가-힣]{1,20}(?:에\s관한|등에\s관한|및|의)\s)*[가-힣]{0,18}(?:법률|법|시행령|시행규칙|규칙|헌법)(?:\s시행령|\s시행규칙)?))\s*제\s*(\d+)\s*조(?:\s*의\s*(\d+))?/g;
+  for (const m of t.matchAll(re)) {
+    let n = (m[1] || m[2]).trim().replace(/^(?:구|및|또는|그리고|현행|개정)\s/, '');
+    if (/^(같은|이|동|위|본|그|방법|불법|적법)\s?법?$|^(같은|위|이|동)\s?(법|시행)/.test(n) || n === '법') continue;
+    out.add(`${n} 제${m[3]}조${m[4] ? '의' + m[4] : ''}`);
+  }
+  return [...out];
+}
+
+/* ---------- 판결문 ---------- */
+export function isJudgment(text) {
+  const h = squash(text.slice(0, 6000));
+  return /(법원|헌법재판소)/.test(h) && findCases(text.slice(0, 1500)).length > 0 && /주문/.test(h) && /(이유|청구취지|범죄사실|판시사항|선고)/.test(h);
+}
+export function judgmentInfo(paras) {
+  const txt = paras.map(p => p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '')).join('\n'), head = txt.slice(0, 2500);
+  const court = (head.match(/대\s*법\s*원|헌\s*법\s*재\s*판\s*소|[가-힣]{2,4}\s?(?:지방|고등|가정|행정|회생)\s?법\s?원(?:\s[가-힣]{2,4}지원)?|특\s*허\s*법\s*원|[가-힣](?:\s+[가-힣]){4,10}\s+원(?=\s|$)/) || [''])[0];
+  const no = findCases(head)[0] || '';
+  const d = head.match(/(?:판\s*결\s*선\s*고|선\s*고)[^\d]{0,12}(\d{4}\s*\.\s*\d{1,2}\s*\.\s*\d{1,2})/) || head.match(/(\d{4}\s*\.\s*\d{1,2}\s*\.\s*\d{1,2})\s*\.?\s*선고/);
+  const nm = no && head.match(/사\s*건\s+\S*?\d+\s*(?:\([^)]*\)\s*)?([가-힣()·, ]{2,30}?)(?=\s*(?:\n|$|원\s*고|피\s*고|신\s*청))/);
+  const i = paras.findIndex(p => p.lvl && squash(p.t) === '주문');
+  let order = '';
+  if (i >= 0) for (let k = i + 1; k < paras.length && !paras[k].lvl3 && !(JUDG.test(squash(paras[k].t))); k++) order += paras[k].t + ' ';
+  return { court: squash(court).replace(/법원(?=.+지원)/, '법원 '), no, date: d ? d[1].replace(/\s/g, '') : '', name: nm ? nm[1].trim() : '', order: order.trim().slice(0, 400) };
+}
+
+/* ---------- 개인정보 가리기 ---------- */
+const SUR = '김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국';
+const STOP = new Set('소송대리 대리인 법정대리 대표이사 대표자 사내이사 주식회사 유한회사 법무법인 변호사 담당변호 선정당사 항소인 피항소인 상고인 상고 피상고인 항소 신청인 검사 검찰 공판 주문 이유 원고 피고 피고인 주소 주거 본적 등록기준 대한민국 이사 이사장 조합장 성명불상 기소 기각 지위 주장 진술 신문 지분 고의 이의 성명 소유 전부 일부 모두 사이 에게 정본 입증 증언'.split(' '));
+const spaced = n => n.split('').map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*');
+export function findNames(paras, extra = '') {
+  const map = new Map(), cnt = {};
+  const add = (n, role) => { n = n.trim(); if (!n || map.has(n) || STOP.has(n)) return; cnt[role] = (cnt[role] || 0) + 1; map.set(n, `${role}${cnt[role]}`); };
+  const txt = paras.map(p => p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '')).join('\n');
+  const end = txt.search(/(?:^|\n)\s*주\s*문\s*(?:\n|$)/);
+  const head = txt.slice(0, end > 0 ? end : 2000);
+  const role = /(피\s*고\s*인|원\s*고|피\s*고|채\s*권\s*자|채\s*무\s*자|신\s*청\s*인|피\s*신\s*청\s*인|청\s*구\s*인|보조참가인)(?:\s*\([^)]*\))?(?:\s*[,겸]?\s*(?:피?항소인|피?상고인|반소(?:원고|피고)))*/g;
+  const ms = [...head.matchAll(role)];
+  ms.forEach((m, i) => {
+    const r = squash(m[1]), seg = head.slice(m.index + m[0].length, ms[i + 1] ? ms[i + 1].index : head.length).split(/소\s*송\s*대\s*리\s*인|변\s*호\s*인|변\s*론\s*종\s*결|검\s*사|판\s*결\s*선\s*고|제\s*1\s*심\s*판\s*결/)[0];
+    for (const c of seg.matchAll(/(?:주식회사|유한회사)\s+([가-힣A-Za-z0-9]{2,20})|([가-힣A-Za-z0-9]{2,20})\s+(?:주식회사|유한회사)/g)) if (!STOP.has(c[1] || c[2])) add(c[1] || c[2], r + '회사');
+    for (const c of seg.matchAll(new RegExp(`(?:^|\\n)\\s*(?:\\d{1,2}\\s*\\.\\s*)?([${SUR}](?:\\s?[가-힣]){1,3})(?=\\s*(?:\\n|$|\\(|,|\\d))`, 'g'))) add(squash(c[1]), r);
+    for (const c of seg.matchAll(/(?:대표이사|사내이사|대표자|이사장|법정대리인(?:\s*친권자)?(?:\s*[부모])?)\s+([가-힣]{2,4})(?=\s|,|$)/g)) add(c[1], '대표자');
+  });
+  for (const c of txt.matchAll(new RegExp(`(?:소외|소외인|증인|피해자|공소외|공소외인|참고인|망)\\s+([${SUR}][가-힣][가-힣])(?=[\\s,.(은는이가의을를과와에])`, 'g')))
+    if (!/[을를는과와의]$/.test(c[1]) && !STOP.has(c[1].slice(0, 2))) add(c[1], '관련인');
+  extra.split(/[,\n]/).map(s => s.trim()).filter(s => s.length > 1).forEach(n => add(n, '가림'));
+  return map;
+}
+export function makeMasker(names) {
+  const hits = { 이름: 0, 주민번호: 0, 전화: 0, 이메일: 0, 계좌: 0, 주소: 0 };
+  const rules = [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?=[^가-힣]|[은는이가의을를과와에도]|$)` : spaced(n), 'g'), r]);
+  const f = t => {
+    const sub = (re, k, to) => { t = t.replace(re, (...a) => { hits[k]++; return typeof to === 'function' ? to(...a) : to; }); };
+    sub(/(?<!\d)\d{6}\s*[-–]\s*[1-8][\d*]{6}(?!\d)/g, '주민번호', '[주민번호 가림]');
+    sub(/[\w.+-]+@[\w-]+\.[\w.]+/g, '이메일', '[이메일 가림]');
+    sub(/(?<!\d)0\d{1,2}\s*[-).]\s*\d{3,4}\s*[-.]\s*\d{4}(?!\d)/g, '전화', '[전화 가림]');
+    sub(/(?<![\d-])\d{2,6}-\d{2,6}-\d{2,8}(?:-\d{1,3})?(?![\d-])/g, '계좌', '[번호 가림]');
+    sub(/((?:[가-힣]{2,7}(?:시|도)\s+|(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s+)?[가-힣]{1,4}(?:시|군|구)\s+(?:[가-힣]{1,4}구\s+)?)(?:[가-힣0-9]{1,10}(?:읍|면|동|리|로|길|가)\s*)+(?:산\s*)?\d+(?:-\d+)?(?:번지)?(?:\s*,?\s*(?:제?\d+동\s*)?(?:제?\d+층\s*)?제?\d+호)?/g, '주소', (m, a) => a + '[상세주소 가림]');
+    // "피고 김철수"는 "피고 피고1"이 아니라 "피고1"로
+    for (const [re, r] of rules) sub(re, '이름', r);
+    t = t.replace(/(원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인)\s+(?=\1\d)/g, '');
+    return t;
+  };
+  f.hits = hits; return f;
+}
+
+/* ---------- 나누기 ---------- */
+const bodyOf = p => (p.lvl ? '#'.repeat(Math.min(p.lvl + 1, 6)) + ' ' : '') + p.t + p.fns.map(f => `\n\n> [각주 ${f.n}] ${f.t}`).join('');
+export function splitChunks(paras, { max = 12000, level = 4, whole = false } = {}) {
+  const chunks = [], stack = [];
+  let c = null, size = 0;
+  const open = () => { c = { path: stack.map(s => s.t), paras: [] }; chunks.push(c); size = 0; };
+  for (const p of paras) {
+    const len = p.t.length + p.fns.reduce((a, f) => a + f.t.length, 0);
+    if (p.lvl) {
+      while (stack.length && stack[stack.length - 1].lvl >= p.lvl) stack.pop();
+      stack.push(p);
+      const bodyLen = c ? c.paras.filter(q => !q.lvl).reduce((a, q) => a + q.t.length, 0) : 0;
+      if (!c || (!whole && p.lvl <= level && bodyLen > 200) || (size > max * 0.6 && p.lvl <= 6)) open();
+      else if (!bodyLen) c.path = stack.map(s => s.t);
+    } else if (!c || size + len > max && size > 0) { open(); }
+    c.paras.push(p); size += len;
+  }
+  return chunks;
+}
+
+/* ---------- 파일 만들기 ---------- */
+export const safe = (s, n = 40) => (s.replace(/[\\/:*?"<>|#%\[\]\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n).trim().replace(/[. ]+$/, '') || '자료');
+const yml = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+const pageRange = ch => {
+  const l = ch.paras.flatMap(p => p.pages); if (!l.length) return '';
+  const a = l[0], b = l[l.length - 1]; return a === b ? a : `${a}~${b.replace(/^(PDF )?p\./, '')}`;
+};
+export function renderDoc(doc) {
+  const T = TYPES[doc.type], files = [], jud = doc.type === 'mine' || doc.type === 'other';
+  const dir = `${T.dir}/${safe(doc.title, 60)}`;
+  doc.chunks.forEach((ch, i) => {
+    const text = ch.paras.map(bodyOf).join('\n\n');
+    const issue = ch.path.join(' > ') || (jud && doc.j.name) || doc.title, pr = pageRange(ch);
+    const meta = [['종류', T.name], [jud ? '판결' : '서명', doc.title]];
+    if (jud) meta.push(['법원', doc.j.court], ['사건번호', doc.j.no], ['사건명', doc.j.name], ['선고일', doc.j.date], ['확정 여부', '확인 필요'], ['주문', doc.j.order]);
+    else meta.push(['저자', doc.author], ['판·발행연도', doc.edition]);
+    meta.push(['쪽', pr], ['쟁점', issue], ['관련 조문', findLaws(text).slice(0, 40).join('; ')], ['관련 판례', findCases(text).filter(x => x !== (doc.j && doc.j.no)).slice(0, 40).join('; ')], ['한 줄 요약', '']);
+    const last = ch.path[ch.path.length - 1];
+    const name = `${String(i + 1).padStart(3, '0')}_${safe(last || doc.title, 36)}.md`;
+    files.push([`${dir}/${name}`, `---\n${meta.map(([k, v]) => `${k}: ${yml(v)}`).join('\n')}\n---\n\n${text}\n`]);
+  });
+  return { dir, files };
+}
+export function parseMeta(md) {
+  const m = md.match(/^---\r?\n([\s\S]*?)\r?\n---/), o = {};
+  if (m) m[1].split(/\r?\n/).forEach(l => { const i = l.indexOf(': '); const k = i < 0 ? l.replace(/:$/, '') : l.slice(0, i); o[k] = i < 0 ? '' : l.slice(i + 2).trim(); });
+  return o;
+}
+const cell = s => (s || '').replace(/\|/g, '/');
+const cut = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
+// 목차와 찾아보기는 언제나 묶음 안의 파일 전체를 다시 읽어 만든다 (이어 넣기 대응)
+export function buildIndex(files) {
+  const list = Object.keys(files).filter(p => /^[0-5]_[^/]+\/.+\.md$/.test(p)).sort().map(p => ({ p, m: parseMeta(files[p]) }));
+  let toc = '# 목차\n\n질문을 받으면 이 표에서 관련 파일을 먼저 고른 뒤, 그 파일만 읽는다.\n';
+  const mineK = list.filter(x => x.p.startsWith(KNOW + '/'));
+  if (mineK.length) toc += `\n## 나의 노하우 (가장 먼저 볼 것)\n\n| 파일 | 분야 | 어떤 상황에서 | 내 방식 | 확신 |\n|---|---|---|---|---|\n` + mineK.map(({ p, m }) => `| ${p} | ${cell(m['분야'])} | ${cell(m['쟁점'])} | ${cell(m['한 줄 요약'])} | ${cell(m['확신'])} |\n`).join('');
+  for (const k in TYPES) {
+    const T = TYPES[k], rows = list.filter(x => x.p.startsWith(T.dir + '/')); if (!rows.length) continue;
+    const jud = k === 'mine' || k === 'other';
+    toc += `\n## ${T.name}\n\n` + (jud ? '| 파일 | 법원·사건번호 | 선고일 | 사건명 | 쟁점 | 한 줄 요약 |\n|---|---|---|---|---|---|\n' : '| 파일 | 서명 | 쟁점 | 쪽 | 한 줄 요약 |\n|---|---|---|---|---|\n');
+    for (const { p, m } of rows) toc += jud
+      ? `| ${p} | ${cell(m['법원'])} ${cell(m['사건번호'])} | ${cell(m['선고일'])} | ${cell(m['사건명'])} | ${cell(cut(m['쟁점'] || '', 80))} | ${cell(m['한 줄 요약'])} |\n`
+      : `| ${p} | ${cell(m['서명'])} | ${cell(cut(m['쟁점'] || '', 100))} | ${cell(m['쪽'])} | ${cell(m['한 줄 요약'])} |\n`;
+  }
+  const inv = key => {
+    const g = new Map(); list.forEach(({ p, m }) => (m[key] || '').split('; ').filter(Boolean).forEach(x => g.set(x, [...(g.get(x) || []), p])));
+    return [...g].sort((a, b) => a[0].localeCompare(b[0], 'ko', { numeric: true })).map(([x, ps]) => `- **${x}**: ${ps.join(' / ')}`).join('\n') || '(없음)';
+  };
+  const find = `# 찾아보기\n\n글자 모양으로 자동 추출한 것이라 빠지거나 잘못 잡힌 것이 있을 수 있다.\n\n## 조문\n\n${inv('관련 조문')}\n\n## 판례\n\n${inv('관련 판례')}\n`;
+  return { toc, find, count: list.length };
+}
+
+/* ---------- 나의 노하우 카드 ---------- */
+export const CARD = [
+  ['when', '어떤 상황에서'], ['how', '나는 이렇게 한다'], ['why', '그렇게 하는 이유'], ['not', '이럴 때는 하지 않는다'], ['proof', '겪은 사건이나 근거'],
+];
+export const SURE = ['늘 지킨다', '대체로 그렇다', '시험해 보는 중'];
+export function renderCard(c, i) {
+  const one = s => yml(s).slice(0, 90), body = CARD.filter(([k]) => (c[k] || '').trim()).map(([k, t]) => `## ${t}\n\n${c[k].trim()}`).join('\n\n');
+  const meta = [['종류', '나의 노하우'], ['번호', c.id], ['분야', c.area || '공통'], ['쟁점', one(c.when)], ['확신', c.sure || SURE[1]], ['관련 조문', findLaws(body).join('; ')], ['관련 판례', findCases(body).join('; ')], ['한 줄 요약', one(c.how)]];
+  return [`${KNOW}/${String(i + 1).padStart(3, '0')}_${safe(c.when, 30)}.md`, `---\n${meta.map(([k, v]) => `${k}: ${yml(v)}`).join('\n')}\n---\n\n${body}\n`];
+}
+export function parseCard(md, path) {
+  const m = parseMeta(md), c = { id: m['번호'] || path, area: m['분야'] || '', sure: SURE.includes(m['확신']) ? m['확신'] : SURE[1] };
+  let k = 'how', body = md.replace(/^---[\s\S]*?\n---\r?\n/, '');
+  for (const l of body.split(/\r?\n/)) { const h = CARD.find(([, t]) => l.trim() === '## ' + t); if (h) k = h[0]; else c[k] = (c[k] || '') + l + '\n'; }
+  CARD.forEach(([x]) => { c[x] = (c[x] || '').trim(); });
+  return c;
+}
+
+export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
+
+너는 이 자료의 주인인 변호사를 돕는다. 일반적인 답이 아니라 **그 변호사라면 어떻게 판단할지**를 자료에 근거해서 답한다.
+
+## 사건을 받으면 생각하는 순서
+1. **쟁점 펼치기**: \`5_변시자료\`를 점검표로 삼아 청구원인·요건사실·항변·재항변을 빠짐없이 늘어놓는다.
+2. **내 방식 적용**: \`0_나의노하우\`에서 상황이 맞는 카드를 찾아 적용하고, 어떤 카드를 썼는지 파일 이름을 적는다.
+3. **내 경험 대조**: \`3_내판결문\`에서 비슷한 사건을 찾아 무엇이 통했고 무엇이 통하지 않았는지 말한다.
+4. **근거 붙이기**: \`4_수집판결문\`과 \`1_책\`에서 근거를 찾는다. \`2_배운것\`은 실마리로만 쓴다.
+5. **반대로 보기**: 상대방 변호사와 판사의 눈으로 가장 아픈 지적을 적는다. 내 노하우도 틀릴 수 있다.
+
+## 나를 흉내 낼 때 지킬 것
+- 카드에 없는 내용을 "변호사님 방식"이라고 말하지 않는다. "해당 카드 없음. 일반론으로 답함"이라고 밝힌다.
+- 확신이 "시험해 보는 중"인 카드는 제안으로만 쓴다.
+- 카드끼리 부딪치거나, 카드가 법령·판례와 맞지 않으면 따르지 말고 알려 준다.
+- 내가 네 제안을 고치면 이유를 한 번 묻고, 새 카드 초안을 써 준다. 저장은 내가 좋다고 한 뒤에만 한다.
+- 전략의 최종 결정은 내가 한다. 중요한 갈림길에서는 선택지와 네 추천을 함께 낸다.
+
+## 읽는 법
+- \`00_목차.md\`를 먼저 읽고 관련 파일만 연다. 조문이나 사건번호로 찾을 때는 \`00_찾아보기.md\`를 본다.
+- 찾는 내용이 없으면 "자료에 없음"이라고 답한다. 짐작으로 채우지 않는다.
+
+## 자료의 무게
+- 판결문: 법원이 그 사건에서 한 판단. 심급과 확정 여부를 함께 밝히고, 하급심을 대법원 판례처럼 쓰지 않는다. 당사자의 주장과 법원의 판단을 구별한다.
+- 책: 저자의 견해. 판례나 법령과 구별해서 적는다.
+- 변시자료: 쟁점을 떠올리는 용도. 공부하던 때의 법이므로 그대로 인용하지 말고 지금의 법령과 판례를 확인한다.
+- 배운 것과 노하우: 서면의 근거로 인용하지 않는다.
+
+## 인용
+- \`[p.123]\`은 그 뒤의 글이 123쪽에 있다는 표시다. \`[PDF p.5]\`는 인쇄 쪽수가 아니라 PDF 순서이므로 책 쪽수로 인용하지 않는다.
+- 조문과 판례번호는 공식 사이트에서 원문을 다시 확인하기 전에는 "확인 필요"로 표시한다.
+- 따옴표로 옮길 때는 원본 파일과 대조한다. 글자 인식 오류가 있을 수 있다.
+
+## 비밀 유지
+- \`0_나의노하우\`와 \`3_내판결문\`은 밖으로 내보내거나 공개 저장소에 올리지 않는다.
+- \`원고1\`, \`피고1\`, \`관련인1\`은 가린 이름이다. 실제 이름을 추측하지 않는다.
+`;
+export const FIRST = `# AI에게 먼저 시킬 일
+
+필요한 것을 복사해서 붙여 넣으세요.
+
+## 1. 요약 채우기 (처음 한 번)
+
+CLAUDE.md의 규칙을 읽고, 1_책부터 5_변시자료까지 폴더의 파일을 하나씩 읽어 줘.
+각 파일 맨 위의 "한 줄 요약:"이 비어 있으면 60자 안으로 채우고, 같은 내용을 00_목차.md의 "한 줄 요약" 칸에도 넣어 줘.
+판결문은 "어떤 쟁점에서 어떤 이유로 누가 이겼는지"를 적어 줘.
+본문은 한 글자도 고치지 마. 깨진 글자로 보이는 곳은 고치지 말고 목록으로 알려 줘.
+
+## 2. 내 판결문에서 노하우 뽑기
+
+3_내판결문을 읽고, 사건마다 내가 어느 쪽 대리인이었는지 먼저 물어봐 줘.
+그다음 법원이 받아들인 주장과 받아들이지 않은 주장을 표로 정리하고, 거기서 보이는 내 소송 전략을 노하우 카드 초안으로 써 줘.
+카드는 "어떤 상황에서 / 나는 이렇게 한다 / 그렇게 하는 이유 / 이럴 때는 하지 않는다 / 겪은 사건이나 근거" 순서로 써 줘.
+추측한 부분은 추측이라고 표시하고, 내가 맞다고 한 카드만 0_나의노하우에 저장해 줘.
+
+## 3. 나를 인터뷰하기
+
+0_나의노하우를 읽고 비어 있는 분야를 찾아 나에게 한 번에 하나씩 질문해 줘.
+일반론이 아니라 실제 사건에서 내가 어떻게 골랐는지를 물어봐 줘. 답을 들으면 카드 초안으로 정리해서 보여 줘.
+
+## 4. 나와 얼마나 비슷한지 시험하기
+
+3_내판결문에서 사건 하나를 골라 줘. 이유 부분은 보지 말고 사실관계만으로 "나라면" 세웠을 전략을 먼저 써 줘.
+그다음 실제 판결과 비교해서 맞은 것, 놓친 것, 필요한 새 카드를 알려 줘.
+`;
