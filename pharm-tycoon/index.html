@@ -52,6 +52,7 @@ h1,h2,.jua{font-family:Jua,Body,sans-serif;font-weight:400}
 .ttop{display:grid;gap:14px;justify-items:center;grid-template-columns:100%}.ttop h1{font-size:clamp(34px,12vw,56px);line-height:1.05;color:#12305c;white-space:nowrap}
 .series{background:#c2410c;color:#fff;font:400 clamp(27px,8.6vw,38px)/1.1 Jua,Body;padding:11px 26px 9px;border-radius:99px;white-space:nowrap}
 .lead{font-size:17px;line-height:1.4;font-weight:600;color:#12305c}
+.newlaw{display:flex;align-items:center;gap:12px;text-align:left;background:#ffd23f;color:#3a2400;border-radius:10px;padding:8px 14px;font-size:15px;line-height:1.35;font-weight:650}.newlaw b{font:400 22px/1.1 Jua,Body;color:#b3161b;white-space:nowrap}
 .tbot{display:grid;gap:12px;justify-items:center}.tbot .btn{min-height:58px;font-size:24px;box-shadow:0 4px 0 #083d2d}.tbot .link{font-weight:650;background:#fff3d6;border-radius:8px;text-decoration:none;padding:0 20px;margin-top:8px;box-shadow:0 2px 0 #a06f3c}.tbot .foot{color:#2e2013;font-weight:600;background:none;padding:0 8px;margin-top:2px}
 .chg{background:#fff;padding:8px 12px;display:grid;gap:2px}.chg s{color:var(--soft);font-size:15px}.chg b{font:400 20px/1.25 Jua,Body;color:var(--green)}
 details.more.more{background:none;border:0}.more>summary{min-height:36px;padding:6px 0;font-size:15px;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}.more p{padding:0}.more .basis p,.more .case p{padding-bottom:4px}
@@ -206,7 +207,7 @@ addEventListener("resize",()=>size());document.fonts&&document.fonts.ready.then(
 function title(){
  S.mode="title";S.actors=[];hang();$("board").hidden=$("say").hidden=false;$("hud").hidden=true;$("app").classList.remove("play");
  const best=+store.get("best")||0;
- show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>귤귤약국 : 광고편</h1><p class="lead"><b>이 광고, 걸어도 될까?</b>변호사가 실제 사건 ${Object.keys(CASES).length}건으로 만들었어요</p></div>
+ show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>귤귤약국 : 광고편</h1><p class="lead"><b>이 광고, 걸어도 될까?</b>변호사가 실제 사건 ${Object.keys(CASES).length}건으로 만들었어요</p><p class="newlaw"><b>새 법 반영</b>비대면진료 약 배송<br>2026년 12월 24일 시행</p></div>
  <div class="tbot"><button class="btn" id="go">개국하기</button>
  ${best?`<p class="foot">최고 기록 단골 ${best}명</p>`:""}<p class="foot one">교육용 게임이며, 개별 사안에 대한 법률 자문이 아닙니다</p></div>`);size();
  on("#go",ask);
