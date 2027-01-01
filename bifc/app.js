@@ -315,7 +315,7 @@ $('shotSave').onclick = async () => {
 $('shotPrint').onclick = () => print();
 
 // ---- 처음, 고르기 ----
-$('favs').innerHTML = Object.entries(CHARS).map(([k, a]) => `<button data-f="${k}"><svg viewBox="0 0 100 100">${a.d}</svg>${a.n}</button>`).join('') + `<button data-f="own"><svg viewBox="0 0 100 100">${px('u_pencil')}</svg>내가 그릴래</button>`;
+$('favs').innerHTML = Object.entries(CHARS).map(([k, a]) => `<button data-f="${k}"><svg viewBox="0 0 100 100">${a.d}</svg>${a.n}</button>`).join('') + `<button data-f="own"><svg viewBox="0 0 100 100">${MI.pencil}</svg>내가 그릴래</button>`;
 const fresh = (fav, own = null) => ({ id: Date.now().toString(36), fav, own, back: 'sea', ink: [], go: false, step: 0, prize: null, items: [{ i: 'start', t: 'start', x: 210, y: 850, s: 1 }, { i: 'money', t: 'place', k: 'money', x: 570, y: 680, s: 1, m: 0 }, { i: 'book', t: 'place', k: 'book', x: 250, y: 430, s: 1, m: 0 }, { i: 'chest', t: 'chest', x: 570, y: 190, s: 1 }] });
 const begin = m => { cur = m; maps.unshift(m); past = []; sel = null; tab = 'place'; keep(); show('board'); const [a, b] = m.items.filter(i => i.t === 'place'); askMission(a, () => askMission(b)); };
 $('favs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; if (b.dataset.f === 'own') openPad('좋아하는 걸 그려 봐!', s => begin(fresh('own', s))); else begin(fresh(b.dataset.f)); };
@@ -337,10 +337,14 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 
 // 첫 화면 그림: 섬으로 난 보물길
 {
-$('hero').innerHTML = `<svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="빌딩과 전시관, 서점이 있는 보물섬">${px('b_hero', 1200, 560)}
-  ${at(395, 318, 170, PLACES.money.d)}${at(800, 326, 160, PLACES.book.d)}${at(292, 366, 84, DECOS.tree.d)}${at(900, 372, 84, DECOS.tree.d)}
-  <path d="M470 488C540 420 680 426 745 480" fill="none" stroke="#ff4f3e" stroke-width="10" stroke-linecap="square" stroke-dasharray="1 24"/>
-  ${at(410, 462, 128, CHARS.dino.d)}${at(610, 478, 104, CHARS.cat.d)}${at(800, 462, 124, chest(1))}${at(95, 404, 112, DECOS.ship.d)}</svg>`;
+  const sand = (d, f) => `<path d="${d}" fill="${f}"/>`;
+  $('hero').innerHTML = `<svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="빌딩과 전시관, 서점이 있는 보물섬"><rect width="1200" height="560" fill="#a5e8f2"/><circle cx="900" cy="200" r="50" fill="#ffd84a"/>
+  <g fill="#fff" transform="translate(0 90)"><ellipse cx="330" cy="90" rx="80" ry="24"/><ellipse cx="380" cy="72" rx="46" ry="28"/><ellipse cx="1010" cy="180" rx="76" ry="20"/><ellipse cx="960" cy="164" rx="40" ry="24"/></g>
+  ${sand('M0 330q160-70 330-20t330-30 540 40v240H0z', '#7ed3e0')}${sand('M0 400h1200v160H0z', '#19b0c8')}${[[60, 440], [1060, 450], [1120, 520], [20, 520]].map(a => wave(...a, '#8fe6ef')).join('')}
+  ${sand('M170 480q30-110 310-130 300-40 420 40 110 40 130 90 0 60-430 62T170 480z', '#ffe3a1')}${sand('M250 400q100-70 300-64 240-20 340 66-160 50-330 30-180 26-310-32z', '#a9dd7c')}
+  ${at(600, 246, 280, PLACES.tower.d)}${at(385, 315, 180, PLACES.money.d)}${at(800, 325, 170, PLACES.book.d)}${at(290, 372, 80, DECOS.tree.d)}${at(895, 382, 76, DECOS.tree.d)}
+  <path d="M470 480C540 400 680 410 750 470" fill="none" stroke="#ff4f3e" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 24"/>
+  ${at(410, 475, 124, CHARS.dino.d)}${at(610, 478, 96, CHARS.cat.d)}${at(800, 470, 128, chest(1))}${at(130, 400, 110, DECOS.ship.d)}</svg>`;
 }
 
 // 새 판으로 바뀌어도 하던 화면을 이어서 연다
