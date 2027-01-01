@@ -120,3 +120,10 @@ export async function readHwp(buf) {
   if (!out.some(t => t.trim())) throw new Error('한글 파일에서 글을 찾지 못했습니다. PDF로 저장해서 넣어 주세요.');
   return out;
 }
+
+// 가린 초안 파일을 모양 그대로 두고 글자만 실명으로 되돌린다
+export async function backOffice(file, ext, f) {
+  const z = await JSZip.loadAsync(file), re = ext === 'docx' ? /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/ : /^Contents\/(section\d+|masterpage\d+)\.xml$/i;
+  for (const n of Object.keys(z.files)) if (re.test(n)) { const d = parse(await z.file(n).async('string')); if (d.getElementsByTagName('parsererror').length) throw new Error('문서 안을 읽지 못했습니다.'); maskXml(d, f); z.file(n, text(d)); } else if (/^Preview\/PrvText\.txt$/i.test(n)) z.file(n, f(await z.file(n).async('string')));
+  return z.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: file.type || 'application/octet-stream' });
+}

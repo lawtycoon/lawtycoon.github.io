@@ -1,3 +1,4 @@
+import { ID, nos, sameRow } from './ledger.js';
 // 이름 대조표 백업: 비밀번호로 잠근 파일 하나. 비밀번호 없이는 아무도(만든 사람도) 열 수 없다
 const ITER = 600000, KIND = '또 하나의 나 이름 대조표', enc = new TextEncoder();
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -23,7 +24,7 @@ export function merge(now, bak) {
   const ids = { ...bak.ids }, used = new Set(Object.values(ids)), lost = [], people = [], seqs = new Set(bak.people.map(t => t.seq)), taken = new Set();
   for (const k in now.ids) if (has(ids, k)) { if (ids[k] !== now.ids[k]) lost.push(k.replace(/^g:/, '')); } else if (used.has(now.ids[k])) lost.push(k.replace(/^g:/, '')); else { ids[k] = now.ids[k]; used.add(ids[k]); }
   // 별칭(사건번호1)은 PC마다 뜻이 다를 수 있어, 실제 사건번호나 사건 묶음 이름으로 같은 사건인지 본다
-  const real = (o, t) => new Set(t.keys.flatMap(k => /^g:/.test(k) ? [k] : Object.keys(o.ids).filter(n => o.ids[n] === k))), same = (t, b) => { const r = real(now, t); return [...real(bak, b)].some(k => r.has(k)); };
+  const row = (o, k) => (o.ledger || []).find(r => 'g:' + r.id === k), real = (o, t) => new Set(t.keys.flatMap(k => /^g:/.test(k) ? (ID.test(k.slice(2)) && row(o, k) ? [...nos(row(o, k)), 'c:' + row(o, k).client] : [k]) : Object.keys(o.ids).filter(n => o.ids[n] === k))), same = (t, b) => { const r = real(now, t); return [...real(bak, b)].some(k => r.has(k)); };
   for (const b of bak.people) {
     const t = now.people.find(t => !taken.has(t) && t.seq === b.seq && same(t, b)); if (!t) { people.push(b); continue; }
     taken.add(t);
@@ -34,5 +35,6 @@ export function merge(now, bak) {
     people.push(o);
   }
   for (const t of now.people) if (!taken.has(t)) { if (seqs.has(t.seq) || bak.people.some(b => b.keys.some(k => t.keys.includes(k)))) lost.push(...Object.keys(t.n)); else { people.push(t); seqs.add(t.seq); } }
-  return { ids, people, keep: [...new Set([...(bak.keep || []), ...(now.keep || [])])], casedir: { ...(bak.casedir || {}), ...(now.casedir || {}) }, lost: [...new Set(lost)] };
+  const ledger = (bak.ledger || []).map(r => ({ ...r })); for (const r of now.ledger || []) { const t = ledger.find(x => x.id === r.id); if (!t) ledger.push(r); else if (sameRow(t, r)) for (const k in r) t[k] = r[k] || t[k]; else lost.push(`${r.id} ${r.client || r.nick || ''}`.trim()); }
+  return { ids, people, ledger, keep: [...new Set([...(bak.keep || []), ...(now.keep || [])])], casedir: { ...(bak.casedir || {}), ...(now.casedir || {}) }, lost: [...new Set(lost)] };
 }
