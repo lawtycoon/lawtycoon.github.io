@@ -813,7 +813,7 @@ function logCard(c, gs) {
   const res = el('select', {}, ...[['', '아직 진행 중'], ...C.OUTCOMES.map(o => [o, o])].map(([v, t]) => el('option', { value: v, textContent: t }))); res.value = c.outcome || '';
   const why = box('why', '', '증거, 법리, 주장 방법, 바꿀 수 없었던 사정을 나눠 적으면 좋습니다', 4), name = () => { why.querySelector('span').textContent = (WHY[res.value] || '이기거나 진 이유') + ' (내 생각)'; }; name(); res.onchange = name;
   const like = el('select', {}, ...['', ...C.LIKES].map(v => el('option', { value: v, textContent: v || '고르지 않음' }))); like.value = c.like || '';
-  const line = el('input', { placeholder: '예: 2차 변론, 도달 여부 물음', autocomplete: 'off' }), ok = el('p', { className: 'good', role: 'status', hidden: true });
+  const line = el('input', { placeholder: '예: 2차 변론 출석', autocomplete: 'off' }), ok = el('p', { className: 'good', role: 'status', hidden: true });
   const keep = () => { const o = c.outcome || ''; for (const k in inputs) c[k] = inputs[k].value.trim(); c.outcome = res.value; c.like = like.value; if (c.outcome) c.done = 'yes'; else if (o) c.done = 'no'; if (c.outcome !== o) addLog(c, c.outcome ? `결과: ${c.outcome}` : '결과를 진행 중으로 되돌림'); if (line.value.trim()) addLog(c, line.value); saveCards(); drawCases(); };
   const docs = ([...gs].find(([, g]) => g.paths.some(p => p[0] === '6' && C.parseMeta(lib[p])['번호'] === c.id))?.[1].paths || []).filter(p => p[0] !== '6'), names = { 7: '내 서면', 8: '상대방 서면', 3: '판결문', A: '대표님 서면' };
   const logs = (c.log || '').split('\n').map(l => l.replace(/^- /, '').trim()).filter(Boolean);
@@ -896,7 +896,7 @@ function drawGrow() {
     el('p', { className: 'sub', textContent: !done.length ? '아직 끝난 사건이 없습니다. 아래 "예전 사건 넣기"에서 한 줄씩 넣어 보세요.' : done.length < 5 ? `끝난 사건 ${done.length}건. ${5 - done.length}건을 더 넣으면 되풀이되는 모습이 보입니다. 지금은 참고로만 보세요.` : `끝난 사건 ${done.length}건에서 본 모습입니다.` }),
     cases.some(c => c.like || c.good?.trim()) ? el('div', { className: 'kinds' }, ...quad.map(([t, d, l]) => el('div', {}, el('h3', { textContent: t }), el('p', { textContent: d }), l.length ? el('ul', { className: 'qs' }, ...l.slice(0, 6).map(([k, o]) => el('li', { textContent: `${k} (${o.n}건)` }))) : el('p', { textContent: '아직 없음' })))) : '',
     good.length ? el('div', { className: 'card' }, el('h3', { textContent: '내가 잘한 것' }), el('ul', { className: 'qs' }, ...good.map(c => el('li', {}, c.good, el('span', { className: 'sub', textContent: `  ${c.name}` }))))) : '',
-    rows.length ? el('details', { className: 'card' }, el('summary', { textContent: '분야별 숫자 보기' }), el('div', { className: 'tw' }, el('table', {}, el('tr', {}, ...['분야', '맡은 사건', '끝난 사건', '이김', '또 맡고 싶다', '피하고 싶다'].map(t => el('th', { textContent: t }))), ...rows.map(([k, o]) => el('tr', {}, el('th', { textContent: k }), ...[o.n, o.done, o.win, o.like, o.no].map(v => el('td', { textContent: v || '–' }))))))) : '');
+    rows.length ? el('details', { className: 'card' }, el('summary', { textContent: '분야별 숫자 보기' }), el('div', { className: 'tw' }, el('table', {}, el('tr', {}, ...['분야', '맡은 사건', '끝난 사건', '이김', '끌림', '꺼림'].map(t => el('th', { textContent: t }))), ...rows.map(([k, o]) => el('tr', {}, el('th', { textContent: k }), ...[o.n, o.done, o.win, o.like, o.no].map(v => el('td', { textContent: v || '–' }))))))) : '');
   const ss = strongs().reverse(), rm = c => link('지우기', () => { if (confirm('이 기록을 지울까요?')) { bury(c); cards = cards.filter(x => x !== c); saveCards(); drawCards(); } });
   $('gnow').replaceChildren(...(ss.length ? ss.map((c, i) => el('details', { className: 'strong', open: !i }, el('summary', { textContent: `${c.proof}에 찾은 강점` }), el('p', { style: 'white-space:pre-wrap', textContent: c.how.replace(/^#+\s*|\*\*/gm, '') }), rm(c))) : [el('p', { textContent: '아직 남긴 것이 없습니다. 아래 단추로 물어보고, 받은 답을 남겨 두세요.' })]));
   $('gask').disabled = !cases.length && !cards.length; if (!dedit || !$('dtext').value) drawDay();
@@ -1077,7 +1077,7 @@ function drawPrompt() {
   if (task === 'write') drawCheck();
   const t = promptText(); $('a-out').value = t; const big = t.length > 120000;
   $('a-size').textContent = `자료 ${picked.size}개 · ${t.length.toLocaleString()}자${big ? ' · 아주 깁니다. 꼭 필요한 자료만 남기면 답이 더 정확합니다.' : t.length > LONG ? ' · 길어서 파일(md)로 전달합니다.' : ''}`; $('a-go').textContent = t.length > LONG ? '파일로 받고 Claude 열기' : '복사하고 Claude 열기'; $('a-size').className = big ? 'need' : 'sub';
-  const ns = C.maybeNames($('a-words').value.replace(/\[[^\]]*가림\]/g, '')); $('a-warn').hidden = !ns.length; $('a-warn').textContent = ns.length ? `실명이면 별칭으로 바꿔 주세요: ${ns.join(', ')}` : '';
+  const wt = $('a-words').value.replace(/\[[^\]]*가림\]/g, ''), ns = [...new Set([...C.ownNames(wt), ...C.suspects(wt)].map(x => x.n))]; $('a-warn').hidden = !ns.length; $('a-warn').textContent = ns.length ? `실명이면 별칭으로 바꿔 주세요: ${ns.join(', ')}` : '';
 }
 // 서면 종류와 사건을 골랐는지 보고, 사건 기록에 남긴다
 const ready = () => {
