@@ -6,9 +6,9 @@
 <title>귤귤약국 : 광고편</title>
 <meta name="claude:search" content="제주 바다 앞 귤귤약국에서 약사와 건강기능식품 판매자가 광고 문구를 골라 열두 달 동안 가게를 운영하는 그림 게임. 손님을 끄는 문구와 단속 위험을 저울질하고, 문구마다 근거 조문, 처분 기준, 고쳐 쓴 예시를 보여 준다. 끝나면 광고 점검표를 복사할 수 있다. 광고 규제 교육용 타이쿤.">
 <meta name="author" content="꼬마대군">
-<meta name="description" content="제주 바다 앞 귤귤약국을 열두 달 꾸리는 게임. 변호사가 약사와 건강기능식품 판매자를 위해 실제 사건으로 만들었습니다. 로그인과 광고가 없습니다.">
+<meta name="description" content="제주 바다 앞 귤귤약국을 열두 달 꾸리는 게임. 변호사가 판결문, 결정문, 재결례를 토대로 약사와 건강기능식품 판매자를 위해 만들었습니다. 로그인과 광고가 없습니다.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://lawtycoon.github.io/pharm-tycoon/">
-<meta property="og:title" content="귤귤약국 : 광고편 (로타이쿤 의료시리즈)"><meta property="og:description" content="이 광고, 걸어도 될까? 변호사가 실제 사건으로 만든 약국 광고 게임">
+<meta property="og:title" content="귤귤약국 : 광고편 (로타이쿤 의료시리즈)"><meta property="og:description" content="이 광고, 걸어도 될까? 변호사가 판결문, 결정문, 재결례를 토대로 만든 약국 광고 게임">
 <meta property="og:image" content="https://lawtycoon.github.io/pharm-tycoon/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f6b4f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="귤귤약국">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -92,6 +92,8 @@ details.more.more{background:none;border:0}.more>summary{min-height:36px;padding
 .basis q{display:block;quotes:none;background:#fff;padding:8px 10px;margin-top:4px;border-left:3px solid var(--line);line-height:1.6}.basis a{color:var(--green);display:inline-block;padding:6px 0}
 .case{margin-top:10px;padding:10px 12px;background:#fff8e3;border-left:5px solid #c98a1b;font-size:16px;display:grid;gap:5px}
 .case .no{font-size:14px;color:var(--soft)}.panel h2 .tag{margin-left:8px;vertical-align:middle;font-family:Body}.tag.red{background:#b3161b}.tag{justify-self:start;display:inline-block;background:#7a4a10;color:#fff;font-size:14px;font-weight:600;padding:2px 9px;border-radius:4px}
+.case .src,.in .src{font-weight:700;color:#12305c}.src span{margin-left:7px;font-weight:400;font-size:14px;color:var(--soft)}
+.cases .src{display:none}
 .out{font-weight:700}.out.keep,.out.guilty,.out.redo{color:#a81d1d}.out.cut{color:#7a5200}.out.off{color:#14704b}
 .cases details p{font-size:16px}
 .bust{background:#8f1418;color:#fff;padding:8px 12px}
@@ -179,14 +181,15 @@ function basis(o,k){
  ${!ok&&o.p==="hff"&&!ids.includes("f8_10")?"<p>건강기능식품 광고라서 심의 없이 걸면 제8조 제1항 제10호 위반도 따로 문제가 돼요.</p>":""}</details></div>`}
 /* 실제 사건과 결과 */
 const OLD=x=>`<p class="no">적용한 법: ${x.l||(x.o?"옛 "+x.o+". 지금의 식품표시광고법이 생기기 전 일이에요.":"식품표시광고법")}</p>${x.y?`<p class="no">식품이 아니라 ${x.y} 광고 사건이라 적용 법이 달라요.</p>`:""}${x.x?`<p class="no">${x.x}</p>`:""}`;
-const caseIn=x=>`<p>${x.f}</p><p>${x.w}</p><p class="out ${x.t}">결과: ${x.r}</p>${OLD(x)}<p class="no">${x.n} (${x.d})</p>`;
-const caseBox=(k,like)=>k?`<div class="case"><span class="tag">${like?"비슷한 실제 사건":"실제 사건"}${CASES[k].m==="그 밖"?"":" · "+CASES[k].m}</span>${caseIn(CASES[k])}</div>`:"";
-const noCase=c=>c.v!=="g"&&!c.c?'<p class="note" style="margin-top:8px">이 문구와 꼭 맞는 실제 사건은 아직 찾지 못했어요. 판정은 법 조문을 따랐어요.</p>':"";
+const KINDS=["판결문","결정문","재결례","언론 보도"],doc=x=>KINDS[x.n.includes("사건번호 없음")?3:/^헌법/.test(x.n)?1:/위원회/.test(x.n)?2:0],from=x=>doc(x)+(x.m==="그 밖"?"":" · "+x.m);
+const caseIn=x=>`<p class="src">${x.n}<span>${x.d}</span></p><p>${x.f}</p><p>${x.w}</p><p class="out ${x.t}">결과: ${x.r}</p>${OLD(x)}`;
+const caseBox=(k,like)=>k?`<div class="case"><span class="tag">${like?"비슷한 사건의 ":""}${from(CASES[k])}</span>${caseIn(CASES[k])}</div>`:"";
+const noCase=c=>c.v!=="g"&&!c.c?'<p class="note" style="margin-top:8px">이 문구와 꼭 맞는 판결문이나 재결례는 아직 찾지 못했어요. 판정은 법 조문을 따랐어요.</p>':"";
 /* 근거 조문과 실제 사건은 접어 두고, 눌러야 펼쳐진다 */
 const proofIn=(o,k,like,kind)=>`${o.more?`<p>${o.more}</p>`:""}${caseBox(k,like)}${like?noCase(o):""}${basis(o,kind)}`;
 const card=(v,t,why,inner)=>`<details class="verdict ${v}"><summary><b class="jua">${t}</b><span class="why">${why}</span><span class="see">근거 보기</span></summary>${inner}</details>`;
 const tip=(h,t)=>`<div class="tip"><canvas id="tp"></canvas><p><b>${h}</b>${t}</p></div>`;
-const proof=(o,k,like,kind)=>`<details class="more"><summary>${k?"근거와 실제 사건":"근거"} 보기</summary>${proofIn(o,k,like,kind)}</details>`;
+const proof=(o,k,like,kind)=>`<details class="more"><summary>${k?"근거와 "+doc(CASES[k]):"근거"} 보기</summary>${proofIn(o,k,like,kind)}</details>`;
 function hang(html){$("wall").hidden=!html;$("wall").innerHTML=html||""}
 function yearHTML(){let h="";for(let i=0;i<MONTHS;i++){const r=s.log[i];h+=`<i class="${r?(r.hits.length?"r":r.viol?"y":r.days?"g":"x"):i===s.month-1?"now":""}"></i>`}return h}
 function hud(){$("app").classList.add("play");$("hud").hidden=false;$("mon").textContent=Math.min(MONTHS,s.month)+"월";$("money").textContent=won(s.money);$("reg").textContent=s.regular+"명";$("trust").textContent=s.trust;$("year").innerHTML=yearHTML();
@@ -207,7 +210,7 @@ addEventListener("resize",()=>size());document.fonts&&document.fonts.ready.then(
 function title(){
  S.mode="title";S.actors=[];hang();$("board").hidden=$("say").hidden=false;$("hud").hidden=true;$("app").classList.remove("play");
  const best=+store.get("best")||0;
- show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>귤귤약국 : 광고편</h1><p class="lead"><span class="newlaw">신법 반영 완료(2026. 12. 24. 시행)</span><b>이 광고, 걸어도 될까?</b>변호사가 실제 사건 ${Object.keys(CASES).length}건으로 만들었어요</p></div>
+ show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>귤귤약국 : 광고편</h1><p class="lead"><span class="newlaw">신법 반영 완료(2026. 12. 24. 시행)</span><b>이 광고, 걸어도 될까?</b>판결문·결정문·재결례를 토대로<br>변호사가 만들었어요</p></div>
  <div class="tbot"><button class="btn" id="go">개국하기</button>
  ${best?`<p class="foot">최고 기록 단골 ${best}명</p>`:""}<p class="foot one">교육용 게임이며, 개별 사안에 대한 법률 자문이 아닙니다</p></div>`);size();
  on("#go",ask);
@@ -234,7 +237,7 @@ const sus=()=>{const d=CORE.openDays(s);return d<30?`<p class="warn">영업정�
 function event(){
  const e=s.events[s.month];S.actors=[{k:e.who==="customer"?"c1":e.who,x:292,y:182,tx:206,dir:-1}];
  const good=`<button class="btn alt" data-b="0">${e.good.b}</button>`,bad=`<button class="btn alt" data-b="1">${e.bad.b}</button>`;
- show(`<h2>${{customer:"어떻게 할까요?",seller:"솔깃한 제안",insp:"지적을 받았어요"}[e.who]}<span class="tag">실제 사건${CASES[e.c].m==="그 밖"?"":" · "+CASES[e.c].m}</span></h2>${sus()}<div class="talk"><canvas id="po"></canvas><p>${e.t}</p></div>${s.month%4?bad+good:good+bad}`);
+ show(`<h2>${{customer:"어떻게 할까요?",seller:"솔깃한 제안",insp:"지적을 받았어요"}[e.who]}<span class="tag">${from(CASES[e.c])}</span></h2>${sus()}<div class="talk"><canvas id="po"></canvas><p>${e.t}</p></div>${s.month%4?bad+good:good+bad}`);
  ART.portrait($("po"),e.who==="customer"?"pharm":e.who);
  on("[data-b]",b=>{turn.ev=b.dataset.b==="1";ads()})}
 function ads(){
@@ -335,9 +338,9 @@ function book(){
  <p><b>영업정지가 없어도 수사는 받아요.</b> 식품 광고 영업정지는 허가, 등록, 신고한 영업자에게만 내려요. 약국에서 건강기능식품을 팔 때는 판매업 신고를 안 해도 돼서, 신고하지 않은 약국은 형사 고발로 이어질 수 있어요. <span class="law">식품표시광고법 제16조, 제26조, 제27조, 건강기능식품법 제6조 제2항 단서</span></p>
  <p><b>수사는 경찰이나 특별사법경찰이 해요.</b> 특별사법경찰은 시ㆍ도와 시ㆍ군ㆍ구뿐 아니라 식약처에도 있고, 각자 관할 구역 사건을 맡아요. <span class="law">사법경찰직무법 제5조 제8호, 제6조 제6호</span></p>
  <p><b>실제로 약국 7곳이 적발됐어요.</b> 블로그와 인스타그램, 진열대에서 식품을 병에 좋은 것처럼 알렸고, 식약처는 경찰이나 특별사법경찰에 고발할 예정이라고 했어요. 그 뒤 결과는 확인하지 못했어요. <span class="law">데일리팜 2026년 3월 25일 보도</span></p>
- <h2>실제 사건 ${Object.keys(CASES).length}건</h2>
- <p>행정심판 재결과 법원 판결, 헌법재판소 결정이에요. 배우 가운 사건 하나만 언론 보도를 보고 옮겼어요. 누르면 무슨 일이 있었고 어떻게 끝났는지 볼 수 있어요. 왼쪽 줄이 빨간색이면 광고한 쪽이 졌고, 노란색이면 처분이 줄었고, 초록색이면 광고한 쪽 손을 들어 준 사건이에요.</p>
- <div class="cases" style="display:grid;gap:8px">${[["블로그와 SNS",["블로그","SNS"]],["홈페이지",["홈페이지"]],["쇼핑몰, 검색 광고, 앱",["쇼핑몰","검색 광고","앱"]],["매장, 신문, 그 밖",["그 밖"]]].map(([h,ms])=>{const a=Object.values(CASES).filter(x=>ms.includes(x.m)).sort((p,q)=>!!p.y-!!q.y);return `<h3 style="font-size:17px;margin-top:6px">${h} (${a.length}건)</h3>`+a.map(x=>`<details class="${x.t==="off"?"g":x.t==="cut"?"y":"r"}"><summary>${x.r}<br><span>${x.y?x.y+" 광고, ":""}${x.n}</span></summary>${caseIn(x)}</details>`).join("")}).join("")}</div>
+ <h2>토대가 된 판결문·결정문·재결례</h2>
+ <p>${KINDS.map(k=>k+" "+Object.values(CASES).filter(x=>doc(x)===k).length+"건").join(", ")}이에요. 문제로 내지 않은 참고 사건도 함께 실었어요. 누르면 무슨 일이 있었고 어떻게 끝났는지 볼 수 있어요. 왼쪽 줄이 빨간색이면 광고한 쪽이 졌고, 노란색이면 처분이 줄었고, 초록색이면 광고한 쪽 손을 들어 준 사건이에요.</p>
+ <div class="cases" style="display:grid;gap:8px">${[["블로그와 SNS",["블로그","SNS"]],["홈페이지",["홈페이지"]],["쇼핑몰, 검색 광고, 앱",["쇼핑몰","검색 광고","앱"]],["매장, 신문, 그 밖",["그 밖"]]].map(([h,ms])=>{const a=Object.values(CASES).filter(x=>ms.includes(x.m)).sort((p,q)=>!!p.y-!!q.y);return `<h3 style="font-size:17px;margin-top:6px">${h} (${a.length}건)</h3>`+a.map(x=>`<details class="${x.t==="off"?"g":x.t==="cut"?"y":"r"}"><summary>${x.r}<br><span>${doc(x)} · ${x.y?x.y+" 광고, ":""}${x.n} (${x.d})</span></summary>${caseIn(x)}</details>`).join("")}).join("")}</div>
  <p class="note">식품과 건강기능식품 광고에서 광고한 쪽 손을 들어 준 사건은 모두 옛 법을 적용했어요. 지금도 똑같이 판단할지는 알 수 없으니 따라 쓰지 마세요. 실제 처분 기간은 업종과 당시 법, 사정에 따라 게임 속 기간과 달라요.</p>
  <h2>그사이 판례가 바뀐 것</h2>
  <p><b>건강기능식품 사전심의는 바뀌었어요.</b> 헌법재판소는 2010년에 괜찮다고 했다가(2006헌바75), 2018년 6월 28일에 그 결정을 바꿔 위헌이라고 했어요(2016헌가8 등). 심의를 아예 안 받은 광고를 처벌하던 조항도 2019년 5월 30일에 위헌이 됐어요(2019헌가4).</p>
