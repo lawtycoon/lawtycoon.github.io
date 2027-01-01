@@ -6,9 +6,9 @@
 <title>귤귤약국 : 광고편</title>
 <meta name="claude:search" content="제주 바다 앞 귤귤약국에서 약사와 건강기능식품 판매자가 광고 문구를 골라 열두 달 동안 가게를 운영하는 그림 게임. 손님을 끄는 문구와 단속 위험을 저울질하고, 문구마다 근거 조문, 처분 기준, 고쳐 쓴 예시를 보여 준다. 끝나면 광고 점검표를 복사할 수 있다. 광고 규제 교육용 타이쿤.">
 <meta name="author" content="꼬마대군">
-<meta name="description" content="제주 바다 앞 귤귤약국을 열두 달 꾸리는 게임. 약사와 건강기능식품 판매자를 위해 만들었습니다. 로그인과 광고가 없습니다.">
+<meta name="description" content="제주 바다 앞 귤귤약국을 열두 달 꾸리는 게임. 변호사가 약사와 건강기능식품 판매자를 위해 실제 사건으로 만들었습니다. 로그인과 광고가 없습니다.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://lawtycoon.github.io/pharm-tycoon/">
-<meta property="og:title" content="귤귤약국 : 광고편 (로타이쿤 의료시리즈)"><meta property="og:description" content="이 문구, 걸어도 될까? 제주 바다 앞 귤귤약국의 열두 달">
+<meta property="og:title" content="귤귤약국 : 광고편 (로타이쿤 의료시리즈)"><meta property="og:description" content="이 광고, 걸어도 될까? 변호사가 실제 사건으로 만든 약국 광고 게임">
 <meta property="og:image" content="https://lawtycoon.github.io/pharm-tycoon/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f6b4f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="귤귤약국">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -42,6 +42,9 @@ h1,h2,.jua{font-family:Jua,Body,sans-serif;font-weight:400}
 .wall .pop{width:100%;height:100%;font-size:4.7cqw;padding:1cqw}
 .wall .pop small{font-size:3cqw}
 .say{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#12305c;font-size:5.7cqw;line-height:1.15;text-align:center;white-space:nowrap;padding:.42em .7em .34em;border-radius:.7em}.say::after{content:"";position:absolute;left:64%;top:calc(100% - 1px);border:.32em solid transparent;border-top:.45em solid #fff;border-bottom:0}
+.lead b{display:block;font:400 clamp(20px,6vw,27px)/1.2 Jua,Body;margin-bottom:5px}
+.verdict .why em{display:block;font-style:normal;font-weight:700;color:#0f6b50}
+.tip{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border-radius:10px;padding:8px 12px 8px 8px;font-size:15px;line-height:1.4}.tip canvas{width:52px;height:52px;border-radius:8px;flex:none}.tip b{display:block;color:#0f6b50}
 .board{position:absolute;left:35.4%;width:58.4%;top:19.4%;height:13%;display:grid;place-items:center;color:#fff;font-size:7.4cqw;line-height:1;letter-spacing:.16em;text-indent:.16em}
 /* 첫 화면: 그림 한 장이 화면을 채우고 제목은 하늘에, 버튼은 바닥에 놓인다 */
 .app.title{position:relative;height:100vh;height:100dvh;min-height:440px;overflow:hidden}.app.title .scene{position:absolute;inset:0}.app.title #cv{height:100%;aspect-ratio:auto}
@@ -110,7 +113,9 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 details .case p,details .basis p{padding:0}
 /* 세로가 짧은 화면에서는 바닥 그림을 판으로 조금 덮어 한 화면에 담는다 */
 .panel{position:relative;background:var(--mint)}.app.hit .scene{margin-bottom:-56px}
-@media (max-height:660px){.todo{display:none}.app.play .scene{margin-bottom:-32px}.app.play.hit .scene{margin-bottom:-68px}.app.play .panel{gap:7px;padding-top:7px;padding-bottom:8px}.app.play .btn{min-height:46px}.end{gap:7px}.end h1{font-size:30px}.nums div{padding:5px}.verdict .why{font-size:15px;line-height:1.3}.ad .pop{min-height:74px}}
+@media (max-height:820px){.app.play:has(.end) .scene{margin-bottom:-40px}}
+@media (max-height:740px){.app.play.hit .scene{margin-bottom:-74px}.end{gap:10px}}
+@media (max-height:660px){.app.play:has(.end) .scene{margin-bottom:-60px}.tip{padding:5px 10px 5px 6px;line-height:1.3}.todo{display:none}.app.play .scene{margin-bottom:-32px}.app.play.hit .scene{margin-bottom:-68px}.app.play .panel{gap:7px;padding-top:7px;padding-bottom:8px}.app.play .btn{min-height:46px}.end{gap:7px}.end h1{font-size:30px}.nums div{padding:5px}.verdict .why{font-size:15px;line-height:1.3}.ad .pop{min-height:74px}}
 .sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (min-width:700px){.app.title{height:min(780px,calc(100dvh - 40px))}.app{min-height:0;margin:20px auto;outline:4px solid var(--ink)}}
 </style>
@@ -177,6 +182,7 @@ const noCase=c=>c.v!=="g"&&!c.c?'<p class="note" style="margin-top:8px">이 문�
 /* 근거 조문과 실제 사건은 접어 두고, 눌러야 펼쳐진다 */
 const proofIn=(o,k,like,kind)=>`${o.more?`<p>${o.more}</p>`:""}${caseBox(k,like)}${like?noCase(o):""}${basis(o,kind)}`;
 const card=(v,t,why,inner)=>`<details class="verdict ${v}"><summary><b class="jua">${t}</b><span class="why">${why}</span><span class="see">근거 보기</span></summary>${inner}</details>`;
+const tip=(h,t)=>`<div class="tip"><canvas id="tp"></canvas><p><b>${h}</b>${t}</p></div>`;
 const proof=(o,k,like,kind)=>`<details class="more"><summary>${k?"근거와 실제 사건":"근거"} 보기</summary>${proofIn(o,k,like,kind)}</details>`;
 function hang(html){$("wall").hidden=!html;$("wall").innerHTML=html||""}
 function yearHTML(){let h="";for(let i=0;i<MONTHS;i++){const r=s.log[i];h+=`<i class="${r?(r.hits.length?"r":r.viol?"y":r.days?"g":"x"):i===s.month-1?"now":""}"></i>`}return h}
@@ -198,7 +204,7 @@ addEventListener("resize",()=>size());document.fonts&&document.fonts.ready.then(
 function title(){
  S.mode="title";S.actors=[];hang();$("board").hidden=$("say").hidden=false;$("hud").hidden=true;$("app").classList.remove("play");
  const best=+store.get("best")||0;
- show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>귤귤약국 : 광고편</h1><p class="lead">실제 사건 48건을 담은 약국 광고 게임</p></div>
+ show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>귤귤약국 : 광고편</h1><p class="lead"><b>이 광고, 걸어도 될까?</b>변호사가 실제 사건 ${Object.keys(CASES).length}건으로 만들었어요</p></div>
  <div class="tbot"><button class="btn" id="go">개국하기</button><button class="link" id="law">광고 힌트 보기</button>
  <p class="foot">${best?`최고 기록 단골 ${best}명 · `:""}교육용 게임, 법률 자문 아님</p></div>`);size();
  on("#go",()=>{s=CORE.create();S.mode="shop";size();month()});on("#law",()=>book());
@@ -259,31 +265,33 @@ function result(r){
  hud();$("mon").textContent=r.month+"월";S.coins=[];
  S.actors=r.hits.length?[{k:"insp",x:206,y:185,tx:206,dir:-1}]:[];S.mood=r.hits.length?"sad":r.net>=0&&r.days?"joy":"";
  beep(r.hits.length?SFX.bust:SFX.good);
- let h="";const c=r.c;
+ let h="";const c=r.c,tight=r.ev||r.hits.length&&innerHeight<660;
  if(r.hits.length){const sum=s.closed==="law"?"영업소 폐쇄":r.susp?`${r.susp}일 영업정지`:"시정명령";hang(`<span class="pop p2">단속!<small>${sum}</small></span>`);
   h+=`<h2 class="sr">단속에 걸렸어요. ${sum}</h2><div class="bust">${r.hits.map(x=>`<p><span>${KIND[x.k].name} ${x.n}번째</span><b>${dayTxt(x.d)}</b></p>`).join("")}${r.halved?`<p><span>합계 (가벼운 쪽은 절반만)</span><b>${r.susp}일 정지</b></p>`:""}</div>`}
  if(c){const bad=r.illegal,head=bad?(c.v==="r"?"걸면 안 되는 문구였어요":"확인이 필요한 문구였어요"):r.fixed?"고쳐서 걸길 잘했어요":"괜찮은 광고였어요",caught=r.hits.some(x=>x.card);
-  h+=card(bad?c.v:"g",head+(bad&&!caught?' <span class="luck">이번엔 안 걸렸어요</span>':""),c.why,proofIn(c,c.c,1,c.k))}
+  h+=card(bad?c.v:"g",head+(bad&&!caught?' <span class="luck">이번엔 안 걸렸어요</span>':""),c.why+(bad&&c.fix&&tight?`<em>카변이라면: ${flat(c.fix)}</em>`:""),proofIn(c,c.c,1,c.k));
+  if(bad&&c.fix&&!tight)h+=tip("카변이라면 이렇게 써요",flat(c.fix))}
  if(r.ev&&r.evBad!==undefined)h+=card(r.evBad?"r":"g",r.evBad?"위험한 선택이었어요":"잘 버텼어요",r.ev.why,proofIn(r.ev,r.ev.c,0,r.ev.bad.k));
  const mv=[r.newReg?`단골 +${r.newReg}`:"",r.gone?`단골 −${r.gone}`:"",r.days&&r.dTrust?`신뢰 ${r.dTrust>0?"+":"−"}${Math.abs(r.dTrust)}`:""].filter(Boolean).join(", ");
  h+=`<div class="led"><span>손님 ${r.visitors+r.regs}명${mv?", "+mv:""}</span><b>${r.net>0?"+":""}${won(r.net)}</b></div>`;
  h+=`<button class="btn" id="go">${r.over?"한 해 돌아보기":s.month+"월로 넘어가기"}</button>`;
- show(h,r.hits.length);$("live").textContent=r.hits.length?"단속에 걸렸어요":"한 달을 마쳤어요";
+ show(h,r.hits.length);if($("tp"))ART.portrait($("tp"),"kb");$("live").textContent=r.hits.length?"단속에 걸렸어요":"한 달을 마쳤어요";
  on("#go",()=>r.over?end():month())}
 
 function end(){
  const e=CORE.ending(s),bad=e.id==="law"||e.id==="money";S.closed=bad;S.actors=bad?[]:[{k:"kb",x:38,y:187,tx:38,mood:"joy"},{k:"c0",x:204,y:182,tx:204,mood:"joy"},{k:"c2",x:250,y:188,tx:250,mood:"joy"}];S.mood=bad?"":"joy";
  hud();hang(`<span class="pop p${bad?1:0}">${e.t}</span>`);
  if(s.regular>(+store.get("best")||0)&&!bad)store.set("best",s.regular);
- const seen=CARDS.filter(c=>s.seen[c.id]),lab={r:"걸면 안 돼요",y:"확인이 필요해요",g:"괜찮아요"};
- show(`<div class="end"><h1>${e.t}</h1><p>${e.d}</p>
+ const wrong=s.log.reduce((n,r)=>n+r.viol,0),seen=CARDS.filter(c=>s.seen[c.id]),lab={r:"걸면 안 돼요",y:"확인이 필요해요",g:"괜찮아요"};
+ show(`<div class="end"><h1 class="sr">${e.t}</h1><p>${e.d}</p>
  <div class="nums"><div>금고<b>${won(s.money)}</b></div><div>단골<b>${s.regular}명</b></div><div>처분<b>${s.caught.length}번</b></div></div>
- <button class="btn" id="again">다시 한 해 시작하기</button><div class="two"><button class="btn alt" id="share">결과 알리기</button><button class="btn alt" id="rev">내 광고 복습</button></div>
- <div class="two"><button class="link" id="chk">광고 점검표</button><button class="link" id="law">광고 힌트</button></div></div>`);
+ ${tip("카피바라 변호사, 카변의 한마디",wrong?`위험한 광고가 올해 ${wrong}번 나갔어요. 걸기 전에 고치는 게 가장 쉬워요.`:"위험한 문구를 잘 피했어요. 새 문구가 헷갈리면 걸기 전에 물어보세요.")}
+ <button class="btn" id="again">다시 한 해 시작하기</button><button class="btn alt" id="chk">내 광고 점검표 받기</button><div class="two"><button class="link" id="share">결과 알리기</button><button class="link" id="rev">고른 광고 복습</button></div></div>`);
+ ART.portrait($("tp"),"kb",wrong?"":"joy");
  on("#rev",()=>sheet(`<h2 id="dh">내가 고른 광고</h2>${seen.map(c=>`<details class="${c.v}"><summary>${flat(c.t)} <span>${lab[c.v]}</span></summary><p>${c.why}</p>${c.fix?`<p>고쳐 쓰면: ${flat(c.fix)}</p>`:""}<div style="padding:0 12px 10px">${caseBox(c.c,1)}${noCase(c)}${basis(c,c.k)}</div></details>`).join("")}`));
  on("#chk",()=>{sheet(`<h2 id="dh">지금 걸어 둔 광고 점검하기</h2><ul class="chk">${CHECKS.map(t=>`<li><label><input type="checkbox"> <span>${t[0]}<small class="law" style="display:block;margin:2px 0 0">${t[1]}</small></span></label></li>`).join("")}</ul><button class="btn alt" id="copy">점검표 복사하기</button>`);
   $("copy").onclick=async()=>{const b=$("copy");try{await navigator.clipboard.writeText("광고 점검표\n"+CHECKS.map(t=>"□ "+t[0]+" ["+t[1]+"]").join("\n")+"\n("+ASOF+" 기준, 법률 자문 아님)");b.textContent="복사했어요"}catch(x){b.textContent="복사가 안 돼요. 화면을 캡처해 주세요"}}});
- on("#again",()=>{s=CORE.create();month()});on("#law",()=>book());
+ on("#again",()=>{s=CORE.create();month()});
  on("#share",async b=>{const text=`귤귤약국 : 광고편에서 ‘${e.t}’ 결과! 단골 ${s.regular}명, 처분 ${s.caught.length}번`,url="https://lawtycoon.github.io/pharm-tycoon/";
   if(navigator.share)try{await navigator.share({title:"귤귤약국 : 광고편",text,url});return}catch(x){if(x.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text+"\n"+url);b.textContent="복사했어요. 붙여 넣어 보내세요"}catch(x){b.textContent="이 화면을 캡처해서 보내 주세요"}})}
