@@ -205,6 +205,8 @@ const keepNo = (n, on) => { const k = keeps(); on ? k.add(n) : k.delete(n); try 
 const hideIds = t => C.maskIds(t, aliasOf, keeps());
 // 사건마다 이름표를 하나 둔다. 저장을 누를 때만 이 PC에 적어 둔다
 const stored = (k, d) => { try { return JSON.parse(localStorage.getItem('lawpack-' + k)) || d; } catch { return d; } };
+// 바탕화면의 "폴더에 바로 넣기"로 연 작은 창. 파일만 넣고, 적어 둔 글은 읽거나 바꾸지 않는다
+const MINI = location.hash === '#put';
 let people = stored('people', []);
 const tabBy = (...keys) => { for (const k of keys) { const t = k && people.find(t => t.keys.includes(k)); if (t) return t; } };
 // 이름표의 앞 숫자는 사건번호1의 숫자와 같다. 사건번호가 없는 묶음도 번호 하나를 따로 받는다
@@ -450,7 +452,8 @@ function rawPath(text) {
 async function putFiles(to) {
   const p = to ? { path: to } : rawPath($('t-text').value), fs = held; if (!fs.length) return say0('먼저 파일을 놓아 주세요.', true);
   if (p.many) return say0(`맞는 사건이 여럿입니다: ${p.many.map(r => r.id).join(', ')}. 번호로 적어 주세요.`, true); if (p.none) return say0(`"${p.none}" 사건이 목록에 없습니다. 번호를 확인하거나 새 사건 번호를 매겨 주세요.`, true); if (!p.path) return say0('폴더 이름을 적거나 사건을 골라 주세요.', true);
-  if (!folder) return say0('저장 폴더를 먼저 정해 주세요. 설정에서 정할 수 있습니다.', true);
+  if (!folder && waiting) await connect(waiting); // 지난번에 정한 폴더를 다시 쓰도록 허락받는다
+  if (!folder) return say0(MINI ? '저장 폴더를 먼저 정해 주세요.' : '저장 폴더를 먼저 정해 주세요. 설정에서 정할 수 있습니다.', true);
   const bad = []; let n = 0, at = ''; for (const f of fs) try { at = await D.writeNew(folder, `${RAW}/${p.path}/${f.name.replace(/[\\/:*?"<>|]/g, ' ')}`, f); n++; } catch (e) { console.error(e); bad.push(f); }
   if (n) { try { localStorage.setItem('lawpack-putdirs', JSON.stringify([p.path, ...recent().filter(x => x !== p.path)].slice(0, 6))); } catch {} drawRecent(); }
   held = bad; drawHeld(); if (!bad.length) $('t-text').value = ''; say0(`${n ? `파일 ${n}개를 넣었습니다: ${folder.name} > ${at.split('/').slice(0, -1).join(' > ')}.` : ''}${bad.length ? ` ${bad.map(f => f.name).join(', ')}은(는) 넣지 못했습니다. 저장 폴더를 다시 연결해 주세요.` : ''}`, bad.length);
@@ -781,7 +784,7 @@ const isOwn = p => p.startsWith(C.KNOW + '/') || p.startsWith(C.CASES + '/') || 
 const ownKey = f => JSON.stringify(Object.keys(f).filter(isOwn).sort().map(p => [p, f[p]]));
 const say = (t, bad) => { $('saved').textContent = t; $('saved').className = bad ? 'need' : 'good'; $('saved').hidden = false; };
 function drawFolder() {
-  const can = D.canFolder(); $('fbox').hidden = !can; $('first').hidden = (folder || !can) && !!$('me').value.trim(); if (folder) $('firstt').textContent = '내 이름을 적어 두면 서면 끝의 대리인 이름을 보고, 내가 쓴 서면과 상대방 서면을 알아서 구분합니다.'; if (!$('v-me').hidden) drawMe();
+  const can = D.canFolder(); $('fbox').hidden = !can; $('first').hidden = (folder || !can) && !!$('me').value.trim(); document.documentElement.classList.toggle('haves', !!folder); if (folder) $('firstt').textContent = '내 이름을 적어 두면 서면 끝의 대리인 이름을 보고, 내가 쓴 서면과 상대방 서면을 알아서 구분합니다.'; if (!$('v-me').hidden) drawMe();
   $('fname').textContent = folder ? `저장 폴더: ${folder.name}` : waiting ? `저장 폴더 "${waiting.name}"을 다시 연결해 주세요.` : '저장 폴더를 정하면 넣는 대로 그 폴더에 저장되고, 다음에 켤 때 이어집니다.';
   $('fopen2').hidden = !!folder || !can; $('fopen2').textContent = waiting ? '저장 폴더 다시 연결' : '저장 폴더 정하기'; $('fopen').textContent = folder ? '폴더 바꾸기' : waiting ? '다시 연결' : '저장 폴더 정하기'; $('fother').hidden = !(waiting && !folder);
   $('save').textContent = folder ? '확인한 것으로 저장' : can ? '저장 폴더를 정하고 저장' : '묶음 내려받기 (zip)'; $('zip').hidden = !can;
@@ -789,12 +792,13 @@ function drawFolder() {
 async function connect(h) {
   if ([LIB, DOC, WORD, SEND, BACK].includes(h.name)) { note(`"${h.name}" 안이 아니라 그 바깥 폴더를 골라 주세요.`); return false; }
   if (await D.allow(h) !== 'granted') { note('폴더에 저장하도록 허용해야 쓸 수 있습니다.'); return false; }
-  folder = h; waiting = null; await D.remember(h); await loadFolder(); drawFolder(); await drawBack(); return true;
+  folder = h; waiting = null; await D.remember(h); await loadFolder(); drawFolder(); if (!MINI) await drawBack(); return true;
 }
 // 저절로 쌓이는 진행 기록은 빼고, 내가 적은 말이 저장한 것과 같은지 본다
 const wordKey = l => ownKey(Object.fromEntries(l.map(([p, t]) => [p, t.replace(/\n## 진행 기록[\s\S]*/, '').replace(/^관련 (?:조문|판례):.*$/gm, '').trim()])));
 const wordsSaved = () => { try { return !hasMine() || localStorage.getItem('lawpack-words') === wordKey(ownFiles()); } catch { return false; } };
 async function loadFolder() {
+  if (MINI) return;
   disk = await D.readMd(folder, LIB); const files = C.toMem(disk); lib = { ...files }; drawAsk();
   await syncDrafts(); if (!Object.keys(files).length) return;
   // 지난번 저장한 뒤 폴더의 내 글이 바뀌지 않았으면 화면의 글이 최신이다
@@ -1314,7 +1318,7 @@ let myDrafts = stored('drafts', []).map(d => ({ no: 1, ...d }));
 const keepDrafts = l => { myDrafts = l; for (let n = 60; n > 0; n = n >> 1) try { localStorage.setItem('lawpack-drafts', JSON.stringify(l.slice(0, n))); return; } catch {} };
 const draftName = d => `${d.date} ${d.what.replace(/[\\/:*?"<>|]/g, ' ')}_초안${d.no}`, draftKey = d => [d.name, d.what, d.date, d.no].join('|');
 // 사건 폴더 이름은 비식별문서와 똑같이 쓴다
-const caseDir = n => { const c = cases.find(x => x.name === n), g = A.groups(lib).get(n); return !n ? '사건 미정' : { ...stored('casedir', {}), ...docDirs }[n] || `${(C.KINDS[c?.kind || g?.kind] || C.KINDS['그 밖']).dir}/${C.safe(n, 50)}`; };
+const caseDir = n => { const c = cases.find(x => x.name === n), g = A.groups(lib).get(n); return !n ? '사건 미정' : { ...stored('casedir', {}), ...docDirs }[n] || `${(C.KINDS[rowOf(n)?.kind || c?.kind || g?.kind] || C.KINDS['그 밖']).dir}/${C.safe(n, 50)}`; };
 const draftFile = d => `${KEEP}/${caseDir(d.name)}/${draftName(d)}.md`;
 const draftMd = d => `---\n사건: ${d.name}\n서면 종류: ${d.what}\n날짜: ${d.date}\n차례: ${d.no}\n---\n\n${d.text}\n`;
 async function syncDrafts() {
@@ -1457,7 +1461,7 @@ addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
 $('me').value = stored('me', ''); $('me').oninput = e => { try { localStorage.setItem('lawpack-me', JSON.stringify(e.target.value.trim())); } catch {} drawFolder(); };
 $('boss').value = stored('boss', ''); $('boss').oninput = e => { try { localStorage.setItem('lawpack-boss', JSON.stringify(e.target.value.trim())); } catch {} };
 look();  setMode(stored('mode', 'solo')); fill(); fillCase(); drawStyle(); drawCards(); drawCases(); drawFolder(); drawAsk(); view('in');
-if (D.canFolder()) D.saved().then(async h => { if (!h) return; if (await D.state(h) === 'granted') { folder = h; try { await loadFolder(); await drawBack(); } catch { folder = null; waiting = null; note('지난번 저장 폴더를 찾지 못했습니다. 다시 정해 주세요.'); } } else waiting = h; drawFolder(); });
+if (D.canFolder()) D.saved().then(async h => { if (!h) return; if (await D.state(h) === 'granted') { folder = h; try { await loadFolder(); if (!MINI) await drawBack(); } catch { folder = null; waiting = null; note('지난번 저장 폴더를 찾지 못했습니다. 다시 정해 주세요.'); } } else waiting = h; drawFolder(); });
 
 /* 고른 이름이 칸보다 길면 아래에 전체 이름을 보여 준다 */
 const pen = document.createElement('canvas').getContext('2d');
@@ -1471,3 +1475,6 @@ function fitNames() {
 }
 let fitAt = 0; const fitSoon = () => { cancelAnimationFrame(fitAt); fitAt = requestAnimationFrame(fitNames); };
 new MutationObserver(fitSoon).observe($('main'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); addEventListener('resize', fitSoon); document.addEventListener('change', fitSoon); fitSoon();
+// 창을 두 개 열어 두어도 사건 목록은 한쪽에서 적으면 다른 쪽에 바로 보인다
+addEventListener('storage', e => { if (e.key === 'lawpack-ledger') { ledger = stored('ledger', []); drawLedger(); drawNext(); } else if (e.key === 'lawpack-putdirs') drawRecent(); });
+if (MINI) { document.documentElement.classList.add('mini'); document.title = '폴더에 바로 넣기'; document.querySelector('[data-s=in] h2').firstChild.data = '폴더에 바로 넣기'; setDo('put'); }

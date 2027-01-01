@@ -27,13 +27,18 @@ try {
   }
   # 전용 사용자 데이터 폴더를 쓰므로 평소 쓰는 브라우저의 기록 삭제나 확장 프로그램에 영향을 받지 않는다
   $url = ([System.Uri](Join-Path $Dest 'index.html')).AbsoluteUri
-  $arg = '--app="' + $url + '" --user-data-dir="' + (Join-Path $Dest 'data') + '" --no-first-run --no-default-browser-check'
+  $tail = '" --user-data-dir="' + (Join-Path $Dest 'data') + '" --no-first-run --no-default-browser-check'
+  $arg = '--app="' + $url + $tail
+  # 아이콘 두 개: 프로그램 전체, 그리고 파일만 바로 넣는 작은 창
+  $links = @(@($name, $arg), @('폴더에 바로 넣기', ('--app="' + $url + '#put' + $tail)))
   $shell = New-Object -ComObject WScript.Shell
   foreach ($d in [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs')) {
-    $s = $shell.CreateShortcut((Join-Path $d 'AnotherMe.lnk'))
-    $s.TargetPath = $browser; $s.Arguments = $arg; $s.WorkingDirectory = $Dest; $s.IconLocation = (Join-Path $Dest 'icon.ico'); $s.Description = $name
-    $s.Save()
-    Move-Item -LiteralPath (Join-Path $d 'AnotherMe.lnk') -Destination (Join-Path $d "$name.lnk") -Force
+    foreach ($l in $links) {
+      $s = $shell.CreateShortcut((Join-Path $d 'AnotherMe.lnk'))
+      $s.TargetPath = $browser; $s.Arguments = $l[1]; $s.WorkingDirectory = $Dest; $s.IconLocation = (Join-Path $Dest 'icon.ico'); $s.Description = $l[0]
+      $s.Save()
+      Move-Item -LiteralPath (Join-Path $d 'AnotherMe.lnk') -Destination (Join-Path $d "$($l[0]).lnk") -Force
+    }
   }
   # 윈도우 설정의 "설치된 앱"에서 지울 수 있게 등록
   $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AnotherMe'
