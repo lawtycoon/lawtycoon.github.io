@@ -564,7 +564,7 @@ export const CASES = '6_진행사건';
 export const SIDES = ['원고', '피고', '신청인', '피신청인', '피고인·피의자 변호인', '고소인·피해자 대리인', '청구인', '피청구인·처분청', '피해학생 쪽', '가해·관련학생 쪽', '자문', '그 밖'];
 export const CASE = [
   ['goal', '목표', '의뢰인이 정말 원하는 결과'],
-  ['stress', '의뢰인이 강조하는 것', '의뢰인이 거듭 말하는 점, 꼭 넣어 달라는 말. 사실인지는 따로 확인합니다'],
+  ['stress', '의뢰인 요청사항', '꼭 넣어 달라는 말, 거듭 강조하는 점. 한 줄에 하나씩 적으면 좋습니다'],
   ['facts', '사실관계', '다툼 없는 사실과 다투는 사실을 나눠 적으면 좋습니다'],
   ['issue', '핵심 쟁점', '이 사건이 갈리는 지점'],
   ['boss', '대표님 진행 방향', '지시받은 내용을 그대로. 이유를 들었으면 이유도'],
@@ -576,14 +576,23 @@ export const CASE = [
   ['todo', '다음에 할 일', ''],
   ['change', '계획이 바뀐 점과 이유', '날짜와 함께 적어 두면 내 판단 과정이 남습니다'],
   ['result', '결과와 돌아보기', '계획대로 된 것, 안 된 것, 다시 한다면'],
+  ['court', '법원이 든 이유', '판결문에서 승패를 가른 대목'],
+  ['why', '이기거나 진 이유', ''],
+  ['good', '내가 잘한 것', '남보다 수월했던 일, 칭찬받은 일'],
+  ['next', '다음에는 이렇게 한다', '그대로 할 것과 바꿀 것'],
+  ['log', '진행 기록', ''],
 ];
+// 사건을 돌아볼 때 쓰는 칸. 사건 방향 화면에는 보이지 않는다
+export const REVIEW = ['result', 'court', 'why', 'good', 'next', 'log'];
+export const LIKES = ['또 맡고 싶다', '보통이다', '되도록 피하고 싶다'];
+export const OUTCOMES = ['이김', '일부 이김', '짐', '조정·화해'];
 export function renderCase(c, i) {
   const body = sections(CASE, c);
-  return [`${CASES}/${(KINDS[c.kind] || KINDS['그 밖']).dir}/${String(i + 1).padStart(3, '0')}_${safe(c.name, 30)}.md`, front([['종류', '진행 사건'], ['번호', c.id], ['사건', c.name], ['분류', c.kind || '그 밖'], ['분야', c.area], ['내 쪽', c.side], ['단계', c.stage], ['상태', c.done === 'yes' ? '끝남' : '진행 중'], ['다음 기일', c.date], ['쟁점', one(c.issue)], ['관련 조문', findLaws(body).join('; ')], ['관련 판례', findCases(body).join('; ')], ['한 줄 요약', one(c.goal || c.decide || c.plan || c.boss)]]) + body + '\n'];
+  return [`${CASES}/${(KINDS[c.kind] || KINDS['그 밖']).dir}/${String(i + 1).padStart(3, '0')}_${safe(c.name, 30)}.md`, front([['종류', '진행 사건'], ['번호', c.id], ['사건', c.name], ['사건번호', c.no], ['분류', c.kind || '그 밖'], ['분야', c.area], ['내 쪽', c.side], ['단계', c.stage], ['상태', c.done === 'yes' ? '끝남' : '진행 중'], ['결과', c.outcome], ['다시 맡고 싶은 정도', c.like], ['다음 기일', c.date], ['쟁점', one(c.issue)], ['관련 조문', findLaws(body).join('; ')], ['관련 판례', findCases(body).join('; ')], ['한 줄 요약', one(c.goal || c.decide || c.plan || c.boss)]]) + body + '\n'];
 }
 export function parseCase(md, path) {
   const m = parseMeta(md);
-  return { id: m['번호'] || path, name: m['사건'] || '이름 없는 사건', kind: KINDS[m['분류']] ? m['분류'] : '', area: m['분야'] || '', side: m['내 쪽'] || '', stage: m['단계'] || '', done: m['상태'] === '끝남' ? 'yes' : 'no', date: /^\d{4}-\d\d-\d\d$/.test(m['다음 기일'] || '') ? m['다음 기일'] : '', ...parseSections(CASE, md, 'plan') };
+  return { id: m['번호'] || path, name: m['사건'] || '이름 없는 사건', no: m['사건번호'] || '', outcome: OUTCOMES.includes(m['결과']) ? m['결과'] : '', like: LIKES.includes(m['다시 맡고 싶은 정도']) ? m['다시 맡고 싶은 정도'] : '', kind: KINDS[m['분류']] ? m['분류'] : '', area: m['분야'] || '', side: m['내 쪽'] || '', stage: m['단계'] || '', done: m['상태'] === '끝남' ? 'yes' : 'no', date: /^\d{4}-\d\d-\d\d$/.test(m['다음 기일'] || '') ? m['다음 기일'] : '', ...parseSections(CASE, md.replace('## 의뢰인이 강조하는 것', '## 의뢰인 요청사항'), 'plan') };
 }
 
 export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
@@ -627,7 +636,7 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 - 사건이 끝나면 계획과 결과를 비교해 새 노하우 카드 초안을 제안한다.
 
 ## 방향이 여럿일 때
-- "의뢰인이 강조하는 것"은 의뢰인의 말이지 확인된 사실이 아니다. 빠뜨리지 말고 하나씩 다루되, 서면에 넣을 것, 증거를 더 구할 것, 넣으면 불리한 것으로 나누고 이유를 적는다.
+- "의뢰인 요청사항"은 의뢰인의 말이지 확인된 사실이 아니다. 빠뜨리지 말고 하나씩 다루되, 서면에 넣을 것, 증거를 더 구할 것, 넣으면 불리한 것으로 나누고 이유를 적는다.
 - "대표님 진행 방향"이 있으면 사무소의 지시다. 서면은 그 방향으로 쓰고, 내 계획과 다른 점은 서면에 섞지 말고 따로 적는다.
 - 대표님 방향과 내 계획이 다르면 어느 쪽 편도 들지 말고 근거, 위험, 필요한 증거를 같은 잣대로 비교한다. 법령이나 기간에 어긋나는 점이 보이면 가장 먼저 알린다.
 - "비교하고 정한 방향"이 적혀 있으면 그것이 최종이다.
