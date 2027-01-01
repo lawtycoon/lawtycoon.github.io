@@ -19,7 +19,8 @@ const DIARY = {
   spring: ['', '할머니와 꽃구경을 했다.', { 春: '개나리가 노랗게 피었다.', 花: '꽃잎이 나풀나풀 떨어졌다.', 燕: '제비가 처마에 집을 지었다.', 陽: '봄볕이 따뜻했다.', 開: '대문을 여니 봄바람이 왔다.', 庭: '마당에서 뛰어놀았다.' }],
   summer: ['', '할머니와 원두막에 갔다.', { 夏: '뭉게구름이 산처럼 컸다.', 樓: '원두막에 올라가 보았다.', 甘: '수박이 꿀처럼 달았다.', 井: '우물물이 아주 시원했다.', 葉: '옥수수 잎이 서걱거렸다.', 遠: '먼 산이 파랗게 보였다.' }],
   autumn: ['', '할머니와 단풍을 구경했다.', { 實: '처마 밑에 감이 매달렸다.', 丹: '단풍이 붉게 물들었다.', 菊: '노란 국화가 활짝 피었다.', 赤: '빨간 고추를 널어 말렸다.', 來: '대문으로 손님이 오셨다.', 落: '낙엽을 바스락 밟았다.' }],
-  rail: ['', '할머니와 기차역에 갔다.', { 車: '저녁 기차가 들어왔다.', 驛: '작은 역이 참 예뻤다.', 鐵: '철길이 반짝반짝 빛났다.', 待: '의자에 앉아 기차를 기다렸다.', 夕: '저녁 해가 산을 넘어갔다.', 時: '벽에 걸린 시계를 보았다.' }]
+  rail: ['', '할머니와 기차역에 갔다.', { 車: '저녁 기차가 들어왔다.', 驛: '작은 역이 참 예뻤다.', 鐵: '철길이 반짝반짝 빛났다.', 待: '의자에 앉아 기차를 기다렸다.', 夕: '저녁 해가 산을 넘어갔다.', 時: '벽에 걸린 시계를 보았다.' }],
+  room: ['', '할머니 방에서 놀았다.', { 暖: '이불 속이 참 따뜻했다.', 夢: '베개를 베고 좋은 꿈을 꾸었다.', 寒: '창밖은 몹시 추웠다.', 話: '따르릉 전화가 왔다.', 針: '할머니가 양말을 기워 주셨다.', 香: '귤 향기가 솔솔 났다.' }]
 };
 const MOOD = {
   sun: ['신나요', '참 신나는 하루였다.', '#e0a03a', 'M24 14a10 10 0 1 0 .01 0Z', 'M24 4v5M24 39v5M4 24h5M39 24h5M9.9 9.9l3.5 3.5M34.6 34.6l3.5 3.5M9.9 38.1l3.5-3.5M34.6 13.4l3.5-3.5'],
@@ -36,7 +37,7 @@ const Diary = (() => {
     for (const L of [[Q[1], a, b, c, m], [Q[1], a, c, m], [Q[1], c, m]]) { const R = lay(L.filter(Boolean).join(' ')); if (R.length <= 6) return R; } return lay(Q[1]);
   }
   const title = w => DIARY[w.diary.k]?.[0] || SEEKS[w.diary.k]?.name || DIARY.home[0], photo = w => pic(`img/d-${DIARY[w.diary.k] ? w.diary.k : 'home'}.webp`);
-  const sky = w => ({ rain: '비', snow: '눈', night: '맑은 밤', kang: '맑은 밤' })[w.diary.k] || (w.diary.k === 'home' && w.diary.wx === 'rain' ? '비' : '맑음');
+  const sky = w => ({ rain: '비', snow: '눈', room: '눈', night: '맑은 밤', kang: '맑은 밤' })[w.diary.k] || (w.diary.k === 'home' && w.diary.wx === 'rain' ? '비' : '맑음');
   const ready = w => Promise.all([photo(w), grain, ...w.chars.map(q => pic(q.u))].map(p => p.complete ? 0 : new Promise(r => { p.addEventListener('load', r, { once: true }); p.addEventListener('error', r, { once: true }); })).concat((L => [`20px ${T}`, `20px ${F}`].map(f => document.fonts?.load(f, L).catch(() => { })))(words(w))));
   // 글꼴은 조각으로 나뉘어 있어, 일기에 나올 글자를 미리 다 불러 둔다
   const words = w => [...new Set([title(w), DIARY[w.diary.k]?.[1], ...Object.values(DIARY[w.diary.k]?.[2] || {}), ...Object.values(MOOD).map(m => m[1]), ...Object.values(NOTE).flat(), ...COUNT, ...w.chars.map(q => HUN[q.c][0] + HUN[q.c][1]), '할머니 한마디 오늘은 글자를 썼다. 0123456789월일·맑은밤음비눈'].join(''))].join('');
