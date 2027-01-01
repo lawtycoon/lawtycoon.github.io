@@ -4,6 +4,8 @@ const kv = async (mode, fn) => { const d = await db(); return new Promise((ok, n
 export const canFolder = () => 'showDirectoryPicker' in window;
 export const saved = () => kv('readonly', s => s.get('dir')).catch(() => null);
 export const remember = h => kv('readwrite', s => s.put(h, 'dir')).catch(() => {});
+export const put = (k, v) => kv('readwrite', s => v === undefined ? s.delete(k) : s.put(v, k));
+export const get = k => kv('readonly', s => s.get(k)).catch(() => null);
 export const state = async h => h.queryPermission ? h.queryPermission({ mode: 'readwrite' }) : 'granted';
 export const allow = async h => h.requestPermission ? h.requestPermission({ mode: 'readwrite' }) : 'granted';
 export const pick = () => window.showDirectoryPicker({ id: 'lawpack', mode: 'readwrite', startIn: 'documents' });
