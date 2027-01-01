@@ -1,3 +1,5 @@
+import * as W from './words.js';
+import { JOSA } from './words.js';
 // 글자 처리 규칙 모음. 화면(DOM)과 무관한 순수 함수만 둔다.
 export const TYPES = {
   book: { dir: '1_책', name: '책' },
@@ -283,25 +285,26 @@ export function briefInfo(paras) {
 }
 
 /* ---------- 개인정보 가리기 ---------- */
-const SUR = '김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국';
+const SUR = '김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국봉';
 const STOP = new Set('소송대리 대리인 법정대리 대표이사 대표자 사내이사 주식회사 유한회사 법무법인 변호사 담당변호 선정당사 항소인 피항소인 상고인 상고 피상고인 항소 신청인 검사 검찰 공판 주문 이유 원고 피고 피고인 주소 주거 본적 등록기준 대한민국 이사 이사장 조합장 성명불상 기소 기각 지위 주장 진술 신문 지분 고의 이의 성명 소유 전부 일부 모두 사이 에게 정본 입증 증언 전화 전화번호 연락처 이메일 우편번호 송달장소 청구 답변 항변 패소 승소 표시 적격 본인 측 쪽 귀중 귀하'.split(' '));
 const spaced = n => n.split('').map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*');
 export function findNames(paras, extra = '') {
   const map = new Map(), cnt = {};
-  const add = (n, role) => { n = n.trim(); if (!n || map.has(n) || STOP.has(n) || /(시장|군수|구청장|청장|도지사|교육장|교육감|장관|총장|위원장)$/.test(n)) return; cnt[role] = (cnt[role] || 0) + 1; map.set(n, `${role}${cnt[role]}`); };
+  const add = (n, role) => { n = n.trim(); if (W.hasWords() && /^[가-힣]{4,5}$/.test(n) && role !== '가림') { const p = W.person(n); if (p && p[0].length < n.length && !W.TWO.some(t => n.startsWith(t) && p[0].length < 4 && W.given(n.slice(2)))) n = p[0]; } if (!n || map.has(n) || STOP.has(n) || /(시장|군수|구청장|청장|도지사|교육장|교육감|장관|총장|위원장)$/.test(n)) return; cnt[role] = (cnt[role] || 0) + 1; map.set(n, `${role}${cnt[role]}`); };
   const txt = paras.map(p => p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '')).join('\n');
   const end = txt.search(/(?:^|\n)\s*주\s*문\s*(?:\n|$)/);
   const start = txt.search(/위\s*사건에|다음과\s*같이|청\s*구\s*취\s*지|고\s*소\s*취\s*지|신\s*청\s*취\s*지/);
   const head = txt.slice(0, end > 0 ? end : start > 0 ? Math.min(start, 3000) : 2000);
-  const role = /(피\s*고\s*인|원\s*고|피\s*고|채\s*권\s*자|채\s*무\s*자|신\s*청\s*인|피\s*신\s*청\s*인|피\s*청\s*구\s*인|청\s*구\s*인|보조참가인|고\s*소\s*인|피\s*고\s*소\s*인|피\s*의\s*자|사\s*건\s*본\s*인|피\s*해\s*학\s*생|가\s*해\s*학\s*생|관\s*련\s*학\s*생|보\s*호\s*자|항\s*소\s*인|피\s*항\s*소\s*인)(?:\s*\([^)]*\))?(?:\s*[,겸]?\s*(?:피?항소인|피?상고인|반소(?:원고|피고)))*/g;
+  const role = /(피\s*고\s*인|원\s*고|피\s*고|채\s*권\s*자|채\s*무\s*자|신\s*청\s*인|피\s*신\s*청\s*인|피\s*청\s*구\s*인|청\s*구\s*인|보조참가인|고\s*소\s*인|피\s*고\s*소\s*인|피\s*의\s*자|사\s*건\s*본\s*인|피\s*해\s*학\s*생|가\s*해\s*학\s*생|관\s*련\s*학\s*생|보\s*호\s*자|항\s*소\s*인|피\s*항\s*소\s*인|상\s*대\s*방|피\s*상\s*속\s*인)(?:\s*\([^)]*\))?(?:\s*[,겸]?\s*(?:피?항소인|피?상고인|반소(?:원고|피고)))*/g;
   const ms = [...head.matchAll(role)];
+  const add0 = add; const headAdd = (n, r) => { if (!SUR.includes(n[0]) && (W.hasWords() ? W.noun(n) : true) || /(?:법원|지원|판결|결정)$/.test(n)) return; add0(n, r); };
   ms.forEach((m, i) => {
     const r = squash(m[1]), seg = head.slice(m.index + m[0].length, ms[i + 1] ? ms[i + 1].index : head.length).split(/소\s*송\s*대\s*리\s*인|변\s*호\s*인|변\s*론\s*종\s*결|검\s*사|판\s*결\s*선\s*고|제\s*1\s*심\s*판\s*결/)[0];
     for (const c of seg.matchAll(/(?:주식회사|유한회사)\s+([가-힣A-Za-z0-9]{2,20})|([가-힣A-Za-z0-9]{2,20})\s+(?:주식회사|유한회사)/g)) if (!STOP.has(c[1] || c[2])) add(c[1] || c[2], r + '회사');
-    for (const c of seg.matchAll(new RegExp(`(?:^|\\n)\\s*(?:\\d{1,2}\\s*\\.\\s*)?([${SUR}](?:[ \\t]?[가-힣]){1,3})(?=\\s*(?:\\n|$|\\(|,|\\d))`, 'g'))) add(squash(c[1]), r);
+    for (const c of seg.matchAll(new RegExp(`(?:^|\\n)\\s*(?:\\d{1,2}\\s*\\.\\s*)?([${W.SUR}](?:[ \\t]?[가-힣]){1,3})(?=\\s*(?:\\n|$|\\(|,|\\d))`, 'g'))) headAdd(squash(c[1]), r);
     // 한 줄에 여러 명: "1. 김가영 2. 박나래", "최다솜, 정라온 외 2명"
-    const one = `[${SUR}](?:[ \\t]?[가-힣]){1,3}`, many = new RegExp(`^\\s*(?:\\d{1,2}\\s*\\.\\s*)?${one}(?:\\s*(?:,|·|및|\\s\\d{1,2}\\s*\\.)\\s*${one})+(?:\\s*외\\s*\\d+\\s*(?:명|인)?)?\\s*$`);
-    for (const line of seg.split('\n')) if (many.test(line)) line.replace(/\s*외\s*\d+\s*(?:명|인)?\s*$/, '').split(/,|·|\s및\s|\d{1,2}\s*\./).map(squash).filter(n => n.length > 1 && n.length < 5).forEach(n => add(n, r));
+    const one = `[${W.SUR}](?:[ \\t]?[가-힣]){1,3}`, many = new RegExp(`^\\s*(?:\\d{1,2}\\s*\\.\\s*)?${one}(?:\\s*(?:,|·|및|\\s\\d{1,2}\\s*\\.)\\s*${one})+(?:\\s*외\\s*\\d+\\s*(?:명|인)?)?\\s*$`);
+    for (const line of seg.split('\n')) if (many.test(line)) line.replace(/\s*외\s*\d+\s*(?:명|인)?\s*$/, '').split(/,|·|\s및\s|\d{1,2}\s*\./).map(squash).filter(n => n.length > 1 && n.length < 5).forEach(n => headAdd(n, r));
     // 외국인 이름이나 상호: 줄 전체가 "피고 ○○○"인 경우
     if (/(?:^|\n)\s*$/.test(head.slice(0, m.index))) {
       const c = seg.match(/^[ \t:]+(?:\d{1,2}\s*\.\s*)?([A-Za-z][A-Za-z.'\- ]{2,40}|[가-힣A-Za-z0-9]{2,15})\s*(?:\([^)\n]*\)?\s*)?(?:\n|$)/);
@@ -316,11 +319,49 @@ export function findNames(paras, extra = '') {
   for (const c of txt.matchAll(new RegExp(`(피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|사건본인)(?:의|인)?\\s+([${SUR}][가-힣][가-힣])(?=[\\s,.(은는이가의을를과와에도]|$)`, 'g')))
     if (!/[을를는과와의도]$/.test(c[2]) && !STOP.has(c[2].slice(0, 2)) && !NOTNAME.has(c[2])) add(c[2], c[1]);
   extra.split(/[,\n]/).map(s => s.trim()).filter(s => s.length > 1).forEach(n => add(n, '가림'));
+  if (W.hasWords()) moreNames(txt, map, add);
   return map;
 }
+const TAGS = '성명|이름|보호자|학생|수신인|발신인|수신|발신|받는 사람|보내는 사람|예금주|작성자|진술자|진술인|참석자|담당자|임대인|임차인|매도인|매수인|대표자|대표|대리인|신고자|목격자|입회인|증인|통지인|최고인|위임인|수임인|채권자|채무자';
+const LAW = '소송수행자|담당변호사|변호사|재판장|판사|대법관|검사|검찰수사관|사법경찰관|사법경찰리|법무사|세무사|공증인';
+// 낱말 사전으로 이름을 더 찾는다
+function moreNames(txt, map, add) {
+  const ok = n => /^[가-힣]{2,5}$/.test(n) && !W.nounOrWord(n) && !NOTNAME.has(n) && !STOP.has(n) && !map.has(n);
+  const role = r => /변호사/.test(r) ? '변호사' : /판사|재판장|대법관/.test(r) ? '판사' : /검사|검찰/.test(r) ? '검사' : /보호자|학생/.test(r) ? r.match(/보호자|학생/)[0] : '관련인';
+  // "이름: 홍길동, 김철수"
+  for (const m of txt.matchAll(new RegExp(`(?<![가-힣])(${TAGS})(?:의)?\\s*(?:이름|성명)?\\s*[:：]\\s*([^\\n]{2,60})`, 'g')))
+    for (const c of m[2].split(/[,、·\/]|\s및\s/)) { const n = (c.trim().match(/^[가-힣]{2,5}(?=\s*(?:$|[(\d]|귀하|님|씨))/) || [])[0]; if (n && ok(n) && (SUR.includes(n[0]))) add(n, role(m[1])); else if (!n) continue; }
+  // 변호사·판사 이름이 이어지는 줄
+  const lines = txt.split('\n'); let on = '';
+  for (const l of lines) {
+    const m = l.match(new RegExp(`(?:^|[\\s,(】])(${LAW})\\s*[:：]?\\s+([가-힣(),·\\s]+)$`)), only = on && /^\s*[가-힣](?:\s?[가-힣]){1,3}\s*(?:\([^)]*\))?\s*$/.test(l) && l;
+    if (!m && !only) { if (!/^\s*(?:담당)?변호사\s*$/.test(l)) on = ''; else on = '변호사'; continue; }
+    if (m) on = role(m[1]);
+    const ns = (m ? m[2].replace(/\([^)]*\)/g, ' ') : squash(l.replace(/\([^)]*\)/g, ''))).split(/[\s,·]+/).filter(Boolean);
+    if (ns.length && ns.every(n => n.length < 5 && SUR.includes(n[0])) || /재판장/.test(l)) for (const n of ns) if (n.length > 1 && n.length < 5 && SUR.includes(n[0]) && (ok(n) || (n.length === 3 && W.given(n.slice(1)) && !map.has(n) && !STOP.has(n) && !NOTNAME.has(n)))) add(n, on);
+  }
+  // 본문 전체
+  for (const m of txt.matchAll(/(?<![가-힣])[가-힣]{3,}/g)) {
+    const p = W.person(m[0]); if (!p || p[1] < 2 || map.has(p[0]) || NOTNAME.has(p[0]) || STOP.has(p[0])) continue;
+    const a = txt.slice(0, m.index).match(/(보호자|학생|담임|교사|판사|검사)\s*$/); add(p[0], a ? a[1] : '관련인');
+  }
+  for (const m of txt.matchAll(/(?:가명|본명|별명|일명|개명 전|개명 후|개명전|개명후)(?:(?:은|는)\s+|\s*[:：]\s*|\s*)['‘"“]?([가-힣]{2,5})(?=\s*[)\],'’"”]|으로|로|이라|라|에서|에게)/g)) { const n = W.strip(m[1]); if (!STOP.has(n) && !/^(?:으로|이라)/.test(n)) add(n, '관련인'); }
+  // 상호: ㈜가나다, 가나다㈜, '가나다'라는 상호
+  const firm = n => { if (n.length > 1 && !W.nounOrWord(n) && !STOP.has(n) && !/^(?:이하|위|본|같은)|회사\d*$/.test(n) && ![...map.keys()].some(k => k === n)) add(n, '상호'); };
+  for (const m of txt.matchAll(/(?:주식회사|유한회사|합자회사|㈜|\(주\)|\(유\))\s?([가-힣A-Za-z0-9&]{2,20})/g)) firm(/^[가-힣]+$/.test(m[1]) ? trimFirm(m[1]) : m[1].replace(/(?<=[A-Za-z0-9])[가-힣]{1,2}$/, ''));
+  for (const m of txt.matchAll(/(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9&]{2,20})(?:\s?(?:주식회사|유한회사|합자회사)|㈜|\(주\)|\(유\))/g)) if (!W.known(m[1]) || /(?:㈜|\))$/.test(m[0]) || /(?:건설|산업|상사|물산|개발|전자|테크|에너지|시스템|솔루션|컴퍼니|그룹|푸드|유통|엔지니어링|홀딩스|로지스|네트웍스|디자인|투자|자산|금융|캐피탈|저축은행)$/.test(m[1])) firm(m[1]);
+  for (const m of txt.matchAll(/['‘"“]([가-힣A-Za-z0-9&][가-힣A-Za-z0-9& ]{1,19})['’"”](?=\s*(?:\([^)\n]*\)\s*)?(?:이?라는|이란)\s*(?:상호|간판|상표|이름|명칭|식당|업체|카페|가게|매장|점포|브랜드))|(?:상호|상호명|업체명|매장명|요양기관|중개사무소|음식점|식당|카페|학원|병원|점포|업소|가게|매장|주점|업체)\s*[:：]?\s*['‘"“]([가-힣A-Za-z0-9&][가-힣A-Za-z0-9& ]{1,19})['’"”]/g)) add((m[1] || m[2]).trim(), '상호');
+  // 성을 뺀 이름: "예진이는"
+  for (const [n, l] of [...map]) {
+    const g = /^[가-힣]{3,4}$/.test(n) && !/회사|상호|기관/.test(l) ? n.slice(-2) : ''; if (!g || map.has(g) || !W.given(g)) continue;
+    if (W.noun(g)) { if (new RegExp(`(?<![가-힣])${g}이(?:는|가|를|와|도|에게|네)(?![가-힣])`).test(txt)) map.set(g, l); continue; }
+    if (new RegExp(`(?<![가-힣])${g}(?=(?:이(?:는|가|를|의|와|도|에게|랑|네)|[은는이가을를의와과도]|에게|야|아|양|군|씨)(?![가-힣]))`).test(txt)) map.set(g, l);
+  }
+}
+const trimFirm = w => { for (const j of ['에게서', '으로부터', '로부터', '에서', '에게', '으로', '이라', '은', '는', '이', '가', '을', '를', '의', '와', '과', '도', '에', '로']) if (w.endsWith(j) && w.length - j.length > 2) return w.slice(0, -j.length); return w; };
 // 자동으로 가리기에는 불확실하지만 이름일 수 있는 말. 사람이 고르게 보여 준다.
 const NOTNAME = new Set('임차인 임대인 채권자 채무자 신청인 고소인 도급인 양수인 양도인 위임인 소유자 공무원 이용자 소비자 인수인 임직원 조합원 구매자 보증인 지배인 변호인 전문가 노동자 방문자 명의자 이사회 주주들 이웃들 유가족 차주들 공소외 주민들 이행자 제삼자 연대보 선정자 강제로 이사장 이사들 전득자 신탁자 수탁자 문의자 주택의 오로지 이러한 전혀는'.split(' '));
-export function suspects(text) {
+export function suspects(text, names = new Map()) {
   const found = new Map(), N = `([${SUR}][가-힣]{2})`;
   const put = (n, i) => {
     if (NOTNAME.has(n) || STOP.has(n) || /[을를은는의]$/.test(n)) return;
@@ -335,8 +376,35 @@ export function suspects(text) {
   for (const m of text.matchAll(/(?<![가-힣])(?!(?:이|그|본|위|해당|같은|다른|동네|인근|종합|대학|개인|상가|공인중개)(?:상사|건설|산업|아파트|빌라|오피스텔|병원|의원|약국|학원|유치원|어린이집|교회|부동산|마트|식당))([가-힣A-Za-z0-9]{2,10}(?:상사|건설|산업|물산|개발|전자|아파트|빌라|오피스텔|병원|의원|약국|학원|유치원|어린이집|교회|부동산|마트|식당))(?=[은는이가을를의와과에로도,.()\s]|$)/g)) put2(m);
   // 로마자 이름
   for (const m of text.matchAll(/(?<![A-Za-z])([A-Z][a-z]+(?:[ ][A-Z][a-z]+){1,3})(?![A-Za-z])/g)) put2(m);
-  return [...found.values()].sort((a, b) => b.count - a.count).slice(0, 60);
+  if (!W.hasWords()) return [...found.values()].sort((a, b) => b.count - a.count).slice(0, 60);
+  for (const [n, o] of found) { if (W.nounOrWord(n) && !W.alsoName(n) || /^(?:이하|위|본)\s|가림/.test(n) || LABEL.test(n)) found.delete(n); else o.k = 1; }
+  const seen = (n, i, k) => { if (n.length < 2 || STOP.has(n) || NOTNAME.has(n) || found.has(n) || LABEL.test(n)) return; found.set(n, { n, k, count: text.split(n).length - 1, ctx: text.slice(Math.max(0, i - 12), i + n.length + 14).replace(/\s+/g, ' ') }); };
+  const PAIR = n => n.length === 4 && W.common(n.slice(0, 2)) && W.common(n.slice(2));
+  const TITLE = /(?:개명 전|개명 후|본명|가명|별명|일명|대표|이사|감사|부장|과장|차장|대리|팀장|실장|소장|사장|회장|원장|교수|기사|직원|배우자|처|남편|아들|딸|부친|모친|부|모|동생|형|누나|언니|자녀|중개사|매도인|매수인|임차인|임대인|소유자|보증인|상속인|목격자|참고인|증인|피해자|고소인|피고소인|피의자|피고인|망|소외|공소외|공범|아내|남편|부인|언니|오빠|여동생|남동생|처남|처제|시누이|손자|손녀|집사|목사|권사|장로|주치의|당직의|이사장|친구|지인|동료|이웃|며느리|사위|시어머니|시누이|할머니|이모|고모|조카|의사|경위|경사|수사관|조사관|점장|반장|학생|교사|담임|선생님|주무관|세무사|법무사|회계사|감정인|통역인|간호사|담당자|계장|주임|조합원|입주민|세입자|변호인|변호사|판사|검사|소송수행자|통역|트레이너|강사|코치|감독관|요양보호사|상담사|장학사|간병인|경비원|요리사|배송기사|회계담당|담당|박사|교감|교장|전담사|전담공무원)\s*$/;
+  let end = -9;
+  for (const m of text.matchAll(/(?<![가-힣])[가-힣]{2,}/g)) {
+    const w = m[0], next = m.index === end + 1 && text[end] === ' ', after = text.slice(m.index + w.length, m.index + w.length + 8), before = text.slice(Math.max(0, m.index - 12), m.index); if (/^\d|^\s?가림\]/.test(after) || /\[[^\]]*$/.test(before) || JOSA.test(w) && /[\d\]'’"”)A-Za-z㈜]$/.test(before)) continue;
+    const p = W.person(w), near = TITLE.test(before) && !/^(?:등|외|및|측|겸)/.test(w) || /(?:관련인|원고|피고|피고인|학생|보호자)\d+\s*(?:,|·|및|와|과)\s*$/.test(before) || /^\s?(?:씨|님|군|양)(?![가-힣])|^\s?\((?:여|남|\d)/.test(after);
+    // 두 낱말로 된 외국 이름: "원고 모하메드 살라는"
+    const q = W.strip(w), role = /(?:^|[\s(])(?:원고|피고|피고인|청구인|신청인|상대방|통역인|증인|피해자|고소인)\s+$/.test(before);
+    if ((next || role && !p) && !/^(?:등|외|및|측|하|되|이|그|본|위|각)/.test(w) && !W.common(q) && !W.common(w) && !PAIR(q) && (q === w || JOSA.test(w.slice(q.length))) && (role ? W.proper(q) && !/(?:시|도|구|군|동)$/.test(q) || !W.known(w) : !/[하되다며면서로게지]$/.test(q))) { seen(q, m.index, 1); if (q === w) end = m.index + w.length; continue; }
+    if (p && p[3] && !near && /(?:시|도|구|군|동|읍|면|리|역|산|강)$/.test(p[0])) continue;
+    if (p && (p[1] === 2 || near || !p[3])) seen(p[0], m.index, p[1] === 2 || near ? 1 : 3);
+    else if (!W.known(w)) { const n = W.strip(w); if (!W.known(n)) seen(n, m.index, near || (n.length === 2 && SUR.includes(n[0])) ? 1 : 3); }
+    else if (near && w.length < 8) { const n = w.length === 3 && SUR.includes(w[0]) && W.given(w.slice(1)) === 2 ? w : W.strip(w), g = SUR.includes(n[0]) && n.length === 3 ? W.given(n.slice(1)) : 0; if (n.length > 1 && (W.proper(n) && !/(?:시|도|구|군|동|읍|면|리)$/.test(n) || g === 2 || n.length < 5 && !W.common(n) && !PAIR(n) && (!W.noun(n) && !/[하되다며면서로]$/.test(n) || /^\s*[(,]/.test(after)))) seen(n, m.index, 1); }
+    else if (/^(?:[가-힣]{2,})$/.test(w) && /(?:관련인|피고|원고|상호|가림[A-Z]?)\d+\s$/.test(before) && w.length > 2 && !/^(?:등|외|및|측|하|되)/.test(w) && !W.common(W.strip(w)) && !PAIR(W.strip(w)) && JOSA.test(w.slice(W.strip(w).length)) && !/[하되다며면서로게지]$/.test(W.strip(w))) seen(W.strip(w), m.index, 1);
+  }
+  for (const [n, l] of [...names, ...[...found.values()].filter(x => x.k === 1 || W.given(x.n.slice(1))).map(x => [x.n, ''])]) { const g = /^[가-힣]{3}$/.test(n) && !isId(n) && !/상호|회사/.test(l) && n.slice(1); if (g && !names.has(g)) { const m = text.match(new RegExp(`(?<![가-힣])${g}(?=(?:이?[은는이가을를의와과도야아]|이?에게|이?한테|이?랑)(?![가-힣]))`)); if (m) seen(g, m.index, 1); } }
+  for (const m of text.matchAll(/['‘"“]([가-힣A-Za-z0-9 ]{2,10})['’"”]\s*(?:이?라는|이?란)\s*(?:분|사람|자|이름|별명|닉네임|아이디|여성|남성|여자|남자|직원|손님|고객|업체|곳|회사|친구)/g)) seen(m[1].trim(), m.index, 1);
+  // 따옴표 안의 짧은 말, 남은 긴 번호, 로마자
+  for (const m of text.matchAll(/['‘"“]([가-힣A-Za-z0-9& ]{2,14})['’"”](?!\s*(?:이?라\s*(?:한다|합니다|함|고\s*(?:한다|합니다|함))))/g)) { const q = m[1].trim(); if (!/\s.*\s/.test(q) && !q.split(/\s/).every(x => (q.includes(' ') ? W.known(x) : W.noun(x)) || !/[가-힣]/.test(x) && x.length < 3)) seen(q, m.index, 2); }
+  for (const m of text.matchAll(/(?<![\d,.A-Za-z가-힣-])\d{5,}(?:-\d+)*(?!\d|,\d|\s*(?:원|주|㎡|평|명|달러|엔|년))/g)) seen(m[0], m.index, 2);
+  for (const m of text.matchAll(/(?<![A-Za-z0-9@._-])[A-Za-z][A-Za-z0-9._-]{2,}(?:\s[A-Z][A-Za-z.-]+)*/g)) if (!COMMON_EN.test(m[0])) seen(m[0].replace(/[._-]+$/, ''), m.index, 2);
+  return [...found.values()].sort((a, b) => (a.k || 1) - (b.k || 1) || b.count - a.count).slice(0, 150);
 }
+const LABEL = /^(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|변호사|판사|검사|소송수행자|상호|사건번호|가림[A-Z]?)(?:회사)?\d*$/;
+const COMMON_EN = /^(?:CCTV|SNS|PDF|USB|DNA|LED|CPU|CEO|CFO|ATM|ARS|SMS|MMS|LMS|KTX|SRT|TV|VAT|GPS|LTV|DSR|PF|MOU|NDA|API|URL|http|https|www|App|app|Email|email|e-mail|No|vs|Ver|ver|md|docx|hwp|hwpx|ID|id|mg|kg|cm|mm|km|ml|POS|IC|QR|AI|IT|OTP|NO|SUV|PC)$/;
+
 /* ---------- 사건번호와 기관 이름 ---------- */
 // 내 사건 번호와 법원·수사기관·교육청 이름은 가리고, 인용한 대법원·헌법재판소 판례번호는 남긴다
 const AREA = ['서울중앙', '서울동부', '서울남부', '서울북부', '서울서부', '서울', '의정부', '인천', '수원', '춘천', '대전', '청주', '대구', '부산', '울산', '창원', '광주', '전주', '제주'];
@@ -385,20 +453,27 @@ export function maskIds(text, alias, keep = new Set()) {
 const joined = t => t.replace(/(사건번호\d+(?:\s*\([^)\n]{1,8}\))?\s*,\s*)\d{2,7}(?=\s*\((?:병합|반소|본소|참가))/g, '$1[번호 가림]');
 // 직접 적은 짧은 글에서 이름처럼 보이는 말 (알림용이라 넉넉하게 찾는다)
 export const maybeNames = text => [...new Set([...text.matchAll(new RegExp(`(?<![가-힣])([${SUR}][가-힣]{2})(?=(?:은|는|이|가|을|를|의|와|과|도|씨|님|에게|한테)?(?:[\\s,.()]|$))`, 'g'))].map(m => m[1]).filter(n => !NOTNAME.has(n) && !STOP.has(n) && !/[을를은는의이가서고로면지다요음]$/.test(n)).concat(suspects(text).map(x => x.n)))].slice(0, 8);
-const nameRules = names => [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?=[^가-힣]|[은는이가의을를과와에도]|$)` : isNo(n) ? `(?<!\\d)${spaced(n)}(?!\\d)` : spaced(n), 'g'), r, isId(n) ? '사건번호·기관' : '이름']);
+// 붙여 썼거나, 성만 떨어졌거나, 모두 띄어 쓴 이름
+const wide = n => { const k = W.TWO.some(t => n.startsWith(t)) ? 2 : 1, B = '(?<![가-힣])', S = '[ \\t\\u00a0]+'; return `${n}|${B}${n.slice(0, k)}${S}${n.slice(k)}|${B}${[...n].join(S)}(?![가-힣]{3})`; };
+const nameRules = names => [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?=[^가-힣]|(?:이(?=[는가를의와도랑네]|에게)|[은는이가의을를과와에도씨님군양야아]|에게)|$)` : isNo(n) ? `(?<!\\d)${spaced(n)}(?!\\d)` : isOrg(n) ? spaced(squash(n)) : !/^[가-힣]{3,5}$/.test(n) ? spaced(n) : wide(n), 'g'), r, isId(n) ? '사건번호·기관' : '이름']);
 export const makeNameMasker = names => { const rs = nameRules(names); return t => rs.reduce((x, [re, l]) => x.replace(re, l), t); };
 export function makeMasker(names) {
-  const hits = { 이름: 0, '사건번호·기관': 0, 주민번호: 0, 전화: 0, 이메일: 0, 계좌: 0, 주소: 0, 생년월일: 0, 차량번호: 0, 여권번호: 0, 학교: 0, '학년·반': 0 };
+  const hits = { 이름: 0, '사건번호·기관': 0, 주민번호: 0, 전화: 0, 이메일: 0, 계좌: 0, 주소: 0, 생년월일: 0, 차량번호: 0, 여권번호: 0, 학교: 0, '학년·반': 0, 건물: 0, 기관: 0, 아이디: 0, 누리집: 0, 번호: 0 };
   const rules = nameRules(names);
   const f = t => {
     const sub = (re, k, to) => { t = t.replace(re, (...a) => { hits[k]++; return typeof to === 'function' ? to(...a) : to; }); };
     sub(/(?<!\d)\d{6}\s*[-–]\s*[1-8][\d*]{6}(?!\d)/g, '주민번호', '[주민번호 가림]');
-    sub(/(?<![가-힣])(?!(?:같은|해당|이|그|다른|관할|인근)\s*[초중고])[가-힣]{2,12}?(초등학교|중학교|고등학교)/g, '학교', (m, a) => `[학교 가림] ${a}`);
+    sub(/(?<![가-힣])(?!(?:같은|해당|이|그|다른|관할|인근)\s*[초중고])[가-힣]{2,12}?(초등학교|중학교|고등학교|대학교)/g, '학교', (m, a) => `[학교 가림] ${a}`);
+    sub(/(?<![가-힣])(?!최|당)[가-힣]{2,8}(초|중|고)(?=\s*\d\s*(?:학년|[-–]\s*\d))/g, '학교', (m, a) => `[학교 가림] ${a}`);
     sub(/\d\s*학년\s*\d{1,2}\s*반(?:\s*\d{1,2}\s*번)?/g, '학년·반', '[학년·반 가림]');
-    sub(/(?<!\d)(?:19|20)\d{2}\s*[.년]\s*\d{1,2}\s*[.월]\s*\d{1,2}\s*[.일]?\s*생(?![가-힣])/g, '생년월일', '[생년월일 가림]');
+    sub(/\(\s*\d\s*[-–]\s*\d{1,2}\s*\)/g, '학년·반', '([학년·반 가림])'); sub(/((?:초|중|고|학교)등?학?교?\]?\s*(?:초등학교|중학교|고등학교)?\s*)\d\s*[-–]\s*\d{1,2}(?![\d-])/g, '학년·반', (m, a) => a + '[학년·반 가림]');
+    sub(/(?<![\d.])(?:(?:19|20)\d{2}|[3-9]\d|[012]\d)\s*[.년\-/]\s*\d{1,2}\s*[.월\-/]\s*\d{1,2}\s*[.일]?\s*(?:출?생)(?![가-힣]|$)(?!활)/g, '생년월일', '[생년월일 가림]');
+    sub(/(?<![\d.])(?:(?:19|20)\d{2}|[3-9]\d|[012]\d)\s*[.년\-/]\s*\d{1,2}\s*[.월\-/]\s*\d{1,2}\s*[.일]?\s*(?:출생|생)(?=으로|인|이|일|자|의|아|$|[^가-힣])/g, '생년월일', '[생년월일 가림]');
+    sub(/((?:생년월일|생일|출생일)\s*(?:은|는|이|:|：)?\s*)\d{2,4}\s*[.년\-/]?\s*\d{1,2}\s*[.월\-/]?\s*\d{1,2}\s*[.일]?/g, '생년월일', (m, a) => a + '[생년월일 가림]');
     sub(/((?:차량|승용차|화물차|승합차|자동차|차량번호)\s*[:(]?\s*)\d{2,3}\s?[가-힣]\s?\d{4}(?!\d)|(?<!\d)\d{2,3}\s?[가-힣]\s?\d{4}(?=\s*(?:호\s*)?(?:차량|승용|화물|승합|자동차))/g, '차량번호', (m, a) => (a || '') + '[차량번호 가림]');
     sub(/[\w.+-]+@[\w-]+\.[\w.]+/g, '이메일', '[이메일 가림]');
     sub(/(?<!\d)0\d{1,2}\s*[-).]\s*\d{3,4}\s*[-.]\s*\d{4}(?!\d)/g, '전화', '[전화 가림]');
+    sub(/\+\s?82[\s.-]*(?:\(?0\)?)?\d{1,2}[\s.-]*\d{3,4}[\s.-]*\d{4}(?!\d)/g, '전화', '[전화 가림]');
     sub(/(?<!\d)01[016-9][\s.-]?\d{3,4}[\s.-]?\d{4}(?!\d)/g, '전화', '[전화 가림]');
     sub(/(?<![A-Za-z0-9])[MSRODG](?:\d{8}|\d{3}[A-Z]\d{4})(?![A-Za-z0-9])/g, '여권번호', '[여권번호 가림]');
     sub(/((?:계좌|은행|농협|수협|신협|새마을금고|카카오뱅크|토스뱅크|케이뱅크)[^\d\n]{0,12})\d{10,14}(?!\d)/g, '계좌', (m, a) => a + '[번호 가림]');
@@ -406,12 +481,38 @@ export function makeMasker(names) {
     sub(/((?:[가-힣]{2,7}(?:시|도)\s+|(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s+)?[가-힣]{1,4}(?:시|군|구)\s+(?:[가-힣]{1,4}구\s+)?)(?:[가-힣0-9]{1,10}(?:읍|면|동|리|로|길|가)\s*)+(?:산\s*)?\d+(?:-\d+)?(?:번지)?(?:\s*,?\s*(?:제?\d+동\s*)?(?:제?\d+층\s*)?제?\d+호)?/g, '주소', (m, a) => a + '[상세주소 가림]');
     // "피고 김철수"는 "피고 피고1"이 아니라 "피고1"로
     for (const [re, r, k] of rules) sub(re, k, r);
+    if (W.hasWords()) {
+      // 주소 뒤에 남은 건물 이름과 동·호수
+      sub(/(\[상세주소 가림\])(?:\s*,?\s*[가-힣A-Za-z0-9]{2,14})?(?:\s*[\dA-Za-z가-힣]{1,4}동)?\s*,?\s*(?:제?(?:지하\s?)?\d{1,3}층\s*)?(?:제?[A-Z]?\d{1,4}호)(?!\s*(?:증|법정))/g, '주소', (m, a) => a);
+      sub(/(\[상세주소 가림\])(?:\s*,?\s*[가-힣A-Za-z0-9]{2,14})?(?:\s*[\dA-Za-z가-힣]{1,4}동)?\s*,?\s*(?:지하\s?)?\d{1,3}층/g, '주소', (m, a) => a);
+      sub(/(\[상세주소 가림\])\s*\([^()\n]*[가-힣\d]{1,8}(?:동|리|가|읍|면)(?![가-힣])[^()\n]*\)/g, '주소', (m, a) => a);
+      sub(/(?<![가-힣])[가-힣]{1,6}(?:동|리)\s*(?:산\s*)?\d{1,4}-\d{1,4}(?:번지)?(?![\d-])/g, '주소', '[상세주소 가림]');
+      sub(/((?:주택|빌라|오피스텔|아파트|건물|상가|맨션|빌딩)\s*(?:\d{1,4}동\s*)?(?:중\s*)?(?:제?\d{1,2}층\s*)?)제?[A-Z]?\d{2,4}호(?!\s*증)/g, '주소', (m, a) => a + '[호수 가림]');
+      sub(/(?<![\d가-힣])(?:제?\d{2,4}동\s*제?\d{2,4}호)/g, '주소', '[상세주소 가림]');
+      sub(/(?<![가-힣A-Za-z0-9])(?!(?:서비스|콜|고객|문화|주민|복지|상담|보건|건강|대형|고층|해당|인근|같은|본건|이건|그|위|옆|앞|유명|국제|종합|물류|데이터|재활|연구|교육|체육|행정복지|주차|쇼핑|지식산업)(?:빌딩|타워|센터|파크|상가|프라자|플라자))([가-힣A-Za-z0-9]{2,12})(빌딩|타워|스퀘어|프라자|플라자|파크|캐슬|팰리스|아이파크|맨션|아파트|빌라|오피스텔|지식산업센터|테크노밸리|주상복합)(?![가-힣]*관리법)/g, '건물', (m, a, b) => W.nounOrWord(m) && W.nounOrWord(a) && !/^[가-힣]+(?:동|산|강)$/.test(a) ? m : `[건물 이름 가림] ${b}`);
+      sub(/(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9]{2,12}?)(유치원|어린이집|의원|병원|한의원|치과|약국|학원|교회|요양원|산후조리원)(?![가-힣]*(?:법|회의|비))/g, '기관', (m, a, b) => W.nounOrWord(m) && !/병원|어린이집|유치원/.test(b) || GENERIC.test(a) ? m : `[기관 이름 가림] ${b}`);
+      sub(/(법무법인|재단법인|사단법인|의료법인|학교법인|사회복지법인|종교법인|의료재단|복지재단|법률사무소|세무법인|회계법인|특허법인|노무법인|감정평가법인)(\s*\((?:유한|유|주|유한책임)\))?\s+(?!소속|담당|대표|측|및|의\s|변호사)([가-힣A-Za-z]{1,12})(?:\s*[&와]\s*[가-힣A-Za-z]+)?/g, '기관', (m, a, b) => `${a}${b || ''} [이름 가림]`);
+      sub(/(?<![가-힣])(?!합동|개인|소재|담당)([가-힣A-Za-z]{2,12})\s?(법률사무소|세무회계사무소|세무회계|공인중개사사무소|부동산중개사무소|합동법률사무소)/g, '기관', (m, a, b) => /^(?:이|그|위|본|해당|변호사|세무사)$/.test(a) ? m : `[이름 가림] ${b}`);
+      sub(/(?<![\d.])(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}(?![\d.]*\d)/g, '번호', m => m.split('.').some(x => +x > 31) ? '[IP 가림]' : m);
+      sub(/(?<![A-Za-z0-9._])@[A-Za-z0-9._]{3,}/g, '아이디', '[아이디 가림]');
+      sub(/((?<![A-Za-z])(?:ID|Id|id|아이디|계정|닉네임|인스타그램|카카오톡\s*아이디)\s*(?:은|는|:|：)?\s*['‘"“]?)(?=[A-Za-z0-9._-]*[A-Za-z])[A-Za-z0-9][A-Za-z0-9._-]{2,}/g, '아이디', (m, a) => a + '[아이디 가림]');
+      sub(/(?:https?:\/\/)?(?:[A-Za-z0-9-]+\.)+(?:com|net|org|kr|io|me|shop|store|co|biz|info)(?:\.kr)?(?:\/[^\s)가-힣]*)?(?![A-Za-z])/g, '누리집', m => /(?:^|[./])(?:go|scourt|assembly|law)\.(?:go\.)?kr|scourt\.go/.test(m) ? m : '[누리집 가림]');
+      sub(/(?<![A-Za-z0-9])(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{18,}(?![A-Za-z0-9])/g, '번호', '[번호 가림]');
+      sub(/((?:우편번호\s*[:：]?\s*|\(?우\s?[:：.]?\s?\)?\s*))\d{3}-?\d{2,3}(?!\d)(?!\s*(?:원|명|주))/g, '번호', (m, a) => /(?:^|[(\s])우|우편/.test(a) ? a + '[번호 가림]' : m);
+      sub(/(?<![\d-])(?:19|20)\d{2}-\d{4,}(?![\d-])/g, '번호', '[번호 가림]');
+      sub(/(?<![\d,.A-Za-z가-힣-]|[가-힣]\s?제)(제\s?)?\d{6,}(?:-\d+)*(?!\d|,\d|\.\d|\s*(?:원|주(?![가-힣])|㎡|평|명|달러|엔|회|년|유로|위안|만|억))/g, '번호', (m, a) => (a || '') + '[번호 가림]');
+      sub(/(?<![\d-])(?!(?:19|20)\d{2}-\d{1,2}-\d{1,2}(?!\d))\d+(?:-\d+){2,}(?![\d-])/g, '번호', m => m.replace(/\D/g, '').length > 7 ? '[번호 가림]' : m);
+      sub(/((?:번호|접수|등기|증권|허가|신고|등록|고유|관리|송장|카드)[^\d\n]{0,8})\d{5,}(?!\d|,\d|\s*원)/g, '번호', (m, a) => a + '[번호 가림]');
+    }
     t = joined(t);
-    t = t.replace(/(원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|변호사)\s+(?=\1\d)/g, '');
+    t = t.replace(/(원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|변호사|판사|검사|담임|교사|학생|보호자|사건본인)\s+(?=\1\d)/g, '');
     return t;
   };
   f.hits = hits; return f;
 }
+
+// 이름이 아니라 종류를 가리키는 말
+const GENERIC = /^(?:정형|성형|신경|이비인후|산부인|정신|피부|안|내|외|소아|비뇨|치|한|양|종합|대학|대학교|개인|동네|인근|근처|해당|사설|입시|보습|국공립|공립|사립|시립|도립|국립|민간|직장|가정|요양|부속|상급|지역|다른|같은|유명|여러|일반|전문|응급|재활|노인|아동|어린이|동물|한방|영어|수학|미술|음악|태권도|피아노|논술|국회|시|도|구|군|교육|대|상임|자문|심의|조합|의료법상|이|그|저|위|당해|모든|각|타|현재|담당|주치의|과|외과|내과|청소년|청소년과|건강의학과|의학과)+$/;
 
 /* ---------- 나누기 ---------- */
 const bodyOf = p => (p.lvl ? '#'.repeat(Math.min(p.lvl + 1, 6)) + ' ' : '') + p.t + p.fns.map(f => `\n\n> [각주 ${f.n}] ${f.t}`).join('');

@@ -9,6 +9,7 @@ const data = {
   'd-cmaps': JSON.stringify(cm),
   'd-pdfw': b64(await bundle(nm + 'pdfjs-dist/legacy/build/pdf.worker.mjs')),
   'd-ocr': b64(rd(nm + 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'utf8') + '\n;self.TesseractCore=TesseractCore;\n' + rd(nm + 'tesseract.js/dist/worker.min.js', 'utf8')),
+  'd-words': b64(rd('words.gz')), // 낱말 사전 (mecab-ko-dic, Apache-2.0)
   'd-kor': b64(rd(nm + '@tesseract.js-data/kor/4.0.0_best_int/kor.traineddata.gz')),
 };
 const app = (await bundle('app.js')).replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');

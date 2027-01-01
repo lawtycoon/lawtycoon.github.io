@@ -6,10 +6,12 @@ import * as O from './office.js';
 import * as D from './store.js';
 import * as X from './diff.js';
 import * as A from './ask.js';
+import { setWords } from './words.js';
 
 const $ = id => document.getElementById(id);
 const embedded = id => $(id).textContent.trim();
 const bytes = b64 => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+setWords(bytes(embedded('d-words'))); // 이름을 가리는 데 쓰는 낱말 사전
 const blobUrl = id => URL.createObjectURL(new Blob([bytes(embedded(id))], { type: 'text/javascript' }));
 const cmaps = JSON.parse(embedded('d-cmaps'));
 class CMaps { async fetch({ name }) { if (!cmaps[name]) throw new Error('CMap ' + name); return { cMapData: bytes(cmaps[name]), isCompressed: true }; } }
@@ -335,7 +337,7 @@ async function run(only) {
         it.state = `${msg} ${n}/${total}${left > 5 ? ` · 약 ${left > 90 ? Math.round(left / 60) + '분' : left + '초'} 남음` : ''}`;
         it.row.querySelector('.state').textContent = it.state;
       });
-      it.res = r; { const k = keeps(); it.off = new Set([...(it.names || [])].map(x => x[0]).filter(n => C.isNo(n) && k.has(n))); } it.sus = it.hits ? C.suspects(r.files.map(f => f[1].replace(/^---[\s\S]*?\n---/, '')).join('\n')) : [];
+      it.res = r; { const k = keeps(); it.off = new Set([...(it.names || [])].map(x => x[0]).filter(n => C.isNo(n) && k.has(n))); } it.sus = it.hits ? C.suspects(r.files.map(f => f[1].replace(/^---[\s\S]*?\n---/, '')).join('\n'), it.names) : [];
       it.key = stop ? '' : keyOf(it); it.done = true; it.state = `완료 · ${C.TYPES[it.type].name} · 파일 ${r.files.length}개${it.stat?.low ? ` · 확인할 쪽 ${it.stat.low}` : ''}`;
     } catch (e) { console.error(e); it.err = '처리하지 못했습니다: ' + (/[가-힣]/.test(e.message) ? e.message : '파일이 손상되었거나 열 수 없습니다.'); }
     draw();
@@ -388,15 +390,16 @@ function drawMask() {
     const pv = el('div', { className: 'preview', tabIndex: 0 });
     const show = () => {
       const t = touch(it)((it.own ? mineText : it.res.files).map(f => f[1].replace(/^---[\s\S]*?\n---\s*/, '')).join('\n\n'));
-      pv.replaceChildren(...t.split(/(\[[^\]]* 가림\]|사건번호\d+|(?:지방법원|고등법원|가정법원|행정법원|회생법원|검찰청|경찰서|교육지원청|행정심판위원회)\d+|가림[A-Z]?\d*|(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|변호사)(?:회사)?\d+)/).map((x, i) => i % 2 ? el('mark', { textContent: x }) : x));
+      pv.replaceChildren(...t.split(/(\[[^\]]* 가림\]|사건번호\d+|(?:지방법원|고등법원|가정법원|행정법원|회생법원|검찰청|경찰서|교육지원청|행정심판위원회)\d+|가림[A-Z]?\d*|(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|변호사|판사|검사|소송수행자|상호)(?:회사)?\d+)/).map((x, i) => i % 2 ? el('mark', { textContent: x }) : x));
     };
     it.show = show; show();
     const tag = (n, p) => { const i = el('input', p); if (n) i.dataset.n = n; return i; };
     const box = (label, on, cb, ctx, n) => el('label', { className: 'chk' }, tag(n, {  type: 'checkbox', checked: on, onchange: e => { cb(e.target.checked); $('sure').checked = false; maskedItems().forEach(i => i.show?.()); gate(); } }, ), el('span', {}, el('b', { textContent: label }), ctx ? el('span', { className: 'sub', textContent: ' ' + ctx }) : ''));
+    const susBox = x => box(x.n, more.has(x.n), v => { v ? more.add(x.n) : more.delete(x.n); document.querySelectorAll('.chk input').forEach(c => { if (c.dataset.n === x.n) c.checked = v; }); }, `“…${x.ctx}…” ${x.count}곳`, x.n);
     const d = el('details', { className: 'mk two', open: list.length < 4 }, el('summary', { textContent: `${it.own ? '직접 적은 글' : it.file.name}${it.sus.length ? ` · 확인할 말 ${it.sus.length}개` : ''}` }),
       ...idBoxes(it, box),
-      [...it.names.keys()].some(n => !C.isId(n)) ? el('p', { className: 'lab', textContent: '가린 이름 (이름이 아니면 표시를 푸세요)' }) : '', ...[...it.names].filter(x => !C.isId(x[0])).map(([n, l]) => box(`${n} → ${l}`, !it.off.has(n), v => v ? it.off.delete(n) : it.off.add(n))),
-      it.sus.length ? el('p', { className: 'lab', textContent: '이름일 수 있는 말 (이름이면 표시하세요)' }) : '', ...it.sus.map(x => box(x.n, more.has(x.n), v => { v ? more.add(x.n) : more.delete(x.n); document.querySelectorAll('.chk input').forEach(c => { if (c.dataset.n === x.n) c.checked = v; }); }, `“…${x.ctx}…” ${x.count}곳`, x.n)),
+      [...it.names.keys()].some(n => !C.isId(n)) ? el('p', { className: 'lab', textContent: '가린 이름 (이름이 아니면 표시를 푸세요)' }) : '', ...[...it.names].filter((x, i, a) => !C.isId(x[0]) && a.findIndex(y => y[1] === x[1]) === i).map(([n, l]) => box(`${n} → ${l}`, !it.off.has(n), v => v ? it.off.delete(n) : it.off.add(n))),
+      it.sus.length ? el('p', { className: 'lab', textContent: '이름일 수 있는 말 (가려야 하면 표시하세요)' }) : '', ...[1, 2, 3].flatMap(k => { const xs = it.sus.filter(x => (x.k || 1) === k); return xs.length ? [k > 1 ? el('p', { className: 'lab', textContent: k === 2 ? '상호·번호·영문일 수 있는 말' : '사전에 없는 말 (대부분 보통 낱말입니다. 훑어보고 가릴 것만 표시하세요)' }) : '', ...xs.map(susBox)] : []; }),
       el('p', { className: 'lab', textContent: '가린 뒤의 글' }), pv);
     return d;
   }));
