@@ -22,10 +22,11 @@
 html{background:var(--green)}
 body{margin:0;color:var(--ink);font:500 16px/1.5 Body,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#panel:focus{box-shadow:none}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 2px #fff}
 h1,h2,p,ul{margin:0;padding:0}
 h1,h2,.jua{font-family:Jua,Body,sans-serif;font-weight:400}
-.app{max-width:480px;min-height:calc(100vh - 1px);min-height:calc(100dvh - 1px);margin:auto;background:var(--mint);display:flex;flex-direction:column}
+.app{max-width:480px;min-height:100vh;min-height:100dvh;margin:auto;background:var(--mint);display:flex;flex-direction:column}
 .hud{background:var(--green);color:#fff;padding:5px 12px 7px;display:grid;gap:7px}
 .row{display:flex;align-items:center;gap:12px}
 .hud .m{font-size:26px;line-height:1}
@@ -36,13 +37,18 @@ h1,h2,.jua{font-family:Jua,Body,sans-serif;font-weight:400}
 .year{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
 .year i{height:8px;background:#0a4d39}.year i.now{background:#fff}.year i.g{background:#6fd3a3}.year i.y{background:var(--yel)}.year i.r{background:#ff6b5e}.year i.x{background:#8193a0}
 .scene{position:relative;container-type:inline-size;background:#24324a}
-canvas{image-rendering:pixelated}
 #cv{display:block;width:100%;height:auto;aspect-ratio:3/2}
 .wall{position:absolute;left:25%;top:8%;width:50%;height:31%;transition:transform .25s}
 .wall .pop{width:100%;height:100%;font-size:4.7cqw;padding:1cqw}
 .wall .pop small{font-size:3cqw}
 .board{position:absolute;left:35.4%;width:58.4%;top:19.4%;height:13%;display:grid;place-items:center;color:#fff;font-size:7.4cqw;line-height:1;letter-spacing:.16em;text-indent:.16em}
-.ttl{margin:auto 0;display:grid;gap:12px;text-align:center}.ttl h1{font-size:clamp(34px,10.4vw,44px);line-height:1.1;color:var(--green);white-space:nowrap}.ttl .series{font:400 18px/1.2 Jua,Body;color:#8a4b12}.lead{font-size:18px}.ttl .link{justify-self:center}
+/* 첫 화면: 그림 한 장이 화면을 채우고 제목은 하늘에, 버튼은 바닥에 놓인다 */
+.app.title{position:relative;height:100vh;height:100dvh;min-height:440px;overflow:hidden}.app.title .scene{position:absolute;inset:0}.app.title #cv{height:100%;aspect-ratio:auto}
+.app.title .panel{background:none;justify-content:space-between;text-align:center;padding:clamp(14px,3.4dvh,30px) 16px calc(12px + env(safe-area-inset-bottom))}
+.ttop{display:grid;gap:14px;justify-items:center}.ttop h1{font-size:clamp(36px,11.6vw,54px);line-height:1.05;color:#fff;white-space:nowrap;text-shadow:0 3px 0 #1d1740,0 0 14px rgba(29,23,64,.6)}
+.series{background:var(--yel);color:#3a2140;font:400 22px/1.1 Jua,Body;padding:8px 18px 7px;border:3px solid #fff;border-radius:8px;box-shadow:0 3px 0 #1d1740}
+.lead{font-size:17px;line-height:1.4;font-weight:600;color:#fff;text-shadow:0 1px 3px #1d1740}
+.tbot{display:grid;gap:4px;justify-items:center}.tbot .btn{min-height:58px;font-size:24px;box-shadow:0 4px 0 #083d2d}.tbot .link{font-weight:650;background:#fff3d6;border-radius:8px;text-decoration:none;padding:0 20px;margin-top:8px;box-shadow:0 2px 0 #a06f3c}.tbot .foot{color:#2e2013;font-weight:600;background:#d4a068;padding:0 8px;margin-top:2px}
 .chg{background:#fff;padding:8px 12px;display:grid;gap:2px}.chg s{color:var(--soft);font-size:15px}.chg b{font:400 20px/1.25 Jua,Body;color:var(--green)}
 details.more.more{background:none;border:0}.more>summary{min-height:36px;padding:6px 0;font-size:15px;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}.more p{padding:0}.more .basis p,.more .case p{padding-bottom:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}details.sec.sec{border:0;border-bottom:2px solid var(--line)}.sec>summary{font:400 19px/1.3 Jua,Body;padding:10px 0}.in{display:grid;gap:12px;padding-bottom:14px}.in p{padding:0}.in .cases p{padding:0 12px 8px}
@@ -64,7 +70,7 @@ details.more.more{background:none;border:0}.more>summary{min-height:36px;padding
 .btn:active,.ad:active{transform:translateY(2px)}
 .link{min-height:44px;text-decoration:underline;text-underline-offset:4px;align-self:center;padding:0 14px}
 .talk{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;background:#fff;padding:10px;border-radius:8px}
-.talk canvas{width:72px;height:72px;background:#cfeadd;border-radius:6px;image-rendering:pixelated}
+.talk canvas{width:72px;height:72px;background:#cfeadd;border-radius:6px}
 .talk p{font-size:17px}
 .note{color:var(--soft);font-size:15px}
 .warn{background:var(--yel);padding:9px 12px;font-weight:600}
@@ -87,16 +93,14 @@ details.more.more{background:none;border:0}.more>summary{min-height:36px;padding
 .bust p{display:flex;justify-content:space-between;gap:8px;font-size:15px}
 .led{display:grid;grid-template-columns:1fr auto;gap:3px 10px;background:#fff;padding:7px 12px;font-variant-numeric:tabular-nums}
 .led b{text-align:right;font-weight:650}.led .t{border-top:2px solid var(--ink);padding-top:5px;margin-top:3px;font:400 19px/1.3 Jua,Body}
-.title{position:relative}
-.title .panel{gap:12px}.title h1{font-size:44px;line-height:1.1;color:var(--green)}
-.how{display:grid;gap:7px}.how li{list-style:none;padding-left:26px;position:relative}.how li:before{content:"";position:absolute;left:3px;top:6px;width:12px;height:12px;background:var(--red)}
 .chk{display:grid;gap:2px;background:#fff;padding:6px 12px}.chk li{list-style:none}.chk label{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:8px 0;cursor:pointer}.chk input{width:20px;height:20px;margin:2px 0;accent-color:var(--green)}
 .foot{font-size:14px;color:#3f5260;line-height:1.45}
 .end{display:grid;gap:12px;margin:auto 0;text-align:center}.end h1{font-size:36px;color:var(--green);line-height:1.15}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);background:#fff}.nums div{padding:10px 6px;text-align:center;font-size:14px}.nums b{display:block;font:400 22px/1.2 Jua,Body}
 .end .year i{height:16px}
 details:not(.verdict){background:#fff;border-left:6px solid var(--c)}details.r{--c:#d92f2f}details.y{--c:#e6a700}details.g{--c:#1fa36f}
-summary:focus-visible{outline-offset:-3px;box-shadow:none}summary{padding:10px 12px;cursor:pointer;min-height:44px;font-weight:600}summary span{font-size:14px;color:var(--soft);font-weight:500}
+summary#panel:focus{box-shadow:none}
+:focus-visible{outline-offset:-3px;box-shadow:none}summary{padding:10px 12px;cursor:pointer;min-height:44px;font-weight:600}summary span{font-size:14px;color:var(--soft);font-weight:500}
 details p{padding:0 12px 10px}
 dialog{border:0;padding:0;max-width:460px;width:calc(100% - 24px);max-height:86dvh;color:var(--ink);background:#fff;border-radius:8px}
 dialog::backdrop{background:rgba(20,30,50,.6)}
@@ -106,8 +110,8 @@ details .case p,details .basis p{padding:0}
 /* 세로가 짧은 화면에서는 바닥 그림을 판으로 조금 덮어 한 화면에 담는다 */
 .panel{position:relative;background:var(--mint)}.app.hit .scene{margin-bottom:-56px}
 @media (max-height:660px){.app.play .scene{margin-bottom:-32px}.app.play.hit .scene{margin-bottom:-68px}.app.play .panel{gap:7px;padding-top:7px;padding-bottom:8px}.app.play .btn{min-height:46px}.end{gap:7px}.end h1{font-size:30px}.nums div{padding:5px}.verdict .why{font-size:15px;line-height:1.3}.ad .pop{min-height:74px}}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (min-width:700px){.app{min-height:0;margin:20px auto;outline:4px solid var(--ink)}}
+.sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (min-width:700px){.app.title{height:min(780px,calc(100dvh - 40px))}.app{min-height:0;margin:20px auto;outline:4px solid var(--ink)}}
 </style>
 </head>
 <body>
@@ -118,7 +122,7 @@ details .case p,details .basis p{padding:0}
    <span class="sp"><button class="ic" id="snd"></button><button class="ic" id="book" aria-label="법 해설 보기"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg></button></span></div>
   <div class="year" id="year" role="img"></div>
  </header>
- <div class="scene"><canvas id="cv" width="288" height="192" aria-hidden="true"></canvas><div class="wall" id="wall" hidden></div><div class="board jua" id="board" hidden>낭만약국</div></div>
+ <div class="scene"><canvas id="cv" width="1152" height="768" aria-hidden="true"></canvas><div class="wall" id="wall" hidden></div><div class="board jua" id="board" hidden>낭만약국</div></div>
  <main class="panel" id="panel" tabindex="-1" style="outline:0"></main>
 </div>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
@@ -180,13 +184,20 @@ function hud(){$("app").classList.add("play");$("hud").hidden=false;$("mon").tex
 function show(html,hit){const p=$("panel");$("app").classList.toggle("hit",!!hit);p.className="panel";p.innerHTML=html;p.focus({preventScroll:true});scrollTo(0,0)}
 function on(sel,fn){$("panel").querySelectorAll(sel).forEach((b,i)=>b.onclick=()=>{beep(SFX.tap);fn(b,i)})}
 
+/* 첫 화면에서는 화면 비율에 맞춰 그림의 키를 늘리고, 가게는 글과 버튼 사이에 둔다 */
+function size(){const c=$("cv"),t=S.mode==="title",a=$("app"),b=$("board").style;a.classList.toggle("title",t);
+ const r=a.getBoundingClientRect(),h=t?Math.max(192,Math.round(288*r.height/r.width)):192;if(c.height!==h*4)c.height=h*4;
+ if(!t){b.top=b.height="";return}
+ const u=r.width/288,hi=$("panel").firstElementChild.getBoundingClientRect().bottom-r.top,lo=$("panel").lastElementChild.getBoundingClientRect().top-r.top;
+ S.tx=hi/u;S.oy=Math.round(Math.max(hi/u-6,Math.min((hi+lo)/2/u-100,h-192)));b.top=(S.oy+37.2)/h*100+"%";b.height=25/h*100+"%"}
+addEventListener("resize",()=>size());document.fonts&&document.fonts.ready.then(()=>S.mode==="title"&&size());
 function title(){
  S.mode="title";S.actors=[];hang();$("board").hidden=false;$("hud").hidden=true;$("app").classList.remove("play");
  const best=+store.get("best")||0;
- show(`<div class="ttl"><p class="series">로타이쿤 의료시리즈</p><h1>낭만약국 : 광고편</h1><p class="lead">센 광고일수록 손님도 단속도 몰려요.<br>열두 달을 무사히 버텨 보세요.</p>
- <button class="btn" id="go">가게 문 열기</button><button class="link" id="law">광고 힌트 보기</button>
- <p class="foot">${best?`최고 기록 단골 ${best}명<br>`:""}교육용 게임이며 법률 자문이 아닙니다.</p></div>`);
- on("#go",()=>{s=CORE.create();S.mode="shop";month()});on("#law",()=>book());
+ show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>낭만약국 : 광고편</h1><p class="lead">센 광고일수록 손님도 단속도 몰려요</p></div>
+ <div class="tbot"><button class="btn" id="go">가게 문 열기</button><button class="link" id="law">광고 힌트 보기</button>
+ <p class="foot">${best?`최고 기록 단골 ${best}명 · `:""}교육용 게임, 법률 자문 아님</p></div>`);size();
+ on("#go",()=>{s=CORE.create();S.mode="shop";size();month()});on("#law",()=>book());
 }
 function month(){
  turn={pick:null,ev:undefined};S.closed=false;S.month=s.month;S.mood="";S.actors=[];S.coins=[];hud();hang();$("board").hidden=true;
