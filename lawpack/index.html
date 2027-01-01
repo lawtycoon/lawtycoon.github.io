@@ -80,7 +80,7 @@ footer{margin-top:28px;font-size:15px;color:var(--sub)}
 <button type="button" data-v="in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4"/></svg><span class="nm"><b>1. 비식별화</b><small>서면의 이름·사건번호 가리기</small></span></button>
 <button type="button" data-v="ref"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10M9 8h5"/></svg><span class="nm"><b>2. 자료 넣기</b><small>하급심, 책, 메모</small></span></button>
 <button type="button" data-v="case"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 20h12M4 8h16M4 8l-2 6h5zM20 8l-3 6h5z"/></svg><span class="nm"><b>3. 방향·요청</b><small>내 진행 방향, 의뢰인 요청</small></span><i id="ncase"></i></button>
-<button type="button" data-v="claude"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></svg><span class="nm"><b>4. 서면 써줘</b><small>모두 묶어 Claude에 시키기</small></span></button>
+<button type="button" data-v="claude"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></svg><span class="nm"><b>4. 내 문체로 쓰기</b><small>내 생각을 서면으로 옮기기</small></span></button>
 <button type="button" data-v="draft"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4"/></svg><span class="nm"><b>5. 초안 저장</b><small>Claude가 쓴 초안 모아 두기</small></span></button>
 <p class="gr">나를 쌓기</p>
 <button type="button" data-v="log"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M12 8v4l3 2"/></svg><span class="nm"><b>사건 돌아보기</b><small>왜 이겼고 왜 졌는지</small></span></button>
@@ -122,7 +122,7 @@ footer{margin-top:28px;font-size:15px;color:var(--sub)}
 
 </section>
 <p class="next"><button id="nextb" type="button"></button></p></section>
-<section class="view" id="v-claude" hidden><h2>서면 써줘</h2><p class="lead">사건과 서면 종류만 고르면 앞에서 넣은 것을 모두 묶습니다. 글은 Claude가 씁니다.</p>
+<section class="view" id="v-claude" hidden><h2>내 문체로 쓰기</h2><p class="lead">사건과 서면 종류만 고르면 앞에서 넣은 것을 모두 묶습니다. 글은 Claude가 씁니다.</p>
 <div class="intro" data-i="claude"><p class="what">앞의 세 단계를 묶어 Claude에게 서면을 시키는 곳입니다.</p><p>방향과 요청사항을 적었으면 <b>바로 쓸 수 있습니다</b>.</p><ol><li>사건과 서면 종류를 고릅니다.</li><li><b>복사하고 Claude 열기</b>를 누르고, 열린 창에 붙여 넣습니다(Ctrl+V).</li><li>Claude가 쓴 글은 <b>5. 초안 저장</b>에 넣어 워드로 받습니다.</li></ol><p class="hint">붙여 넣기 전에는 아무것도 전달되지 않습니다. 반박 정리나 문체 배우기는 "다른 일 시키기"에 있습니다.</p><button type="button" class="solid">알겠습니다</button></div>
 <div id="a-empty" class="card"><p>여기에는 가린 뒤 확인하고 저장한 자료만 나옵니다. 아직 저장한 자료가 없습니다. 먼저 서면을 넣고 가린 결과를 확인한 뒤 저장하세요.</p><button type="button" data-v="in" class="solid">자료 넣으러 가기</button></div>
 <div id="a-body" hidden><p id="a-old" class="need" hidden>저장하지 않은 글은 묶이지 않습니다. 메뉴의 "적은 글 저장"을 먼저 눌러 주세요.</p><details id="a-other" class="card"><summary id="a-now">다른 일 시키기 (상대방 반박, 방향 비교, 문체 배우기 등)</summary><div id="a-tasks" class="tasks"></div></details>
