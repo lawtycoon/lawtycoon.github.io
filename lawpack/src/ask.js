@@ -60,7 +60,7 @@ export const TASKS = [
 - (이렇게 쓴다 / 이렇게 쓰지 않는다). 예: "초안 표현" → "최종 표현"
 실제 이름, 사건번호, 사건 내용은 적지 마.`, ['B']],
   ['voice', '내 문체 배우기', '서면에서 내 글쓰기 버릇을 찾습니다', '내가 쓴 서면에서 첫머리, 주장을 펴는 순서, 반박하는 방법, 자주 쓰는 표현, 쓰지 않는 표현을 실제 문장과 함께 정리해 줘. "나의 스타일"에 적은 것과 다른 점도 알려 줘.\n- 서로 다른 서면 3건 이상에서 되풀이되는 것만 "내 문체"로 보고, 그보다 적으면 "참고"라고 표시해 줘.\n- 사건 내용이나 쟁점 때문에 나온 표현은 문체로 보지 마.\n- 서면이 3건보다 적으면 먼저 그렇다고 알려 줘.', ['7']],
-  ['book', '책 학습하기', '정한 방향대로 학습 노트를 만듭니다', '', []],
+  ['book', '책·자료집 학습하기', '정한 방향대로 학습 노트를 만듭니다', '', []],
   ['free', '직접 묻기', '자료만 골라 마음대로 묻습니다', '', ['6']],
 ];
 const body = t => t.replace(/^---[\s\S]*?\n---\s*/, '');
@@ -85,17 +85,25 @@ export const BRIEFS = { 민사: ['소장', '답변서', '준비서면', '항소�
 const COMMON_WORDS = new Set('원고 피고 사건 판결 법원 주장 진행 계획 방향 의뢰인 상대방 한다 있다 없다 경우 대한 위한 그리고 먼저 다툰다 민사 형사 행정 가사 이유 사실 인정 제출 청구 요청사항 목표 기록'.split(' '));
 const words = t => new Set((t.match(/[가-힣]{2,}/g) || []).map(w => w.length > 2 ? w.replace(/(?:으로|에서|에게|하고|하는|한다|했다|부터|까지|은|는|이|가|을|를|의|에|로|와|과|도|만)$/, '') : w).filter(w => w.length > 1 && !COMMON_WORDS.has(w)));
 export function related(lib, text, max = 5, room = 60000) {
-  const ps = Object.keys(lib).filter(p => /^[1249]_/.test(p) && !p.startsWith(FORM) && !/공부용|내가 물어볼 때만/.test(C.parseMeta(lib[p])['쓰는 때'] || '')), ws = [...words(text)], has = ws.map(w => ps.filter(p => lib[p].includes(w)));
+  const ps = Object.keys(lib).filter(p => /^[1249D]_/.test(p) && !p.startsWith(FORM) && !/공부용|내가 물어볼 때만/.test(C.parseMeta(lib[p])['쓰는 때'] || '')), ws = [...words(text)], has = ws.map(w => ps.filter(p => lib[p].includes(w)));
   const score = new Map(); has.forEach(l => l.forEach(p => { const o = score.get(p) || [0, 0]; o[0] += Math.log(1 + ps.length / l.length); o[1]++; score.set(p, o); }));
   const out = []; for (const [p, [, n]] of [...score].sort((a, b) => b[1][0] - a[1][0])) { if (out.length >= max) break; if (n < 2 || lib[p].length > room) continue; out.push(p); room -= lib[p].length; }
   return out;
+}
+// 책과 자료집마다 몇 부분을 배웠고 다음은 어디인지
+export function progress(lib) {
+  const done = new Set(Object.keys(lib).filter(p => p[0] === '9').flatMap(p => (C.parseMeta(lib[p])['출처 파일'] || '').split('; '))), by = new Map();
+  for (const p of Object.keys(lib).filter(p => /^[D1]_.+\//.test(p)).sort((x, y) => (y[0] === 'D') - (x[0] === 'D') || x.localeCompare(y))) {
+    const k = p.slice(0, p.lastIndexOf('/')), b = by.get(k) || { name: C.parseMeta(lib[p])['서명'] || k.split('/').pop(), total: 0, done: 0, next: '' };
+    b.total++; if (done.has(C.diskPath(p))) b.done++; else b.next ||= p; by.set(k, b);
+  }
+  return [...by.values()];
 }
 // 할 일과 사건에 맞춰 먼저 골라 둘 자료. 책과 시험 자료는 스스로 고르지 않는다
 export const FORM = '9_학습노트/대표님 서식';
 export function suggest(lib, task, group, mode, what = '') {
   if (task === 'book') { // 아직 노트를 만들지 않은 첫 부분부터
-    const done = new Set(Object.keys(lib).filter(p => p[0] === '9').flatMap(p => (C.parseMeta(lib[p])['출처 파일'] || '').split('; ')));
-    const next = Object.keys(lib).filter(p => p[0] === '1').sort().find(p => !done.has(p)); return new Set(next ? [next] : []);
+    const next = progress(lib).find(b => b.next)?.next; return new Set(next ? [next] : []);
   }
   const want = TASKS.find(t => t[0] === task)[4], g = group && groups(lib).get(group), out = new Set();
   for (const p in lib) if (p === C.STYLE_FILE || (p.startsWith(C.KNOW + '/') && task !== 'voice')) out.add(p);
@@ -117,12 +125,12 @@ export function suggest(lib, task, group, mode, what = '') {
   return out;
 }
 function learnPrompt(lib, paths) {
-  const books = new Map(); for (const p of paths) if (p[0] === '1' && lib[p]) { const m = C.parseMeta(lib[p]); books.set(m['서명'], m); }
+  const books = new Map(); for (const p of paths) if (/^[1D]/.test(p) && lib[p]) { const m = C.parseMeta(lib[p]); books.set(m['서명'], m); }
   const dir = [...books].map(([n, m]) => {
     const ks = (m['학습 방향'] || '').split(', '), ls = Object.values(C.LEARN).filter(l => ks.includes(l[0]));
     return `"${n}"에서 배울 것\n${ls.map(l => `- ${l[0]}: ${l[1]}`).join('\n')}${m['특히 배울 점'] ? `\n- 특히: ${m['특히 배울 점']}` : ''}`;
   }).join('\n\n');
-  return `아래 책 부분을 읽고 정해 둔 방향대로 학습 노트를 만들어 줘.\n\n${dir}\n\n지킬 것\n- 책을 줄여 옮기지 말고, 위 방향에 필요한 것만 네 말로 정리해 줘. 방향과 상관없는 내용은 빼 줘.\n- 항목마다 근거 쪽수를 [p.123]처럼 적어 줘. 쪽수 표시가 없으면 쪽수를 지어내지 마.\n- 저자의 견해, 판례, 법령을 구별해 줘. 책이 나온 뒤 바뀌었을 수 있는 것은 [확인 필요]로 표시해 줘.\n- 마지막에 "이럴 때 이 노트를 본다"를 세 줄로 적어 줘.`;
+  return `아래 자료를 읽고 정해 둔 방향대로 학습 노트를 만들어 줘.\n\n${dir}\n\n지킬 것\n- 원문을 줄여 옮기지 말고, 위 방향에 필요한 것만 네 말로 정리해 줘. 방향과 상관없는 내용은 빼 줘.\n- 항목마다 근거 쪽수를 [p.123]처럼 적어 줘. 쪽수 표시가 없으면 쪽수를 지어내지 마.\n- 저자의 견해, 판례, 법령을 구별해 줘. 자료가 나온 뒤 바뀌었을 수 있는 것은 [확인 필요]로 표시해 줘.\n- 마지막에 "이럴 때 이 노트를 본다"를 세 줄로 적어 줘.`;
 }
 function writePrompt(what, mode) {
   return `이번 사건의 "${what || '서면'}" 초안을 처음부터 끝까지 완성된 글로 써 줘. 뼈대만 주지 마.
@@ -131,7 +139,7 @@ function writePrompt(what, mode) {
 - "의뢰인 요청사항"은 하나도 빠뜨리지 말고 살펴서, 도움이 되면 법적 주장으로 바꿔 넣고, 해가 되거나 근거가 없으면 빼고 이유를 알려 줘. 확인된 사실처럼 쓰지 마.
 - 상대방 서면이 있으면 주장마다 빠짐없이 답해 줘.
 - 증거가 있으면 주장마다 뒷받침하는 증거를 증거번호로 적어 줘. 증거에 없는 내용을 있다고 쓰지 말고, 상대방이 낸 증거 가운데 우리에게 불리한 것은 서면 밖에 따로 알려 줘.
-- 참고 판결문과 책은 이번 사건에 맞는 부분만 써 줘. 하급심은 대법원 판례와 구별하고, 번호와 쪽수는 자료에 적힌 것만 써 줘. 다른 사건의 사실이 섞이지 않게 해 줘.
+- 참고 판결문, 법률자료집, 책은 이번 사건에 맞는 부분만 써 줘. 하급심은 대법원 판례와 구별하고, 번호와 쪽수는 자료에 적힌 것만 써 줘. 다른 사건의 사실이 섞이지 않게 해 줘.
 - 문체와 짜임은 "내가 쓴 서면"과 "나의 스타일"을 따라 줘.${mode === 'asso' ? ' 서식은 "대표님이 쓴 서면"과 대표님 서식 노트를 따라 줘.' : ''}
 - "초안을 고칠 때 되풀이되는 습관"과 "초안을 고친 기록"이 있으면, 지난 초안을 내가 그렇게 고쳤다는 뜻이다. 같은 수정을 또 하지 않게 처음부터 그렇게 써 줘. 거기 적힌 사실은 다른 사건의 것이니 옮기지 마.
 - 모르는 사실, 날짜, 금액, 증거번호는 지어내지 말고 [확인 필요: 무엇]으로 비워 줘.

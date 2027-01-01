@@ -153,6 +153,7 @@ async function guess(it) {
     else if (!/^(jpe?g|png|webp|bmp)$/.test(ext)) text = (await readOther(it.file, ext)).texts.map(t => t.trim()).filter(Boolean).join('\n');
   } catch {}
   const me = $('me').value.replace(/\s/g, ''), side = C.sideOf(text, me), brief = C.isBrief(text);
+  if (it.step === 'ref' && /(?:자료|판례|법령|예규|선례|결정|재결|해석|사례)집|편람|매뉴얼/.test(nm)) return ['coll', '이름을 보고 법률자료집으로 골랐습니다. 학습 방향을 확인해 주세요.'];
   const no = C.findCases(text.slice(0, 1500))[0] || '', set = () => { it.opt.kind ||= C.kindOf(text.slice(0, 3000) + text.slice(-400), no); if (side) it.opt.side ||= side; };
   if (!brief && (C.isJudgment(text) || /판결|결정문|재결서/.test(nm))) { set(); return side !== null ? ['mine', '내 이름이 있어 내 사건으로 골랐습니다. 다르면 바꿔 주세요.'] : it.step === 'ref' ? ['other', '참고할 판결문으로 골랐습니다. 내 사건 판결문이면 바꿔 주세요.'] : ['', '판결문으로 보입니다. 내 사건인지 골라 주세요.']; }
   if (brief || /준비서면|답변서|소장|이유서|요지서|의견서|신문사항/.test(nm)) {
@@ -292,9 +293,9 @@ async function processFile(it, tell) {
   it.names = names; it.hits = mask ? m.hits : null; it.mask0 = m;
   it.flat = paras.map(p => ({ t: p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, ''), b: !!p.lvl })).concat(paras.flatMap(p => p.fns.map(f => ({ t: `${f.n}) ${f.t}` }))));
   if (mask) review.push(`- 개인정보 가림: ${Object.entries(m.hits).filter(x => x[1]).map(([k, v]) => `${k} ${v}곳`).join(', ') || '찾은 것 없음'}. 자동으로 찾은 것이라 빠진 이름이 있을 수 있습니다.`);
-  const doc = { type, id: await fileId(it.file), group: m(o.group || ''), side: o.side, outcome: o.outcome, kind: o.kind, use: o.use || 'gap', learn: o.learn, from: o.from_, focus: m(o.focus || ''), what: m(o.what || ''), exhibit, by: o.by, no: evNo, title, author: o.author, edition: o.edition, j, chunks: C.splitChunks(paras, { whole: jud || brief || type === 'evid' }) };
+  const doc = { type, id: await fileId(it.file), group: m(o.group || ''), side: o.side, outcome: o.outcome, kind: o.kind, use: C.useOf({ type, use: o.use }), learn: o.learn, from: o.from_, focus: m(o.focus || ''), what: m(o.what || ''), exhibit, by: o.by, no: evNo, title, author: o.author, edition: o.edition, j, chunks: C.splitChunks(paras, { whole: jud || brief || type === 'evid' }) };
   if (type === 'digest' || type === 'fix') doc.chunks = [{ path: [], paras: [], raw: m(src.texts.join('\n')).trim() }];
-  if (type === 'book' && doc.use === 'map') {
+  if (C.isBook(type) && doc.use === 'map') {
     const hs = paras.filter(p => p.lvl);
     if (hs.length > 2) { doc.chunks = [{ path: ['차례'], paras: hs.map(p => ({ ...p, lvl: 0, t: `${'  '.repeat(Math.max(0, p.lvl - 1))}- ${p.t}${p.pages[0] ? ` (${p.pages[0]})` : ''}`, fns: [] })) }]; }
     else review.push('- **차례로 쓸 제목을 찾지 못해** 본문을 모두 저장했습니다.');
@@ -378,11 +379,11 @@ function draw() {
       choose('종류', it.type, [['', '골라 주세요'], ...typeList(it.type)], v => { it.type = v; it.hint = ''; draw(); }),
       it.hint ? el('p', { className: it.type ? 'hint' : 'hint need', textContent: it.hint }) : '',
       C.hasKind(it.type) ? choose('분류', it.opt.kind || '', [['', '알아서 구분'], ...Object.keys(C.KINDS).map(k => [k, k])], v => { it.opt.kind = v; }) : '',
-      it.type === 'book' ? el('fieldset', {}, el('legend', { textContent: '학습 방향: 이 책에서 무엇을 배울까요' }), el('div', { className: 'picks' }, ...Object.entries(C.LEARN).map(([k, t]) => {
-        const on = () => (it.opt.learn ||= ['issue', 'cases']);
+      C.isBook(it.type) ? el('fieldset', {}, el('legend', { textContent: `학습 방향: 이 ${it.type === 'coll' ? '자료집' : '책'}에서 무엇을 배울까요` }), el('div', { className: 'picks' }, ...Object.entries(C.LEARN).map(([k, t]) => {
+        const on = () => (it.opt.learn || C.learnOf(it));
         return el('label', { className: 'chk', title: t[1] }, el('input', { type: 'checkbox', checked: on().includes(k), onchange: e => { it.opt.learn = e.target.checked ? [...on(), k] : on().filter(x => x !== k); } }), el('span', { textContent: t[0] }));
       })), field(it, '특히 배울 점 (내 말로)', 'focus', { placeholder: '예: 임차인을 대리할 때 쓸 해지 무효 논리 위주로' })) : '',
-      it.type === 'book' ? el('div', { className: 'grid' },
+      C.isBook(it.type) ? el('div', { className: 'grid' },
         field(it, '넣을 쪽: 부터 (PDF 순서)', 'from', { type: 'number', min: 1 }), field(it, '까지', 'to', { type: 'number', min: 1 })) : '',
 
       it.type === 'evid' && it.done && !it.link && !it.opt.group ? el('p', { className: 'hint need', style: 'margin:12px 0', textContent: '어느 사건의 증거인지 정하지 못했습니다. 위의 사건번호 칸이나 아래 사건 묶음을 적고 "한 번에 정리하기"를 눌러 주세요.' }) : '',
@@ -397,9 +398,9 @@ function draw() {
         choose('내 쪽', it.opt.side || '', [['', '고르지 않음'], ...C.SIDES.map(t => [t, t])], v => { it.opt.side = v; }),
         choose('결과 (내 쪽 기준)', it.opt.outcome || '', [['', '고르지 않음'], ...['이김', '일부 이김', '짐', '조정·화해', '진행 중'].map(t => [t, t])], v => { it.opt.outcome = v; })) : '',
       el('details', { open: !!it.open, ontoggle: e => { it.open = e.target.open; } }, el('summary', { textContent: '자세히 정하기 (안 해도 됩니다)' }), el('div', { className: 'grid' },
-        it.type === 'book' ? choose('책 원문을 꺼내 볼 때', it.opt.use || 'gap', Object.entries(C.BOOK_USE).map(([k, t]) => [k, t[0]]), v => { it.opt.use = v; }) : '',
+        C.isBook(it.type) ? choose('원문을 꺼내 볼 때', C.useOf({ type: it.type, use: it.opt.use }), Object.entries(C.BOOK_USE).map(([k, t]) => [k, t[0]]), v => { it.opt.use = v; }) : '',
         field(it, '제목', 'title', { placeholder: '비워도 됩니다' }), field(it, '저자', 'author'), field(it, '판·발행연도', 'edition', { placeholder: '예: 제5판, 2024' }),
-        ...(it.type === 'book' ? [] : [field(it, '몇 쪽부터 (PDF 순서)', 'from', { type: 'number', min: 1 }), field(it, '몇 쪽까지 (PDF 순서)', 'to', { type: 'number', min: 1 })]),
+        ...(C.isBook(it.type) ? [] : [field(it, '몇 쪽부터 (PDF 순서)', 'from', { type: 'number', min: 1 }), field(it, '몇 쪽까지 (PDF 순서)', 'to', { type: 'number', min: 1 })]),
         field(it, '첫 쪽의 실제 책 쪽수', 'first', { type: 'number', min: 1, placeholder: '비우면 자동' }),
         choose('글자 인식', it.opt.ocr, [['auto', '필요한 쪽만'], ['always', '모든 쪽'], ['never', '안 함']], v => { it.opt.ocr = v; }),
         choose('두 쪽 펼침 스캔', it.opt.spread, [['auto', '알아서 구분'], ['yes', '둘로 나누기'], ['no', '나누지 않기']], v => { it.opt.spread = v; }),
@@ -501,7 +502,7 @@ function touch(it) {
   const f = C.makeNameMasker(add), now = P.relabel(t0 ? Object.fromEntries([...it.names].filter(([n, l]) => t0.n[n] && !C.isId(n)).map(([n, l]) => [l, t0.n[n]])) : {});
   return t => { t = f(now(t)); for (const [n] of it.names) if (it.off.has(n)) t = C.isNo(n) ? C.showCite(t, it.names, n) : t.replace(new RegExp(labelOf(it, n) + '(?!-?\\d)', 'g'), n); return P.josa(t); };
 }
-const plain = it => it.type !== 'book' && it.opt.mask !== 'no' && !it.hits;
+const plain = it => !C.isBook(it.type) && it.opt.mask !== 'no' && !it.hits;
 const known = it => { const t = it.res.files.map(f => f[1]).join('\n'); return items.some(i => i.done && i.names && [...i.names.keys()].some(n => n.length > 2 && t.includes(n))); };
 const maskedItems = () => [...items.filter(i => i.done && (i.hits || (plain(i) && known(i)))), ...(own && mineText.length ? [own] : [])];
 function idBoxes(it, box) {
@@ -555,7 +556,7 @@ function pack() {
     // 제목이 같아도 다른 파일이면 번호를 붙이고, 같은 파일이면 새것으로 바꾼다
     let dir = want, k = 2; while (used.has(dir) || (holder(dir) && holder(dir) !== id)) dir = `${want} (${k++})`; used.add(dir); it.dir = dir;
     const old = {}; // 분류나 제목이 바뀌어도 같은 자료면 옮기고, 채워 둔 요약은 이어 쓴다
-    for (const p in files) { const h = C.parseMeta(files[p]); if (p.startsWith(dir + '/') || (id && h['자료번호'] === id && /^[1-9A-C]_/.test(p))) { old[dir + p.slice(p.lastIndexOf('/'))] = h['한 줄 요약']; delete files[p]; } }
+    for (const p in files) { const h = C.parseMeta(files[p]); if (p.startsWith(dir + '/') || (id && h['자료번호'] === id && /^[1-9A-D]_/.test(p))) { old[dir + p.slice(p.lastIndexOf('/'))] = h['한 줄 요약']; delete files[p]; } }
     for (const [p, t] of r.files) { const q = dir + f(p.slice(r.dir.length)); files[q] = old[q] ? f(t).replace(/^한 줄 요약: *$/m, () => '한 줄 요약: ' + old[q]) : f(t); }
     reviews.push(`## ${C.diskPath(dir + '/001_').slice(0, -5)}\n\n${r.review.map(f).join('\n') || '- 특이사항 없음'}`);
   }
@@ -881,9 +882,13 @@ $('again').onclick = () => { $('again').hidden = true; if (!running) run(); };
 function view(v) {
   const s = v === 'in' || v === 'ref'; if (s && step !== v) { step = v; draw(); }
   document.querySelectorAll('.view').forEach(x => { x.hidden = x.id !== 'v-' + (s ? 'in' : v); });
-  if (s) { document.querySelectorAll('.st').forEach(x => { x.hidden = x.dataset.s !== v; }); $('nextb').textContent = v === 'in' ? '다음: 하급심·책 넣기' : '다음: 방향과 요청사항 적기'; $('nextb').onclick = () => view(v === 'in' ? 'ref' : 'case'); }
+  if (s) { document.querySelectorAll('.st').forEach(x => { x.hidden = x.dataset.s !== v; }); $('nextb').textContent = v === 'in' ? '다음: 하급심·자료집·책 넣기' : '다음: 방향과 요청사항 적기'; $('nextb').onclick = () => view(v === 'in' ? 'ref' : 'case'); }
   if (v === 'log') drawLogs(); if (v === 'grow') drawGrow(); if (v === 'fix') drawFix(); if (v === 'claude') drawAsk(); if (v === 'draft') drawDrafts();
-  document.querySelectorAll('nav [data-v]').forEach(b => { b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  // 나를 쌓기: 비슷한 화면은 한 메뉴 안의 갈래로 묶고, 갈래 단추를 지금 화면으로 옮겨 온다
+  const top = { grow: 'log', know: 'style', fix: 'style' }[v] || v, strip = document.querySelector(`.sub2:has([data-v=${v}])`);
+  if (v === 'ref') drawLearn();
+  if (strip) { const on = strip.contains(document.activeElement) && document.activeElement; $('v-' + v).querySelector('.lead').after(strip); if (on) on.focus({ preventScroll: true }); strip.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
+  document.querySelectorAll('nav [data-v]').forEach(b => { b.dataset.v === top ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   scrollTo(0, 0);
 }
 document.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => { after = null; note(''); $('a-done').hidden = true; if (b.dataset.v === 'claude') task = 'write'; view(b.dataset.v); }; });
@@ -900,7 +905,7 @@ function drawDirty() {
 $('go2').onclick = () => run([]);
 let after = null; // 저장이 끝나면 이어서 갈 곳
 const look = () => { const t = stored('theme', 'light') === 'dark' ? 'dark' : 'light', z = stored('zoom', '1'); document.documentElement.dataset.theme = t; $('main').style.zoom = z; $('theme').value = t; $('zoom').value = z;
-  for (const [k, d] of [['pal', 'navy'], ['plant', 'bamboo']]) {
+  for (const [k, d] of [['pal', 'bok'], ['plant', 'bamboo']]) {
     const bs = [...document.querySelectorAll(`button[data-${k}]`)], v0 = stored(k, d), v = bs.some(b => b.dataset[k] === v0) ? v0 : d; document.documentElement.dataset[k] = v;
     bs.forEach(b => { b.setAttribute('aria-pressed', String(b.dataset[k] === v)); b.onclick = () => { try { localStorage.setItem('lawpack-' + k, JSON.stringify(b.dataset[k])); } catch {} look(); }; });
   }
@@ -943,8 +948,8 @@ for (const k of ['theme', 'zoom']) $(k).onchange = e => { try { localStorage.set
 /* ---------- Claude에 묻기 ---------- */
 let task = 'write', picked = new Set();
 function drawAsk(keep) {
-  $('s-count').textContent = countText('7_');
-  const has = Object.keys(lib).some(p => /^[0-9A-C]_|^00_나의/.test(p)); $('a-empty').hidden = has; $('a-body').hidden = !has; if (!has) return;
+  drawLearn();   $('s-count').textContent = countText('7_');
+  const has = Object.keys(lib).some(p => /^[0-9A-D]_|^00_나의/.test(p)); $('a-empty').hidden = has; $('a-body').hidden = !has; if (!has) return;
   const gs = A.groups(lib), cur = $('a-case').value;
   $('a-case').replaceChildren(el('option', { value: '', textContent: '사건을 고르지 않음' }), ...[...gs].map(([k, g]) => el('option', { value: k, textContent: g.kind ? `[${g.kind}] ${k}` : k }))); const live = cases.filter(c => !c.outcome && c.done !== 'yes' && gs.has(c.name)); $('a-case').value = gs.has(cur) ? cur : task === 'write' && live.length === 1 ? live[0].name : '';
   const card = ([k, t, d]) => el('button', { type: 'button', className: 'task', ariaPressed: String(task === k), onclick: () => { task = k; drawAsk(); } }, el('b', { textContent: t }), el('span', { textContent: d }));
@@ -956,6 +961,12 @@ function drawAsk(keep) {
   const tip = task === 'voice' || task === 'form'; $('a-tip').hidden = !tip; $('a-tipboss').hidden = task !== 'form'; if (tip) $('a-count').textContent = countText(task === 'form' ? 'A_' : '7_');
   $('a-book').hidden = task !== 'book' && task !== 'form'; $('a-caseb').hidden = task === 'book'; drawMats(); drawPrompt();
 }
+// 자료집과 책을 얼마나 배웠는지
+function drawLearn() {
+  const bs = A.progress(lib); $('learnbox').hidden = !bs.length;
+  $('learnlist').replaceChildren(...bs.map(b => el('div', { className: 'learn' }, el('span', {}, el('b', { textContent: b.name }), ` ${b.total}부분 중 ${b.done}부분 배움`),
+    b.next ? el('button', { type: 'button', className: 'x', textContent: b.done ? '이어서 배우기' : '배우기 시작', onclick: () => { task = 'book'; view('claude'); picked = new Set([b.next]); drawMats(); drawPrompt(); } }) : el('span', { className: 'good', style: 'flex:none', textContent: '모두 배웠습니다' }))));
+}
 // 문체를 배우기에 서면이 충분한지 알려 준다
 function countText(dir) {
   const ks = A.briefKinds(lib, dir); if (!ks.length) return '아직 저장한 서면이 없습니다. 같은 종류로 3건 이상 넣어 주세요.';
@@ -963,9 +974,9 @@ function countText(dir) {
   return `모은 서면: ${all}. ` + (n < 3 ? `문체로 보려면 ${k} ${3 - n}건이 더 필요합니다.` : n < 5 ? `시작할 수 있습니다. ${k} ${5 - n}건을 더 넣으면 좋습니다.` : `${k} 문체를 배우기에 충분합니다.`);
 }
 function drawMats() {
-  const q = $('a-find').value.trim(), names = { 0: '나의 스타일·노하우', 9: '학습 노트', A: '대표님이 쓴 서면', B: '초안을 고친 기록', 6: '진행 사건', 7: '내가 쓴 서면', 8: '상대방이 쓴 서면', C: '증거', 3: '내가 받은 판결문', 4: '다른 데서 얻은 판결문', 2: '배운 것', 5: '변시·시험 공부 자료', 1: task === 'book' ? '배울 부분 (한 번에 한두 장씩)' : '책 원문 (필요할 때만 고르세요)' };
-  const all = Object.keys(lib).filter(p => /^[0-9A-C]_.+\/|^00_나의/.test(p) && (!q || (p + lib[p]).includes(q)));
-  $('a-mats').replaceChildren(...(task === 'book' ? ['1', '9'] : ['0', 'B', '6', 'A', '7', '8', 'C', '3', '4', '9', '2', '5', '1']).map(n => {
+  const q = $('a-find').value.trim(), names = { 0: '나의 스타일·노하우', 9: '학습 노트', A: '대표님이 쓴 서면', B: '초안을 고친 기록', 6: '진행 사건', 7: '내가 쓴 서면', 8: '상대방이 쓴 서면', C: '증거', 3: '내가 받은 판결문', 4: '다른 데서 얻은 판결문', 2: '배운 것', 5: '변시·시험 공부 자료', D: task === 'book' ? '법률자료집에서 배울 부분 (한 번에 한두 장씩)' : '법률자료집', 1: task === 'book' ? '책에서 배울 부분 (한 번에 한두 장씩)' : '책 원문 (필요할 때만 고르세요)' };
+  const all = Object.keys(lib).filter(p => /^[0-9A-D]_.+\/|^00_나의/.test(p) && (!q || (p + lib[p]).includes(q)));
+  $('a-mats').replaceChildren(...(task === 'book' ? ['D', '1', '9'] : ['0', 'B', '6', 'A', '7', '8', 'C', '3', '4', '9', 'D', '2', '5', '1']).map(n => {
     const ps = all.filter(p => p[0] === n).sort(); if (!ps.length) return '';
     const on = ps.filter(p => picked.has(p)).length;
     return el('details', { className: 'mk', open: on > 0 || !!q }, el('summary', { textContent: `${names[n]} ${on}/${ps.length}` }), ...ps.slice(0, 200).map(p => {
@@ -979,7 +990,7 @@ function drawCheck() {
   const ps = [...picked], n = re => ps.filter(p => re.test(p)).length, cf = ps.find(p => p[0] === '6'), c = cf ? C.parseCase(lib[cf], cf) : {}, g = A.groups(lib).get($('a-case').value), opp = ps.filter(p => p[0] === '8').length;
   const row = (ok, t, v, none) => el('li', {}, el('b', { textContent: ok ? '✓' : '–' }), el('span', {}, t, ' ', ok ? '' : el('button', { type: 'button', className: 'link', textContent: none, onclick: () => view(v) })));
   $('a-check').replaceChildren(row(!!(c.decide || c.boss || c.plan), '진행 방향', 'case', '적으러 가기'), row(!!c.stress, '의뢰인 요청사항', 'case', '적으러 가기'),
-    row(opp > 0, opp ? `상대방 서면 ${opp}개` : '상대방 서면 없음', 'in', '넣으러 가기'), row(n(/^C_/) > 0, n(/^C_/) ? `증거 ${n(/^C_/)}개` : '증거 없음', 'in', '넣으러 가기'), row(n(/^[1249]_/) > 0, n(/^[1249]_/) ? `하급심·책·메모 ${n(/^[1249]_/)}개 (사건 내용과 겹치는 것)` : '하급심·책 없음', 'ref', '넣으러 가기'),
+    row(opp > 0, opp ? `상대방 서면 ${opp}개` : '상대방 서면 없음', 'in', '넣으러 가기'), row(n(/^C_/) > 0, n(/^C_/) ? `증거 ${n(/^C_/)}개` : '증거 없음', 'in', '넣으러 가기'), row(n(/^[1249D]_/) > 0, n(/^[1249D]_/) ? `하급심·자료집·책·메모 ${n(/^[1249D]_/)}개 (사건 내용과 겹치는 것)` : '하급심·자료집·책 없음', 'ref', '넣으러 가기'),
     row(n(/^7_/) > 0, n(/^7_/) ? `내 서면 ${n(/^7_/)}개 (문체와 틀)` : '내 서면 없음', 'in', '넣으러 가기'));
 }
 const promptText = () => {
@@ -1104,7 +1115,7 @@ const LONG = 20000;
 const copy = async () => { if (!ready()) return false; try { await navigator.clipboard.writeText(promptText()); } catch { $('a-out').select(); document.execCommand('copy'); } $('a-done').hidden = false; $('a-done').textContent = '복사했습니다. Claude 대화창에 붙여 넣으세요. (Ctrl+V)'; return true; };
 // Claude가 정리한 답을 붙여 넣으면 학습 노트로 저장한다
 $('a-note').onclick = async () => {
-  const t = $('a-paste').value.trim(), form = task === 'form', from = [...picked].filter(p => p.startsWith(form ? 'A_' : '1_')); if (!t || !from.length) { $('a-done').hidden = false; $('a-done').textContent = t ? form ? '대표님 서면을 골라 주세요.' : '배운 책 부분을 골라 주세요.' : 'Claude의 답을 먼저 붙여 넣어 주세요.'; return; }
+  const t = $('a-paste').value.trim(), form = task === 'form', from = [...picked].filter(p => (form ? /^A_/ : /^[1D]_/).test(p)); if (!t || !from.length) { $('a-done').hidden = false; $('a-done').textContent = t ? form ? '대표님 서면을 골라 주세요.' : '배운 부분을 골라 주세요.' : 'Claude의 답을 먼저 붙여 넣어 주세요.'; return; }
   const m0 = C.parseMeta(lib[from[0]]), part = from[0].split('/').pop().replace(/^\d+_|\.md$/g, ''), title = form ? `대표님 서식 ${new Date().toLocaleDateString('sv')}` : `${m0['서명']} - ${part}${from.length > 1 ? ` 외 ${from.length - 1}` : ''}`;
   const it = { file: new File([t], title + '.md'), type: 'digest', step: step = 'ref', hint: '', state: '', opt: { ocr: 'auto', spread: 'auto', mask: 'no', title, from_: from.map(C.diskPath) } };
   items.push(it); $('a-paste').value = ''; await run([it]); if ($('maskbox').hidden) await ($('save').onclick)();
