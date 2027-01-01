@@ -4,52 +4,100 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src blob: data:; font-src blob: data:; connect-src blob: data:; form-action 'none'; base-uri 'none'">
 <title>또 하나의 나</title>
 <style>
-:root{--bg:#f3f5f4;--card:#fff;--ink:#1c2826;--sub:#566562;--line:#cfd8d5;--main:#17594a;--on:#fff;--bad:#a5301f;--soft:#e3eeea;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#141b19;--card:#1d2624;--ink:#e6edeb;--sub:#a3b2ae;--line:#3a4744;--main:#7cc9b3;--on:#0f211c;--bad:#ff9d8c;--soft:#243530;color-scheme:dark}}
+:root{--bg:#e8ede9;--side:#dde5e0;--card:#f5f8f5;--ink:#2a3431;--sub:#53605b;--line:#c5d0ca;--main:#2c6657;--on:#f7fbf9;--bad:#98412f;--soft:#d9e6df;--mark:#f0dc9c;color-scheme:light}
+:root[data-theme=dark]{--bg:#1b2220;--side:#161c1a;--card:#242d2a;--ink:#d3dcd8;--sub:#a1afa9;--line:#3c4844;--main:#8ac2b1;--on:#14211d;--bad:#eba08f;--soft:#2e3d38;--mark:#d8c27e;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#1b2220;--side:#161c1a;--card:#242d2a;--ink:#d3dcd8;--sub:#a1afa9;--line:#3c4844;--main:#8ac2b1;--on:#14211d;--bad:#eba08f;--soft:#2e3d38;--mark:#d8c27e;color-scheme:dark}}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-main{max-width:720px;margin:auto;padding:32px 16px 64px}
-h1{font-size:30px;line-height:1.25;margin:0 0 8px}h2{font-size:21px;margin:0 0 8px}h3{font-size:16px;margin:12px 0 0}
-p{margin:0 0 12px}.sub{color:var(--sub)}
-#drop{display:block;border:2px dashed var(--main);border-radius:12px;background:var(--card);padding:28px 16px;text-align:center;cursor:pointer;margin:20px 0 12px}
-#drop.on,#drop:hover{background:var(--soft)}#drop b{display:block;font-size:20px;color:var(--main)}#drop:focus-within{outline:3px solid var(--main);outline-offset:3px}
-#pick{position:absolute;opacity:0;width:1px;height:1px}
-h2.last{margin-top:32px}.sec{border-top:1px solid var(--line);margin:0;padding:14px 0}.sec>summary{display:list-item;color:var(--ink);padding:4px 0}.sec>summary h2{display:inline;margin-right:8px}.sec>p{margin-top:8px}.stack label{margin-top:10px}.box label+label{margin-top:12px}
-.box,form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}form>label{margin-bottom:10px}textarea{resize:vertical}
-.q{font-weight:700;background:var(--soft);border-radius:8px;padding:10px 12px}.q button{font-weight:400;margin-left:6px}.acts{display:flex;gap:6px;flex:none}.btns{display:flex;gap:8px;margin-top:14px}.solid{background:var(--main);color:var(--on);border:0;font-weight:700;padding:11px 20px}
-.count{margin:14px 0 8px}ul.saved{list-style:none;margin:0;padding:0}ul.saved li{border-bottom:1px solid var(--line);padding:10px 0}ul.saved p{margin:0;white-space:pre-line}ul.saved .top{margin:0}
-ul#list{list-style:none;margin:0;padding:0}#list li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
-.top{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:8px}
-label{display:block;font-size:15px;color:var(--sub)}label#drop{color:var(--ink)}
-input,select,textarea{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-top:3px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px;align-items:end}
-details{margin-top:10px}summary{cursor:pointer;color:var(--main);font-size:15px;padding:4px 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+nav{background:var(--side);border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;overflow:auto}
+nav h1{font-size:21px;margin:0 10px 14px}nav button{display:flex;justify-content:space-between;align-items:center;text-align:left;border:0;min-height:48px;padding:8px 12px;font-size:17px;border-radius:10px}
+nav button:hover{background:var(--soft)}nav [aria-current]{background:var(--main);color:var(--on);font-weight:700}nav [aria-current]:hover{background:var(--main)}nav i{font-style:normal;font-size:14px;opacity:.8}
+.savebox{margin-top:auto;padding:12px 4px 0}#go2{width:100%;justify-content:center;border:1px solid var(--main);color:var(--main);font-weight:700}#dirty{font-size:14px;color:var(--bad);margin:0 6px 6px}
+main{padding:28px clamp(16px,3vw,44px) 64px;max-width:1320px;width:100%}
+h2{font-size:25px;line-height:1.3;margin:0 0 6px}h3{font-size:18px;margin:0 0 6px}p{margin:0 0 12px}.sub{color:var(--sub)}.lead{color:var(--sub);margin-bottom:18px;max-width:44em}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.side{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:24px;align-items:start}
+.drop{display:flex;flex-direction:column;justify-content:center;min-height:168px;border:2px dashed var(--main);border-radius:14px;background:var(--card);padding:20px 16px;text-align:center;cursor:pointer;margin:0 0 14px;line-height:1.5}
+.drop.on,.drop:hover{background:var(--soft)}.drop b{display:block;font-size:21px;color:var(--main);margin-bottom:4px}.drop:focus-within{outline:3px solid var(--main);outline-offset:3px}.drop br{display:none}.drop .sub{margin-top:4px}#qdrop{border-style:solid}
+.file{position:absolute;opacity:0;width:1px;height:1px}
+.box,form,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}form>label{margin-bottom:10px}textarea{resize:vertical;line-height:1.6}.stack label{margin-top:12px}.box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}.card+.card{margin-top:14px}.side>.card{margin-top:0}
+.q{font-weight:700;background:var(--soft);border-radius:8px;padding:10px 12px}.q button{font-weight:400;margin-left:6px}.acts{display:flex;gap:6px;flex:none}.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.solid{background:var(--main);color:var(--on);border:0;font-weight:700;padding:11px 22px}
+.count{margin:0 0 6px}ul.saved,ul#list{list-style:none;margin:0;padding:0}ul.saved li{border-bottom:1px solid var(--line);padding:12px 0}ul.saved p{margin:0;white-space:pre-line}ul.saved .top{margin:0}
+#list li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:10px}.top{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:8px}
+label{display:block;font-size:15px;color:var(--sub)}label.drop{color:var(--ink)}#list li>label{margin-top:8px}
+input,select,textarea{display:block;width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:3px;min-height:46px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px;align-items:end}
+details{margin-top:12px}summary{cursor:pointer;color:var(--main);font-size:16px;padding:6px 0}
 .state{margin:8px 0 0;font-size:15px;font-variant-numeric:tabular-nums}.state:empty{display:none}.ok .state{color:var(--main);font-weight:600}.bad .state{color:var(--bad);font-weight:600}
-button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 12px}button:disabled{opacity:.45;cursor:default}
-.x{font-size:14px;padding:4px 10px;flex:none}.big{width:100%;background:var(--main);color:var(--on);border:0;font-size:20px;font-weight:700;padding:15px;margin-top:14px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 16px;min-height:44px}button:disabled{opacity:.45;cursor:default}
+.x{font-size:15px;padding:6px 12px;min-height:40px;flex:none}.big{width:100%;background:var(--main);color:var(--on);border:0;font-size:20px;font-weight:700;padding:14px;margin-top:14px}.link{border:0;padding:0;min-height:0;color:var(--main);text-decoration:underline;font-weight:700}
 :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--main);outline-offset:2px}
-#note{white-space:pre-line;background:var(--soft);border-radius:8px;padding:10px 14px}
-#result{margin-top:28px;background:var(--card);border:2px solid var(--main);border-radius:12px;padding:20px}
-.hint{font-size:15px;color:var(--sub);margin:6px 0 0}.need{color:var(--bad);font-weight:600;margin:10px 0 0}#bulk{margin-bottom:12px}
-#maskbox{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.mk{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:10px}.lab{font-weight:700;margin:12px 0 4px;font-size:15px}
-.chk{display:flex;gap:10px;align-items:flex-start;padding:5px 0;color:var(--ink)}.chk input{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--main)}.big-chk{font-weight:700;font-size:17px;margin-top:12px}
-.preview{white-space:pre-wrap;max-height:280px;overflow:auto;background:var(--bg);border-radius:8px;padding:12px;font-size:15px}mark{background:#ffe08a;color:#2b2200;border-radius:3px;padding:0 2px}
-ol{padding-left:1.3em;margin:8px 0}footer{margin-top:36px;font-size:14px;color:var(--sub)}
-</style></head><body><main>
-<h1>또 하나의 나</h1>
-<p class="sub">내가 읽은 것, 겪은 사건, 일하는 방식을 모아 AI가 나처럼 생각할 때 볼 자료 묶음을 만듭니다. 모두 이 기기 안에서만 처리되고 밖으로 전송되지 않습니다.</p>
-<details class="sec"><summary><h2>1. 나의 스타일</h2><span class="sub">내가 어떤 변호사인지 내 말로</span></summary>
-<p class="sub">아는 칸만 적으면 됩니다. 적는 대로 이 브라우저에 저장됩니다.</p><div id="style" class="box"></div></details>
-<details class="sec" open><summary><h2>2. 내가 아는 것과 겪은 것</h2><span class="sub">책, 판결문, 내 서면, 배운 것</span></summary><p class="sub">책, 변시 자료, 배운 것, 내가 쓴 서면, 판결문을 섞어서 넣어도 됩니다.</p>
-<label id="drop"><b>파일 고르기</b>여러 개를 한 번에 골라도 됩니다. 끌어다 놓아도 됩니다.<br><span class="sub">PDF · 워드(docx) · 한글(hwpx) · 텍스트 · 사진 · 전에 만든 묶음(zip)</span>
-<input id="pick" type="file" multiple accept=".pdf,.docx,.hwpx,.hwp,.txt,.md,.jpg,.jpeg,.png,.webp,.bmp,.zip"></label>
+.good{color:var(--main);font-weight:600}#warns{white-space:pre-line}.wide{width:100%;margin-top:8px}#note{white-space:pre-line;background:var(--soft);border-radius:8px;padding:10px 14px}
+#result{background:var(--card);border:2px solid var(--main);border-radius:14px;padding:22px;margin-top:22px}.next{margin:14px 0 0}
+.hint{font-size:15px;color:var(--sub);margin:8px 0 0}.need{color:var(--bad);font-weight:600;margin:10px 0 0}#bulk{margin-bottom:12px}
+#maskbox{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.mk{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:0 0 10px}.lab{font-weight:700;margin:10px 0 4px;font-size:15px}
+.two[open]{display:block}.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;color:var(--ink);font-size:16px}.chk input{width:22px;height:22px;min-height:0;flex:none;margin:2px 0 0;accent-color:var(--main)}.big-chk{font-weight:700;font-size:18px;margin-top:12px}
+.preview{white-space:pre-wrap;max-height:380px;overflow:auto;background:var(--bg);border-radius:8px;padding:14px 16px;font-size:16px}mark{background:var(--mark);color:#2b2200;border-radius:3px;padding:0 2px}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}.task{text-align:left;background:var(--card);padding:12px 14px;line-height:1.45}.task b,.task span{display:block}.task span{font-size:15px;color:var(--sub)}.task[aria-pressed=true]{border:2px solid var(--main);background:var(--soft);padding:11px 13px}
+#a-mats{max-height:520px;overflow:auto;margin-top:12px}#a-out{min-height:200px;font-size:15px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:6px 14px 14px;margin:12px 0 0}legend{font-weight:700;padding:0 6px;font-size:16px}.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:6px}
+footer{margin-top:28px;font-size:15px;color:var(--sub)}
+@media(max-width:1080px){.side{grid-template-columns:minmax(0,1fr)}body{grid-template-columns:196px minmax(0,1fr)}.tasks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){body{display:block;padding-bottom:0}nav{position:sticky;z-index:2;height:auto;flex-direction:row;flex-wrap:wrap;padding:8px;border-right:0;border-bottom:1px solid var(--line)}nav h1{display:none}nav button{min-height:44px;font-size:16px;padding:6px 12px;gap:6px}.savebox{margin:0 0 0 auto;padding:0;display:flex;align-items:center}#dirty{display:none}.cols,.box{grid-template-columns:minmax(0,1fr)}main{padding-top:18px}}
+@media(max-width:480px){.tasks{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<nav aria-label="메뉴"><h1>또 하나의 나</h1>
+<button type="button" data-v="in">자료 넣기</button>
+<button type="button" data-v="claude">Claude에 묻기</button>
+<button type="button" data-v="case">사건 계획 <i id="ncase"></i></button>
+<button type="button" data-v="know">나의 노하우 <i id="nknow"></i></button>
+<button type="button" data-v="style">나의 스타일</button>
+<button type="button" data-v="set">설정</button>
+<div class="savebox"><p id="dirty" hidden>저장하지 않은 글이 있습니다</p><button id="go2" type="button">적은 글 저장</button></div>
+</nav>
+<main id="main">
 <p id="note" role="status" hidden></p>
+<section class="view" id="v-in"><h2>자료 넣기</h2><p class="lead">이 기기 안에서만 처리합니다. 비식별화하고 확인한 자료만 Claude에 넘길 수 있습니다.</p>
+<p id="first" class="card" hidden>처음 한 번, 저장 폴더와 내 이름을 정해 두면 편합니다. <button type="button" data-v="set" class="link">설정하기</button></p>
+<div class="cols" style="margin-top:14px"><label id="qdrop" class="drop"><b>서면 비식별화</b>서면이나 판결문을 넣으면 이름과 개인정보를 가려 분류별로 저장합니다.<br><span class="sub">한글(hwp·hwpx) · 워드(docx) · PDF · 사진</span>
+<input id="quick" class="file" type="file" multiple accept=".pdf,.docx,.hwpx,.hwp,.txt,.jpg,.jpeg,.png,.webp,.bmp"></label>
+<label id="drop" class="drop"><b>책·메모·여러 자료 넣기</b>종류를 확인하고 정리합니다. 책은 학습 방향을 정합니다.<br><span class="sub">PDF · 워드(docx) · 한글(hwp·hwpx) · 텍스트 · 사진 · 전에 만든 묶음(zip)</span>
+<input id="pick" class="file" type="file" multiple accept=".pdf,.docx,.hwpx,.hwp,.txt,.md,.jpg,.jpeg,.png,.webp,.bmp,.zip"></label>
+</div>
 <label id="bulk" hidden>아직 안 고른 파일을 모두<select id="allto"><option value="">골라 주세요</option></select></label>
 <ul id="list"></ul>
-</details>
-<details class="sec"><summary><h2>3. 나의 노하우</h2><span class="sub">이럴 때 나는 이렇게 한다</span></summary>
-<p class="sub">노하우와 소송 전략을 한 번에 하나씩 적습니다. 두 칸만 채워도 됩니다. 글은 이 브라우저에 저장됩니다.</p>
-<form id="know">
+<div class="card"><label>추가로 가릴 이름 (쉼표로 구분, 안 적어도 됩니다)<input id="extra" autocomplete="off" placeholder="판결문 속 당사자 이름은 자동으로 찾습니다"></label>
+<p id="need" class="need" role="status" hidden></p>
+<button id="go" class="big" type="button" disabled>한 번에 정리하기</button>
+<button id="stop" class="big" type="button" hidden>여기서 멈추기</button></div>
+<section id="result" hidden>
+<h2>정리가 끝났습니다</h2><p id="sum"></p>
+<p id="saved" role="status" hidden></p><p id="warns" class="need" hidden></p>
+<div id="maskbox"><h2>가린 결과를 확인하세요</h2><p class="sub">자동으로 찾은 것이라 빠진 이름이 있을 수 있습니다. 여기 보이는 이름 목록은 묶음에 들어가지 않습니다.</p>
+<div id="names"></div>
+<label>빠진 이름 더 가리기 (쉼표로 구분)<input id="extra2" autocomplete="off" placeholder="적으면 위 글에 바로 반영됩니다"></label>
+<label class="chk big-chk"><input id="sure" type="checkbox"><span>가린 글을 읽어 보고 확인했습니다</span></label></div>
+<button id="save" class="big" type="button"></button>
+<button id="zip" class="x wide" type="button">zip으로 받기</button>
+<p class="next">저장했으면 <button type="button" data-v="claude" class="link">Claude에 묻기</button>에서 자료를 골라 바로 물어볼 수 있습니다.</p>
+</section></section>
+<section class="view" id="v-claude" hidden><h2>Claude에 묻기</h2><p class="lead">비식별화를 확인하고 저장한 자료만 여기에 나옵니다. 할 일과 사건을 고르면 필요한 자료를 미리 골라 둡니다.</p>
+<div id="a-empty" class="card"><p>아직 저장한 자료가 없습니다. 먼저 서면을 넣고 가린 결과를 확인한 뒤 저장하세요.</p><button type="button" data-v="in" class="solid">자료 넣으러 가기</button></div>
+<div id="a-body" hidden><div id="a-tasks" class="tasks"></div>
+<div class="side"><div class="card"><label id="a-caseb">사건<select id="a-case"></select></label><label style="margin-top:12px">덧붙일 말<textarea id="a-words" rows="4" placeholder="이번 사건의 사실이나 궁금한 점. 이름은 별칭으로 적어 주세요"></textarea></label>
+<details><summary>넘길 글 미리 보기</summary><textarea id="a-out" readonly rows="12" aria-label="넘길 글"></textarea></details><p id="a-size" class="sub"></p>
+<button id="a-go" type="button" class="big">복사하고 Claude 열기</button><div class="btns"><button id="a-copy" type="button">복사만 하기</button><button id="a-file" type="button">파일로 받기</button></div><p id="a-done" class="good" role="status" hidden style="margin-top:12px"></p>
+<div id="a-book" hidden style="margin-top:16px"><label>Claude가 정리한 답을 여기에 붙여 넣으세요<textarea id="a-paste" rows="5"></textarea></label><div class="btns"><button id="a-note" type="button" class="solid">학습 노트로 저장</button></div></div></div>
+<div class="card"><h3>함께 넘길 자료</h3><label>자료 찾기<input id="a-find" placeholder="낱말, 조문, 사건번호"></label><div id="a-mats"></div></div></div></div></section>
+<section class="view" id="v-case" hidden><h2>사건 계획</h2><p class="lead">이 사건은 이렇게 간다. 의뢰인 이름 대신 별칭으로 적어 주세요.</p><div class="side"><form id="case">
+<label>사건 별칭<input id="c-name" required autocomplete="off" placeholder="예: 상가 명도 A"></label>
+<div class="grid"><label>분류<select id="c-kind"></select></label><label>내 쪽<select id="c-side"></select></label><label>지금 단계<select id="c-stage"></select></label><label>다음 기일·마감<input id="c-date" type="date"></label></div>
+<div id="c-main" class="stack"></div>
+<details><summary>더 적기 (사실관계, 예상 대응, 증거, 합의선, 결과)</summary><div id="c-more" class="stack"></div>
+<div class="grid"><label>분야<input id="c-area" placeholder="예: 임대차"></label><label>상태<select id="c-done"><option value="no">진행 중</option><option value="yes">끝남</option></select></label></div></details>
+<div class="btns"><button id="c-save" class="solid">사건 저장</button><button id="c-cancel" type="button" hidden>고치기 그만두기</button></div>
+</form>
+<div><p id="ccount" class="sub count" role="status"></p><ul id="cases" class="saved"></ul></div></div></section>
+<section class="view" id="v-know" hidden><h2>나의 노하우</h2><p class="lead">이럴 때 나는 이렇게 한다. 한 번에 하나씩, 두 칸만 채워도 됩니다.</p><div class="side"><form id="know">
 <p class="q"><span id="ask"></span> <button id="nextask" type="button" class="x">다른 질문</button></p>
 <label>어떤 상황에서<textarea id="k-when" rows="2" placeholder="비우면 위 질문이 들어갑니다"></textarea></label>
 <label>나는 이렇게 한다<textarea id="k-how" rows="4" required placeholder="말하듯이 적어도 됩니다. 의뢰인 이름은 빼 주세요"></textarea></label>
@@ -61,34 +109,14 @@ ol{padding-left:1.3em;margin:8px 0}footer{margin-top:36px;font-size:14px;color:v
 </div></details>
 <div class="btns"><button id="k-save" class="solid">노하우 저장</button><button id="k-cancel" type="button" hidden>고치기 그만두기</button></div>
 </form>
-<p id="kcount" class="sub count" role="status"></p><ul id="cards" class="saved"></ul></details>
-<details class="sec"><summary><h2>4. 사건별 진행 계획</h2><span class="sub">이 사건은 이렇게 간다</span></summary>
-<p class="sub">사건 이름은 의뢰인 실명 대신 별칭으로 적어 주세요. 글은 이 브라우저에 저장됩니다.</p>
-<form id="case">
-<label>사건 별칭<input id="c-name" required autocomplete="off" placeholder="예: 상가 명도 A"></label>
-<div class="grid"><label>내 쪽<select id="c-side"></select></label><label>지금 단계<select id="c-stage"></select></label><label>다음 기일·마감<input id="c-date" type="date"></label></div>
-<div id="c-main" class="stack"></div>
-<details><summary>더 적기 (사실관계, 예상 대응, 증거, 합의선, 결과)</summary><div id="c-more" class="stack"></div>
-<div class="grid"><label>분야<input id="c-area" placeholder="예: 임대차"></label><label>상태<select id="c-done"><option value="no">진행 중</option><option value="yes">끝남</option></select></label></div></details>
-<div class="btns"><button id="c-save" class="solid">사건 저장</button><button id="c-cancel" type="button" hidden>고치기 그만두기</button></div>
-</form>
-<p id="ccount" class="sub count" role="status"></p><ul id="cases" class="saved"></ul></details>
-<h2 class="last">5. 하나로 묶기</h2>
-<label>추가로 가릴 이름 (쉼표로 구분, 안 적어도 됩니다)<input id="extra" autocomplete="off" placeholder="판결문 속 당사자 이름은 자동으로 찾습니다"></label>
-<p id="need" class="need" role="status" hidden></p>
-<button id="go" class="big" type="button" disabled>한 번에 정리하기</button>
-<button id="stop" class="big" type="button" hidden>여기서 멈추기</button>
-<section id="result" hidden>
-<h2>정리가 끝났습니다</h2><p id="sum"></p>
-<div id="maskbox"><h2>가린 결과를 확인하세요</h2><p class="sub">자동으로 찾은 것이라 빠진 이름이 있을 수 있습니다. 여기 보이는 이름 목록은 묶음에 들어가지 않습니다.</p>
-<div id="names"></div>
-<label>빠진 이름 더 가리기 (쉼표로 구분)<input id="extra2" autocomplete="off" placeholder="적으면 위 글에 바로 반영됩니다"></label>
-<label class="chk big-chk"><input id="sure" type="checkbox"><span>가린 글을 읽어 보고 확인했습니다</span></label></div>
-<button id="save" class="big" type="button">묶음 내려받기 (zip)</button>
-<h3>다음에 할 일</h3>
-<ol><li>압축을 풀고 <b>00_확인할_것.md</b>를 봅니다.</li><li>Claude에서 그 폴더를 열거나, 프로젝트에 파일을 올립니다.</li><li><b>AI에게_먼저_시킬_일.md</b>의 문장을 붙여 넣으면 요약을 채우고, 내 서면과 판결문에서 노하우를 뽑고, 사건 계획을 점검하게 할 수 있습니다.</li><li>다음에 더 넣을 때는 이 묶음(zip)을 새 자료와 함께 고르면 이어집니다.</li></ol>
-</section>
-<footer><p>여러 사람이 쓰는 컴퓨터라면 묶음을 내려받은 뒤 지워 주세요. <button id="wipe" type="button" class="x">적은 내용 모두 지우기</button></p><p>스캔한 책은 글자를 인식하느라 시간이 걸립니다. 끝날 때까지 이 화면을 켜 두세요. 한자와 표는 잘못 읽힐 수 있습니다.</p><p>시판 책을 변환한 파일을 나누거나 공개된 곳에 올리면 저작권 문제가 생길 수 있습니다.</p><p>사용한 공개 소프트웨어: PDF.js, Tesseract, Tesseract.js (Apache-2.0), JSZip (MIT)</p></footer>
+<div><p id="kcount" class="sub count" role="status"></p><ul id="cards" class="saved"></ul></div></div></section>
+<section class="view" id="v-style" hidden><h2>나의 스타일</h2><p class="lead">내가 어떤 변호사인지 내 말로 적습니다. 아는 칸만 적으면 됩니다.</p><div id="style" class="box"></div></section>
+<section class="view" id="v-set" hidden><h2>설정</h2>
+<div class="card"><h3>저장 폴더</h3><div id="fbox" class="fbox"><span id="fname"></span> <button id="fopen" type="button" class="x"></button> <button id="fother" type="button" class="x" hidden>다른 폴더로</button></div></div>
+<div class="card"><label class="me">내 이름 <span class="sub">(적어 두면 내 서면과 상대방 서면을 알아서 나눕니다)</span><input id="me" autocomplete="off" placeholder="예: 홍길동"></label></div>
+<div class="card"><h3>보기</h3><div class="grid"><label>색<select id="theme"><option value="auto">기기 설정대로</option><option value="light">밝게</option><option value="dark">어둡게</option></select></label><label>글자 크기<select id="zoom"><option value="1">보통</option><option value="1.12">크게</option><option value="1.25">아주 크게</option></select></label></div></div>
+<div class="card"><h3>적은 글 지우기</h3><p>여러 사람이 쓰는 컴퓨터라면 저장한 뒤 지워 주세요. 저장 폴더의 파일은 남습니다.</p><button id="wipe" type="button" class="x">적은 내용 모두 지우기</button></div>
+<footer><p>스캔한 자료는 글자를 인식하느라 시간이 걸립니다. 끝날 때까지 이 화면을 켜 두세요. 한자와 표는 잘못 읽힐 수 있습니다.</p><p>시판 책을 변환한 파일을 나누거나 공개된 곳에 올리면 저작권 문제가 생길 수 있습니다.</p><p>사용한 공개 소프트웨어: PDF.js, Tesseract, Tesseract.js, SheetJS CFB (Apache-2.0), JSZip, pako (MIT)</p></footer></section>
 </main>
 <!--DATA-->
 </body></html>

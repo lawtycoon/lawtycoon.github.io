@@ -6,7 +6,44 @@ export const TYPES = {
   other: { dir: '4_수집판결문', name: '다른 데서 얻은 판결문' },
   exam: { dir: '5_변시자료', name: '변시·시험 공부 자료' },
   brief: { dir: '7_내서면', name: '내가 쓴 서면' },
+  opp: { dir: '8_상대방서면', name: '상대방이 쓴 서면' },
+  digest: { dir: '9_학습노트', name: '책 학습 노트' },
 };
+// 사건 분류: 폴더를 나누고, 분류마다 진행 단계가 다르다
+export const KINDS = {
+  민사: { dir: '민사', stages: ['상담·수임 전', '소 제기 전', '보전처분', '1심', '항소심', '상고심', '조정·합의', '집행'] },
+  형사: { dir: '형사', stages: ['상담·수임 전', '고소·고발', '경찰 수사', '검찰', '1심', '항소심', '상고심', '합의'] },
+  가사: { dir: '가사', stages: ['상담·수임 전', '협의', '조정', '1심', '항소심', '상고심', '이행·집행'] },
+  행정소송: { dir: '행정/소송', stages: ['상담·수임 전', '집행정지', '1심', '항소심', '상고심'] },
+  행정심판: { dir: '행정/심판', stages: ['상담·수임 전', '청구 준비', '집행정지', '심리', '재결 뒤'] },
+  학폭위: { dir: '학폭위', stages: ['상담·수임 전', '전담기구 조사', '심의 준비', '심의 출석', '조치 결정 뒤'] },
+  '그 밖': { dir: '그 밖', stages: ['상담·수임 전', '진행 중', '끝남'] },
+};
+export const hasKind = t => ['mine', 'other', 'brief', 'opp'].includes(t);
+// 사건번호의 부호가 가장 확실하고, 없으면 제출처와 낱말로 짐작한다
+export function kindOf(text, no = '') {
+  const c = (no.match(/^\d+([가-힣]+)/) || [])[1] || '', q = text.replace(/\s+/g, '');
+  if (/행심/.test(no)) return '행정심판';
+  if (/^(드|드합|드단|르|므|스|느합|느단|브|너|즈합|즈단|즈기)$/.test(c)) return '가사';
+  if (/^(구합|구단|누|두|루|무|아)$/.test(c)) return '행정소송';
+  if (/^(고합|고단|고정|고약|노|도|로|모|보|오|초기)$/.test(c)) return '형사';
+  if (/^헌/.test(c)) return '그 밖';
+  if (c) return '민사';
+  if (/행정심판위원회|행정심판청구/.test(q)) return '행정심판';
+  if (/행정법원/.test(q)) return '행정소송';
+  if (/학교폭력|학폭/.test(q)) return '학폭위';
+  if (/가정법원|이혼|양육비|친권|상속재산분할|사건본인/.test(q)) return '가사';
+  if (/피의자|피고인|고소장|고소인|변론요지서|경찰서|검찰청/.test(q)) return '형사';
+  if (/원고|피고|채권자|채무자|내용증명|임대|손해배상/.test(q)) return '민사';
+  return '';
+}
+// 내 이름 바로 앞에 나온 당사자 표시가 내 쪽이다
+export function sideOf(text, me) {
+  const i = me ? text.search(new RegExp(me.split('').join('\\s*'))) : -1; if (i < 0) return null;
+  const m = [...text.slice(0, i).matchAll(/피\s*고\s*인|피\s*의\s*자|원\s*고|피\s*고\s*소\s*인|고\s*소\s*인|피\s*신\s*청\s*인|신\s*청\s*인|채\s*권\s*자|채\s*무\s*자|피\s*청\s*구\s*인|청\s*구\s*인|피\s*고|피\s*해\s*학\s*생|가\s*해\s*학\s*생|관\s*련\s*학\s*생/g)].pop();
+  const k = m ? squash(m[0]) : '';
+  return { 원고: '원고', 피고: '피고', 피고인: '피고인·피의자 변호인', 피의자: '피고인·피의자 변호인', 고소인: '고소인·피해자 대리인', 신청인: '신청인', 채권자: '신청인', 피신청인: '피신청인', 채무자: '피신청인', 청구인: '청구인', 피청구인: '피청구인·처분청', 피해학생: '피해학생 쪽', 가해학생: '가해·관련학생 쪽', 관련학생: '가해·관련학생 쪽' }[k] || '';
+}
 export const KNOW = '0_나의노하우';
 const median = a => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
 const pct = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))]; };
@@ -194,8 +231,8 @@ export function plainParagraphs(texts) {
 }
 
 /* ---------- 조문·판례 ---------- */
-const CASE_NO = /(?<![\d가-힣])((?:19|20)?\d{2})\s?(가합|가단|가소|나|다|라|마|그|카합|카단|카기|카불|고합|고단|고정|고약|노|도|로|모|보|오|초기|구합|구단|누|두|루|무|아|드합|드단|르|므|스|느합|느단|브|허|후|재다|재나|재두|재도|헌가|헌나|헌다|헌라|헌마|헌바|헌사|차|차전|타경|타채|타기|하합|하단|개회|회합|회단|비합|비단)\s?(\d{1,7})(?!\d|\s*[조항호년월일원])/g;
-export const findCases = t => [...new Set([...t.matchAll(CASE_NO)].map(m => m[1] + m[2] + m[3]))];
+const CASE_NO = /(?<![\d가-힣])((?:19|20)?\d{2})\s?(가합|가단|가소|나|다|라|마|그|카합|카단|카기|카불|고합|고단|고정|고약|노|도|로|모|보|오|초기|구합|구단|누|두|루|무|아|드합|드단|드|너|즈합|즈단|즈기|르|므|스|느합|느단|브|허|후|재다|재나|재두|재도|헌가|헌나|헌다|헌라|헌마|헌바|헌사|차|차전|타경|타채|타기|하합|하단|개회|회합|회단|비합|비단)\s?(\d{1,7})(?!\d|\s*[조항호년월일원])/g;
+export const findCases = t => [...new Set([...[...t.matchAll(CASE_NO)].map(m => m[1] + m[2] + m[3]), ...[...t.matchAll(/([가-힣]{2})\s?행심\s?(?:제\s?)?(\d{2,4}-\d{2,6})/g)].map(m => `${m[1]}행심 ${m[2]}`)])];
 export function findLaws(t) {
   const out = new Set();
   const re = /(?:「([^」]{2,40})」|((?:상가건물 임대차보호법|집합건물의 소유 및 관리에 관한 법률|도시 및 주거환경정비법|특정범죄 가중처벌 등에 관한 법률|특정경제범죄 가중처벌 등에 관한 법률|성폭력범죄의 처벌 등에 관한 특례법|아동·청소년의 성보호에 관한 법률|부동산 실권리자명의 등기에 관한 법률|채무자 회생 및 파산에 관한 법률|독점규제 및 공정거래에 관한 법률|국토의 계획 및 이용에 관한 법률|부정경쟁방지 및 영업비밀보호에 관한 법률|약관의 규제에 관한 법률|소송촉진 등에 관한 특례법|학교폭력예방 및 대책에 관한 법률|정보통신망 이용촉진 및 정보보호 등에 관한 법률|공익사업을 위한 토지 등의 취득 및 보상에 관한 법률)(?: 시행령| 시행규칙)?|(?:[가-힣]{1,20}(?:에\s관한|등에\s관한|및|의)\s)*[가-힣]{0,18}(?:법률|법|시행령|시행규칙|규칙|헌법)(?:\s시행령|\s시행규칙)?))\s*제\s*(\d+)\s*조(?:\s*의\s*(\d+))?/g;
@@ -210,11 +247,13 @@ export function findLaws(t) {
 /* ---------- 판결문 ---------- */
 export function isJudgment(text) {
   const h = squash(text.slice(0, 6000));
+  if (/행정심판위원회/.test(h) && /재결/.test(h.slice(0, 300)) && /주문/.test(h)) return true;
+  if (/학교폭력/.test(h) && /(조치결정|조치사항|심의의결|처분서)/.test(h.slice(0, 500)) && !/의견서|청구서|신청서/.test(h.slice(0, 200))) return true;
   return /(법원|헌법재판소)/.test(h) && findCases(text.slice(0, 1500)).length > 0 && /주문/.test(h) && /(이유|청구취지|범죄사실|판시사항|선고)/.test(h);
 }
 export function judgmentInfo(paras) {
   const txt = paras.map(p => p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '')).join('\n'), head = txt.slice(0, 2500);
-  const court = (head.match(/대\s*법\s*원|헌\s*법\s*재\s*판\s*소|[가-힣]{2,4}\s?(?:지방|고등|가정|행정|회생)\s?법\s?원(?:\s[가-힣]{2,4}지원)?|특\s*허\s*법\s*원|[가-힣](?:\s+[가-힣]){4,10}\s+원(?=\s|$)/) || [''])[0];
+  const court = (head.match(/대\s*법\s*원|(?:중앙|[가-힣]{2,8})행정심판위원회|[가-힣]{2,12}교육지원청|헌\s*법\s*재\s*판\s*소|[가-힣]{2,4}\s?(?:지방|고등|가정|행정|회생)\s?법\s?원(?:\s[가-힣]{2,4}지원)?|특\s*허\s*법\s*원|[가-힣](?:\s+[가-힣]){4,10}\s+원(?=\s|$)/) || [''])[0];
   const no = findCases(head)[0] || '';
   const d = head.match(/(?:판\s*결\s*선\s*고|선\s*고)[^\d]{0,12}(\d{4}\s*\.\s*\d{1,2}\s*\.\s*\d{1,2})/) || head.match(/(\d{4}\s*\.\s*\d{1,2}\s*\.\s*\d{1,2})\s*\.?\s*선고/);
   const nm = no && head.match(/사\s*건\s+\S*?\d+\s*(?:\([^)]*\)\s*)?([가-힣()·, ]{2,30}?)(?=\s*(?:\n|$|원\s*고|피\s*고|신\s*청))/);
@@ -225,10 +264,10 @@ export function judgmentInfo(paras) {
 }
 
 /* ---------- 내가 쓴 서면 ---------- */
-const KIND = /^(?:소장|(?:반소|항소|상고|고소|고발|청구|신청|재심소)장|.{0,10}준비서면.{0,6}|답변서|항소이유서|상고이유서|항소이유보충서|변론요지서|.{0,8}의견서|.{0,10}신청서|.{0,6}신문사항|참고서면|내용증명|통지서|탄원서|증거설명서|.{0,8}변경신청서?)$/;
+const KIND = /^(?:소장|(?:반소|항소|상고|고소|고발|청구|신청|재심소)장|.{0,10}준비서면.{0,6}|.{0,4}보충서면|행정심판청구서|.{0,8}심판청구서|.{0,8}확인서|답변서|항소이유서|상고이유서|항소이유보충서|변론요지서|.{0,8}의견서|.{0,10}신청서|.{0,6}신문사항|참고서면|내용증명|통지서|탄원서|증거설명서|.{0,8}변경신청서?)$/;
 const strip = p => p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '');
 export function isBrief(text) {
-  return text.split('\n').slice(0, 12).some(l => KIND.test(squash(l.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '')))) && /(사\s*건|원\s*고|피\s*고|고\s*소\s*인|신\s*청\s*인|수\s*신|재\s*판\s*부|귀\s*중)/.test(text);
+  return text.split('\n').slice(0, 12).some(l => KIND.test(squash(l.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '')))) && /(사\s*건|원\s*고|피\s*고|고\s*소\s*인|신\s*청\s*인|청\s*구\s*인|피\s*의\s*자|학\s*생|수\s*신|재\s*판\s*부|귀\s*중)/.test(text);
 }
 export function briefInfo(paras) {
   const ls = paras.map(strip), head = ls.slice(0, 25).join('\n'), tail = ls.slice(-12).join('\n');
@@ -236,7 +275,7 @@ export function briefInfo(paras) {
   const no = findCases(head)[0] || '';
   const nm = no && head.match(/사\s*건\s+\S*?\d+\s*(?:\([^)]*\)\s*)?([가-힣()·, ]{2,30}?)(?=\s*(?:\n|$))/);
   const d = [...tail.matchAll(/\d{4}\s*\.\s*\d{1,2}\s*\.(?:\s*\d{1,2})?/g)].pop();
-  const c = tail.match(/([가-힣][가-힣 ]{2,20}(?:법원|지원|검찰청|경찰서))[^\n]{0,20}귀\s*중/);
+  const c = tail.match(/([가-힣][가-힣 ]{2,20}(?:법원|지원|검찰청|경찰서|위원회|교육지원청|교육청))[^\n]{0,20}귀\s*중/);
   return { kind: k, no, name: nm ? nm[1].trim() : '', date: d ? d[0].replace(/\s/g, '') : '', court: c ? c[1].trim() : '', order: '' };
 }
 
@@ -246,23 +285,25 @@ const STOP = new Set('소송대리 대리인 법정대리 대표이사 대표자
 const spaced = n => n.split('').map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*');
 export function findNames(paras, extra = '') {
   const map = new Map(), cnt = {};
-  const add = (n, role) => { n = n.trim(); if (!n || map.has(n) || STOP.has(n)) return; cnt[role] = (cnt[role] || 0) + 1; map.set(n, `${role}${cnt[role]}`); };
+  const add = (n, role) => { n = n.trim(); if (!n || map.has(n) || STOP.has(n) || /(시장|군수|구청장|청장|도지사|교육장|장관|총장|위원장)$/.test(n)) return; cnt[role] = (cnt[role] || 0) + 1; map.set(n, `${role}${cnt[role]}`); };
   const txt = paras.map(p => p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '')).join('\n');
   const end = txt.search(/(?:^|\n)\s*주\s*문\s*(?:\n|$)/);
   const start = txt.search(/위\s*사건에|다음과\s*같이|청\s*구\s*취\s*지|고\s*소\s*취\s*지|신\s*청\s*취\s*지/);
   const head = txt.slice(0, end > 0 ? end : start > 0 ? Math.min(start, 3000) : 2000);
-  const role = /(피\s*고\s*인|원\s*고|피\s*고|채\s*권\s*자|채\s*무\s*자|신\s*청\s*인|피\s*신\s*청\s*인|청\s*구\s*인|보조참가인|고\s*소\s*인|피\s*고\s*소\s*인|피\s*의\s*자|항\s*소\s*인|피\s*항\s*소\s*인)(?:\s*\([^)]*\))?(?:\s*[,겸]?\s*(?:피?항소인|피?상고인|반소(?:원고|피고)))*/g;
+  const role = /(피\s*고\s*인|원\s*고|피\s*고|채\s*권\s*자|채\s*무\s*자|신\s*청\s*인|피\s*신\s*청\s*인|피\s*청\s*구\s*인|청\s*구\s*인|보조참가인|고\s*소\s*인|피\s*고\s*소\s*인|피\s*의\s*자|사\s*건\s*본\s*인|피\s*해\s*학\s*생|가\s*해\s*학\s*생|관\s*련\s*학\s*생|보\s*호\s*자|항\s*소\s*인|피\s*항\s*소\s*인)(?:\s*\([^)]*\))?(?:\s*[,겸]?\s*(?:피?항소인|피?상고인|반소(?:원고|피고)))*/g;
   const ms = [...head.matchAll(role)];
   ms.forEach((m, i) => {
     const r = squash(m[1]), seg = head.slice(m.index + m[0].length, ms[i + 1] ? ms[i + 1].index : head.length).split(/소\s*송\s*대\s*리\s*인|변\s*호\s*인|변\s*론\s*종\s*결|검\s*사|판\s*결\s*선\s*고|제\s*1\s*심\s*판\s*결/)[0];
     for (const c of seg.matchAll(/(?:주식회사|유한회사)\s+([가-힣A-Za-z0-9]{2,20})|([가-힣A-Za-z0-9]{2,20})\s+(?:주식회사|유한회사)/g)) if (!STOP.has(c[1] || c[2])) add(c[1] || c[2], r + '회사');
-    for (const c of seg.matchAll(new RegExp(`(?:^|\\n)\\s*(?:\\d{1,2}\\s*\\.\\s*)?([${SUR}](?:\\s?[가-힣]){1,3})(?=\\s*(?:\\n|$|\\(|,|\\d))`, 'g'))) add(squash(c[1]), r);
+    for (const c of seg.matchAll(new RegExp(`(?:^|\\n)\\s*(?:\\d{1,2}\\s*\\.\\s*)?([${SUR}](?:[ \\t]?[가-힣]){1,3})(?=\\s*(?:\\n|$|\\(|,|\\d))`, 'g'))) add(squash(c[1]), r);
     for (const c of seg.matchAll(/(?:대표이사|사내이사|대표자|이사장|법정대리인(?:\s*친권자)?(?:\s*[부모])?)\s+([가-힣]{2,4})(?=\s|,|$)/g)) add(c[1], '대표자');
   });
   for (const c of txt.matchAll(/변\s*호\s*사\s+([가-힣]{2,4}(?:\s*,\s*[가-힣]{2,4})*)(?=\s|$|[,.()은는이가의])/g))
     for (const n of c[1].split(/\s*,\s*/)) if (n.length === 3 && SUR.includes(n[0]) && !/[을를은는의]$/.test(n)) add(n, '변호사');
   for (const c of txt.matchAll(new RegExp(`(?:소외|소외인|증인|피해자|공소외|공소외인|참고인|망)\\s+([${SUR}][가-힣][가-힣])(?=[\\s,.(은는이가의을를과와에])`, 'g')))
     if (!/[을를는과와의]$/.test(c[1]) && !STOP.has(c[1].slice(0, 2))) add(c[1], '관련인');
+  for (const c of txt.matchAll(new RegExp(`(피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|사건본인)(?:의|인)?\\s+([${SUR}][가-힣][가-힣])(?=[\\s,.(은는이가의을를과와에도]|$)`, 'g')))
+    if (!/[을를는과와의도]$/.test(c[2]) && !STOP.has(c[2].slice(0, 2)) && !NOTNAME.has(c[2])) add(c[2], c[1]);
   extra.split(/[,\n]/).map(s => s.trim()).filter(s => s.length > 1).forEach(n => add(n, '가림'));
   return map;
 }
@@ -284,11 +325,13 @@ export function suspects(text) {
 const nameRules = names => [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?=[^가-힣]|[은는이가의을를과와에도]|$)` : spaced(n), 'g'), r]);
 export const makeNameMasker = names => { const rs = nameRules(names); return t => rs.reduce((x, [re, l]) => x.replace(re, l), t); };
 export function makeMasker(names) {
-  const hits = { 이름: 0, 주민번호: 0, 전화: 0, 이메일: 0, 계좌: 0, 주소: 0, 생년월일: 0, 차량번호: 0 };
+  const hits = { 이름: 0, 주민번호: 0, 전화: 0, 이메일: 0, 계좌: 0, 주소: 0, 생년월일: 0, 차량번호: 0, 학교: 0, '학년·반': 0 };
   const rules = nameRules(names);
   const f = t => {
     const sub = (re, k, to) => { t = t.replace(re, (...a) => { hits[k]++; return typeof to === 'function' ? to(...a) : to; }); };
     sub(/(?<!\d)\d{6}\s*[-–]\s*[1-8][\d*]{6}(?!\d)/g, '주민번호', '[주민번호 가림]');
+    sub(/(?<![가-힣])(?!(?:같은|해당|이|그|다른|관할|인근)\s*[초중고])[가-힣]{2,12}?(초등학교|중학교|고등학교)/g, '학교', (m, a) => `[학교 가림] ${a}`);
+    sub(/\d\s*학년\s*\d{1,2}\s*반(?:\s*\d{1,2}\s*번)?/g, '학년·반', '[학년·반 가림]');
     sub(/(?<!\d)(?:19|20)\d{2}\s*[.년]\s*\d{1,2}\s*[.월]\s*\d{1,2}\s*[.일]?\s*생(?![가-힣])/g, '생년월일', '[생년월일 가림]');
     sub(/((?:차량|승용차|화물차|승합차|자동차|차량번호)\s*[:(]?\s*)\d{2,3}\s?[가-힣]\s?\d{4}(?!\d)|(?<!\d)\d{2,3}\s?[가-힣]\s?\d{4}(?=\s*(?:호\s*)?(?:차량|승용|화물|승합|자동차))/g, '차량번호', (m, a) => (a || '') + '[차량번호 가림]');
     sub(/[\w.+-]+@[\w-]+\.[\w.]+/g, '이메일', '[이메일 가림]');
@@ -323,6 +366,25 @@ export function splitChunks(paras, { max = 12000, level = 4, whole = false } = {
   return chunks;
 }
 
+/* ---------- 책의 학습 방향 ---------- */
+// 책을 넣을 때 무엇을 배울지 정하고, 그 방향대로 학습 노트를 만든다. 평소에는 책 대신 노트를 쓴다
+export const LEARN = {
+  issue: ['쟁점과 요건', '쟁점마다 요건, 증명책임, 예외를 점검표로 정리한다'],
+  cases: ['판례 법리', '책에 나온 판례의 법원·선고일·사건번호와 법리, 그 판례가 쓰이는 상황을 정리한다'],
+  split: ['학설과 판례의 대립', '견해가 갈리는 지점, 각 견해의 논거, 판례의 태도, 실무에서 쓸 수 있는 논거를 정리한다'],
+  argue: ['주장과 반박의 논리', '양쪽 당사자가 쓸 수 있는 주장과 그에 대한 반박을 짝지어 정리한다'],
+  proc: ['절차와 기간', '절차의 순서, 기간, 필요한 서류, 놓치기 쉬운 점을 정리한다'],
+  term: ['개념과 용어', '핵심 개념의 뜻과 비슷한 개념과의 차이를 정리한다'],
+};
+/* ---------- 책을 쓰는 목적 ---------- */
+// 책은 기본으로 읽히지 않는다. 목적을 정해 두고 그때만 꺼내 쓴다
+export const BOOK_USE = {
+  gap: ['판례가 없거나 갈릴 때만', '평소에는 읽지 않고, 판례로 풀리지 않는 쟁점에서만 찾습니다'],
+  map: ['쟁점을 빠뜨렸는지 볼 때', '차례와 쪽수만 저장합니다. 가장 가볍습니다'],
+  cite: ['서면에 인용할 때만', '인용할 문장과 쪽수를 찾을 때만 씁니다'],
+  field: ['특수 분야를 다룰 때', '낯선 분야의 개념과 절차를 확인할 때 씁니다'],
+  study: ['내가 물어볼 때만', '공부용입니다. 사건에는 쓰지 않습니다'],
+};
 /* ---------- 파일 만들기 ---------- */
 export const safe = (s, n = 40) => (s.replace(/[\\/:*?"<>|#%\[\]\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n).trim().replace(/[. ]+$/, '') || '자료');
 const yml = s => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -331,15 +393,16 @@ const pageRange = ch => {
   const a = l[0], b = l[l.length - 1]; return a === b ? a : `${a}~${b.replace(/^(PDF )?p\./, '')}`;
 };
 export function renderDoc(doc) {
-  const T = TYPES[doc.type], files = [], jud = doc.type === 'mine' || doc.type === 'other', brief = doc.type === 'brief';
-  const dir = `${T.dir}/${safe(doc.title, 60)}`;
+  const T = TYPES[doc.type], files = [], jud = doc.type === 'mine' || doc.type === 'other', brief = doc.type === 'brief' || doc.type === 'opp';
+  const dir = `${T.dir}/${hasKind(doc.type) ? (KINDS[doc.kind] || KINDS['그 밖']).dir + '/' : ''}${safe(doc.title, 60)}`;
   doc.chunks.forEach((ch, i) => {
-    const text = ch.paras.map(bodyOf).join('\n\n');
+    const text = ch.raw ?? ch.paras.map(bodyOf).join('\n\n');
     const issue = ch.path.join(' > ') || (doc.j && doc.j.name) || doc.title, pr = pageRange(ch);
     const meta = [['종류', T.name], [jud ? '판결' : brief ? '서면' : '서명', doc.title], ['자료번호', doc.id]];
+    if (hasKind(doc.type)) meta.push(['분류', doc.kind || '그 밖']);
     if (jud) meta.push(['법원', doc.j.court], ['사건번호', doc.j.no], ['사건명', doc.j.name], ['선고일', doc.j.date], ['확정 여부', '확인 필요'], ['주문', doc.j.order]);
     else if (brief) meta.push(['서면 종류', doc.j.kind], ['낸 곳', doc.j.court], ['사건번호', doc.j.no], ['사건명', doc.j.name], ['작성일', doc.j.date], ['주장 목차', ch.paras.filter(p => p.lvl && p.lvl <= 5).map(p => p.t).join(' / ').slice(0, 300)]);
-    else meta.push(['저자', doc.author], ['판·발행연도', doc.edition]);
+    else { meta.push(['저자', doc.author], ['판·발행연도', doc.edition]); if (doc.type === 'book') meta.push(['쓰는 때', BOOK_USE[doc.use || 'gap'][0]], ['학습 방향', (doc.learn || ['issue', 'cases']).map(k => LEARN[k][0]).join(', ')], ['특히 배울 점', doc.focus]); if (doc.type === 'digest') meta.push(['출처 파일', (doc.from || []).join('; ')]); }
     if (brief || doc.type === 'mine') meta.push(['사건 묶음', doc.group], ['내 쪽', doc.side], ['결과', doc.outcome]);
     meta.push(['쪽', pr], ['쟁점', issue], ['관련 조문', findLaws(text).slice(0, 40).join('; ')], ['관련 판례', findCases(text).filter(x => x !== (doc.j && doc.j.no)).slice(0, 40).join('; ')], ['한 줄 요약', '']);
     const last = ch.path[ch.path.length - 1];
@@ -357,20 +420,20 @@ const cell = s => (s || '').replace(/\|/g, '/');
 const cut = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
 // 목차와 찾아보기는 언제나 묶음 안의 파일 전체를 다시 읽어 만든다 (이어 넣기 대응)
 export function buildIndex(files) {
-  const list = Object.keys(files).filter(p => /^[0-7]_[^/]+\/.+\.md$/.test(p)).sort().map(p => ({ p, m: parseMeta(files[p]) }));
+  const list = Object.keys(files).filter(p => /^[0-9]_[^/]+\/.+\.md$/.test(p)).sort().map(p => ({ p, m: parseMeta(files[p]) }));
   let toc = '# 목차\n\n질문을 받으면 이 표에서 관련 파일을 먼저 고른 뒤, 그 파일만 읽는다.\n';
   const mineK = list.filter(x => x.p.startsWith(KNOW + '/'));
   if (mineK.length) toc += `\n## 나의 노하우 (가장 먼저 볼 것)\n\n| 파일 | 분야 | 어떤 상황에서 | 내 방식 | 확신 |\n|---|---|---|---|---|\n` + mineK.map(({ p, m }) => `| ${p} | ${cell(m['분야'])} | ${cell(m['쟁점'])} | ${cell(m['한 줄 요약'])} | ${cell(m['확신'])} |\n`).join('');
   const cs = list.filter(x => x.p.startsWith(CASES + '/')).sort((a, b) => (a.m['상태'] === '끝남') - (b.m['상태'] === '끝남') || (a.m['다음 기일'] || '9').localeCompare(b.m['다음 기일'] || '9'));
-  if (cs.length) toc += `\n## 진행 사건\n\n| 파일 | 사건 | 내 쪽 | 단계 | 상태 | 다음 기일 | 목표 |\n|---|---|---|---|---|---|---|\n` + cs.map(({ p, m }) => `| ${p} | ${cell(m['사건'])} | ${cell(m['내 쪽'])} | ${cell(m['단계'])} | ${cell(m['상태'])} | ${cell(m['다음 기일'])} | ${cell(m['한 줄 요약'])} |\n`).join('');
+  if (cs.length) toc += `\n## 진행 사건\n\n| 파일 | 분류 | 사건 | 내 쪽 | 단계 | 상태 | 다음 기일 | 목표 |\n|---|---|---|---|---|---|---|---|\n` + cs.map(({ p, m }) => `| ${p} | ${cell(m['분류'])} | ${cell(m['사건'])} | ${cell(m['내 쪽'])} | ${cell(m['단계'])} | ${cell(m['상태'])} | ${cell(m['다음 기일'])} | ${cell(m['한 줄 요약'])} |\n`).join('');
   for (const k in TYPES) {
     const T = TYPES[k], rows = list.filter(x => x.p.startsWith(T.dir + '/')); if (!rows.length) continue;
     const jud = k === 'mine' || k === 'other';
-    if (k === 'brief') { toc += `\n## ${T.name}\n\n| 파일 | 서면 | 사건번호 | 작성일 | 내 쪽 | 결과 | 주장 목차 | 한 줄 요약 |\n|---|---|---|---|---|---|---|---|\n` + rows.map(({ p, m }) => `| ${p} | ${cell(m['서면 종류'])} | ${cell(m['사건번호'])} | ${cell(m['작성일'])} | ${cell(m['내 쪽'])} | ${cell(m['결과'])} | ${cell(cut(m['주장 목차'] || '', 120))} | ${cell(m['한 줄 요약'])} |\n`).join(''); continue; }
-    toc += `\n## ${T.name}\n\n` + (jud ? '| 파일 | 법원·사건번호 | 선고일 | 사건명 | 쟁점 | 한 줄 요약 |\n|---|---|---|---|---|---|\n' : '| 파일 | 서명 | 쟁점 | 쪽 | 한 줄 요약 |\n|---|---|---|---|---|\n');
+    if (k === 'brief' || k === 'opp') { toc += `\n## ${T.name}\n\n| 파일 | 서면 | 사건번호 | 작성일 | 내 쪽 | 결과 | 주장 목차 | 한 줄 요약 |\n|---|---|---|---|---|---|---|---|\n` + rows.map(({ p, m }) => `| ${p} | ${cell(m['서면 종류'])} | ${cell(m['사건번호'])} | ${cell(m['작성일'])} | ${cell(m['내 쪽'])} | ${cell(m['결과'])} | ${cell(cut(m['주장 목차'] || '', 120))} | ${cell(m['한 줄 요약'])} |\n`).join(''); continue; }
+    toc += `\n## ${T.name}\n\n` + (jud ? '| 파일 | 법원·사건번호 | 선고일 | 사건명 | 쟁점 | 한 줄 요약 |\n|---|---|---|---|---|---|\n' : (k === 'book' ? '| 파일 | 서명 | 쟁점 | 쪽 | 쓰는 때 | 한 줄 요약 |\n|---|---|---|---|---|---|\n' : '| 파일 | 서명 | 쟁점 | 쪽 | 한 줄 요약 |\n|---|---|---|---|---|\n'));
     for (const { p, m } of rows) toc += jud
       ? `| ${p} | ${cell(m['법원'])} ${cell(m['사건번호'])} | ${cell(m['선고일'])} | ${cell(m['사건명'])} | ${cell(cut(m['쟁점'] || '', 80))} | ${cell(m['한 줄 요약'])} |\n`
-      : `| ${p} | ${cell(m['서명'])} | ${cell(cut(m['쟁점'] || '', 100))} | ${cell(m['쪽'])} | ${cell(m['한 줄 요약'])} |\n`;
+      : `| ${p} | ${cell(m['서명'])} | ${cell(cut(m['쟁점'] || '', 100))} | ${cell(m['쪽'])} |${k === 'book' ? ` ${cell(m['쓰는 때'])}${m['학습 방향'] ? ` (${cell(m['학습 방향'])})` : ''} |` : ''} ${cell(m['한 줄 요약'])} |\n`;
   }
   const inv = key => {
     const g = new Map(); list.forEach(({ p, m }) => (m[key] || '').split('; ').filter(Boolean).forEach(x => g.set(x, [...(g.get(x) || []), p])));
@@ -378,14 +441,14 @@ export function buildIndex(files) {
   };
   const find = `# 찾아보기\n\n글자 모양으로 자동 추출한 것이라 빠지거나 잘못 잡힌 것이 있을 수 있다.\n\n## 조문\n\n${inv('관련 조문')}\n\n## 판례\n\n${inv('관련 판례')}\n`;
   // 같은 사건의 서면·판결·계획을 묶는다: 사건 묶음 이름이 먼저, 없으면 사건번호
-  const own = list.filter(x => /^[367]_/.test(x.p)), byNo = new Map();
+  const own = list.filter(x => /^[3678]_/.test(x.p)), byNo = new Map();
   own.forEach(({ m }) => { if (m['사건 묶음'] && m['사건번호']) byNo.set(m['사건번호'], m['사건 묶음']); });
   const gs = new Map();
   own.forEach(x => { const { m } = x, k = m['사건 묶음'] || byNo.get(m['사건번호']) || (x.p.startsWith(CASES) ? m['사건'] : m['사건번호']) || ''; if (!k) return; if (!gs.has(k)) gs.set(k, []); gs.get(k).push(x); });
-  let pairs = '# 사건별로 모아 보기\n\n같은 사건의 내 서면, 판결, 진행 계획이다. 내가 한 주장과 법원의 판단을 나란히 볼 때 쓴다.\n';
+  let pairs = '# 사건별로 모아 보기\n\n같은 사건의 내 서면, 상대방 서면, 판결, 진행 계획이다. 내 주장과 상대방의 반박, 법원의 판단을 나란히 볼 때 쓴다.\n';
   for (const [k, xs] of [...gs].sort((a, b) => a[0].localeCompare(b[0], 'ko'))) {
     const get = f => [...new Set(xs.map(x => x.m[f]).filter(Boolean))].join(', ') || '적지 않음', li = d => xs.filter(x => x.p.startsWith(d)).map(x => `  - ${x.p}`).join('\n') || '  - 없음';
-    pairs += `\n## ${k}\n\n- 내 쪽: ${get('내 쪽')}\n- 결과: ${get('결과')}\n- 내 서면:\n${li('7_')}\n- 판결:\n${li('3_')}\n- 진행 계획:\n${li('6_')}\n`;
+    pairs += `\n## ${k}\n\n- 분류: ${get('분류')}\n- 내 쪽: ${get('내 쪽')}\n- 결과: ${get('결과')}\n- 내 서면:\n${li('7_')}\n- 상대방 서면:\n${li('8_')}\n- 판결:\n${li('3_')}\n- 진행 계획:\n${li('6_')}\n`;
   }
   const alone = own.filter(x => !x.p.startsWith(CASES) && !x.m['사건 묶음'] && !x.m['사건번호']);
   if (alone.length) pairs += `\n## 사건을 알 수 없는 파일\n\n${alone.map(x => `- ${x.p}`).join('\n')}\n`;
@@ -432,8 +495,7 @@ export const parseStyle = md => parseSections(STYLE, md.replace(/^# 나의 스�
 
 /* ---------- 사건별 진행 계획 ---------- */
 export const CASES = '6_진행사건';
-export const SIDES = ['원고', '피고', '신청인', '피신청인', '피고인 변호인', '고소인·피해자 대리인', '자문', '그 밖'];
-export const STAGES = ['상담·수임 전', '소 제기 전·수사 중', '1심', '항소심', '상고심', '조정·합의', '집행'];
+export const SIDES = ['원고', '피고', '신청인', '피신청인', '피고인·피의자 변호인', '고소인·피해자 대리인', '청구인', '피청구인·처분청', '피해학생 쪽', '가해·관련학생 쪽', '자문', '그 밖'];
 export const CASE = [
   ['goal', '목표', '의뢰인이 정말 원하는 결과'],
   ['facts', '사실관계', '다툼 없는 사실과 다투는 사실을 나눠 적으면 좋습니다'],
@@ -448,11 +510,11 @@ export const CASE = [
 ];
 export function renderCase(c, i) {
   const body = sections(CASE, c);
-  return [`${CASES}/${String(i + 1).padStart(3, '0')}_${safe(c.name, 30)}.md`, front([['종류', '진행 사건'], ['번호', c.id], ['사건', c.name], ['분야', c.area], ['내 쪽', c.side], ['단계', c.stage], ['상태', c.done === 'yes' ? '끝남' : '진행 중'], ['다음 기일', c.date], ['쟁점', one(c.issue)], ['관련 조문', findLaws(body).join('; ')], ['관련 판례', findCases(body).join('; ')], ['한 줄 요약', one(c.goal || c.plan)]]) + body + '\n'];
+  return [`${CASES}/${(KINDS[c.kind] || KINDS['그 밖']).dir}/${String(i + 1).padStart(3, '0')}_${safe(c.name, 30)}.md`, front([['종류', '진행 사건'], ['번호', c.id], ['사건', c.name], ['분류', c.kind || '그 밖'], ['분야', c.area], ['내 쪽', c.side], ['단계', c.stage], ['상태', c.done === 'yes' ? '끝남' : '진행 중'], ['다음 기일', c.date], ['쟁점', one(c.issue)], ['관련 조문', findLaws(body).join('; ')], ['관련 판례', findCases(body).join('; ')], ['한 줄 요약', one(c.goal || c.plan)]]) + body + '\n'];
 }
 export function parseCase(md, path) {
   const m = parseMeta(md);
-  return { id: m['번호'] || path, name: m['사건'] || '이름 없는 사건', area: m['분야'] || '', side: m['내 쪽'] || '', stage: m['단계'] || '', done: m['상태'] === '끝남' ? 'yes' : 'no', date: /^\d{4}-\d\d-\d\d$/.test(m['다음 기일'] || '') ? m['다음 기일'] : '', ...parseSections(CASE, md, 'plan') };
+  return { id: m['번호'] || path, name: m['사건'] || '이름 없는 사건', kind: KINDS[m['분류']] ? m['분류'] : '', area: m['분야'] || '', side: m['내 쪽'] || '', stage: m['단계'] || '', done: m['상태'] === '끝남' ? 'yes' : 'no', date: /^\d{4}-\d\d-\d\d$/.test(m['다음 기일'] || '') ? m['다음 기일'] : '', ...parseSections(CASE, md, 'plan') };
 }
 
 export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
@@ -463,12 +525,29 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 - \`00_나의_스타일.md\`가 있으면 일을 시작할 때마다 읽고, 글투와 일하는 순서를 거기에 맞춘다. 내가 약점이라고 적은 것은 먼저 챙긴다.
 - 특정 사건 이야기면 \`6_진행사건\`에서 그 사건 파일을 찾아 읽는다. 어느 사건인지 분명하지 않으면 묻는다.
 
+## 서면을 쓸 때의 기본 흐름
+1. \`7_내서면\`에서 같은 분류의 비슷한 서면을 찾아 틀로 삼는다. 빈 종이에서 시작하지 않는다.
+2. 이번 사건에 맞게 사실과 주장을 고친다. 예전 사건의 사실이 남지 않았는지 확인한다.
+3. 최신 판례와 법령을 찾아 원문을 확인하고 넣는다.
+4. 책에서 배운 것은 \`9_학습노트\`를 먼저 본다. 책 원문은 마지막이다. 파일의 "쓰는 때"에 해당할 때만 목차에서 필요한 파일 한두 개를 열고, 왜 열었는지 한 줄로 밝힌다. 책 전체를 읽지 않는다.
+
 ## 사건을 받으면 생각하는 순서
-1. **쟁점 펼치기**: \`5_변시자료\`를 점검표로 삼아 청구원인·요건사실·항변·재항변을 빠짐없이 늘어놓는다.
+1. **쟁점 펼치기**: \`5_변시자료\`를 점검표로 삼고, 아래 "분류별로 먼저 볼 것"에 따라 빠짐없이 늘어놓는다.
 2. **내 방식 적용**: \`0_나의노하우\`에서 상황이 맞는 카드를 찾아 적용하고, 어떤 카드를 썼는지 파일 이름을 적는다.
 3. **내 경험 대조**: \`00_사건별로_모아보기.md\`에서 비슷한 사건을 찾고, 그 사건의 \`7_내서면\`(내 주장)과 \`3_내판결문\`(법원의 판단)을 나란히 읽어 무엇이 통했고 무엇이 통하지 않았는지 말한다.
-4. **근거 붙이기**: \`4_수집판결문\`과 \`1_책\`에서 근거를 찾는다. \`2_배운것\`은 실마리로만 쓴다.
+4. **근거 붙이기**: 최신 판례와 \`4_수집판결문\`에서 근거를 찾는다. \`1_책\`은 "쓰는 때"에 해당할 때만 본다. \`2_배운것\`은 실마리로만 쓴다.
 5. **반대로 보기**: 상대방 변호사와 판사의 눈으로 가장 아픈 지적을 적는다. 내 노하우도 틀릴 수 있다.
+
+## 분류별로 먼저 볼 것
+사건 자료는 민사, 형사, 가사, 행정(소송·심판), 학폭위 폴더로 나뉘어 있다. 같은 분류의 자료를 먼저 보고, 다른 분류의 법리를 가져올 때는 그렇다고 밝힌다.
+- **민사**: 청구원인·요건사실, 항변·재항변, 증명책임, 소멸시효
+- **형사**: 구성요건, 위법성·책임, 증거능력과 증명력, 양형. 수사 단계와 공판 단계를 구별한다
+- **가사**: 이혼 사유, 재산분할, 위자료, 친권·양육. 자녀의 복리를 함께 본다
+- **행정소송**: 처분성, 원고적격, 제소기간, 절차 하자와 실체 하자, 재량권 일탈·남용, 집행정지
+- **행정심판**: 청구기간, 처분의 위법뿐 아니라 부당도 주장할 수 있는지, 집행정지, 재결 뒤 소송으로 갈 때의 기간
+- **학폭위**: 학교폭력 해당 여부, 조치별 판단 요소, 절차 보장, 불복 방법과 기간. 학생 정보는 특히 조심한다
+
+기간은 법령을 확인하고 사건기록의 날짜로 계산한다. 기억으로 답하지 않는다.
 
 ## 진행 사건을 다룰 때
 - 이미 세운 진행 계획을 출발점으로 삼는다. 더 나은 길이 보이면 계획을 몰래 바꾸지 말고 "계획과 다른 제안"이라고 밝힌다.
@@ -493,6 +572,8 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 ## 자료의 무게
 - 판결문: 법원이 그 사건에서 한 판단. 심급과 확정 여부를 함께 밝히고, 하급심을 대법원 판례처럼 쓰지 않는다. 당사자의 주장과 법원의 판단을 구별한다.
 - 내 서면: 한쪽 당사자의 주장이다. 글투와 논리 전개를 배우는 데 쓰고, 거기 적힌 사실이나 법리를 확인된 것으로 다루지 않는다. 진 사건의 서면은 그대로 따라 쓰지 않는다.
+- 상대방 서면: 상대방의 주장이다. 무엇을 다투는지 보고 반박을 준비하는 데 쓴다. 내 글투나 내 생각으로 배우지 않는다.
+- 학습 노트: 책을 정해 둔 방향으로 정리한 것. AI가 정리했으므로 인용하기 전에 책의 해당 쪽을 확인한다.
 - 책: 저자의 견해. 판례나 법령과 구별해서 적는다.
 - 변시자료: 쟁점을 떠올리는 용도. 공부하던 때의 법이므로 그대로 인용하지 말고 지금의 법령과 판례를 확인한다.
 - 배운 것과 노하우: 서면의 근거로 인용하지 않는다.
@@ -503,7 +584,7 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 - 따옴표로 옮길 때는 원본 파일과 대조한다. 글자 인식 오류가 있을 수 있다.
 
 ## 비밀 유지
-- \`00_나의_스타일.md\`, \`0_나의노하우\`, \`3_내판결문\`, \`6_진행사건\`, \`7_내서면\`은 밖으로 내보내거나 공개 저장소에 올리지 않는다.
+- \`00_나의_스타일.md\`, \`0_나의노하우\`, \`3_내판결문\`, \`6_진행사건\`, \`7_내서면\`, \`8_상대방서면\`은 밖으로 내보내거나 공개 저장소에 올리지 않는다.
 - \`원고1\`, \`피고1\`, \`관련인1\`은 가린 이름이다. 실제 이름을 추측하지 않는다.
 - 가린 이름의 번호는 파일마다 따로 매겼다. 다른 파일의 \`관련인1\`을 같은 사람으로 보지 않는다.
 `;
@@ -513,14 +594,14 @@ export const FIRST = `# AI에게 먼저 시킬 일
 
 ## 1. 요약 채우기 (처음 한 번)
 
-CLAUDE.md의 규칙을 읽고, 1_책부터 5_변시자료까지 폴더의 파일을 하나씩 읽어 줘.
+CLAUDE.md의 규칙을 읽고, 2_배운것부터 8_상대방서면까지 폴더의 파일을 하나씩 읽어 줘. 1_책은 양이 많으니 건너뛰어 줘.
 각 파일 맨 위의 "한 줄 요약:"이 비어 있으면 60자 안으로 채우고, 같은 내용을 00_목차.md의 "한 줄 요약" 칸에도 넣어 줘.
 판결문은 "어떤 쟁점에서 어떤 이유로 누가 이겼는지"를 적어 줘.
 본문은 한 글자도 고치지 마. 깨진 글자로 보이는 곳은 고치지 말고 목록으로 알려 줘.
 
 ## 2. 내 서면과 판결문에서 노하우 뽑기
 
-00_사건별로_모아보기.md를 보고 사건마다 7_내서면과 3_내판결문을 나란히 읽어 줘. "내 쪽"이 비어 있으면 먼저 물어봐 줘.
+00_사건별로_모아보기.md를 보고 사건마다 7_내서면, 8_상대방서면, 3_내판결문을 나란히 읽어 줘. "내 쪽"이 비어 있으면 먼저 물어봐 줘.
 "내가 한 주장 / 상대방의 반박 / 법원의 판단 / 이유"를 표로 정리하고, 법원이 받아들인 주장과 받아들이지 않은 주장을 표로 정리하고, 거기서 보이는 내 소송 전략을 노하우 카드 초안으로 써 줘.
 카드는 "어떤 상황에서 / 나는 이렇게 한다 / 그렇게 하는 이유 / 이럴 때는 하지 않는다 / 겪은 사건이나 근거" 순서로 써 줘.
 추측한 부분은 추측이라고 표시하고, 내가 맞다고 한 카드만 0_나의노하우에 저장해 줘.
@@ -549,6 +630,11 @@ CLAUDE.md의 규칙을 읽고, 1_책부터 5_변시자료까지 폴더의 파일
 
 6_진행사건에서 끝난 사건을 골라 진행 계획, 바뀐 점, 결과를 비교해 줘.
 다음에도 쓸 만한 것은 노하우 카드 초안으로 써 줘. 내가 맞다고 한 것만 저장해 줘.
+
+## 9. 책을 정한 방향대로 학습하기
+
+1_책에서 [책 이름]을 한 장씩 읽고, 파일 맨 위의 "학습 방향"과 "특히 배울 점"에 맞춰 학습 노트를 써 줘. 책을 줄여 옮기지 말고 그 방향에 필요한 것만 네 말로 정리하고, 항목마다 쪽수를 적어 줘.
+내가 확인하면 9_학습노트에 저장해 줘.
 
 ## 8. 내 서면에서 글투 배우기
 
