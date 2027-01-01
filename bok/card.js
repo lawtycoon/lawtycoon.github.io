@@ -240,15 +240,22 @@ async function picture() {
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('blob')), 'image/png'));
 }
 const breathe = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
-// 연하장의 첫 장면: 첫 화면 그림에 인사말과 보내는 사람. 대화방에서 멈춰 보일 때 이 그림이 보임
+// 연하장의 첫 장면: 새가 앉은 매화 아래 한지에 인사말과 보내는 사람을 적은 연하장 겉면. 대화방에서 멈춰 보일 때 이 그림이 보임
 function front(w) {
-  const Z = w / 390, c = document.createElement('canvas'), g = c.getContext('2d'), s = 390 / 941, z = 44; c.width = w; c.height = Math.round(PH * Z); g.scale(Z, Z); g.imageSmoothingQuality = 'high';
+  const Z = w / 390, c = document.createElement('canvas'), g = c.getContext('2d'), z = 42; c.width = w; c.height = Math.round(PH * Z); g.scale(Z, Z); g.imageSmoothingQuality = 'high';
   g.drawImage(im.cover, 0, 0, im.cover.width, im.cover.width * PH / 390, 0, 0, 390, PH); g.textBaseline = 'alphabetic';
-  g.font = `${z}px "Song Myung"`; g.fillStyle = '#fff3da'; g.textAlign = 'left';
-  const a = g.measureText('새해 ').width, bw = z * 1.36 * 920 / 960, x = 195 - (a + bw) / 2, y = 318; g.fillText('새해 ', x, y);
-  g.save(); g.translate(x + a, y + z * .24 - z * 1.36); g.scale(z * 1.36 / 960, z * 1.36 / 960); g.translate(-60, 60); g.transform(1, 0, 0, -1, 0, 840); g.fillStyle = '#f0523a'; g.fill(new Path2D($('make').querySelector('h1 svg path').getAttribute('d'))); g.restore();
-  g.textAlign = 'center'; g.fillText('많이 받으세요', 195, y + 56);
-  g.fillStyle = '#fbdc92'; g.font = `${Math.min(27, nameSize() * 27 / 33)}px "Song Myung"`; g.fillText(foot(), 195, y + 122); return c;
+  const X0 = 38, Y0 = 262, CW = 314, CH = 262, edge = (d, k, col, lw) => {              // 모서리를 안으로 꺾은 테두리
+    const a = X0 + d, b = Y0 + d, e = X0 + CW - d, f = Y0 + CH - d; g.beginPath(); [[a + k, b], [e - k, b], [e - k, b + k], [e, b + k], [e, f - k], [e - k, f - k], [e - k, f], [a + k, f], [a + k, f - k], [a, f - k], [a, b + k], [a + k, b + k]].forEach(p => g.lineTo(...p)); g.closePath(); g.strokeStyle = col; g.lineWidth = lw; g.stroke();
+  };
+  g.save(); g.shadowColor = 'rgba(0,20,12,.45)'; g.shadowBlur = 14 * Z; g.shadowOffsetY = 5 * Z; g.fillStyle = '#fcf4e2'; g.fillRect(X0, Y0, CW, CH); g.restore();
+  g.drawImage(im.paper, 0, 0, im.paper.width, Math.min(im.paper.height, im.paper.width * CH / CW), X0, Y0, CW, CH); edge(9, 9, '#c39a4a', 1.6); edge(14, 9, '#dcc48e', .8);
+  const mid = (t, y, f, col) => { g.font = f; g.fillStyle = col; g.textAlign = 'center'; g.fillText(t, 195, y); };
+  mid(`${year}년 ${ganji}`, Y0 + 50, '17px "Gowun Dodum"', '#7a6136');
+  g.font = `${z}px "Song Myung"`; g.fillStyle = '#0f2a34'; g.textAlign = 'left';
+  const a = g.measureText('새해 ').width, bw = z * 1.36 * 920 / 960, x = 195 - (a + bw) / 2, y = Y0 + 112; g.fillText('새해 ', x, y);
+  g.save(); g.translate(x + a, y + z * .24 - z * 1.36); g.scale(z * 1.36 / 960, z * 1.36 / 960); g.translate(-60, 60); g.transform(1, 0, 0, -1, 0, 840); g.fillStyle = '#cf3320'; g.fill(new Path2D($('make').querySelector('h1 svg path').getAttribute('d'))); g.restore();
+  mid('많이 받으세요', y + 54, `${z}px "Song Myung"`, '#0f2a34');
+  g.fillStyle = '#c39a4a'; g.fillRect(177, Y0 + 189, 36, 1.2); mid(foot(), Y0 + 225, `${Math.min(25, nameSize() * 256 / 350)}px "Song Myung"`, '#1d5a4a'); return c;
 }
 // 첫 장면의 새가 날아오르고 문이 열린 뒤, 새가 족자를 물고 와 거는 장면을 한 장씩 찍어 GIF로. 바탕은 한 번만 적고 달라진 점만 덧적음
 async function shoot(onProgress) {
