@@ -140,7 +140,10 @@ async function readOther(file, ext) {
 /* ---------- 종류 미리 짐작 ---------- */
 // 판결문은 내 것인지 얻은 것인지 알 수 없으므로 비워 두고 사람이 고르게 한다
 let mode = 'solo';
-const extraNames = () => [$('extra').value, $('me').value, $('boss').value].filter(x => x.trim()).join(',');
+const exIn = [...document.querySelectorAll('[data-ex]')], typedRaw = () => Object.fromEntries(exIn.map(e => [e.dataset.ex, e.value])), typed = () => C.typedNames(typedRaw(), aliasOf);
+// 칸을 비우거나 다른 사건을 적어도, 이미 넣은 파일에서 가린 말은 계속 가린다
+const pastNames = () => new Map(items.flatMap(i => [...(i.past || [])])), newTyped = it => [...C.typedNames(typedRaw(), k => k).keys()].filter(n => !it.past?.has(n));
+const extraNames = () => [$('me').value, $('boss').value].filter(x => x.trim()).join(',');
 async function guess(it) {
   const ext = it.file.name.split('.').pop().toLowerCase(), nm = it.file.name;
   let text = '', total = 0;
@@ -219,7 +222,8 @@ async function processFile(it, tell) {
   const mask = o.mask === 'yes' || (o.mask === 'auto' && (jud || brief || looks || rrn));
   let names = new Map(), m = t => t, j = null, rawNo = '', title = o.title || it.file.name.replace(/\.[^.]+$/, '');
   if (mask) {
-    names = new Map([...C.findNames(paras, extraNames()), ...(it.pre || [])]);
+    const ty = typed(), flat = [title, ...paras.flatMap(p => [p.t, ...p.fns.map(f => f.t)])].join('\n').replace(/\s/g, ''); it.missing = [...ty.keys()].filter(n => !flat.includes(n.replace(/\s/g, '')));
+    names = new Map([...C.findNames(paras, extraNames(), (it.past = new Map([...(it.past || []), ...ty]))), ...(it.pre || [])]);
     j = jud ? C.judgmentInfo(paras) : brief ? C.briefInfo(paras) : null; rawNo = j?.no;
     it.kept = []; if (type !== 'other') { const ids = C.findIds([...paras.flatMap(p => [p.t, ...p.fns.map(f => f.t)]), title, o.group || ''].join('\n'), aliasOf); ids.names.forEach((l, n) => names.set(n, l)); it.kept = ids.kept; }
     m = C.makeMasker(names); const mj = C.makeMasker(names); if (j) for (const k in j) j[k] = mj(j[k]);
@@ -322,7 +326,7 @@ function draw() {
   drawDirty();
   $('go').disabled = need > 0 || !(items.length || base || hasMine()) || running; $('go').hidden = running; $('stop').hidden = !running;
 }
-const keyOf = it => JSON.stringify([it.type, it.opt, extraNames()]);
+const keyOf = it => JSON.stringify([it.type, it.opt, extraNames(), newTyped(it)]);
 async function run(only) {
   // 이미 정리했고 설정이 그대로인 파일은 다시 읽지 않는다
   const todo = (only || items).filter(i => !(i.done && i.key === keyOf(i))); view(step);
@@ -351,6 +355,8 @@ async function run(only) {
   const n = items.filter(i => i.done).length;
   $('sum').textContent = `자료 ${n}건, 노하우 ${cards.length}개, 진행 사건 ${cases.length}건${hasStyle() ? ', 나의 스타일' : ''}을 정리했습니다.`;
   { const ms = maskedItems().filter(i => i.hits && i.names), a = ms.reduce((t, i) => t + Object.values(i.hits).reduce((x, y) => x + y, 0), 0), b = ms.reduce((t, i) => t + i.sus.filter(x => x.second).length, 0); if (ms.length) $('sum').textContent += ` 두 번 훑었습니다. 첫 번째에 ${a}곳을 가렸고, 두 번째에 놓친 말 ${b}개를 더 찾았습니다.`; }
+  // 적었지만 어느 파일에도 없는 말은 오타일 수 있다
+  { const ms = items.filter(i => i.missing), miss = ms.length ? ms[0].missing.filter(n => ms.every(i => i.missing.includes(n))) : []; $('exmiss').textContent = miss.length ? `적으셨지만 글에 없는 말: ${miss.join(', ')}. 오타가 아닌지 확인해 주세요.` : ''; $('exmiss').hidden = !miss.length; }
   $('sure').checked = false; drawMask(); $('saved').hidden = true;
   $('result').hidden = false; $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   await saveDraft();
@@ -385,7 +391,7 @@ function lastLook() {
 let own = null, mineText = [];
 const more = new Set();
 function ownFiles() {
-  const cm = C.makeMasker(C.findNames([], extraNames())), hide = c => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, k === 'id' || k === 'date' ? v : hideIds(cm(v || ''))]));
+  const cm = C.makeMasker(C.findNames([], extraNames(), new Map([...pastNames(), ...typed()]))), hide = c => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, k === 'id' || k === 'date' ? v : hideIds(cm(v || ''))]));
   const out = [...cards.map((c, i) => C.renderCard(hide(c), i)), ...cases.map((c, i) => C.renderCase(hide(c), i))];
   if (hasStyle()) out.push([C.STYLE_FILE, C.renderStyle(hide(style))]);
   return out;
@@ -417,7 +423,7 @@ function drawMask() {
     const pv = el('div', { className: 'preview', tabIndex: 0 });
     const show = () => {
       const t = touch(it)((it.own ? mineText : it.res.files).map(f => f[1].replace(/^---[\s\S]*?\n---\s*/, '')).join('\n\n'));
-      pv.replaceChildren(...t.split(/(\[[^\]]* 가림\]|사건번호\d+|(?:지방법원|고등법원|가정법원|행정법원|회생법원|검찰청|경찰서|교육지원청|행정심판위원회)\d+|가림[A-Z]?\d*|(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|변호사|판사|검사|소송수행자|상호)(?:회사)?\d+)/).map((x, i) => i % 2 ? el('mark', { textContent: x }) : x));
+      pv.replaceChildren(...t.split(/(\[[^\]]* 가림\]|사건번호\d+|(?:지방법원|고등법원|가정법원|행정법원|회생법원|검찰청|경찰서|교육지원청|행정심판위원회)\d+|가림[A-Z]?\d*|(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|의뢰인|가족|증인|회사|기관|번호|변호사|판사|검사|소송수행자|상호)(?:회사)?\d+)/).map((x, i) => i % 2 ? el('mark', { textContent: x }) : x));
     };
     it.show = show; show();
     const tag = (n, p) => { const i = el('input', p); if (n) i.dataset.n = n; return i; };
@@ -720,7 +726,9 @@ addEventListener('dragover', e => { e.preventDefault(); const q = $('qdrop').con
 addEventListener('dragleave', e => { if (!e.relatedTarget) [drop, $('qdrop')].forEach(d => d.classList.remove('on')); });
 addEventListener('drop', e => { e.preventDefault(); [drop, $('qdrop')].forEach(d => d.classList.remove('on')); if (!running) addFiles([...e.dataTransfer.files], step === 'in'); });
 $('go').onclick = () => run();
-$('extra').oninput = () => { $('again').hidden = running || !items.some(i => i.done && i.hits && i.key !== keyOf(i)); };
+const exCheck = () => { $('again').hidden = running || !items.some(i => i.done && i.hits && i.key !== keyOf(i)); };
+exIn.forEach(e => { e.oninput = exCheck; });
+$('exclear').onclick = () => { exIn.forEach(e => { e.value = ''; }); $('exmiss').hidden = true; exCheck(); exIn[0].focus(); };
 $('again').onclick = () => { $('again').hidden = true; if (!running) run(); };
 
 /* ---------- 화면 이동과 보기 설정 ---------- */
@@ -870,7 +878,7 @@ $('x-file').onchange = async e => {
 $('x-go').onclick = () => {
   const d0 = X.cleanDraft($('x-draft').value), f0 = $('x-final').value.trim(); $('x-res').hidden = true; diff = null; if (!d0 || !f0) return say2(!d0 ? 'Claude 초안을 넣어 주세요.' : '최종본을 넣어 주세요.');
   // 최종본 전체에서 이름을 찾아 둬야, 고친 문장만 남겨도 이름이 빠짐없이 가려진다
-  const names = C.findNames(C.plainParagraphs(f0.split('\n')), extraNames()); C.findIds(f0, aliasOf).names.forEach((l, n) => names.set(n, l)); const k = keeps(); for (const n of k) names.delete(n);
+  const names = C.findNames(C.plainParagraphs(f0.split('\n')), extraNames(), typed()); C.findIds(f0, aliasOf).names.forEach((l, n) => names.set(n, l)); const k = keeps(); for (const n of k) names.delete(n);
   const mk = C.makeMasker(names), d = X.compare(hideIds(mk(d0)), mk(f0)); d.names = names; diff = d; say2('');
   if (!d.list.length) return say2(d.moved ? '문장의 자리만 바뀌었습니다.' : '고친 곳이 없습니다. 같은 글을 넣지 않았는지 확인해 주세요.');
   if (d.same + d.changed < Math.min(d.before.n, d.after.n) * .15) say2('두 글이 거의 다릅니다. 같은 서면의 초안과 최종본이 맞는지 확인해 주세요.');

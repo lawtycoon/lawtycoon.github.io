@@ -288,9 +288,23 @@ export function briefInfo(paras) {
 const SUR = '김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국봉';
 const STOP = new Set('소송대리 대리인 법정대리 대표이사 대표자 사내이사 주식회사 유한회사 법무법인 변호사 담당변호 선정당사 항소인 피항소인 상고인 상고 피상고인 항소 신청인 검사 검찰 공판 주문 이유 원고 피고 피고인 주소 주거 본적 등록기준 대한민국 이사 이사장 조합장 성명불상 기소 기각 지위 주장 진술 신문 지분 고의 이의 성명 소유 전부 일부 모두 사이 에게 정본 입증 증언 전화 전화번호 연락처 이메일 우편번호 송달장소 청구 답변 항변 패소 승소 표시 적격 본인 측 쪽 귀중 귀하'.split(' '));
 const spaced = n => n.split('').map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*');
-export function findNames(paras, extra = '') {
+// 항목별로 적은 말. 적은 차례대로 번호를 매겨 모든 파일에서 같은 사람이 같은 이름이 된다
+export const TYPED = { client: '의뢰인', foe: '상대방', family: '가족', wit: '증인', firm: '회사', court: '기관', no: '번호', etc: '가림' };
+export function typedNames(f, alias) {
   const map = new Map(), cnt = {};
-  const add = (n, role) => { n = n.trim(); if (W.hasWords() && /^[가-힣]{4,5}$/.test(n) && role !== '가림') { const p = W.person(n); if (p && p[0].length < n.length && !W.TWO.some(t => n.startsWith(t) && p[0].length < 4 && W.given(n.slice(2)))) n = p[0]; } if (!n || map.has(n) || STOP.has(n) || /(시장|군수|구청장|청장|도지사|교육장|교육감|장관|총장|위원장)$/.test(n)) return; cnt[role] = (cnt[role] || 0) + 1; map.set(n, `${role}${cnt[role]}`); };
+  for (const k in TYPED) for (let n of (f[k] || '').replace(/\([^)]*\)/g, '').split(/[,\n;、]/)) {
+    n = n.trim().replace(/\s+/g, ' ');
+    if (/client|foe|family|wit/.test(k)) n = n.replace(/^(?:원고|피고인|피고|증인|참고인|의뢰인|상대방|배우자|아들|딸)\s+(?=\S{2})/, '').replace(/\s?씨$/, '');
+    if (k === 'firm') n = n.replace(/^(?:주식회사|유한회사|㈜)\s*|\s*(?:주식회사|유한회사|㈜)$/g, '');
+    const q = squash(n); if (q.length < 2 || map.has(n)) continue;
+    if (isNo(q)) map.set(q, alias(q, '사건번호')); else if (isOrg(n)) map.set(n, alias(orgKey(n), orgKind(orgKey(n))));
+    else { const l = TYPED[k]; cnt[l] = (cnt[l] || 0) + 1; map.set(n, l + cnt[l]); }
+  }
+  return map;
+}
+export function findNames(paras, extra = '', typed = new Map()) {
+  const map = new Map(typed), cnt = {}; for (const l of typed.values()) { const m = l.match(/^(.*?)(\d+)$/); cnt[m[1]] = Math.max(cnt[m[1]] || 0, +m[2]); }
+  const add = (n, role) => { n = n.trim(); if ([...typed.keys()].some(k => n.startsWith(k) && W.JOSA.test(n.slice(k.length)))) return; if (W.hasWords() && /^[가-힣]{4,5}$/.test(n) && role !== '가림') { const p = W.person(n); if (p && p[0].length < n.length && !W.TWO.some(t => n.startsWith(t) && p[0].length < 4 && W.given(n.slice(2)))) n = p[0]; } if (!n || map.has(n) || STOP.has(n) || /(시장|군수|구청장|청장|도지사|교육장|교육감|장관|총장|위원장)$/.test(n)) return; cnt[role] = (cnt[role] || 0) + 1; map.set(n, `${role}${cnt[role]}`); };
   const txt = paras.map(p => p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '')).join('\n');
   const end = txt.search(/(?:^|\n)\s*주\s*문\s*(?:\n|$)/);
   const start = txt.search(/위\s*사건에|다음과\s*같이|청\s*구\s*취\s*지|고\s*소\s*취\s*지|신\s*청\s*취\s*지/);
@@ -402,12 +416,12 @@ export function suspects(text, names = new Map()) {
   for (const m of text.matchAll(/(?<![A-Za-z0-9@._-])[A-Za-z][A-Za-z0-9._-]{2,}(?:\s[A-Z][A-Za-z.-]+)*/g)) if (!COMMON_EN.test(m[0])) seen(m[0].replace(/[._-]+$/, ''), m.index, 2);
   return [...found.values()].sort((a, b) => (a.k || 1) - (b.k || 1) || b.count - a.count).slice(0, 150);
 }
-const LABEL = /^(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|변호사|판사|검사|소송수행자|상호|사건번호|가림[A-Z]?)(?:회사)?\d*$/;
+const LABEL = /^(?:원고|피고인|피고|채권자|채무자|신청인|피신청인|청구인|고소인|피고소인|피의자|항소인|피항소인|보조참가인|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|목격학생|신고학생|학생|보호자|담임교사|담임|교사|대표자|관련인|의뢰인|가족|증인|회사|기관|번호|변호사|판사|검사|소송수행자|상호|사건번호|가림[A-Z]?)(?:회사)?\d*$/;
 const COMMON_EN = /^(?:CCTV|SNS|PDF|USB|DNA|LED|CPU|CEO|CFO|ATM|ARS|SMS|MMS|LMS|KTX|SRT|TV|VAT|GPS|LTV|DSR|PF|MOU|NDA|API|URL|http|https|www|App|app|Email|email|e-mail|No|vs|Ver|ver|md|docx|hwp|hwpx|ID|id|mg|kg|cm|mm|km|ml|POS|IC|QR|AI|IT|OTP|NO|SUV|PC)$/;
 
 /* ---------- 2차 점검 ---------- */
 // 1차는 낱말의 생김새로 찾고, 2차는 가린 글을 처음부터 다시 읽으며 놓인 자리로 찾는다. skip은 이미 보여 준 말
-const WHO = '(?:원고|피고인|피고|신청인|피신청인|청구인|고소인|피고소인|피의자|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|학생|보호자|담임교사|담임|교사|대표자|관련인|변호사|판사|검사|소송수행자|가림[A-Z]?)\\d+';
+const WHO = '(?:원고|피고인|피고|신청인|피신청인|청구인|고소인|피고소인|피의자|상대방|피상속인|사건본인|피해학생|가해학생|관련학생|학생|보호자|담임교사|담임|교사|대표자|관련인|의뢰인|가족|증인|회사|기관|변호사|판사|검사|소송수행자|가림[A-Z]?)\\d+';
 const ROLE = new Set('원고 피고 피고인 피해자 가해자 증인 신청인 청구인 고소인 피고소인 피의자 상대방 당사자 본인 자신 회사 법원 검사 변호인 변호사 판사 대리인 소송대리인 의뢰인 임차인 임대인 매수인 매도인 채권자 채무자 학생 학교 교사 부모 자녀 남편 아내 배우자 직원 대표 이사 경찰 경찰관 수사관 은행 가족 친구 지인 동료 사람 누구 제삼자 타인 상대 서로 모두 각자 이들 그들 우리 저희 귀하 조합 관리인 상속인 망인 재판부 위원회 협회 공단 공사 보험사 병원 의사 환자 사용자 근로자 아들 딸 어머니 아버지 모친 부친 할머니 할아버지 형제 자매 동생 형 누나 언니 오빠 이웃 손님 고객 업체 업주 점주 점장 사장 사장님 선생님 공무원 목격자 참고인 관계자 담당자 책임자'.split(' '));
 export function secondLook(text, names = new Map(), skip = new Set()) {
   if (!W.hasWords()) return [];
@@ -831,6 +845,7 @@ export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 - \`00_나의_스타일.md\`, \`0_나의노하우\`, \`3_내판결문\`, \`6_진행사건\`, \`7_내서면\`, \`8_상대방서면\`, \`A_대표님서면\`, \`B_고친기록\`은 밖으로 내보내거나 공개 저장소에 올리지 않는다.
 - \`원고1\`, \`피고1\`, \`관련인1\`은 가린 이름이다. 실제 이름을 추측하지 않는다.
 - \`사건번호1\`, \`지방법원1\`은 가린 사건번호와 법원이다. 이 둘은 번호가 같으면 같은 사건, 같은 법원이다. 서면에 그대로 두고 추측하지 않는다.
+- \`의뢰인1\`은 우리 의뢰인, \`상대방1\`은 상대방, \`증인1\`은 증인, \`가족1\`은 가족, \`회사1\`은 회사이다.
 - 가린 이름의 번호는 파일마다 따로 매겼다. 다른 파일의 \`관련인1\`을 같은 사람으로 보지 않는다.
 `;
 export const FIRST = `# AI에게 먼저 시킬 일
