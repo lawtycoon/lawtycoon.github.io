@@ -11,17 +11,18 @@ const ACTS={
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* 약사와 판매자가 가장 궁금해할 것부터. 1~4월의 카드와 2, 4월의 사건은 정해 두고 그 뒤로는 섞는다
    1월 SNS, 2월 약사 추천과 약국 블로그, 3월 AI 약사와 후기, 4월 다이어트와 가짜 후기 대행 */
-const FIRST=[[36,37,38],[1,17,8],[6,20,21],[12,35,34]],FIRST_EV=["blog","agency"];
-function create(rand){
+const FIRST={s:[[36,23,38],[1,17,8],[6,20,33],[12,35,30]],b:[[36,37,38],[1,17,8],[6,20,21],[12,35,34]],o:[[37,23,21],[1,17,31],[6,20,34],[12,35,33]]},FIRST_EV=["blog","agency"];
+/* who: s 약국만, b 약국과 온라인몰, o 약국 없는 판매자. 카드와 사건의 x 에 적힌 상황에는 내지 않는다 */
+function create(rand,who="b"){
  const r=rand||Math.random;
- const open=FIRST.map(a=>a.map(id=>D.CARDS.find(c=>c.id===id))),pool=D.CARDS.filter(c=>!c.sns&&!open.flat().includes(c)),reds=shuffle(pool.filter(c=>c.v==="r"),r),safe=shuffle(pool.filter(c=>c.v!=="r"),r);
+ const open=FIRST[who].map(a=>a.map(id=>D.CARDS.find(c=>c.id===id))),fit=D.CARDS.filter(c=>c.x!==who),pool=fit.filter(c=>!open.flat().includes(c)),reds=shuffle(pool.filter(c=>c.v==="r"),r),safe=shuffle(pool.filter(c=>c.v!=="r"),r);
  // 한 해에 만나는 사건 다섯. 셋은 블로그·SNS·홈페이지 일이고, 같은 종류의 위반은 두 번까지만 나온다
  let ev=[];const cnt={},web=e=>["블로그","SNS","홈페이지"].includes(D.CASES[e.c].m);
  const take=(a,n)=>a.forEach(e=>{const k=e.bad.k;if(ev.length<n&&!ev.includes(e)&&(cnt[k]||0)<2){cnt[k]=(cnt[k]||0)+1;ev.push(e)}});
- const all=shuffle(D.EVENTS,r),top=FIRST_EV.map(id=>D.EVENTS.find(e=>e.id===id));take(top,2);take(all.filter(web),3);take(all,5);ev=top.concat(shuffle(ev.slice(2),r));
- const s={r,month:1,money:START,trust:30,regular:6,heat:0,susp:0,strikes:{},caught:[],log:[],seen:{},closed:null,hands:[],events:{},crack:6+Math.floor(r()*3)};
+ const all=shuffle(D.EVENTS.filter(e=>e.x!==who),r),top=FIRST_EV.map(id=>D.EVENTS.find(e=>e.id===id));take(top,2);take(all.filter(web),3);take(all,5);ev=top.concat(shuffle(ev.slice(2),r));
+ const s={r,who,month:1,money:START,trust:30,regular:6,heat:0,susp:0,strikes:{},caught:[],log:[],seen:{},closed:null,hands:[],events:{},crack:6+Math.floor(r()*3)};
  const any=c=>c[Math.floor(r()*c.length)];
- for(let i=0;i<MONTHS;i++)s.hands.push(open[i]?shuffle(open[i],r):[reds.pop(),safe.pop()||any(pool.filter(c=>c.v!=="r"))]);
+ for(let i=0;i<MONTHS;i++)s.hands.push(open[i]?shuffle(open[i],r):[reds.pop(),safe.pop()||any(fit.filter(c=>c.v!=="r"))]);
  const rest=shuffle(reds.concat(safe),r);
  // 세 번째 장은 남은 카드에서 섞어 준다. 모자라면 앞서 나온 카드를 다시 쓴다
  s.hands.forEach((h,i)=>{if(open[i])return;h.push(rest.pop()||any(pool.filter(c=>!h.includes(c))));s.hands[i]=shuffle(h,r)});
@@ -69,17 +70,18 @@ function play(s,pick,evBad,act){
  if(viol.length&&!hits.length)s.heat=Math.min(.24,s.heat+.06);
  res.hits=[];
  if(hits.length){
-  const ds=[];
+  const ds=[];let accused=0;
   hits.forEach(h=>{const K=D.KIND[h.k],n=(s.strikes[h.k]||0);s.strikes[h.k]=n+1;
-   const d=K.days[Math.min(n,K.days.length-1)];
+   // 판매업 신고를 하지 않은 약국은 식품 광고로 영업정지를 받지 않고 형사 고발로 이어진다
+   const d=s.who==="s"&&!K.src.startsWith("약사법")?"case":K.days[Math.min(n,K.days.length-1)];
    res.hits.push({...h,n:n+1,d});s.caught.push({k:h.k,n:n+1,d,month:s.month});
-   if(d==="close")s.closed="law";else ds.push({d,src:K.src})});
+   if(d==="close")s.closed="law";else if(d==="case")accused++;else ds.push({d,src:K.src})});
   // 같은 법의 위반이 여럿이면 가장 무거운 기간에 나머지의 절반씩을 더하고, 법이 다르면 따로 센다
   const by={};ds.forEach(x=>(by[x.src]=by[x.src]||[]).push(x.d));
   let tot=0;Object.values(by).forEach(a=>{a.sort((x,y)=>y-x);if(a.length>1&&a[1])res.halved=true;a.forEach((d,i)=>tot+=i?Math.floor(d/2):d)});
   res.susp=tot;s.susp+=tot;
-  const lost=6+4*hits.length;s.trust=clamp(s.trust-lost,0,100);dTrust-=lost;
-  const gone=Math.round(s.regular*.12);s.regular-=gone;res.gone=gone;
+  res.accused=accused;const lost=6+4*hits.length+8*accused;s.trust=clamp(s.trust-lost,0,100);dTrust-=lost;
+  const gone=Math.round(s.regular*(accused?.25:.12));s.regular-=gone;res.gone=gone;
   s.heat=0;
  }
  res.viol=viol.length;res.dTrust=dTrust;
@@ -95,9 +97,9 @@ function ending(s){
  if(s.closed==="money")return{id:"money",t:"텅 빈 금고",d:"임대료를 낼 돈이 떨어졌어요. 단골부터 만들어 보세요."};
  const n=s.caught.length;
  if(!n&&s.regular>=50)return{id:"best",t:"동네가 믿는 가게",d:"한 번도 안 걸리고 단골로 가게를 채웠어요."};
- if(!n)return{id:"clean",t:"반듯한 가게",d:"처분은 없었어요. 안부를 챙기면 단골이 더 늘어요."};
- if(n>=3)return{id:"risky",t:"아슬아슬한 가게",d:"문은 열려 있지만 처분이 "+n+"번 쌓였어요. 다음 적발은 더 무거워요."};
- return{id:"ok",t:"배우는 가게",d:"처분을 겪고도 한 해를 버텼어요."};
+ if(!n)return{id:"clean",t:"반듯한 가게",d:"단속에 안 걸렸어요. 안부를 챙기면 단골이 더 늘어요."};
+ if(n>=3)return{id:"risky",t:"아슬아슬한 가게",d:"문은 열려 있지만 단속에 "+n+"번 걸렸어요. 걸기 전에 확인하세요."};
+ return{id:"ok",t:"배우는 가게",d:"단속을 겪고도 한 해를 버텼어요."};
 }
 const CORE={create,guests,fixPull,play,ending,openDays,ACTS,RENT,CHECK,MONTHS,START,PER};
 if(typeof module!=="undefined")module.exports=CORE;else root.CORE=CORE;

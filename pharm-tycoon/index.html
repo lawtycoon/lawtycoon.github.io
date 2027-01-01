@@ -166,15 +166,15 @@ function frame(t){
 requestAnimationFrame(frame);
 
 function pop(c,o={}){const t=o.fix?c.fix:c.t;return `<span class="pop ${o.fix?"pfix":c.sns?"psns":"p"+c.id%5}">${t}${c.sub&&!o.fix?`<small>${c.sub}</small>`:""}</span>`}
-const dayTxt=d=>d==="close"?"영업소 폐쇄":d?`${d}일 정지`:"시정명령";
+const dayTxt=d=>d==="close"?"영업소 폐쇄":d==="case"?"형사 고발":d?`${d}일 정지`:"시정명령";
 /* 적용 법과 조문. 무엇을 광고하는지에서 시작해 금지 조항, 처분, 벌칙까지 이어 보여 준다 */
 const applied=o=>`<b>${PROD[o.p][1]}</b> (${PROD[o.p][0]})`;
 function basis(o,k){
- const ids=o.b.split(" "),K=KIND[k],ok=o.v==="g",pharm=PROD[o.p][1]==="약사법";
+ const ids=o.b.split(" "),K=KIND[k],ok=o.v==="g",pharm=PROD[o.p][1]==="약사법",only=s&&s.who==="s"&&!pharm;
  return `<div class="basis"><p class="ap">적용 법: ${applied(o)}</p><p>${ok?"걸리는 금지 조항이 없어요.":"근거: "+LAW[ids[0]].n}</p>
  <details><summary>${ok?"견줘 본 조문":"근거와 처분 기준"} 자세히 보기</summary>${ids.map(i=>`<p><b>${LAW[i].n}</b><q>${LAW[i].q}</q>${LAW[i].u?`<a href="${LAW[i].u}" target="_blank" rel="noopener">국가법령정보센터에서 보기</a>`:""}</p>`).join("")}
- ${ok||!K?"":`<p><b>행정처분</b> ${K.days.map((d,i)=>`${i+1}차 ${dayTxt(d)}`).join(", ")}<br>${K.src} ${K.at}</p><p><b>형사 벌칙</b> ${K.crime}</p>`}
- ${!ok&&!pharm?"<p>영업정지는 건강기능식품판매업처럼 신고한 영업자에게 내려요(식품표시광고법 제16조). 매장에서만 파는 약국은 판매업 신고 대상이 아니지만(건강기능식품법 제6조 제2항 단서), 광고 금지는 ‘누구든지’ 지켜야 하고 형사 벌칙도 그대로예요.</p>":""}
+ ${ok||!K?"":`<p><b>${only?"판매업 신고를 했다면":"행정처분"}</b> ${K.days.map((d,i)=>`${i+1}차 ${dayTxt(d)}`).join(", ")}<br>${K.src} ${K.at}</p><p><b>형사 벌칙</b> ${K.crime}</p>`}
+ ${only&&!ok?"<p>판매업 신고를 하지 않은 약국은 식품 광고로 영업정지를 받는 대신 형사 고발로 이어질 수 있어요(식품표시광고법 제16조, 제26조, 제27조, 건강기능식품법 제6조 제2항 단서).</p>":!ok&&!pharm?"<p>영업정지는 건강기능식품판매업처럼 신고한 영업자에게 내려요(식품표시광고법 제16조). 매장에서만 파는 약국은 판매업 신고 대상이 아니지만(건강기능식품법 제6조 제2항 단서), 광고 금지는 ‘누구든지’ 지켜야 하고 형사 벌칙도 그대로예요.</p>":""}
  ${!ok&&o.p==="hff"&&!ids.includes("f8_10")?"<p>건강기능식품 광고라서 심의 없이 걸면 제8조 제1항 제10호 위반도 따로 문제가 돼요.</p>":""}</details></div>`}
 /* 실제 사건과 결과 */
 const OLD=x=>`<p class="no">적용한 법: ${x.l||(x.o?"옛 "+x.o+". 지금의 식품표시광고법이 생기기 전 일이에요.":"식품표시광고법")}</p>${x.y?`<p class="no">식품이 아니라 ${x.y} 광고 사건이라 적용 법이 달라요.</p>`:""}${x.x?`<p class="no">${x.x}</p>`:""}`;
@@ -189,7 +189,7 @@ const proof=(o,k,like,kind)=>`<details class="more"><summary>${k?"근거와 실�
 function hang(html){$("wall").hidden=!html;$("wall").innerHTML=html||""}
 function yearHTML(){let h="";for(let i=0;i<MONTHS;i++){const r=s.log[i];h+=`<i class="${r?(r.hits.length?"r":r.viol?"y":r.days?"g":"x"):i===s.month-1?"now":""}"></i>`}return h}
 function hud(){$("app").classList.add("play");$("hud").hidden=false;$("mon").textContent=Math.min(MONTHS,s.month)+"월";$("money").textContent=won(s.money);$("reg").textContent=s.regular+"명";$("trust").textContent=s.trust;$("year").innerHTML=yearHTML();
- $("year").setAttribute("aria-label",`12달 중 ${s.log.length}달 지남. 처분 ${s.caught.length}번`)}
+ $("year").setAttribute("aria-label",`12달 중 ${s.log.length}달 지남. 단속 ${s.caught.length}번`)}
 function show(html,hit){const p=$("panel");$("app").classList.toggle("hit",!!hit);p.className="panel";p.innerHTML=html;p.focus({preventScroll:true});scrollTo(0,0)}
 function on(sel,fn){$("panel").querySelectorAll(sel).forEach((b,i)=>b.onclick=()=>{beep(SFX.tap);fn(b,i)})}
 
@@ -209,8 +209,13 @@ function title(){
  show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>귤귤약국 : 광고편</h1><p class="lead"><b>이 광고, 걸어도 될까?</b>변호사가 실제 사건 ${Object.keys(CASES).length}건으로 만들었어요</p></div>
  <div class="tbot"><button class="btn" id="go">개국하기</button>
  ${best?`<p class="foot">최고 기록 단골 ${best}명</p>`:""}<p class="foot one">교육용 게임이며, 개별 사안에 대한 법률 자문이 아닙니다</p></div>`);size();
- on("#go",()=>{s=CORE.create();S.mode="shop";size();month()});
+ on("#go",ask);
 }
+/* 상황을 먼저 묻고, 그 상황에서 만나는 광고와 사건, 제재만 보여 준다 */
+function ask(){
+ S.mode="shop";S.closed=false;S.mood="";S.month=1;S.coins=[];S.actors=[{k:"kb",x:292,y:182,tx:206,dir:-1}];$("app").classList.remove("play","hit");$("hud").hidden=true;$("board").hidden=$("say").hidden=true;hang();size();
+ show(`<h2>어떻게 팔고 있어요?</h2>${[["s","약국만 해요","매장에서만 팔아요"],["b","약국과 온라인몰을 같이 해요","건강기능식품판매업 신고를 했어요"],["o","약국 없이 온라인에서 팔아요","약사가 아닌 판매자예요"]].map(([k,t,n])=>`<button class="btn alt" data-w="${k}">${t}<small>${n}</small></button>`).join("")}<p class="note">고른 상황에 맞는 광고와 제재가 나와요.</p>`);
+ on("[data-w]",b=>{s=CORE.create(0,b.dataset.w);month()})}
 function month(){
  turn={pick:null,ev:undefined};S.closed=false;S.month=s.month;S.mood="";S.actors=[];S.coins=[];hud();hang();$("board").hidden=$("say").hidden=true;
  const d=CORE.openDays(s);
@@ -268,7 +273,7 @@ function result(r){
  S.actors=r.hits.length?[{k:"insp",x:206,y:185,tx:206,dir:-1}]:[];S.mood=r.hits.length?"sad":r.net>=0&&r.days?"joy":"";
  beep(r.hits.length?SFX.bust:SFX.good);
  let h="";const c=r.c,tight=r.ev||r.hits.length&&innerHeight<660;
- if(r.hits.length){const sum=s.closed==="law"?"영업소 폐쇄":r.susp?`${r.susp}일 영업정지`:"시정명령";hang(`<span class="pop p2">단속!<small>${sum}</small></span>`);
+ if(r.hits.length){const sum=s.closed==="law"?"영업소 폐쇄":r.accused?"형사 고발":r.susp?`${r.susp}일 영업정지`:"시정명령";hang(`<span class="pop p2">단속!<small>${sum}</small></span>`);
   h+=`<h2 class="sr">단속에 걸렸어요. ${sum}</h2><div class="bust">${r.hits.map(x=>`<p><span>${KIND[x.k].name} ${x.n}번째</span><b>${dayTxt(x.d)}</b></p>`).join("")}${r.halved?`<p><span>합계 (가벼운 쪽은 절반만)</span><b>${r.susp}일 정지</b></p>`:""}</div>`}
  if(c){const bad=r.illegal,head=bad?(c.v==="r"?c.sns?"올리면 안 되는 글이었어요":"걸면 안 되는 문구였어요":"확인이 필요한 문구였어요"):r.fixed?`고쳐서 ${c.sns?"올리길":"걸길"} 잘했어요`:c.sns?"올려도 괜찮은 글이었어요":"괜찮은 광고였어요",caught=r.hits.some(x=>x.card);
   h+=card(bad?c.v:"g",head+(bad&&!caught?' <span class="luck">이번엔 안 걸렸어요</span>':""),c.why+(bad&&c.fix&&tight?`<em>카변이라면: ${flat(c.fix)}</em>`:""),proofIn(c,c.c,1,c.k));
@@ -286,15 +291,15 @@ function end(){
  if(s.regular>(+store.get("best")||0)&&!bad)store.set("best",s.regular);
  const wrong=s.log.reduce((n,r)=>n+r.viol,0),seen=CARDS.filter(c=>s.seen[c.id]),lab={r:"걸면 안 돼요",y:"확인이 필요해요",g:"괜찮아요"};
  show(`<div class="end"><h1 class="sr">${e.t}</h1><p>${e.d}</p>
- <div class="nums"><div>금고<b>${won(s.money)}</b></div><div>단골<b>${s.regular}명</b></div><div>처분<b>${s.caught.length}번</b></div></div>
+ <div class="nums"><div>금고<b>${won(s.money)}</b></div><div>단골<b>${s.regular}명</b></div><div>단속<b>${s.caught.length}번</b></div></div>
  ${tip("카피바라 변호사, 카변의 한마디",wrong?`위험한 광고가 올해 ${wrong}번 나갔어요. 걸기 전에 고치는 게 가장 쉬워요.`:"위험한 문구를 잘 피했어요. 새 문구가 헷갈리면 걸기 전에 물어보세요.")}
  <button class="btn" id="again">다시 한 해 시작하기</button><button class="btn alt" id="chk">내 광고 점검표 받기</button><div class="two"><button class="link" id="share">결과 알리기</button><button class="link" id="rev">고른 광고 복습</button></div></div>`);
  ART.portrait($("tp"),"kb",wrong?"":"joy");
  on("#rev",()=>sheet(`<h2 id="dh">내가 고른 광고</h2>${seen.map(c=>`<details class="${c.v}"><summary>${flat(c.t)} <span>${lab[c.v]}</span></summary><p>${c.why}</p>${c.fix?`<p>고쳐 쓰면: ${flat(c.fix)}</p>`:""}<div style="padding:0 12px 10px">${caseBox(c.c,1)}${noCase(c)}${basis(c,c.k)}</div></details>`).join("")}`));
  on("#chk",()=>{sheet(`<h2 id="dh">지금 걸어 둔 광고 점검하기</h2><ul class="chk">${CHECKS.map(t=>`<li><label><input type="checkbox"> <span>${t[0]}<small class="law" style="display:block;margin:2px 0 0">${t[1]}</small></span></label></li>`).join("")}</ul><button class="btn alt" id="copy">점검표 복사하기</button>`);
   $("copy").onclick=async()=>{const b=$("copy");try{await navigator.clipboard.writeText("광고 점검표\n"+CHECKS.map(t=>"□ "+t[0]+" ["+t[1]+"]").join("\n")+"\n("+ASOF+" 기준, 법률 자문 아님)");b.textContent="복사했어요"}catch(x){b.textContent="복사가 안 돼요. 화면을 캡처해 주세요"}}});
- on("#again",()=>{s=CORE.create();month()});
- on("#share",async b=>{const text=`귤귤약국 : 광고편에서 ‘${e.t}’ 결과! 단골 ${s.regular}명, 처분 ${s.caught.length}번`,url="https://lawtycoon.github.io/pharm-tycoon/";
+ on("#again",ask);
+ on("#share",async b=>{const text=`귤귤약국 : 광고편에서 ‘${e.t}’ 결과! 단골 ${s.regular}명, 단속 ${s.caught.length}번`,url="https://lawtycoon.github.io/pharm-tycoon/";
   if(navigator.share)try{await navigator.share({title:"귤귤약국 : 광고편",text,url});return}catch(x){if(x.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text+"\n"+url);b.textContent="복사했어요. 붙여 넣어 보내세요"}catch(x){b.textContent="이 화면을 캡처해서 보내 주세요"}})}
 
