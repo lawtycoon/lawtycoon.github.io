@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>귤귤약국 : 광고편</title>
-<meta name="claude:search" content="제주 바다 앞 귤귤약국에서 약사와 건강기능식품 판매자가 광고 문구를 골라 열두 달 동안 가게를 운영하는 도트 그림 게임. 손님을 끄는 문구와 단속 위험을 저울질하고, 문구마다 근거 조문, 처분 기준, 고쳐 쓴 예시를 보여 준다. 끝나면 광고 점검표를 복사할 수 있다. 광고 규제 교육용 타이쿤.">
+<meta name="claude:search" content="제주 바다 앞 귤귤약국에서 약사와 건강기능식품 판매자가 광고 문구를 골라 열두 달 동안 가게를 운영하는 그림 게임. 손님을 끄는 문구와 단속 위험을 저울질하고, 문구마다 근거 조문, 처분 기준, 고쳐 쓴 예시를 보여 준다. 끝나면 광고 점검표를 복사할 수 있다. 광고 규제 교육용 타이쿤.">
 <meta name="author" content="꼬마대군">
-<meta name="description" content="제주 바다 앞 귤귤약국을 열두 달 꾸리는 도트 게임. 약사와 건강기능식품 판매자를 위해 만들었습니다. 로그인과 광고가 없습니다.">
+<meta name="description" content="제주 바다 앞 귤귤약국을 열두 달 꾸리는 게임. 약사와 건강기능식품 판매자를 위해 만들었습니다. 로그인과 광고가 없습니다.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://lawtycoon.github.io/pharm-tycoon/">
 <meta property="og:title" content="귤귤약국 : 광고편 (로타이쿤 의료시리즈)"><meta property="og:description" content="이 문구, 걸어도 될까? 제주 바다 앞 귤귤약국의 열두 달">
 <meta property="og:image" content="https://lawtycoon.github.io/pharm-tycoon/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -196,7 +196,7 @@ addEventListener("resize",()=>size());document.fonts&&document.fonts.ready.then(
 function title(){
  S.mode="title";S.actors=[];hang();$("board").hidden=false;$("hud").hidden=true;$("app").classList.remove("play");
  const best=+store.get("best")||0;
- show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>귤귤약국 : 광고편</h1><p class="lead">센 광고일수록 손님도 단속도 몰려요</p></div>
+ show(`<div class="ttop"><p class="series">로타이쿤 의료시리즈</p><h1>귤귤약국 : 광고편</h1><p class="lead">실제 사건 48건을 담은 약국 광고 게임</p></div>
  <div class="tbot"><button class="btn" id="go">개국하기</button><button class="link" id="law">광고 힌트 보기</button>
  <p class="foot">${best?`최고 기록 단골 ${best}명 · `:""}교육용 게임, 법률 자문 아님</p></div>`);size();
  on("#go",()=>{s=CORE.create();S.mode="shop";size();month()});on("#law",()=>book());

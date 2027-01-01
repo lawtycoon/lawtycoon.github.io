@@ -1,4 +1,4 @@
-/* 첫 화면 바다는 코드로, 나머지 그림은 캔바로 그렸다. room 실내, shop 건물과 계산대, chars 캐릭터. 좌표는 288×192 기준이고 실제로는 K배로 그린다 */
+/* 그림은 모두 캔바로 그렸다. sea 첫 화면 바다, room 실내, shop 건물과 계산대, chars 캐릭터. 좌표는 288×192 기준이고 실제로는 K배로 그린다 */
 (function(root){
 const K=4,W=288,H=192,room=new Image(),shop=new Image();
 room.src="room.webp";shop.src="shop.webp";
@@ -22,16 +22,14 @@ function season(g,m,t){const i=m===12||m<3?0:m<6?1:m<9?2:3,c=SEA[i];
  for(let j=0;j<13;j++){const v=(.006+j%4*.002)*(i===0?1.2:1),y=(j*29+t*v)%72,x=(j*17+Math.sin(t/900+j)*4+44)%28;g.fillStyle=c[j%2];dot(g,q4(248+x),q4(56+y),i===2?.6:1.1)}}
 /* 바다 위 반짝임 */
 function glint(g,x,y,w,h,n,t){g.fillStyle="rgba(255,250,225,.85)";for(let i=0;i<n;i++){const c=Math.floor(t/700+i*.37),q=Math.abs(Math.sin(c*12.9+i*78.2)*43758)%1,v=Math.abs(Math.sin(c*39.3+i*11.1)*24634)%1;if((t/700+i*.37)%1<.55)g.fillRect(Math.round(x+q*(w-4)),Math.round(y+v*(h-2)),2+i%3,1)}}
-/* 첫 화면: 글자가 먼저 보이도록 하늘, 바다, 모래와 먼 오름 하나만 둔다. S.deck은 모래가 시작하는 높이 */
-const SW=158,SH=SW*674/900;
-function poster(g,S,t){const h=g.canvas.height/K,d=S.deck||h-120,z=Math.max((S.tx||0)+12,d-98);
- const fill=(y,b,...c)=>{const v=g.createLinearGradient(0,y,0,b);c.forEach((k,i)=>v.addColorStop(i/(c.length-1),k));g.fillStyle=v;g.fillRect(0,y,W,b-y)};
- fill(0,z,"#a9dcf5","#eaf8fd");
- g.fillStyle="#8cc3b4";g.beginPath();g.moveTo(14,z+.5);g.quadraticCurveTo(30,z-4,38,z-17);g.quadraticCurveTo(54,z-14,72,z-17);g.quadraticCurveTo(82,z-4,104,z+.5);g.fill();
- fill(z,d,"#3fa9d8","#57c3de","#9fe3e4");
- g.fillStyle="rgba(255,255,255,.55)";for(let i=0;i<7;i++){const y=z+9+i*11,x=(i*83+30)%250+Math.sin(t/1600+i)*5;if(y<d-8){g.beginPath();g.roundRect(x,y,16+i%3*7,1.3,.65);g.fill()}}
- g.fillStyle="#fff";g.beginPath();g.moveTo(0,d-3);for(let x=0;x<=W;x+=12)g.lineTo(x,d-3+Math.sin(x/26+t/1400)*1.3);g.lineTo(W,d+3);g.lineTo(0,d+3);g.fill();
- g.fillStyle="#f6e3bd";g.fillRect(0,d,W,h-d);
+/* 첫 화면: 글자가 먼저 보이도록 하늘, 바다, 모래와 먼 오름만 둔다. S.deck은 가게가 서는 모래 높이.
+   그림을 하늘, 구름과 오름, 바다, 모래로 나눠 그려서 화면 비율이 달라도 수평선과 물가가 제자리에 온다 */
+const SW=158,SH=SW*674/900,sea=new Image();sea.src="sea.webp";
+function poster(g,S,t){const h=g.canvas.height/K,d=S.deck||h-120;
+ if(sea.naturalWidth){const w=sea.naturalWidth,q=sea.naturalHeight,b=W*q/w,z=Math.max((S.tx||0)+46,d-b*.36),c=z-b*.108;
+  const part=(a,e,y,f)=>g.drawImage(sea,0,a*q,w,(e-a)*q,0,y,W,f-y+.4);
+  part(0,.3,0,c);part(.3,.408,c,z);part(.408,.835,z,d);part(.835,1,d,h);
+  glint(g,6,z+5,276,(d-z)*.5,7,t)}
  shop.naturalWidth&&g.drawImage(shop,0,0,900,674,W-SW-1,d+6-SH,SW,SH);
  put(g,"kb",40,d+22,t);put(g,"pharm",92,d+26,t,{joy:t%4200>2800});put(g,"hn",147,d+22,t)}
 const night=g=>{g.fillStyle="rgba(12,18,54,.62)";g.fillRect(0,0,W,H)};
