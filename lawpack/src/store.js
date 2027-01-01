@@ -30,3 +30,9 @@ export async function readMd(root, top) {
   const walk = async (h, pre) => { for await (const [n, e] of h.entries()) { if (e.kind === 'directory') await walk(e, pre + n + '/'); else if (/\.md$/i.test(n)) out[pre + n] = await (await e.getFile()).text(); } };
   await walk(d, ''); return out;
 }
+// 한 폴더 안의 모든 파일: [[하위 경로, 파일], ...]
+export async function list(root, path) {
+  const out = []; let d; try { d = await dirOf(root, path.split('/'), false); } catch { return out; }
+  const walk = async (h, pre) => { for await (const [n, e] of h.entries()) e.kind === 'directory' ? await walk(e, pre + n + '/') : out.push([pre + n, await e.getFile()]); };
+  await walk(d, ''); return out;
+}
