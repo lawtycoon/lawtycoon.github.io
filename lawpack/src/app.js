@@ -11,6 +11,7 @@ import * as B from './backup.js';
 import { hear } from './say.js';
 import * as G from './ledger.js';
 import * as T from './tree.js';
+import * as N from './names.js';
 import { setWords, JOSA } from './words.js';
 
 const $ = id => document.getElementById(id);
@@ -451,14 +452,19 @@ function rawPath(text) {
   let rest = f.hit[0] ? t.replace(f.said || '', ' ') : t; for (const w of f.said ? [] : [...G.nos(r), r.nick, ...G.people(r)]) if (w) rest = rest.replace(w, ' '); rest = rest.replace(/(?<![가-힣])사건(?![가-힣])/g, ' ').replace(/\s+/g, ' ').trim();
   const b = T.boxOf(rest); return { path: `${T.home(caseDir(r.id))}/${T.RAW}${b ? '/' + b : rest ? '/' + C.safe(rest, 50) : ''}` };
 }
+// 그대로 넣는 파일도 날짜로 시작하게 하고, 사건 폴더면 당사자를 붙인다. 이미 날짜로 시작하는 이름은 그대로 둔다
+function putName(f, path) {
+  const ext = f.name.match(/\.[^.]+$/)?.[0] || '', s = stemOf(f).replace(/[\\/:*?"<>|]/g, ' '), r = ledger.find(r => path.startsWith(T.home(caseDir(r.id)) + '/')); if (N.dated(s)) return s + ext;
+  return N.build(now6(), s, r ? N.parties(r, null) : null, { theirs: path.includes('/' + T.BOX[5]) }) + ext;
+}
 async function putFiles(to) {
   const p = to ? { path: to } : rawPath($('t-text').value), fs = held; if (!fs.length) return say0('먼저 파일을 놓아 주세요.', true);
   if (p.many) return say0(`맞는 사건이 여럿입니다: ${p.many.map(r => r.id).join(', ')}. 번호로 적어 주세요.`, true); if (p.none) return say0(`"${p.none}" 사건이 목록에 없습니다. 번호를 확인하거나 새 사건 번호를 매겨 주세요.`, true); if (!p.path) return say0('폴더 이름을 적거나 사건을 골라 주세요.', true);
   if (!folder && waiting) await connect(waiting); // 지난번에 정한 폴더를 다시 쓰도록 허락받는다
   if (!folder) return say0(MINI ? '저장 폴더를 먼저 정해 주세요.' : '저장 폴더를 먼저 정해 주세요. 설정에서 정할 수 있습니다.', true);
-  const bad = []; let n = 0, at = ''; for (const f of fs) try { at = await D.writeNew(folder, `${p.path}/${f.name.replace(/[\\/:*?"<>|]/g, ' ')}`, f); n++; } catch (e) { console.error(e); bad.push(f); }
+  const bad = []; let n = 0, at = ''; for (const f of fs) try { at = await D.writeNew(folder, `${p.path}/${putName(f, p.path)}`, f); n++; } catch (e) { console.error(e); bad.push(f); }
   if (n) { try { localStorage.setItem('lawpack-putdirs', JSON.stringify([p.path, ...recent().filter(x => x !== p.path)].slice(0, 6))); } catch {} drawRecent(); }
-  held = bad; drawHeld(); if (!bad.length) $('t-text').value = ''; say0(`${n ? `파일 ${n}개를 넣었습니다: ${folder.name} > ${at.split('/').slice(0, -1).join(' > ')}.` : ''}${bad.length ? ` ${bad.map(f => f.name).join(', ')}은(는) 넣지 못했습니다. 저장 폴더를 다시 연결해 주세요.` : ''}`, bad.length);
+  held = bad; drawHeld(); if (!bad.length) $('t-text').value = ''; say0(`${n ? `파일 ${n}개를 넣었습니다: ${folder.name} > ${at.split('/').slice(0, -1).join(' > ')}. 파일 이름: ${at.split('/').pop()}${n > 1 ? ' 등' : ''}` : ''}${bad.length ? ` ${bad.map(f => f.name).join(', ')}은(는) 넣지 못했습니다. 저장 폴더를 다시 연결해 주세요.` : ''}`, bad.length);
 }
 function hold(list) {
   const ok = f => doing === 'put' || OKEXT.test(f.name) && !/\.zip$/i.test(f.name); held.push(...[...list].filter(ok)); drawHeld();
@@ -530,7 +536,7 @@ function draw() {
         choose('결과 (내 쪽 기준)', it.opt.outcome || '', [['', '고르지 않음'], ...['이김', '일부 이김', '짐', '조정·화해', '진행 중'].map(t => [t, t])], v => { it.opt.outcome = v; })) : '',
       el('details', { open: !!it.open, ontoggle: e => { it.open = e.target.open; } }, el('summary', { textContent: '자세히 정하기 (안 해도 됩니다)' }), el('div', { className: 'grid' },
         C.isBook(it.type) ? choose('원문을 꺼내 볼 때', C.useOf({ type: it.type, use: it.opt.use }), Object.entries(C.BOOK_USE).map(([k, t]) => [k, t[0]]), v => { it.opt.use = v; }) : '',
-        field(it, '제목', 'title', { placeholder: '비워도 됩니다' }), field(it, '저자', 'author'), field(it, '판·발행연도', 'edition', { placeholder: '예: 제5판, 2024' }),
+        field(it, '파일 이름의 날짜 (비우면 자동)', 'date', { placeholder: '예: 270102' }), field(it, '제목', 'title', { placeholder: '비워도 됩니다' }), field(it, '저자', 'author'), field(it, '판·발행연도', 'edition', { placeholder: '예: 제5판, 2024' }),
         ...(C.isBook(it.type) ? [] : [field(it, '몇 쪽부터 (PDF 순서)', 'from', { type: 'number', min: 1 }), field(it, '몇 쪽까지 (PDF 순서)', 'to', { type: 'number', min: 1 })]),
         field(it, '첫 쪽의 실제 책 쪽수', 'first', { type: 'number', min: 1, placeholder: '비우면 자동' }),
         choose('글자 인식', it.opt.ocr, [['auto', '필요한 쪽만'], ['always', '모든 쪽'], ['never', '안 함']], v => { it.opt.ocr = v; }),
@@ -757,13 +763,32 @@ function caseDirs(src) {
   const at = m => dirs[keyOf(m)] || `${(C.KINDS[m['분류']] || C.KINDS['그 밖']).dir}/사건 미정`;
   return { dirs, at, byNo, of: it => !SUB[it.type] ? `참고 자료/${C.safe(C.TYPES[it.type].name)}` : `${at(metaOf(it))}/${SUB[it.type]}` };
 }
+// 서면은 작성일, 판결문은 선고일, 없으면 넣은 날
+const now6 = () => N.ymd(today()), dayOf = it => N.ymd(it.opt.date) || N.ymd(metaOf(it)[it.type === 'mine' || it.type === 'other' ? '선고일' : '작성일']) || (it.day ||= now6());
+const whoIn = it => N.parties(rowOf((it.opt.group || '').trim() || metaOf(it)['사건 묶음']), it.tab, it.type === 'opp' ? '' : it.opt.side);
+// 상대방이 낸 서류인가: 상대방 서면, 상대방이 낸 증거, 우리 쪽과 다른 갑·을 번호
+function theirs(it, p) {
+  if (it.type !== 'evid') return it.type === 'opp'; if (it.opt.by) return it.opt.by === '상대방'; const m = `${it.opt.exhibit || ''} ${it.file.name.normalize('NFC')}`.match(/(?:^|[\s_(])(갑|을)\s?(?:제\s?)?\d/), s = p.us.side;
+  return !!(m && p.sure && (s === '원고' || s === '피고') && (m[1] === '갑') !== (s === '원고'));
+}
+const whatOf = (it, title) => it.type === 'mine' ? '판결문' : it.type === 'other' ? `판결문 ${title}` : C.isOurs(it.type) ? metaOf(it)['서면 종류'] || '서면' : N.core(title);
+const stemOf = f => f.name.normalize('NFC').replace(/\.[^.]+$/, '');
+function fileName(it, masked) { const p = SUB[it.type] ? whoIn(it) : null; return N.build(dayOf(it), whatOf(it, masked ? touch(it)(it.res.dir).split('/').pop() : stemOf(it.file)), p, { theirs: p && theirs(it, p), masked }); }
+// 어느 이름이 어느 파일의 것인지 지문으로 기억한다 (이름표만 든 경로와 지문뿐이라 실명은 없다)
+const hashOf = async f => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+const keepName = list => { const o = stored('named', {}); for (const [from, to, h] of list) { const v = h || o[from]; if (from) delete o[from]; if (v) o[to] = v; } try { localStorage.setItem('lawpack-named', JSON.stringify(o)); } catch {} };
 async function maskedDocs(src = lib) {
+  const owners = stored('named', {}), had = {}, there = async dir => had[dir] ||= folder ? (await D.list(folder, dir)).map(([p]) => p) : [];
   const cs = caseDirs(src); docDirs = cs.dirs; docNames = cs.byNo;
   const out = [], used = new Set(), warns = [];
   for (const it of items) {
     if (!it.done || !it.hits) continue;
     try {
-      const d = await maskedDoc(it), base = C.safe((it.dir || touch(it)(it.res.dir)).split('/').pop(), 60); at = cs.of(it); let n = base, k = 2; while (used.has(`${at}/${n}`)) n = `${base} ${k++}`; used.add(`${at}/${n}`);
+      const d = await maskedDoc(it), at = cs.of(it), key = T.docPath(`${at}/x`).replace(/x$/, ''); let base = touch(it)(fileName(it, true));
+      // 다시 넣은 같은 파일은 처음 이름을 그대로 쓰고, 이름만 같은 다른 파일은 덮어쓰지 않고 번호를 붙인다
+      const tail = `_비식별.${d.ext}`, h = folder ? it.hash ||= await hashOf(it.file) : '', old = await there(key.slice(0, -1)), mineAt = f => owners[key + f] === h, like = f => f.endsWith(tail) && f.slice(6, -tail.length).replace(/ \d+$/, '') === base.slice(6);
+      const again = old.find(f => mineAt(f) && like(f) && (it.day || f.startsWith(base.slice(0, 6))) && !used.has(key + f.slice(0, -tail.length))); if (again && it.day) { it.day = again.slice(0, 6); base = it.day + base.slice(6); }
+      let n = again ? again.slice(0, -tail.length) : base, k = 2; while (used.has(key + n) || old.includes(n + tail) && !mineAt(n + tail)) n = `${base} ${k++}`; used.add(key + n);
       it.docNew = `${at}/${n}_비식별.${d.ext}`;
       out.push([it.docNew, d.blob, it]);
       if (d.pics) warns.push(`${it.file.name}: 안에 든 그림 ${d.pics}개는 도장이나 얼굴이 보일 수 있어 비웠습니다. 원본은 그대로 있습니다.`);
@@ -847,8 +872,8 @@ const COPY = [T.MINE, T.STYLE];
 async function moveDocs(now) {
   const was = stored('casedir', {}), todo = Object.keys(was).map(k => [k, was[k], docDirs[docNames.get(k) || k]]).filter(([, a, b]) => a && b && a !== b);
   for (const [k, a, b] of todo) {
-    for (const [p, file] of await D.list(folder, T.home(a))) { const to = `${T.home(b)}/${p}`; if (p.startsWith(T.RAW)) await D.writeOnce(folder, to, file); else if (!now.has(to)) await D.write(folder, to, new Blob([await file.arrayBuffer()])); await D.remove(folder, `${T.home(a)}/${p}`); }
-    const x = a.split('/').pop(), y = b.split('/').pop(); if (x !== y) for (const top of COPY) for (const [p, file] of await D.list(folder, top)) { const q = p.split('/'), f = q.pop(); if (!f.startsWith(x + '_')) continue; const to = [top, ...q, y + f.slice(x.length)].join('/'); if (!now.has(to)) await D.write(folder, to, new Blob([await file.arrayBuffer()])); await D.remove(folder, `${top}/${p}`); }
+    for (const [p, file] of await D.list(folder, T.home(a))) { const to = `${T.home(b)}/${p}`; if (p.startsWith(T.RAW)) await D.writeOnce(folder, to, file); else if (!now.has(to)) { await D.write(folder, to, new Blob([await file.arrayBuffer()])); keepName([[`${T.home(a)}/${p}`, to]]); } await D.remove(folder, `${T.home(a)}/${p}`); }
+    const x = T.tag(a), y = T.tag(b); if (x !== y) for (const top of COPY) for (const [p, file] of await D.list(folder, top)) { const q = p.split('/'), f = q.pop(); if (!T.belongs(f, x)) continue; const to = [top, ...q, T.recase(f, x, y)].join('/'); if (!now.has(to)) await D.write(folder, to, new Blob([await file.arrayBuffer()])); await D.remove(folder, `${top}/${p}`); }
     if (docNames.get(k)) delete docDirs[k];
   }
 }
@@ -857,10 +882,10 @@ async function redoDocs(now) {
     const todo = Object.keys(t.moved).filter(k => !(t.redone || []).includes(k)); if (!todo.length) continue;
     const g = P.relabel(Object.fromEntries(todo.map(k => [k, t.moved[k]]))), f = x => P.josa(g(x));
     for (const d of new Set(t.keys.map(k => docDirs[k.replace(/^g:/, '')]).filter(Boolean))) {
-      const mine = d.split('/').pop() + '_', all = [[`${T.home(d)}/${T.DONE}`, () => true], ...COPY.map(c => [c, p => p.split('/').pop().startsWith(mine)])];
+      const mine = T.tag(d), all = [[`${T.home(d)}/${T.DONE}`, () => true], ...COPY.map(c => [c, p => T.belongs(p.split('/').pop(), mine)])];
       for (const [top, ok] of all) for (const [p, file] of await D.list(folder, top)) {
         const q = `${top}/${p}`, ext = p.split('.').pop().toLowerCase(); if (!ok(p) || now.has(q) || !/^(docx|hwpx)$/.test(ext)) continue;
-        const { blob } = await O.maskOffice(file, ext, f), to = `${top}/${f(p)}`; await D.write(folder, to, blob); if (to !== q) await D.remove(folder, q);
+        const { blob } = await O.maskOffice(file, ext, f), to = `${top}/${f(p)}`; await D.write(folder, to, blob); if (to !== q) { await D.remove(folder, q); keepName([[q, to]]); }
       }
     }
     t.redone = [...(t.redone || []), ...todo];
@@ -872,15 +897,15 @@ async function saveOriginals(docs) {
   const at = new Map(items.filter(i => i.docNew).map(i => [i, i.docNew])); let n = 0;
   for (const it of items) {
     if (!it.done || it.pre || ['digest', 'fix'].includes(it.type)) continue;
-    const box = T.rawBox(it.type, srcOf(it)), name = it.file.name.replace(/[\\/:*?"<>|]/g, ' '), to = box ? at.get(it) && `${T.home(at.get(it).split('/').slice(0, -2).join('/'))}/${T.RAW}/${box}` : it.type === 'coll' ? T.LAW : it.type === 'book' ? `${T.LAW}/책` : ['note', 'exam'].includes(it.type) ? T.MY.learn : '';
-    if (to && box) n++; if (!to || it.rawTo === to) continue; const old = it.rawAt, [p, fresh] = await D.writeOnce(folder, `${to}/${name}`, it.file); it.rawAt = fresh ? p : ''; it.rawTo = to; if (old && old !== p) await D.remove(folder, old); // 내가 넣은 것만 치운다
+    const box = T.rawBox(it.type, srcOf(it)), name = fileName(it, false) + (it.file.name.match(/\.[^.]+$/)?.[0] || ''), to = box ? at.get(it) && `${T.home(at.get(it).split('/').slice(0, -2).join('/'))}/${T.RAW}/${box}` : it.type === 'coll' ? T.LAW : it.type === 'book' ? `${T.LAW}/책` : ['note', 'exam'].includes(it.type) ? T.MY.learn : '';
+    if (to && box) n++; if (!to || it.rawTo === `${to}/${name}`) continue; const old = it.rawAt, twin = await D.twin(folder, to, it.file); let p = twin, fresh = false; if (!twin || twin === old) [p, fresh] = await D.writeOnce(folder, `${to}/${name}`, it.file); it.rawAt = fresh || p === old ? p : ''; it.rawTo = `${to}/${name}`; if (old && old !== p) await D.remove(folder, old); // 내가 넣은 것만 치운다
     
   }
   return n;
 }
 // 결과를 나중에 적은 사건의 판결문은 승소·패소로 옮긴다
 async function sortWins(now) {
-  const l = await D.list(folder, T.MINE); for (const c of cases.filter(c => C.OUTCOMES.includes(c.outcome))) { const pre = caseDir(c.name).split('/').pop() + '_', to = T.winBox(c.outcome); for (const [p, file] of l) { const q = p.split('/'), f = q.pop(), at = `${T.MINE}/${p}`; if (q[0] === '홍보' || !f.startsWith(pre) || now.has(at) || `${to}/${f}` === at) continue; await D.write(folder, `${to}/${f}`, new Blob([await file.arrayBuffer()])); await D.remove(folder, at); } }
+  const l = await D.list(folder, T.MINE); for (const c of cases.filter(c => C.OUTCOMES.includes(c.outcome))) { const pre = T.tag(caseDir(c.name)), to = T.winBox(c.outcome); for (const [p, file] of l) { const q = p.split('/'), f = q.pop(), at = `${T.MINE}/${p}`; if (q[0] === '홍보' || !T.belongs(f, pre) || now.has(at) || `${to}/${f}` === at) continue; await D.write(folder, `${to}/${f}`, new Blob([await file.arrayBuffer()])); await D.remove(folder, at); } }
 }
 const wordOf = t => O.makeDocx(t.replace(/^---[\s\S]*?\n---\s*/, '').split('\n').map(l => ({ b: /^\s*#{1,6}\s/.test(l), t: l.replace(/^\s*#{1,6}\s+/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trimEnd() })));
 async function saveAll() {
@@ -894,7 +919,7 @@ async function saveAll() {
     for (const p in disk) if (!(p in out)) { await D.remove(folder, `${LIB}/${p}`); if (glass(disk, p)) await D.remove(folder, glass(disk, p)); }
     const spots = new Map(docs.map(([n, , it]) => [n, [T.docPath(n), ...T.copies(n, it.type, { outcome: it.opt.outcome || cases.find(c => c.name === it.opt.group)?.outcome, kind: metaOf(it)['서면 종류'] })]])); for (const [n, b] of docs) for (const p of spots.get(n)) await put1(p, b);
     // 분류나 사건을 고쳐 다시 저장하면 방금 만든 예전 자리의 사본은 치운다
-    const now = new Set([...spots.values()].flat()); for (const it of items) if (spots.has(it.docNew)) { const l = spots.get(it.docNew); for (const p of it.docAt || []) if (!l.includes(p) && !now.has(p)) await D.remove(folder, p); it.docAt = l; it.okRes = it.res; }
+    const now = new Set([...spots.values()].flat()); for (const it of items) if (spots.has(it.docNew)) { const l = spots.get(it.docNew); for (const p of it.docAt || []) if (!l.includes(p) && !now.has(p)) await D.remove(folder, p); it.docAt = l; keepName([['', l[0], it.hash]]); it.okRes = it.res; }
     await moveDocs(now); try { localStorage.setItem('lawpack-casedir', JSON.stringify(docDirs)); } catch {}
     for (const p of drafts) await D.remove(folder, p); drafts = [];
     await redoDocs(now); const raws = await saveOriginals(docs); await sortWins(now); await caseBoxes(dirsOf(docs)); await D.mkdirs(folder, T.TOP); savePeople(); const bk = await backup();
@@ -1202,7 +1227,7 @@ document.addEventListener('input', e => { const f = e.target; if (!/^(INPUT|TEXT
 for (const k of ['click', 'submit']) document.addEventListener(k, () => { if (lives.size) setTimeout(() => [...lives.keys()].forEach(live), 60); });
 $('wipe').onclick = () => {
   if (!confirm('이 브라우저에 저장된 나의 스타일, 노하우, 사건 방향, 이름, 사건 목록, 가린 번호와 이름 대조표를 모두 지울까요?\n대조표를 지우면 사건번호1이 어느 사건인지, 원고1-1이 누구인지 다시 알 수 없습니다.\n비밀번호로 잠근 백업이 있으면 그것으로만 되살릴 수 있습니다.\n내려받은 묶음(zip)은 지워지지 않습니다.')) return;
-  cards = []; cases = []; style = {}; try { ['synced', 'gone', 'own', 'me', 'boss', 'ids', 'keep', 'drafts', 'words', 'people', 'casedir', 'before', 'notname', 'ledger', 'putdirs'].forEach(k => localStorage.removeItem('lawpack-' + k)); } catch {} people = []; ledger = []; pick(''); D.put('bkey').catch(() => {}).then(drawBack); $('me').value = $('boss').value = ''; drawIds(); keepDrafts([]); saveCards(); fill(); fillCase(); drawStyle(); drawCards(); drawCases();
+  cards = []; cases = []; style = {}; try { ['synced', 'gone', 'own', 'me', 'boss', 'ids', 'keep', 'drafts', 'words', 'people', 'casedir', 'before', 'notname', 'ledger', 'putdirs', 'named'].forEach(k => localStorage.removeItem('lawpack-' + k)); } catch {} people = []; ledger = []; pick(''); D.put('bkey').catch(() => {}).then(drawBack); $('me').value = $('boss').value = ''; drawIds(); keepDrafts([]); saveCards(); fill(); fillCase(); drawStyle(); drawCards(); drawCases();
 };
 $('pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 $('allto').onchange = e => { const v = e.target.value; if (v) items.forEach(i => { if (!i.type) { i.type = v; i.hint = ''; } }); e.target.value = ''; draw(); };
@@ -1426,7 +1451,7 @@ async function draftWord(d, src) {
   const lone = [...new Set(t.match(/(?<![가-힣])(?:원고|피고인|피고|신청인|피신청인|청구인|고소인|피의자|의뢰인|상대방|관련인|증인|가족|회사|상호|대화자|가림)(?:회사)?\d+(?:-\d+)?/g) || [])];
   const ps = t.split('\n').map(l => ({ b: /^\s*#{1,6}\s/.test(l) || /^\s*\*\*[^*]+\*\*\s*$/.test(l), t: l.replace(/^\s*#{1,6}\s+/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trimEnd() })).filter((l, i, a) => l.t || a[i - 1]?.t).filter(l => !/^\s*-{3,}\s*$/.test(l.t));
   const ext = src && /\.(docx|hwpx)$/i.exec(src.name)?.[1].toLowerCase(); let same = null; if (ext) try { same = await O.backOffice(src, ext, x => P.unmask(x, all)); } catch (e) { console.error(e); }
-  const at = await deliver(`${T.home(caseDir(d.name || ''))}/${T.RAW}/${T.BOX[3]}/${draftName(d)}.${same ? ext : 'docx'}`, same || await O.makeDocx(ps)), left = (t.match(/\[확인 필요[^\]]*\]/g) || []).length;
+  const at = await deliver(`${T.home(caseDir(d.name || ''))}/${T.RAW}/${T.BOX[3]}/${N.build(N.ymd(d.date) || now6(), d.what, N.parties(rowOf(d.name), tabBy(groupKey(d.name || ''), d.name)))}_초안${d.no}.${same ? ext : 'docx'}`, same || await O.makeDocx(ps)), left = (t.match(/\[확인 필요[^\]]*\]/g) || []).length;
   return `실명으로 되돌린 파일: ${at}.${left ? ` [확인 필요] 표시가 ${left}곳 있습니다.` : ''}${lone.length ? ` 실제 이름을 몰라 그대로 둔 이름표: ${lone.join(', ')}. "이름을 직접 정해서 되돌리기"에 적고 목록에서 다시 받으세요.` : ''} 이름이 맞게 돌아왔는지, 판례와 사실은 내기 전에 원문으로 확인하세요.`;
 }
 // 초안의 이름표(원고3-1)와 제목으로 어느 사건의 무슨 서면인지 알아낸다

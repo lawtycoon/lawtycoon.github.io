@@ -4,7 +4,7 @@ export const WIN = `${JUDG}/내 판결문/승소`, LOSE = `${JUDG}/내 판결문
 export const RAW = '원본_실명포함', DOC = '비식별문서', WAIT = `${DOC}/확인전`, DONE = `${DOC}/확인후`;
 export const BOX = ['상담자료', '증거/당사자 제출', '증거/소송절차', '서면/서면초안', '서면/제출본', '상대방서면', '판결문'];
 export const MY = { strong: `${ME}/1_내 강점`, know: `${ME}/2_내 노하우`, past: `${ME}/3_끝난 사건 기록`, learn: `${ME}/4_배운 것` };
-export const TOP = [LAW, ...['민사', '형사', '행정', '학폭'].map(k => `${CASE}/${k}`), ...POST, WIN, LOSE, GOT, STYLE, ...Object.values(MY)];
+export const TOP = [LAW, ...['민사', '형사', '가사', '행정', '학폭'].map(k => `${CASE}/${k}`), ...POST, WIN, LOSE, GOT, STYLE, ...Object.values(MY)];
 export const isOurs = n => TOP.some(t => t.split('/')[0] === n) || [SYS, '법률자료', '비식별문서'].includes(n);
 export const INSIDE = [LAW, CASE, JUDG, STYLE, ME, SYS, RAW, DOC, '법률자료', '서면초안_실명포함', 'Claude에게_보낼_파일', '이름대조표_백업', '초안보관'];
 // 번호를 매긴 사건은 분류 폴더 안에서 번호로 시작한다: 민사/민사 2027-01 → 1_사건/민사/2027-01
@@ -15,15 +15,19 @@ export const renamed = (k, n) => home(`${k}/${n}`);
 export const spoken = p => { const m = p.match(new RegExp(`^${CASE}/(.+?)/([^/]+)(/${RAW}.*)$`)); return (m ? (/^(?:19|20)\d{2}-\d{2,}$/.test(m[2]) ? m[1].replace('/', '') + ' ' : '') + m[2] + m[3].replace(`/${RAW}`, '') : p.replace(/^\d_/, '')).split('/').join(' › '); };
 export const caseFolders = dir => [...BOX.map(b => `${home(dir)}/${RAW}/${b}`), `${home(dir)}/${WAIT}`, `${home(dir)}/${DONE}`];
 // 프로그램 안의 이름(민사/민사 2027-01/증거/갑1_비식별.docx)을 실제 자리로 바꾼다
-export function docPath(n, stage = DONE) {
+export function docPath(n, stage = DONE, old = false) {
   const p = n.split('/'), file = p.pop(), sub = p.pop(); if (p[0] === '참고 자료') return `${/판결문/.test(sub) ? GOT : /고친 기록/.test(sub) ? `${STYLE}/고친 기록` : /배운 것|공부/.test(sub) ? MY.learn : LAW}/${file}`;
-  return `${home(p.join('/'))}/${stage}/${sub.replace(/\s/g, '')}_${file}`;
+  return `${home(p.join('/'))}/${stage}/${old ? sub.replace(/\s/g, '') + '_' : ''}${file}`;
 }
-const caseName = n => n.split('/').slice(0, -2).pop(), flat = s => (s || '').replace(/[\\/:*?"<>|]/g, ' ').trim();
+export const tag = dir => { const p = dir.split('/'), n = p.pop(); return n === '사건 미정' ? `${p.join('')} ${n}` : n; };
+const caseName = n => tag(n.split('/').slice(0, -2).join('/')), flat = s => (s || '').replace(/[\\/:*?"<>|]/g, ' ').trim();
+// 사본 이름에서 어느 사건 것인지 알아보고, 사건 이름이 바뀌면 그 자리만 바꾼다 (예전에는 사건 이름이 맨 앞에 있었다)
+export const belongs = (f, x) => f.startsWith(x + '_') || f.includes(`_${x}_비식별.`);
+export const recase = (f, x, y) => f.startsWith(x + '_') ? y + f.slice(x.length) : f.replace(`_${x}_비식별.`, `_${y}_비식별.`);
 export const winBox = o => /^(?:이김|일부 이김)$/.test(o) ? WIN : o === '짐' ? LOSE : MINE;
 // 사건 폴더 말고도 한 벌 더 두는 자리: 내 판결문은 승소·패소로, 문체를 익힐 서면은 종류별로
 export function copies(n, type, { outcome = '', kind = '' } = {}) {
-  const f = `${caseName(n)}_${n.split('/').pop()}`, k = flat(kind) || '그 밖의 서면';
+  const f = n.split('/').pop().replace(/_비식별(\.[^.]+)$/, `_${caseName(n)}_비식별$1`), k = flat(kind) || '그 밖의 서면';
   return type === 'mine' ? [`${winBox(outcome)}/${f}`] : type === 'brief' ? [`${STYLE}/${k}/${f}`] : type === 'boss' ? [`${STYLE}/대표님 서면/${k}/${f}`] : [];
 }
 // 사실조회 회신처럼 법원을 거쳐 나온 증거와 당사자가 낸 증거를 나눈다
@@ -47,7 +51,7 @@ export function mirror(p, meta, strongArea) {
 export function fromOld(top, p, kinds) {
   if (['법률자료', '초안보관', '이름대조표_백업'].includes(top)) return `${SYS}/${top}/${p}`;
   const k = kinds.find(k => p.startsWith(k + '/')), r = k && p.slice(k.length + 1).split('/');
-  if (top === '비식별문서') return p.startsWith('확인전/') ? '' : p.startsWith('참고 자료/') ? docPath(p) : r?.length > 2 ? docPath(p) : '';
+  if (top === '비식별문서') return p.startsWith('확인전/') ? '' : p.startsWith('참고 자료/') ? docPath(p) : r?.length > 2 ? docPath(p, DONE, true) : '';
   if (top === '서면초안_실명포함') return r?.length > 1 ? `${home(`${k}/${r[0]}`)}/${RAW}/${BOX[3]}/${r.slice(1).join('/')}` : `${SYS}/옛 서면초안_실명포함/${p}`;
   if (top === '원본_실명포함') { if (!(r?.length > 1)) return p; const b = r.length > 2 ? boxOf(r[1]) : ''; return `${home(`${k}/${r[0]}`)}/${RAW}/${b ? [b, ...r.slice(2)].join('/') : r.slice(1).join('/')}`; }
   return '';
