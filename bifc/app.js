@@ -148,12 +148,12 @@ const lines = (...a) => a.map(s => `<span class="line">${s.split('|').map(t => `
 const video = (id, t, s) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><span>${t}<small>${s}</small></span></a>`;
 // BIFC에 있는 기관: 줄을 누르면 영상이 열린다. 6살에게 읽어 줄 쉬운 말로 쓴다. 법 조문 원문은 어른 안내에 있다
 const WHO = [
-  ['g-4_WHlKVOo', 'HUG', '주택도시보증공사', '집을 빌리거나 살 때 낸 돈을|지켜 주고, 집 짓는 일을 도와요.', '30초'],
-  ['scahmduF8o4', 'HF', '한국주택금융공사', '집 살 돈을 빌려주고,|할머니 할아버지가|집을 맡기면 생활비를 줘요.', '30초'],
-  ['lhvag7ms0Ak', '한국거래소', '', '회사를 나눈 조각, 주식을|사고파는 시장이에요.', '8분'],
-  ['kp1bCMJ5zx4', '한국예탁결제원', '', '주식을 안전하게 맡아 주고,|사고판 돈이 잘 오가게 해요.', '30초'],
-  ['Z6tutezBqG0', '캠코', '한국자산관리공사', '빚 때문에 힘든 사람을 돕고|나라 땅을 돌봐요.', '30초'],
-  ['g3Tp2Dh5k8c', '해양금융종합센터', '', '배를 만들거나 살 때|필요한 돈을 빌려주고 보증해요.', '1분'],
+  ['g-4_WHlKVOo', 'HUG', '주택도시보증공사', '집 구할 때 낸 돈을 지켜 줘요.|집 짓는 일도 도와요.', '30초'],
+  ['scahmduF8o4', 'HF', '한국주택금융공사', '집 살 돈을 빌려줘요.|집을 맡긴 어르신께 생활비도 드려요.', '30초'],
+  ['lhvag7ms0Ak', '한국거래소', '', '주식을 사고파는 시장이에요.|주식은 회사를 나눈 조각이에요.', '8분'],
+  ['kp1bCMJ5zx4', '한국예탁결제원', '', '주식을 안전하게 맡아 줘요.|사고판 돈도 잘 오가게 해요.', '30초'],
+  ['Z6tutezBqG0', '캠코', '한국자산관리공사', '빚 때문에 힘든 사람을 도와요.|나라 땅도 돌봐요.', '30초'],
+  ['g3Tp2Dh5k8c', '해양금융종합센터', '', '큰 배를 만들 돈을 빌려줘요.|배를 살 때도 도와줘요.', '1분'],
 ];
 const play = t => `<span class="len"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><i>${t}</i></span>`;
 const who = WHO.map(([id, n, full, d, t]) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${play(t)}<span class="tell"><b>${n}</b>${full ? ` <em>${full}</em>` : ''}<small>${lines(d)}</small></span></a>`).join('');
@@ -161,7 +161,7 @@ const who = WHO.map(([id, n, full, d, t]) => `<a class="video" href="https://www
 const ENOUGH = 3, whoSeen = s => WHO.filter(([id]) => s && s[id]).length;
 function markWho() { const s = view === 'board' ? cur.seen : seen; $('tourV').querySelectorAll('.video').forEach((a, i) => { if (s && s[WHO[i][0]]) { a.classList.add('on'); a.querySelector('i').textContent = '봤어요'; } }); }
 const TOURS = {
-  bifc: { six: 1, pic: '', t: 'BIFC 탐험하기', p: `<a class="intro" href="https://www.youtube.com/watch?v=te-7zLekgRE" target="_blank" rel="noopener">${play('30초')}<span class="tell">${lines('<b>금융 관련 기관</b>이 모인|<b>63층</b> 건물이에요.', '<b>금융</b>은 돈을 맡아 주고|빌려주는 일이에요.')}</span><img src="tower.webp" alt=""></a><span class="three">마음에 드는 <b>세 곳</b>만 골라 봐요.</span>`, x: who },
+  bifc: { six: 1, pic: '', t: 'BIFC 탐험하기', p: `<a class="intro" href="https://www.youtube.com/watch?v=te-7zLekgRE" target="_blank" rel="noopener">${play('30초')}<span class="tell">${lines('<b>63층</b> 높은 건물이에요.', '<b>금융 관련 기관</b>이 모였어요.')}</span><img src="tower.webp" alt=""></a><span class="three"><b>금융</b>은 돈을 맡아 주고 빌려주는 일이에요.</span><span class="three">마음에 드는 <b>세 곳</b>만 골라 봐요.</span>`, x: who },
   money: { pic: '<img src="money.webp" alt="옛날 돈과 요즘 돈">', t: '화폐전시관엔 뭐가 있을까?', p: lines('화폐는 <b>돈</b>이라는 뜻이에요.', '옛날 돈, 다른 나라 돈,|<b>부산이 그려진 돈</b>이 있어요.', '진짜 돈에 숨은|<b>비밀 그림</b>도 찾아봐요.'), x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀에서 종이돈까지 (한국은행)') },
 };
 const readTour = () => say([...($('tour').classList.contains('six') ? $('tour').querySelectorAll('#tourT,.tell,.three') : [$('tourT'), $('tourP')])].map(e => e.textContent).join('. '));
