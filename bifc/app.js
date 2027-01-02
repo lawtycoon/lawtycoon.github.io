@@ -142,42 +142,21 @@ $('back').onclick = () => { cur.step--; cur.prize = null; keep(); draw(); };
 const drawPrize = () => { const m = cur; openPad('내가 찾은 보물을 그려 봐!', s => { m.prize = s; keep(); draw(); }); };
 
 // ---- 화폐전시관 미리 보기 ----
-const SEE = [
-  ['hole', '옛날 돈', ['아주 먼 옛날 사람들이|쓰던 돈이 있어요.', '가운데에 구멍이|뻥 뚫린 돈도 있을까요?']],
-  ['world', '다른 나라 돈', ['다른 나라 사람들은|어떤 돈을 쓸까요?', '색깔도 그림도 달라요.']],
-  ['busan', '부산이 나오는 돈', ['우리 동네 부산의 모습이 담긴|돈을 모아 둔 곳이 있어요.']],
-  ['light', '진짜 돈의 비밀', ['진짜 돈에는|비밀 그림이 숨어 있어요.', '가짜 돈을 찾아내는|놀이도 해 봐요.']],
-  ['press', '책갈피 만들기', ['기계로 꾹 눌러|동전 무늬 책갈피를 만들어요.']],
-];
-// ---- 한 장씩 넘겨 보는 이야기 (BIFC, 화폐전시관) ----
+// ---- 한 장짜리 소개 (BIFC, 화폐전시관) ----
 // 한 문장씩 줄을 바꾸고, | 로 나눈 덩어리 안에서는 줄이 끊기지 않는다
 const lines = (...a) => a.map(s => `<span class="line">${s.split('|').map(t => `<span>${t}</span>`).join(' ')}</span>`).join(' ');
 const draws = d => `<svg viewBox="0 0 100 100">${d}</svg>`;
 const video = (id, t, s) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><span>${t}<small>${s}</small></span></a>`;
 const TOURS = {
-  // 짧은 설명 한 장과 영상
-  bifc: [{ pic: '<img src="tower.webp" alt="">', t: 'BIFC는 뭐 하는 곳?', p: lines('돈과 관련된 일을 하는|어른들이 모인 <b>63층</b> 건물이에요.', '부산을 <b>금융 도시</b>로 키우려고|2014년에 지었어요.', '아래쪽 <b>BIFC 몰</b>에는|가게와 식당이 있어요.'), x: video('te-7zLekgRE', '30초 영상으로 보기', '부산 금융중심지 (부산국제금융진흥원)') }],
-  money: [
-    { pic: draws(PLACES.money.d), t: '화폐전시관엔 뭐가 있을까?', p: lines('화폐는 <b>돈</b>이라는 뜻이에요.', '돈이 천 개 넘게|모여 있는 곳이에요!') },
-    ...SEE.map(([k, n, t]) => ({ pic: draws(MI[k]), t: n, p: lines(...t) })),
-    { t: '영상으로 먼저 만나기', p: lines('유튜브가 열려요.', '어른과 함께 보세요.'), x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈을 찾아요 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀과 소금에서 종이돈까지 (한국은행)') },
-  ],
+  bifc: { pic: '<img src="tower.webp" alt="">', t: 'BIFC는 뭐 하는 곳?', p: lines('돈과 관련된 일을 하는|어른들이 모인 <b>63층</b> 건물이에요.', '부산을 <b>금융 도시</b>로 키우려고|2014년에 지었어요.', '아래쪽 <b>BIFC 몰</b>에는|가게와 식당이 있어요.'), x: video('te-7zLekgRE', '30초 영상으로 보기', '부산 금융중심지 (부산국제금융진흥원)') },
+  money: { pic: draws(PLACES.money.d), t: '화폐전시관엔 뭐가 있을까?', p: lines('화폐는 <b>돈</b>이라는 뜻이에요.', '옛날 돈, 다른 나라 돈,|<b>부산이 그려진 돈</b>이 있어요.', '진짜 돈에 숨은|<b>비밀 그림</b>도 찾아봐요.'), x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀에서 종이돈까지 (한국은행)') },
 };
-let tour = [], page = 0;
-function drawTour(way = 1) {
-  const a = tour[page], last = page === tour.length - 1;
-  $('tourPic').innerHTML = a.pic || a.x; $('tourPic').className = a.pic ? '' : 'list';
-  $('tourT').textContent = a.t; $('tourP').innerHTML = a.p;
-  $('tourV').innerHTML = a.pic && a.x || ''; $('tourDots').hidden = tour.length < 2;
-  $('tourDots').innerHTML = tour.map((_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join(''); $('tourDots').setAttribute('aria-label', `${tour.length}장 가운데 ${page + 1}장`);
-  $('tourPrev').hidden = !page; $('tourNext').textContent = last ? '다 봤어!' : '다음';
-  if (!calm && $('tourCard').animate) $('tourCard').animate([{ opacity: 0, transform: `translateX(${way * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
-  readTour();
-}
 const readTour = () => say($('tourT').textContent + '. ' + $('tourP').textContent);
-function openTour(k) { tour = TOURS[k]; page = 0; $('tour').showModal(); drawTour(); }
-$('tourNext').onclick = () => { if (page === tour.length - 1) return $('tour').close(); page++; drawTour(); };
-$('tourPrev').onclick = () => { page--; drawTour(-1); };
+function openTour(k) {
+  const a = TOURS[k]; $('tourPic').innerHTML = a.pic; $('tourT').textContent = a.t; $('tourP').innerHTML = a.p; $('tourV').innerHTML = a.x;
+  $('tour').showModal(); readTour();
+}
+$('tourNext').onclick = () => $('tour').close();
 $('about').onclick = () => openTour('bifc');
 $('peek').onclick = $('missionSee').onclick = () => openTour('money');
 $('tour').addEventListener('close', hush);

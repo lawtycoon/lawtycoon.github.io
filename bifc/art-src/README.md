@@ -16,5 +16,5 @@
 
 ## 첫 화면과 BIFC 소개
 - 바탕 `b_old`(보물지도)는 `../map.webp`와 `canva/b_hero.webp`를 겹쳐 `scenes.js`에서 그려요.
-- 소개 창 내용은 `app.js`의 `TOURS`에 있어요. BIFC는 짧은 설명 한 장과 영상 링크예요. 건물 그림 `../tower.webp`는 캔바 그림에서 `tower.py`로 오려요.
+- 소개 창 내용은 `app.js`의 `TOURS`에 있어요. 둘 다 짧은 설명 한 장과 영상 링크예요. 건물 그림 `../tower.webp`는 캔바 그림에서 `tower.py`로 오려요.
 - 펼쳐지는 효과는 `app.js`의 `unroll`이고, 기기에서 "동작 줄이기"를 켜면 나오지 않아요.

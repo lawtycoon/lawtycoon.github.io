@@ -105,14 +105,14 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
 .choices svg{height:84px;width:100%}
 #tour{height:min(620px,calc(100dvh - 24px));padding:14px 18px 18px;overflow:hidden;grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;gap:10px}#tour[open]{display:grid}
 #tourCard{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;min-height:0;text-align:center}
-#tourPic{min-height:0;display:grid;place-items:center;mix-blend-mode:multiply}#tourPic img,#tourPic>svg{width:100%;height:100%;min-height:0;object-fit:contain}#tourPic.list{align-content:center;gap:10px;mix-blend-mode:normal;padding-top:34px}
+#tourPic{min-height:0;display:grid;place-items:center;mix-blend-mode:multiply}#tourPic img,#tourPic>svg{width:100%;height:100%;min-height:0;object-fit:contain}
 #tour h2{font-size:34px;margin-bottom:6px}#tourP{font-size:20px;line-height:1.4;min-height:4.2em}.line{display:block}.line+.line{margin-top:6px}.line span{display:inline-block;white-space:nowrap}#tourP{text-wrap:balance}#tourP b{white-space:nowrap;color:#b5301f;font-weight:400}
-#tourV:not(:empty){margin-top:10px}
-#tourDots{display:flex;gap:7px;justify-content:center}#tourDots i{width:9px;height:9px;border-radius:50%;background:#dcc08a}#tourDots .on{background:var(--red);transform:scale(1.35)}
+#tourV{margin-top:10px;display:grid;gap:8px}
 .tourNav{display:flex;gap:8px}.tourNav button{flex:1;min-height:52px;padding:6px;background:#efe2c2}.tourNav .go{flex:1.3;background:var(--red);font-size:22px}
 #tourX{position:absolute;right:10px;top:10px;width:44px;padding:0;display:grid;place-items:center;border-radius:50%}
 .video{width:100%;display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center;min-height:64px;padding:8px 12px;border-radius:12px;background:var(--sun);color:var(--ink);text-decoration:none;text-align:left}.video svg{width:60px}.video small{display:block;font-size:15px}
 @media(max-height:560px) and (min-width:600px){#tour{width:min(760px,calc(100vw - 24px))}#tourCard{grid-template:minmax(0,1fr)/1fr 1fr;align-items:center}#tourPic{height:100%}}
+@media(max-height:460px) and (min-width:600px){#tour{padding:10px 16px 12px;gap:8px}#tour h2{font-size:26px;margin-bottom:2px}#tourP{font-size:17px;line-height:1.3;min-height:0}.line+.line{margin-top:2px}#tourV{margin-top:6px;gap:6px}.video{min-height:46px;padding:4px 10px;grid-template-columns:42px 1fr;font-size:16px;line-height:1.15}.video svg{width:42px}.video small{font-size:13px}.tourNav button,.tourNav .go{min-height:44px}#tourX{top:6px;right:8px}}
 @media(max-height:640px) and (max-width:599px){#tour h2{font-size:28px}#tourP{font-size:18px}}
 #missionC svg{height:min(84px,11vh)}
 .row{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
@@ -171,7 +171,7 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
 
 <dialog id="mission"><h2 id="missionT"></h2><div class="choices" id="missionC"></div><div class="row"><button id="missionSee">여기엔 뭐가 있을까?</button></div></dialog>
 <dialog id="tour"><div id="tourCard"><div id="tourPic"></div><div><h2 id="tourT"></h2><p id="tourP" aria-live="polite"></p><div id="tourV"></div></div></div>
- <div id="tourDots" role="img"></div><div class="tourNav"><button id="tourPrev">이전</button><button id="tourSay" aria-pressed="false">읽어 줘</button><button id="tourNext" class="go">다음</button></div><button id="tourX" data-close aria-label="닫기"><svg viewBox="0 0 40 40" width="20"><path d="M9 9l22 22M31 9L9 31" stroke="#4d3027" stroke-width="5" stroke-linecap="round"/></svg></button></dialog>
+ <div class="tourNav"><button id="tourSay" aria-pressed="false">읽어 줘</button><button id="tourNext" class="go">다 봤어!</button></div><button id="tourX" data-close aria-label="닫기"><svg viewBox="0 0 40 40" width="20"><path d="M9 9l22 22M31 9L9 31" stroke="#4d3027" stroke-width="5" stroke-linecap="round"/></svg></button></dialog>
 <dialog id="draw"><h2 id="drawT"></h2><svg id="pad" viewBox="0 0 100 100" aria-label="그림 그리는 곳"></svg><div class="inks" id="inks"></div><div class="row"><button id="padUndo">한 줄 지우기</button><button id="padNo">그만하기</button><button id="padOk" class="go">다 그렸어!</button></div></dialog>
 <dialog id="shot"><h2>내 보물지도</h2><img id="shotImg" alt="완성한 보물지도"><p id="shotMsg" role="status"></p><div class="row"><button id="shotSave" class="go">그림으로 저장</button><button id="shotPrint">종이에 인쇄</button><button data-close>닫기</button></div></dialog>
 <dialog id="sure"><h2>이 지도를 지울까?</h2><div class="row"><button data-close>아니, 그냥 둘래</button><button id="sureOk" class="go">지우기</button></div></dialog>
