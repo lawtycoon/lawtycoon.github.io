@@ -126,13 +126,13 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
 @media(max-width:599px){#shot .row button{flex:1}#shot #shotPdf{flex:1 1 100%}}
 @media(max-height:460px){#shot{padding:10px 14px}#shot h2{margin:0 0 4px;font-size:24px}#shot img{max-height:calc(100dvh - 180px)}#shot .row{margin-top:6px}#shot .row button{min-height:44px;padding-block:4px}}
 #shot p{text-align:center;margin-top:8px;font-size:16px}
-#check h2{font-size:32px;margin-bottom:4px}#checkP{text-align:center;font-size:18px}#checkL{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
-#checkL li{display:grid;grid-template-columns:1fr auto;align-items:center;min-height:58px;padding-right:8px;border-radius:12px;background:#fffdf7}#checkL .ok{background:#eef3e2}
-#checkL .tick{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:center;text-align:left;background:none;border:0;padding:6px 8px 6px 12px;min-height:58px}#checkL small{display:block;font-size:14px;color:#7d6242}
+#check h2{font-size:32px;margin-bottom:4px}#checkP{text-align:center;font-size:18px}#checkL{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+#checkL li{display:grid;grid-template-columns:1fr auto;align-items:center;min-height:68px;padding-right:10px;border-radius:12px;background:#fffdf7}#checkL .ok{background:#eef3e2}
+#checkL .tick{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:center;text-align:left;background:none;border:0;padding:6px 8px 6px 12px;min-height:68px}#checkL small{display:block;font-size:14px;color:#7d6242}
 #checkL svg{width:32px;fill:#fff;stroke:#b8935f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#checkL .ok svg{stroke:#6f9450}#checkL .ok path{stroke-width:5;fill:none}#checkL [data-go]{background:var(--sun);font-size:16px;padding:6px 10px;white-space:nowrap}
 #check .row button{min-height:52px;flex:1}
-@media(max-height:460px){#check{width:min(780px,calc(100vw - 24px));padding:10px 14px}#check h2{font-size:26px;margin:0}#checkL{grid-template-columns:1fr 1fr;margin-top:6px}#checkL{gap:5px}#checkL li,#checkL .tick{min-height:46px}#checkL .tick{padding-block:0;line-height:1.15;font-size:17px}#checkL [data-go]{min-height:40px;padding:3px 10px}#check .row{margin-top:6px}#check .row button{min-height:44px;padding-block:4px}}
-@media(max-width:400px){#checkL{gap:5px}#checkL li,#checkL .tick{min-height:50px}#checkL .tick{font-size:16px;gap:9px;padding:3px 6px 3px 10px}#check{padding:14px}#checkL small{font-size:13px}#check h2{font-size:28px}#checkL button{font-size:15px;padding:6px 8px}}
+@media(max-height:460px){#check{width:min(780px,calc(100vw - 24px));padding:10px 14px}#check h2{font-size:26px;margin:0}#checkL li,#checkL .tick{min-height:58px}#check .row button{min-height:44px;padding-block:4px}}
+@media(max-width:400px){#check{padding:16px}#check h2{font-size:28px}#checkL .tick{font-size:18px;gap:10px;padding-left:10px}}
 #guide{font:16px/1.55 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:20px 16px 0}
 #guide h2{font-size:32px;text-align:center;margin:0 0 14px;outline:none}#guide section{background:#fffdf7;border-radius:12px;padding:14px 16px;margin-bottom:12px}
 #guide h3{margin:0 0 8px;font:400 20px/1.2 Jua,sans-serif}#guide ul{margin:0;padding-left:18px;display:grid;gap:8px}#guide li::marker{color:#c9a866}
@@ -185,6 +185,7 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
 @media(max-width:380px){#tour.six{padding:12px 12px 14px}#tour.six h2{font-size:24px;padding-inline:34px;white-space:nowrap}#tour.six .video{min-height:58px;gap:9px;padding:4px 8px;grid-template-columns:44px 1fr}#tour.six .video svg{width:44px}#tour.six .tell small{font-size:15px}.tell em{font-size:14px}}
 @media(min-width:700px){#tour.six{width:min(700px,calc(100vw - 24px))}#tour.six #tourV{grid-template-columns:1fr 1fr}}
 @media(max-height:460px){#tour.six{padding:8px 16px}#tour.six h2{font-size:25px;padding-top:0}#tour.six .video{min-height:56px}}
+#home #adult{color:#b5301f;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 </style>
 </head>
 <body>
@@ -197,7 +198,7 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
   <div id="maps"></div>
   <div class="menu"><button class="go" id="new">새 지도 만들기</button>
   <div class="look"><button id="about">BIFC는<br>뭐 하는 곳?</button><button id="homes">BIFC에는<br>누가 있을까?</button><button id="peek">화폐전시관엔<br>뭐가 있을까?</button>
-  <button id="adult">엄마 아빠<br>안내</button></div></div>
+  <button id="adult">엄마 아빠 안내</button></div></div>
  </div>
 </section>
 <section id="pick" hidden><div class="wrap">

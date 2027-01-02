@@ -185,18 +185,16 @@ function saw(k) { if (view === 'board') { (cur.seen = cur.seen || {})[k] = 1; ke
 function takeSeen(m) { if (!m.seen && maps.includes(m)) for (const i of m.items) i.p = 1; m.seen = { ...m.seen, ...seen }; seen = {}; keepSeen(); keep(); }
 $('tourV').addEventListener('click', e => { const a = e.target.closest('.video'); if (!a) return; saw('video'); if ($('tour').classList.contains('six')) { saw(WHO[[...$('tourV').children].indexOf(a)][0]); markWho(); } });
 const unpicked = m => m.items.find(i => i.t === 'place' && !i.p);
+// 소개 가운데 아직 안 본 것 (BIFC, 기관 세 곳, 화폐전시관)
+const toSee = m => [!m.seen.bifc && ['BIFC', 'bifc'], whoSeen(m.seen) < ENOUGH && [`기관 ${ENOUGH - whoSeen(m.seen)}곳`, 'house'], !m.seen.money && ['화폐전시관', 'money']].filter(Boolean);
 const CHECKS = [
-  ['BIFC 소개 보기', m => m.seen.bifc, '보러 가기', () => openTour('bifc')],
-  ['BIFC 기관 3곳 보기', m => whoSeen(m.seen) >= ENOUGH, '보러 가기', () => openTour('house'), m => `앱에서 ${whoSeen(m.seen)}곳 봤어요`],
-  ['화폐전시관 소개 보기', m => m.seen.money, '보러 가기', () => openTour('money')],
-  ['영상 함께 보기', m => m.seen.video, '보러 가기', () => openTour(cur.seen.bifc && !cur.seen.money ? 'money' : 'bifc')],
-  ['친구 고르기', () => 1],
+  ['소개와 영상 보기', m => !toSee(m).length, '보러 가기', () => openTour(toSee(cur)[0][1]), m => `남은 것: ${toSee(m).map(x => x[0]).join(', ')}`],
   ['찾을 것 고르기', m => !unpicked(m), '하러 가기', function next() { const it = unpicked(cur); if (it) askMission(it, next); else drawCheck(); }],
   ['지도 꾸미기', m => m.ink.length || m.items.some(i => i.t === 'deco'), '하러 가기', () => { $('check').close(); tab = 'deco'; sel = null; draw(); }],
 ];
 function drawCheck() {
   const ok = cur.ok = cur.ok || {}, left = CHECKS.filter(c => !ok[c[0]]).length;
-  $('checkL').innerHTML = CHECKS.map(([n, did, go, , note], i) => { const d = did(cur), on = ok[n]; return `<li class="${on ? 'ok' : ''}"><button class="tick" data-ok="${i}" role="checkbox" aria-checked="${!!on}"><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8"/>${on ? '<path d="M11 21l7 7 12-15"/>' : ''}</svg><span>${n}<small>${note ? note(cur) : d ? '앱에서 했어요' : '앱에서 아직 안 했어요'}</small></span></button>${d ? '' : `<button data-go="${i}">${go}</button>`}</li>`; }).join('');
+  $('checkL').innerHTML = CHECKS.map(([n, did, go, , note], i) => { const d = did(cur), on = ok[n]; return `<li class="${on ? 'ok' : ''}"><button class="tick" data-ok="${i}" role="checkbox" aria-checked="${!!on}"><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8"/>${on ? '<path d="M11 21l7 7 12-15"/>' : ''}</svg><span>${n}<small>${d ? '앱에서 했어요' : note ? note(cur) : '앱에서 아직 안 했어요'}</small></span></button>${d ? '' : `<button data-go="${i}">${go}</button>`}</li>`; }).join('');
 $('checkPrint').className = left ? '' : 'go';
 }
 $('checkL').onclick = e => {
