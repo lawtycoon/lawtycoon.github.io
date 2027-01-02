@@ -675,6 +675,34 @@ export const maybeNames = text => [...new Set([...text.matchAll(new RegExp(`(?<!
 // 직접 적은 글에서 이름처럼 보이는 말. 사전에 있는 보통 낱말은 뺀다
 export const ownNames = text => [...new Set(text.split(/\n/).flatMap(l => maybeNames(l)))].filter(n => /^[가-힣]{2}[^된과안]$/.test(n) && (n === '홍길동' || !W.hasWords() || !W.nounOrWord(n) || W.alsoName(n)))
   .map(n => { const i = text.indexOf(n); return { n, k: 1, count: text.split(n).length - 1, ctx: text.slice(Math.max(0, i - 12), i + n.length + 14).replace(/\s+/g, ' ') }; });
+// 직접 적는 칸의 이름 알림. 세 글자 이름에 더해 성을 뺀 이름, 성과 직함, 로마자 이름을 찾고, 풀이말 조각은 뺀다
+const J2 = '님?(?:은|는|이|가|을|를|의|와|과|도|랑|만|네|께서?|에게서?|한테서?|하고)?(?![가-힣])', RANK = '부장|차장|과장|대리|팀장|실장|소장|계장|주임|상무|전무|본부장|지점장|점장|반장|원장|관장|사무장|국장|경위|경사|경감|순경|형사|검사|판사|변호사|교수|선생님?|교사|기자', RANK2 = '사장|회장|대표|이사|총무';
+const PCALL = { has: n => CALL.has(n) || MORECALL.has(n) }, MORECALL = new Set('준호 진호 민규 민석 민혁 민경 민아 소희 소영 선영 선희 은희 은경 은정 은혜 은진 윤정 윤희 윤아 지은 지연 지선 지혜 지원 지나 수경 수연 수정 수민 미정 미라 미희 정은 정아 정훈 정호 정현 재윤 재호 재욱 영준 영민 영훈 영미 영선 상현 상민 상우 성진 성준 성우 세영 세진 세희 나연 나영 다영 다현 도영 도훈 동욱 동민 동건 병철 창민 창호 철민 태호 태우 태영 하영 하윤 한결 현아 현진 현석 형준 혜인 혜리 혜지 호준 희정 희진 규리 경민 경수 기현 기훈 명희 문희 숙희 승아 승호 시연 아영 아름 연희 예지 우빈 우성 원준 유정 유리 유나 이준 이안 인영 종현 종민 주희 주영 주연 준혁 준형 찬우 찬호'.split(' '));
+const PEN = [
+  [new RegExp(`(?<![가-힣])([가-힣]{2})이(?=(?:는|가|를|랑|와|도|의|네|한테|에게|하고)(?![가-힣]))`, 'g'), n => W.given(n) && !W.nounOrWord(n + '이') && (PCALL.has(n) || W.given(n) === 2 && !W.known(n + '이'))],
+  [new RegExp(`(?<![가-힣])([가-힣]{2})(?=이?\\s?(?:${KINW}|남편|아내|아들|딸)${J2}|\\s?(?:씨|양|군|님)${J2}|\\s측${J2})`, 'g'), n => PCALL.has(n) || W.given(n) === 2 && !W.nounOrWord(n) && !W.common(n)],
+  [new RegExp(`(?<![가-힣])([가-힣]{2})(?=(?:은|는|이|가|을|를|과|와|랑|의|한테|에게|네)(?![가-힣]))`, 'g'), (n, t) => PCALL.has(n) && !W.noun(n) && !(n === '보라' && /^보라는/.test(t))],
+  [/(?<![가-힣])([가-힣]{2})(?=이?(?:한테|에게)(?:서|는|도|만)?(?![가-힣]))/g, n => PCALL.has(n)],
+  [new RegExp(`(?<![가-힣])([${SUR}]\\s(?:${RANK}|${RANK2}))${J2}`, 'g'), n => !/^(?:[전현양한각총두제구신주원본타동모여남내외해]|이\s(?:사장|회장|대표|이사|총무|변호사|검사|판사|형사|교수|선생|교사|기자|원장|관장|소장))/.test(n)],
+  [new RegExp(`(?<![가-힣])([김박최정강조윤장임오서권황안송홍유문손배백허](?:${RANK}|${RANK2}))${J2}`, 'g'), n => !W.nounOrWord(n) && !/^(?:조교|정교|정이사|정검사|배대표|안대표|조대리)/.test(n)],
+  [new RegExp(`(?<![A-Za-z])([A-Z][a-z]+)(?=\\s?(?:${RANK}|${RANK2}|씨|님|측)${J2})`, 'g'), n => !COMMON_EN.test(n)],
+];
+export function penNames(text) {
+  const out = new Set(), word = n => { const i = text.indexOf(n); return i < 0 ? n : text.slice(i).match(/^[가-힣]+/)?.[0] || n; };
+  for (const n of [...ownNames(text), ...suspects(text).filter(x => (x.k || 1) === 1)].map(x => x.n)) {
+    // "신청하는", "조사받는", "정리해"처럼 낱말로 풀리는 말의 조각
+    if (/^[가-힣]{3}$/.test(n) && W.hasWords() && W.given(n.slice(1)) !== 2 && !TWOSUR(n) && /[하받해되한할된]$/.test(n) && W.known(n.slice(0, 2)) && (W.known(word(n)) || W.noun(n.slice(0, 2)))) continue;
+    if (W.hasWords() && /^[가-힣]{3}$/.test(n) && W.noun(n.slice(0, 2)) && (/로$/.test(n) || /일$/.test(n) && W.known(word(n)) || /하$/.test(n) && /^(?:는|여|고|다|면|지|기|였|겠|던|려|도록|므로)/.test(word(n).slice(3)))) continue;
+    if (/^[글말돈집법일책방땅차문몸손눈][은는이가을를도]$/.test(n)) continue;
+    if (n === '유일한' || /[률율]$/.test(n) && W.hasWords() && W.noun(n.slice(0, -1))) continue;
+    if (/책$/.test(n) && W.hasWords() && W.noun(n.slice(0, -1))) continue;
+    out.add(n);
+  }
+  for (const n of [...out]) if (/^[가-힣]{2}[와과]$/.test(n) && PCALL.has(n.slice(0, 2))) { out.delete(n); out.add(n.slice(0, 2)); }
+  if (W.hasWords()) for (const [re, ok] of PEN) for (const m of text.matchAll(re)) if (ok(m[1], text.slice(m.index)) && !ROLE.has(m[1]) && !STOP.has(m[1]) && !NOTNAME.has(m[1])) out.add(m[1]);
+  return [...out].filter(n => ![...out].some(x => x !== n && n.startsWith(x) && /^(?:이|은|는|가)$/.test(n.slice(x.length))));
+}
+const TWOSUR = n => W.TWO.some(t => n.startsWith(t));
 // 붙여 썼거나, 성만 떨어졌거나, 모두 띄어 쓴 이름
 const wide = n => { const k = W.TWO.some(t => n.startsWith(t)) ? 2 : 1, B = '(?<![가-힣])', S = '[ \\t\\u00a0]+'; return `${n}|${B}${n.slice(0, k)}${S}${n.slice(k)}|${B}${[...n].join(S)}(?![가-힣]{3})`; };
 const nameRules = names => [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?:이(?=(?:[는가를의와도랑네만]|에게|한테|하고)(?![가-힣])|\\s?${KINW}))?(?=[^가-힣]|(?:이(?=[는가를의와도랑네]|에게)|[은는이가의을를과와에도씨님군양야아]|(?:만|네|맘|이?(?:엄마|아빠|어머니|아버지|오빠|언니|누나|형|동생))(?![가-힣]{2})|에게|한테|께서|랑|하고|처럼|보다)|$)` : isNo(n) ? `(?<!\\d)${spaced(n)}(?!\\d)` : isOrg(n) ? spaced(squash(n)) : !/^[가-힣]{3,5}$/.test(n) ? spaced(n) : wide(n), 'g'), r, isId(n) ? '사건번호·기관' : '이름']);
@@ -954,7 +982,7 @@ export const CASE = [
   ['issue', '핵심 쟁점', '이 사건이 갈리는 지점'],
   ['boss', '대표님 진행 방향', '지시받은 내용을 그대로. 이유를 들었으면 이유도'],
   ['plan', '진행 계획', '무엇을 어떤 순서로 할지. 예: 1) 내용증명 2) 점유이전금지가처분 3) 소 제기'],
-  ['decide', '비교하고 정한 방향', '어느 쪽으로, 왜 정했는지. 대표님께 여쭐 것도 적어 두세요'],
+  ['decide', '비교하고 정한 방향', '어느 쪽으로, 왜 정했는지'],
   ['counter', '상대방의 예상 대응과 대비', ''],
   ['proof', '증거 계획', '가진 것, 모자란 것, 구할 방법'],
   ['settle', '조정·합의에서 물러설 선', ''],
@@ -988,6 +1016,25 @@ export const ADRULE = `변호사 블로그는 광고로 보아 변호사법 제2
 - 돈: 무료 상담, 할인, 환불, 후불, 최저가를 내세우는 말은 쓰지 마.
 - 사건: 의뢰인을 알아볼 수 있으면 쓸 수 없다. 특정 사건의 당사자에게 맡겨 달라고 권하지 마.
 - 이름: 광고마다 변호사 이름을 밝혀야 한다. 내 이름은 가려져 있으니 글 끝에 [변호사 이름] 자리를 남겨 줘.`;
+// 올리기 전에 짚어 줄 말. 위반이라는 뜻이 아니라 다시 볼 자리다. "유일한 증거", "이행을 최고"처럼 광고가 아닌 말은 빼려고 앞뒤 말까지 본다
+const WHOM = '(?:변호사|로펌|법무법인|법률사무소|사무소)';
+const AD = [
+  ['결과를 내세우는 말', /(?:승소|석방|성공|무죄|불송치|기소유예|집행유예|무혐의|인용|구속영장\s?기각)[률율]|(?<![가-힣])승률|\d+\s?%\s?(?:승소|성공|무죄|해결|보장)|(?:승소|무죄|결과|석방|무혐의|집행유예|기소유예)[를을]?\s?(?:보장|약속|장담)[가-힣]*|(?:반드시|무조건|확실히|틀림없이)\s(?:이기|이깁|이겨|승소|무죄|해결|받아\s?드)[가-힣]*/g],
+  ['최고, 유일 같은 말', new RegExp(`(?:업계|국내|전국|지역|대한민국|부산|서울)\\s?(?:최고|최대|최초|유일|1위)|최고의?\\s(?:실력|${WHOM}|전문가|결과|서비스)[가-힣]*|유일(?:한|의)\\s${WHOM}|(?<!\\d)1위|넘버원|No\\.?\\s?1(?!\\d)|독보적[가-힣]*`, 'gi')],
+  ['다른 변호사와 견주는 말', new RegExp(`(?:다른|타|일반)\\s?${WHOM}(?:들)?(?:보다|[와과](?:는|은)?\\s(?:달리|다르|다른|차별)[가-힣]*)`, 'g')],
+  ['전관, 출신, 친분', /전관[가-힣]*|(?:판사|검사|경찰|경찰관|검찰|법원|수사관|재판연구원)\s?출신[가-힣]*|(?:판사|검사|재판부|수사관|경찰)(?:님)?(?:들)?[과와]의?\s?(?:친분|인맥|연고)[가-힣]*/g],
+  ['쓸 수 없는 호칭', /국제\s?변호사|(?:음주운전|음주|성범죄|성폭력|성추행|강제추행|마약|사기|폭행|횡령|배임|보이스피싱|살인|절도|도박)\s?(?:전문\s?)?변호사/g],
+  ['전문이라는 말 (변협에 등록한 분야만 쓸 수 있습니다)', new RegExp(`[가-힣]*\\s?전문\\s?${WHOM}`, 'g')],
+  ['값을 내세우는 말', /무료\s?(?:법률\s?)?상담|상담(?:은|료는?|료가)?\s?무료|(?:수임료|상담료|선임료|착수금|성공보수|비용)[가-힣]*\s?(?:전액\s?)?(?:할인|환불|후불|파격)[가-힣]*|후불제|최저가|반값|할인\s?(?:이벤트|행사)/g],
+];
+export function adWords(text) {
+  const out = [], at = [];
+  for (const [why, re] of AD) for (const m of text.matchAll(re)) {
+    const n = m[0].trim(), i = m.index; if (at.some(([a, b]) => i < b && i + m[0].length > a)) continue; at.push([i, i + m[0].length]);
+    const o = out.find(x => x.why === why); if (!o) out.push({ why, ns: [n] }); else if (!o.ns.includes(n)) o.ns.push(n);
+  }
+  return out;
+}
 export const RULES = `# 또 하나의 나: 이 묶음을 쓰는 규칙
 
 너는 이 자료의 주인인 변호사를 돕는다. 일반적인 답이 아니라 **그 변호사라면 어떻게 판단할지**를 자료에 근거해서 답한다.
