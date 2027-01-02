@@ -292,7 +292,7 @@ details li b{display:table;background:linear-gradient(transparent 52%,#ffe169 52
 .pick i{position:relative}.pick em{position:absolute;left:6px;top:6px;font-style:normal;font-size:15px;line-height:1;padding:5px 9px 6px;border-radius:20px;background:var(--ink);color:#fff}
 body:not(.wide) .pick{grid-template-columns:1fr 1fr;max-height:none}body:not(.wide) .pick button{display:flex;flex-direction:column;text-align:center;align-items:stretch;padding:5px 5px 9px;font-size:20px;min-width:0}body:not(.wide) .pick i{flex:1;height:auto;min-height:74px;margin-bottom:7px}body:not(.wide) .pick small{font-size:14.5px}body:not(.wide) .pick button>span{align-self:auto}
 .big .pick em{font-size:20px;padding:7px 13px 8px}.big:not(.wide) .pick button{font-size:28px}.big:not(.wide) .pick small{font-size:20px}
-.slot.off,.part[hidden]{display:none}body:not([data-view=fix]) .slot{pointer-events:none}#vcars .many{grid-template-columns:repeat(6,1fr)}.many button{grid-column:span 2}.many button:nth-child(n+4){grid-column:span 3}.many svg{height:34px!important}body:not(.big) #vtabs{grid-auto-columns:auto}body:not(.big) #vtabs button{font-size:16px;letter-spacing:-.03em}
+.slot.off,.part[hidden]{display:none}.part em{font-style:normal}.pic{position:relative;display:flex;justify-content:center;align-items:center;width:100%}.rm{display:none;position:relative;margin-top:6px;padding:5px 16px 6px;border-radius:999px;background:var(--ink);color:#fff;font-style:normal;font-weight:400;font-size:17px;line-height:1.2;white-space:nowrap}.rm:after{content:'';position:absolute;inset:-3px -14px -10px}.pic .rm{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%)}.part.on{background:#fff0b8}.part.on .rm{display:block}.part[data-part^=m].on svg{opacity:.45}.part.extra.on small{display:none}.part[data-part=w][data-n='1'] small:first-of-type{display:block}.big .rm{font-size:22px;padding:8px 22px 9px}@media(max-height:640px){.extra .rm{margin-top:3px;font-size:15px;padding:3px 12px 4px}}@media(max-height:480px){.rm{font-size:14px;padding:3px 10px 4px}}#vcars .many{grid-template-columns:repeat(6,1fr)}.many button{grid-column:span 2}.many button:nth-child(n+4){grid-column:span 3}.many svg{height:34px!important}body:not(.big) #vtabs{grid-auto-columns:auto}body:not(.big) #vtabs button{font-size:16px;letter-spacing:-.03em}
 #whygo{background:#fff;color:var(--ink);grid-column:1/-1}.vs #whygo{display:none}#nextt{grid-column:1/-1;background:#d6332a}.on .go #whygo{min-height:50px}
 #sdemo svg{display:block;width:100%;height:auto;border-radius:12px;background:#eef7fe;margin:12px 0}#sci .tabs{margin:0}#stext{margin:0 0 12px;display:flow-root}#shome{background:#fff3c4;border-radius:14px;padding:10px 14px}#shome b{font-size:19px;color:#a84300}#shome p{margin:3px 0 0!important}#shome mark{background:linear-gradient(transparent 52%,#ffd03c 52% 94%,transparent 94%)}#sci .row{margin-top:14px}#shome:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center}#shome p{grid-column:1/-1;margin-top:6px!important}.wait #hud{visibility:hidden}#stest{min-height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:18px}#spick:not([hidden]){min-height:58px}#sci.test #stext{min-height:3.3em}#spick{display:grid;grid-template-columns:1fr 1fr;gap:10px;clear:both}#spick button{min-height:58px;padding:4px 8px;border-radius:14px;background:var(--sun);color:var(--ink);font-size:20px}#spick .dark{background:var(--ink);color:#fff}
 body:not(.wide) .pick button>span,body:not(.wide) .pick small{align-self:center;text-align:center}
@@ -444,7 +444,7 @@ $('#bench').innerHTML=`<path d="M-44 271H684" stroke="#bfd8ef" stroke-width="6"/
  ${wheel(154.8)}${wheel(478.2)}
  <g transform="translate(224 204) scale(.62)"><g class="spin" fill="#ffd23c" stroke="${INK}" stroke-width="3">${teeth}<circle r="21"/><circle r="6" fill="${INK}"/></g></g>
  ${slot('motor',283,228,.84,'모터 자리')}${slot('back',BACK[0],BACK[1],.66,'뒤 범퍼 댐퍼 자리')}${slot('front',FRONT[0],FRONT[1],.66,'앞 범퍼 댐퍼 자리')}${slot('roll1',RB[0],RB[1],.6,'뒤 롤러 자리')}${slot('roll2',RF[0],RF[1],.6,'앞 롤러 자리')}${slot('tyre1',154.8,218,1,'뒷바퀴 타이어 자리')}${slot('tyre2',478.2,218,1,'앞바퀴 타이어 자리')}${slot('xbar1',68,252,.62,'뒤 범퍼 자리')}${slot('xbar2',574,256,.62,'앞 범퍼 자리')}${slot('cbody',330,164,1.9,'차체 자리')}`;
-$('#tray').innerHTML=['m1','m2','m3','r','w','t','b','c'].map(p=>{const q={w:['댐퍼','쿵 내려와도 안 튀어',`무게 +${DAMPG} g`],r:['2층 롤러','코너에서 안 넘어져','무게 그대로'],t:['말랑 타이어','얼음에서 안 미끄러져','무게 그대로'],b:['튼튼 범퍼','덜컹거려도 안 휘어',`무게 +${BUMPG} g`],c:['가벼운 차체','언덕을 쑥쑥 올라가',`무게 -${LITEG} g`]}[p]||[M[p].n,`힘 ${cells(M[p].lift)}칸`,`속도 1초에 ${M[p].v.toFixed(1)} m`];return `<button class="part ${p[1]?'':'extra'}" data-part="${p}"><svg viewBox="${p[1]?'0 0 100 56':'-4 -5 108 66'}">${art(p)}</svg><span>${q[0]}${q.slice(1).map((t,i)=>`<small${i&&!p[1]?` class="g ${/\+/.test(t)?'up':/-/.test(t)?'dn':''}"`:''}>${t}</small>`).join('')}</span></button>`}).join('');
+$('#tray').innerHTML=['m1','m2','m3','r','w','t','b','c'].map(p=>{const q={w:['댐퍼','쿵 내려와도 안 튀어',`무게 +${DAMPG} g`],r:['2층 롤러','코너에서 안 넘어져','무게 그대로'],t:['말랑 타이어','얼음에서 안 미끄러져','무게 그대로'],b:['튼튼 범퍼','덜컹거려도 안 휘어',`무게 +${BUMPG} g`],c:['가벼운 차체','언덕을 쑥쑥 올라가',`무게 -${LITEG} g`]}[p]||[M[p].n,`힘 ${cells(M[p].lift)}칸`,`속도 1초에 ${M[p].v.toFixed(1)} m`];return `<button class="part ${p[1]?'':'extra'}" data-part="${p}"><i class="pic"><svg viewBox="${p[1]?'0 0 100 56':'-4 -5 108 66'}">${art(p)}</svg>${p[1]?'<b class="rm">제거</b>':''}</i><span><em>${q[0]}</em>${q.slice(1).map((t,i)=>`<small${i&&!p[1]?` class="g ${/\+/.test(t)?'up':/-/.test(t)?'dn':''}"`:''}>${t}</small>`).join('')}</span>${p[1]?'':'<b class="rm">제거</b>'}</button>`}).join('');
 $('#pick').innerHTML=Object.keys(TR).map(k=>`<button role="radio" data-track="${k}"><i style="background-image:url(track-${k}-near.png)"><em>${TR[k].tag}</em><svg class="lk" viewBox="0 0 40 44" aria-hidden="true"><path d="M11 20V13a9 9 0 0118 0v7" fill="none" stroke="#1f2b5f" stroke-width="5"/><rect x="5" y="19" width="30" height="22" rx="6" fill="#ffd23c" stroke="#1f2b5f" stroke-width="4"/><circle cx="20" cy="30" r="3.6" fill="#1f2b5f"/></svg></i><span>${TR[k].n}</span><small>${TR[k].s}</small></button>`).join('');
 /* 카메라 단추: 같은 차를 돋보기로, 위에서, 옆에서 본 모습 */
 const icoCar='<path d="M5 3h4v7H5z" fill="#1f2b5f"/><path d="M1 0h11v4H1z" fill="#d6332a"/><path d="M2 14V8l12-2 6-5h9l6 6 9 3v4z" fill="#f26522"/><path d="M21 6l3-3h5l3 3z" fill="#bfe5ff"/><g fill="#1f2b5f"><circle cx="11" cy="14" r="5"/><circle cx="35" cy="14" r="5"/></g><g fill="#ffd23c"><circle cx="11" cy="14" r="2"/><circle cx="35" cy="14" r="2"/></g>';
@@ -493,7 +493,7 @@ const slotKind=k=>({m:'m',r:'r',t:'t',x:'b',c:'c'})[k[0]]||'w',partKind=p=>p[1]?
 function draw(){
   document.body.classList.toggle('fitted',!!motor);
   document.querySelectorAll('.slot').forEach(s=>{const k=s.dataset.slot,p=has(k);s.classList.toggle('full',!!p);s.classList.toggle('off',!p&&!mine(slotKind(k)));s.querySelector('.in').innerHTML=p?art(p,1):''});
-  document.querySelectorAll('.part').forEach(b=>{const p=b.dataset.part;b.hidden=!mine(partKind(p));b.classList.toggle('out',{w:count()===2,r:roll,t:soft,b:firm,c:lite}[p]??p===motor)});weigh();$('#tray').dataset.n=trayOf(track).length;document.body.classList.toggle('lite',lite);
+  document.querySelectorAll('.part').forEach(b=>{const p=b.dataset.part;b.hidden=!mine(partKind(p));b.classList.toggle('on',!!({w:count(),r:roll,t:soft,b:firm,c:lite}[p]??p===motor));const n=count();if(p==='w'&&b.dataset.n!=n){b.dataset.n=n;b.querySelector('em').textContent='댐퍼'+(n?` ${n}개`:'');const q=b.querySelectorAll('small');q[0].textContent=n===1?'눌러서 하나 더!':'쿵 내려와도 안 튀어';q[1].textContent=`무게 +${DAMPG*(n||1)} g`}});weigh();$('#tray').dataset.n=trayOf(track).length;document.body.classList.toggle('lite',lite);
   dirty=true;document.body.dataset.course=track;
   $('#btitle').textContent=TR[track].n+' 앨범';$('#no').textContent=TR[track].no;
   document.querySelectorAll('[data-track]').forEach(b=>{const t=b.dataset.track,o=isOpen(t)||t===track&&quest;b.setAttribute('aria-checked',t===track);b.classList.toggle('lock',!o);b.classList.toggle('fresh',t===fresh);b.setAttribute('aria-disabled',!o);b.lastChild.textContent=o?TR[t].s:'아직 잠겼어'});
@@ -654,25 +654,26 @@ function install(p,s,from){
   else{motor=p;spinV=M[p].v/2.25;spinT=1.4;say('딸깍! '+M[p].n+'를 끼웠어!'+(quest?' 올라갈 수 있을까? ‘다 끼웠어’를 눌러 봐!':p==='m1'?' 느리지만 힘이 제일 세!':''))}
   beep(520,.05);beep(780,.08,.06);resetCar();draw();
 }
-function remove(s){const k=slotKind(s);if(k==='m')motor=null;else if(k==='r')roll=false;else if(k==='t')soft=false;else if(k==='b')firm=false;else if(k==='c')lite=false;else if(track==='king')damp={back:false,front:false};else damp[s]=false;beep(300,.08);resetCar();draw();say(k==='m'?'모터를 뺐어! 다른 모터를 끼워 봐.':k==='r'?'기본 롤러로 바꿨어!':k==='t'?'기본 타이어로 바꿨어!':k==='b'?'기본 범퍼로 바꿨어!':k==='c'?'기본 차체로 바꿨어! 차가 다시 무거워졌어.':'댐퍼를 뗐어!')}
+function remove(s){const k=slotKind(s);if(k==='m')motor=null;else if(k==='r')roll=false;else if(k==='t')soft=false;else if(k==='b')firm=false;else if(k==='c')lite=false;else if(track==='king')damp={back:false,front:false};else damp[s]=false;beep(300,.08);resetCar();draw();say(k==='m'?'모터를 뺐어! 다른 모터를 끼워 봐.':k==='r'?'기본 롤러로 바꿨어!':k==='t'?'기본 타이어로 바꿨어!':k==='b'?'기본 범퍼로 바꿨어!':k==='c'?'기본 차체로 바꿨어! 차가 다시 무거워졌어.':'댐퍼를 뗐어!'+(count()?' 하나 남았어!':''))}
+const takeOff=p=>remove(p==='w'?damp.front?'front':'back':{r:'roll1',t:'tyre1',b:'xbar1',c:'cbody'}[p]||'motor');
 function tapPart(p){
-  /* 다시 누르면 기본 부품으로 돌아간다 */
-  const q={r:[roll,'roll1'],t:[soft,'tyre1'],b:[firm,'xbar1'],c:[lite,'cbody']}[p];if(q)return q[0]?remove(q[1]):install(p,q[1]);
-  if(p!=='w')return install(p,'motor');
-  if(count()===2)return say('댐퍼를 다 달았어! 떼려면 차에 달린 댐퍼를 눌러 봐.');
+  /* 끼운 부품은 그 칸의 '제거'를 눌러 뺀다. 댐퍼는 하나 달았을 때 한 번 더 누르면 하나 더 단다 */
+  const q={r:[roll,'roll1'],t:[soft,'tyre1'],b:[firm,'xbar1'],c:[lite,'cbody'],w:[count()===2]}[p]||[p===motor,'motor'];
+  if(q[0]){beep(380,.07);return say('벌써 끼웠어! 빼려면 [제거]를 눌러 줘!')}
+  if(p!=='w')return install(p,q[1]);
   install('w',damp.back?'front':'back');
 }
 function tapSlot(s){
   if(!mine(slotKind(s)))return say(track==='king'?'왕중왕전은 모두 보통 모터로 달려!':'흔들 트랙에는 2층 롤러가 늘 달려 있어!');
-  if(s==='motor')return say(motor?'모터를 잡고 밖으로 끌어 봐!':'여기에 모터를 끼워 줘!');
+  if(s==='motor')return say(motor?'빼려면 [제거]를 눌러 줘!':'여기에 모터를 끼워 줘!');
   if(has(s))remove(s);else install(slotKind(s),s);
 }
 const ghost=$('#ghost');let drag=null;
 document.addEventListener('pointerdown',e=>{
   if(race||drag||e.button)return;audio();
   const b=e.target.closest('.part'),s=e.target.closest('.slot');if(!b&&!s)return;
-  const id=s&&s.dataset.slot,p=b?b.dataset.part:mine(slotKind(id))&&has(id)||null;if(b&&p==='w'&&count()===2)return tapPart('w');
-  drag={id:e.pointerId,p,x:e.clientX,y:e.clientY,b,s:id,on:false};
+  const id=s&&s.dataset.slot,rm=b&&e.target.closest('.rm'),p=rm?null:b?b.dataset.part:mine(slotKind(id))&&has(id)||null;if(b&&p&&b.classList.contains('on')&&!(p==='w'&&count()===1))return tapPart(p);
+  drag={id:e.pointerId,p,x:e.clientX,y:e.clientY,b,s:id,on:false,rm:rm&&b.dataset.part};
   if(p)e.preventDefault();
 });
 window.addEventListener('pointermove',e=>{
@@ -686,12 +687,12 @@ function dropAt(p,x,y){let best=null,bd=1e9;document.querySelectorAll('.slot').f
   const r=s.querySelector('.hole').getBoundingClientRect(),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(d<bd){bd=d;best=s.dataset.slot}});return bd<40?best:null}
 window.addEventListener('pointerup',e=>{
   if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;ghost.style.display='none';want(null);
-  if(!d.on)return d.b?tapPart(d.p):tapSlot(d.s);
+  if(d.rm)return Math.hypot(e.clientX-d.x,e.clientY-d.y)<30&&takeOff(d.rm);if(!d.on)return d.b?tapPart(d.p):tapSlot(d.s);
   const s=dropAt(d.p,e.clientX,e.clientY-16);
   if(s)install(d.p,s,d.b||d.p!=='w'?null:d.s);else if(!d.b)remove(d.s);else{beep(220,.1);draw();say('자동차의 노란 자리에 놓아 줘!')}
 });
 window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){drag=null;ghost.style.display='none';want(null);draw()}});
-document.addEventListener('click',e=>{const b=e.target.closest('.part');if(b&&e.detail===0&&!race)tapPart(b.dataset.part)});
+document.addEventListener('click',e=>{const b=e.target.closest('.part');if(b&&e.detail===0&&!race){const p=b.dataset.part;b.classList.contains('on')&&!(p==='w'&&count()===1)?takeOff(p):tapPart(p)}});
 document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s&&!race&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapSlot(s.dataset.slot)}});
 /* ---- 색칠 ---- */
 const AREA={body:'차체',stripe:'무늬',wing:'날개',hub:'바퀴'};
@@ -1087,7 +1088,7 @@ function endVs(){
 $('#nextt').onclick=()=>{const t=ROAD[ROAD.indexOf(track)+1];if(race||!t)return;audio();beep(620,.08);beep(930,.14,.08);fresh=null;home(2);enter(t);resetCar();draw();goStep(2,1);say(t==='king'?'왕중왕 트랙이야! 어떤 부품이 필요할까?':`${TR[t].n}이야! 어떤 부품을 달까?`)};
 function vsCars(){const king=track==='king';
   $('#vme').textContent=NAME.me+'!';
-  $('#vcars').innerHTML=['me','foe'].map(w=>{const m=w==='me'?motor:foe.m,n=w==='me'?kit():foe.n;return `<figure>${carPic(w,m,n)}<figcaption>${esc(NAME[w])}</figcaption>${king?`<p>${M.m2.n}</p><div class="kit many" role="group" aria-label="${esc(NAME[w])} 부품">${PARTS.map(([q,i,t])=>`<button data-w="${w}" data-n="${i}" aria-pressed="${!!(n&i)}" aria-label="${t}"><svg viewBox="-4 -5 108 66">${art(q)}</svg></button>`).join('')}</div><p>${howMany(n)}</p>`:`<div class="kit" role="group" aria-label="${esc(NAME[w])} 모터">${Object.keys(M).map((k,i)=>`<button data-w="${w}" data-m="${k}" aria-pressed="${k===m}" aria-label="${M[k].n}"><img src="${ART.motors[i]}" alt=""></button>`).join('')}</div><p>${M[m].n}</p><div class="kit" role="group" aria-label="${esc(NAME[w])} 둘째 부품" style="grid-template-columns:repeat(${kits().length},1fr)">${kits().map(k=>`<button data-w="${w}" data-n="${k}" aria-pressed="${k===(n&15)}" aria-label="${kitName(k)}">${kind()==='w'?k:k?`<svg viewBox="0 -3 100 60">${art(kind())}</svg>`:'기본'}</button>`).join('')}</div><p>${kitName(n)}</p>`}</figure>`}).join('');
+  $('#vcars').innerHTML=['me','foe'].map(w=>{const m=w==='me'?motor:foe.m,n=w==='me'?kit():foe.n;return `<figure>${carPic(w,m,n)}<figcaption>${esc(NAME[w])}</figcaption>${king?`<p>${M.m2.n}</p><div class="kit many" role="group" aria-label="${esc(NAME[w])} 부품">${PARTS.map(([q,i,t])=>`<button data-w="${w}" data-n="${i}" aria-pressed="${!!(n&i)}" aria-label="${t}"><svg viewBox="-4 -5 108 66">${art(q)}</svg></button>`).join('')}</div><p>${howMany(n)}</p>`:`<div class="kit" role="group" aria-label="${esc(NAME[w])} 모터">${Object.keys(M).map((k,i)=>`<button data-w="${w}" data-m="${k}" aria-pressed="${k===m}" aria-label="${M[k].n}"><img src="${ART.motors[i]}" alt=""></button>`).join('')}</div><p>${M[m].n}</p><div class="kit" role="group" aria-label="${esc(NAME[w])} 둘째 부품" style="grid-template-columns:repeat(${kits().length},1fr)">${kits().map(k=>`<button data-w="${w}" data-n="${k}" aria-pressed="${k===(n&15)}" aria-label="${kitName(k)}">${kind()==='w'?k+'개':k?`<svg viewBox="0 -3 100 60">${art(kind())}</svg>`:'기본'}</button>`).join('')}</div><p>${kitName(n)}</p>`}</figure>`}).join('');
   document.querySelectorAll('#vtabs button').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===track))}
 function openVs(){dressFoe();if(!motor)motor='m1';foe=foe||{m:motor==='m1'?'m3':'m1',n:0};foeFit();draw();vsCars();$('#versus').showModal();$('#versus').scrollTop=0;say(`두 차가 경주를 해! ${track==='king'?'':'모터와 '}부품을 고르고, 누가 이길지 맞혀 봐!`,'두 차로 경주해 보자!')}
 /* 왕중왕전은 둘 다 보통 모터로 달리고, 부품은 여러 개를 달 수 있다 */
