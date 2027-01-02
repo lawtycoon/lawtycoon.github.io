@@ -936,12 +936,19 @@ async function sortWins(now) {
   const l = await D.list(folder, T.MINE); for (const c of cases.filter(c => C.OUTCOMES.includes(c.outcome))) { const pre = T.tag(caseDir(c.name)), to = T.winBox(c.outcome); for (const [p, file] of l) { const q = p.split('/'), f = q.pop(), at = `${T.MINE}/${p}`; if (q[0] === '홍보' || !T.belongs(f, pre) || now.has(at) || `${to}/${f}` === at) continue; await D.write(folder, `${to}/${f}`, new Blob([await file.arrayBuffer()])); await D.remove(folder, at); } }
 }
 const wordOf = t => O.makeDocx(t.replace(/^---[\s\S]*?\n---\s*/, '').split('\n').map(l => ({ b: /^\s*#{1,6}\s/.test(l), t: l.replace(/^\s*#{1,6}\s+/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trimEnd() })));
+// 새 비식별 문서를 저장하고 나면, 놓칠 수 있음을 알리고 재비식별화를 할지 묻는다
+let ask3 = [];
+function askAgain(l) {
+  const gs = [...new Set(l.filter(i => SUB[i.type]).map(i => metaOf(i)['사건 묶음'] || metaOf(i)['사건번호']).filter(Boolean))], d = $('rd'); if (!gs.length || d.open) return;
+  $('rd-t').textContent = `${gs.length === 1 ? gs[0] : `사건 ${gs.length}건`}의 비식별 문서 ${l.length}개를 저장했습니다.`;
+  $('rd-yes').onclick = () => { d.close(); goAgain(gs.length === 1 ? gs[0] : '*'); }; $('rd-no').onclick = () => d.close(); d.showModal(); $('rd-yes').focus();
+}
 async function saveAll() {
   if (!lastLook()) return;
   if (!folder && !await (waiting ? connect(waiting) : choose2())) return;
   $('save').disabled = true; say('저장하는 중…');
   try {
-    mineText = ownFiles(); const files = pack(), docs = await maskedDocs(files);
+    mineText = ownFiles(); const files = pack(), docs = await maskedDocs(files), newly = docs.filter(([, , it]) => it.okRes !== it.res).map(x => x[2]);
     const out = C.toDisk(files); const mem = p => C.memPath(p), glass = (o, p) => o[p] ? T.mirror(mem(p), C.parseMeta(o[p]), C.STR_AREA) : '';
     for (const p in out) if (disk[p] !== out[p]) { await D.write(folder, `${LIB}/${p}`, out[p]); const g0 = glass(disk, p), g = glass(out, p); if (g0 && g0 !== g) await D.remove(folder, g0); if (g) await put1(g, await wordOf(out[p])); }
     for (const p in disk) if (!(p in out)) { await D.remove(folder, `${LIB}/${p}`); if (glass(disk, p)) await D.remove(folder, glass(disk, p)); }
@@ -953,9 +960,10 @@ async function saveAll() {
     await redoDocs(now); const raws = await saveOriginals(docs); await sortWins(now); await caseBoxes(dirsOf(docs)); await D.mkdirs(folder, T.TOP); savePeople(); const bk = await backup();
     disk = out; lib = { ...files }; drawAsk(); base = Object.fromEntries(Object.entries(files).filter(([p]) => !isOwn(p)));
     try { localStorage.setItem('lawpack-synced', ownKey(files)); localStorage.setItem('lawpack-own', ownKey(Object.fromEntries(mineText))); localStorage.setItem('lawpack-words', wordKey(mineText)); localStorage.removeItem('lawpack-gone'); } catch {}
-    oneTap = false; $('r-after').hidden = !docs.length; chime(true); say(`저장했습니다. ${folder.name}${docs.length ? ` > ${[...new Set([...dirsOf(docs)].map(d => show(T.home(d))))].slice(0, 4).join(', ') || show(T.GOT)} (비식별문서 ${docs.length}개${raws ? `, 원본 ${raws}개` : ''})` : ''}${bk ? ' ' + bk : ''}`);
+    oneTap = false; ask3 = newly; $('r-after').hidden = !docs.length; chime(true); say(`저장했습니다. ${folder.name}${docs.length ? ` > ${[...new Set([...dirsOf(docs)].map(d => show(T.home(d))))].slice(0, 4).join(', ') || show(T.GOT)} (비식별문서 ${docs.length}개${raws ? `, 원본 ${raws}개` : ''})` : ''}${bk ? ' ' + bk : ''}`);
   } catch (e) { console.error(e); say('저장하지 못했습니다. 워드나 한글에서 열어 둔 파일을 닫고 다시 눌러 주세요.', true); }
   gate(); drawDirty(); if (after && $('dirty').hidden) { const f = after; after = null; f(); }
+  if (ask3.length) { const l = ask3; ask3 = []; askAgain(l); }
 }
 async function saveZip() {
   if (!lastLook()) return;
