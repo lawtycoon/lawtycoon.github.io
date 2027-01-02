@@ -1,6 +1,7 @@
 // 날짜 고르기: 오늘이 먼저 적혀 있고, 누르면 달력이 뜬다
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const WEEK = '일월화수목금토', iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, at = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+export { iso };
 export const now = () => iso(new Date());
 export const full = s => s.length === 6 ? `${+s.slice(0, 2) > 69 ? 19 : 20}${s.slice(0, 2)}-${s.slice(2, 4)}-${s.slice(4)}` : s;
 export const say = s => { const d = at(s); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEK[d.getDay()]})`; };
