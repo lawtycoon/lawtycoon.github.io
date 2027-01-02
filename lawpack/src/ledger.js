@@ -13,8 +13,9 @@ export function nextTalk(kind, year, used) {
   let n = 0; for (const u of used) { const m = TALK.exec(u || ''); if (m && m[1] === kind && +m[2] === year) n = Math.max(n, +m[3]); }
   return `상담_${kind}_${year}_${String(n + 1).padStart(2, '0')}`;
 }
-// 사건은 새 번호부터, 상담은 상담한 날이 가까운 것부터
-export const sorted = rows => [rows.filter(r => !isTalk(r.id)).reverse(), rows.filter(r => isTalk(r.id)).sort((a, b) => (b.day || '').localeCompare(a.day || '') || b.id.localeCompare(a.id))];
+const yearOf = r => +(ID.exec(r.id)?.[2] || 0);
+// 사건은 가까운 해의 새 번호부터, 상담은 상담한 날이 가까운 것부터
+export const sorted = rows => [rows.filter(r => !isTalk(r.id)).reverse().sort((a, b) => yearOf(b) - yearOf(a)), rows.filter(r => isTalk(r.id)).sort((a, b) => (b.day || '').localeCompare(a.day || '') || b.id.localeCompare(a.id))];
 export const sameRow = (a, b) => { const x = nos(a), y = nos(b); return x.length && y.length ? x.some(n => y.includes(n)) : !!flat(a.client) && flat(a.client) === flat(b.client) && (!a.foe || !b.foe || flat(a.foe) === flat(b.foe)); };
 // 한마디에서 사건을 찾는다: 번호 → 실제 사건번호 → 사건 이름이나 사람 이름. 둘 이상이면 고르게 한다
 export function find(rows, text) {
