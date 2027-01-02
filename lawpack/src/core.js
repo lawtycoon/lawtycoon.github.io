@@ -733,10 +733,22 @@ export function keywords(md, max = 10) {
   for (const [w, n] of list) { if (out.length >= max) break; if (out.some(o => hasKey(o, w) && sc.get(o) * 1.6 > n)) continue; for (let i = out.length; i--;) if (hasKey(w, out[i]) && n * 1.6 > sc.get(out[i])) out.splice(i, 1); out.push(w); }
   return out;
 }
-// 고른 키워드를 그 말이 나오는 장에만 적는다. 어느 장에도 없는 말은 내가 붙인 것이므로 모든 장에 적는다
-export function putKeys(files, keys) {
+// 장마다 그 장에서 뽑은 말을 저절로 적고, 고르거나 더한 말은 그 말이 나오는 장에 먼저 적는다. 어느 장에도 없는 말은 내가 붙인 것이므로 모든 장에 적는다. off: 내가 끈 말
+export function putKeys(files, keys = [], off = []) {
   const all = files.map(f => f[1].replace(/^---[\s\S]*?\n---\s*/, '') + (parseMeta(f[1])['쟁점'] || '')), free = keys.filter(k => !all.some(t => hasKey(t, k)));
-  return files.map(([p, t], i) => { const ks = keys.filter(k => free.includes(k) || hasKey(all[i], k)).map(k => yml(k).replace(/;/g, ' ')), x = t.replace(/\n키워드: [^\n]*(?=[\s\S]*?\n---)/, ''); return [p, ks.length ? x.replace(/\n(쟁점: [^\n]*|쟁점:)(?=\n)/, (m, l) => `\n${l}\n키워드: ${ks.join('; ')}`) : x]; });
+  return files.map(([p, t], i) => {
+    const ks = keys.filter(k => free.includes(k) || hasKey(all[i], k)); for (const k of keywords([t], 6)) if (ks.length < 10 && !off.includes(k) && !ks.some(x => hasKey(x, k) || hasKey(k, x))) ks.push(k);
+    const hd = t.match(/^---[\s\S]*?\n---/)?.[0]; if (!hd) return [p, t];
+    return [p, hd.replace(/\n키워드:[^\n]*/, '').replace(/\n쟁점:[^\n]*/, m => `${m}\n키워드: ${ks.map(k => yml(k).replace(/;/g, ' ')).join('; ')}`) + t.slice(hd.length)];
+  });
+}
+// 어떤 사건에서 쓸 자료인지: 내가 매긴 사건 번호나 키워드
+export const usesIn = t => (parseMeta(t)['활용할 사건'] || '').split('; ').filter(Boolean);
+export const putUses = (files, uses) => files.map(([p, t]) => { const hd = t.match(/^---[\s\S]*?\n---/)?.[0]; if (!hd) return [p, t]; const h = hd.replace(/\n활용할 사건:[^\n]*/, ''); return [p, (uses.length ? h.replace(/\n---$/, () => `\n활용할 사건: ${uses.map(u => yml(u).replace(/;/g, ' ')).join('; ')}\n---`) : h) + t.slice(hd.length)]; });
+// 키워드 없이 저장된 예전 책·노트·판결에도 저절로 채운다
+export function fillKeys(files) {
+  for (const p in files) if (/^[1D9452]_/.test(p) && !/^---[\s\S]*?\n키워드:[\s\S]*?\n---/.test(files[p].slice(0, 6000))) files[p] = putKeys([[p, files[p]]])[0][1];
+  return files;
 }
 /* ---------- 파일 만들기 ---------- */
 export const safe = (s, n = 40) => (s.replace(/[\\/:*?"<>|#%\[\]\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n).trim().replace(/[. ]+$/, '') || '자료');
@@ -747,7 +759,7 @@ const pageRange = ch => {
 };
 // 프로그램 안에서는 "7_내서면/민사/사건번호1 대여금/제목"으로 다루고, 폴더에는 "사건별/민사/사건번호1 대여금/내 서면/제목"으로 저장한다
 export const BYCASE = '사건별';
-const KDIR = Object.values(KINDS).map(k => k.dir).join('|'), SDIR = Object.keys(SUB).map(k => TYPES[k].dir).join('|');
+const KDIR = ['상담', ...Object.values(KINDS).map(k => k.dir)].join('|'), SDIR = Object.keys(SUB).map(k => TYPES[k].dir).join('|');
 const subOf = d => SUB[Object.keys(SUB).find(k => TYPES[k].dir === d)], dirOfSub = n => TYPES[Object.keys(SUB).find(k => SUB[k] === n)].dir;
 export const diskText = t => t.replace(new RegExp(`(${SDIR})/(${KDIR})/([^/\\n|]+)/(?=[^/\\n|]+/\\d{3}_)`, 'g'), (m, d, k, c) => `${BYCASE}/${k}/${c}/${subOf(d)}/`);
 export const diskPath = p => diskText(p);
@@ -765,7 +777,7 @@ export function renderDoc(doc) {
     if (jud) meta.push(['법원', doc.j.court], ['사건번호', doc.j.no], ['사건명', doc.j.name], ['선고일', doc.j.date], ['확정 여부', '확인 필요'], ['주문', doc.j.order]);
     else if (brief) meta.push(['서면 종류', doc.j.kind], ['낸 곳', doc.j.court], ['사건번호', doc.j.no], ['사건명', doc.j.name], ['작성일', doc.j.date], ['주장 목차', ch.paras.filter(p => p.lvl && p.lvl <= 5).map(p => p.t).join(' / ').slice(0, 300)]);
     else if (doc.type === 'evid') meta.push(['증거번호', doc.exhibit], ['낸 쪽', doc.by], ['사건번호', doc.no], ['입증취지', doc.what]);
-    else { meta.push(['저자', doc.author], ['판·발행연도', doc.edition]); if (isBook(doc.type)) meta.push(['쓰는 때', BOOK_USE[useOf(doc)][0]], ['학습 방향', learnOf(doc).map(k => LEARN[k][0]).join(', ')], ['특히 배울 점', doc.focus]); if (doc.type === 'fix') meta.push(['서면 종류', doc.what]); if (doc.type === 'digest') meta.push(['출처 파일', (doc.from || []).join('; ')]); }
+    else { meta.push(['저자', doc.author], ['판·발행연도', doc.edition]); if (isBook(doc.type)) meta.push(['쓰는 때', BOOK_USE[useOf(doc)][0]], ['학습 방향', learnOf(doc).map(k => LEARN[k][0]).join(', ')], ['활용할 사건', '']); if (doc.type === 'fix') meta.push(['서면 종류', doc.what]); if (doc.type === 'digest') meta.push(['출처 파일', (doc.from || []).join('; ')]); }
     if (brief || doc.type === 'mine' || doc.type === 'evid') meta.push(['사건 묶음', doc.group], ['내 쪽', doc.side], ['결과', doc.outcome]);
     meta.push(['쪽', pr], ['쟁점', issue], ['관련 조문', findLaws(text).slice(0, 40).join('; ')], ['관련 판례', findCases(text).filter(x => x !== (doc.j && doc.j.no)).slice(0, 40).join('; ')], ['한 줄 요약', '']);
     const last = ch.path[ch.path.length - 1];
@@ -1027,7 +1039,7 @@ CLAUDE.md의 규칙을 읽고, 사건별, 2_배운것, 4_수집판결문, 5_변�
 
 ## 9. 책을 정한 방향대로 학습하기
 
-1_책 또는 D_법률자료집에서 [책 이름]을 한 장씩 읽고, 파일 맨 위의 "학습 방향"과 "특히 배울 점"에 맞춰 학습 노트를 써 줘. 책을 줄여 옮기지 말고 그 방향에 필요한 것만 네 말로 정리하고, 항목마다 쪽수를 적어 줘.
+1_책 또는 D_법률자료집에서 [책 이름]을 한 장씩 읽고, 파일 맨 위의 "학습 방향"과 "활용할 사건"에 맞춰 학습 노트를 써 줘. 책을 줄여 옮기지 말고 그 방향에 필요한 것만 네 말로 정리하고, 항목마다 쪽수를 적어 줘.
 내가 확인하면 9_학습노트에 저장해 줘.
 
 ## 8. 내 서면에서 문체 배우기

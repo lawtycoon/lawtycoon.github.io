@@ -92,11 +92,13 @@ export const BRIEFS = { 민사: ['소장', '답변서', '준비서면', '항소�
 // 사건에 적은 말과 많이 겹치는 판결문·노트·책을 고른다. 흔한 말은 덜 친다
 const COMMON_WORDS = new Set('원고 피고 사건 판결 법원 주장 진행 계획 방향 의뢰인 상대방 한다 있다 없다 경우 대한 위한 그리고 먼저 다툰다 민사 형사 행정 가사 이유 사실 인정 제출 청구 요청사항 목표 기록'.split(' '));
 const words = t => new Set((t.match(/[가-힣]{2,}/g) || []).map(w => w.length > 2 ? w.replace(/(?:으로|에서|에게|하고|하는|한다|했다|부터|까지|은|는|이|가|을|를|의|에|로|와|과|도|만)$/, '') : w).filter(w => w.length > 1 && !COMMON_WORDS.has(w)));
-export function related(lib, text, max = 5, room = 60000, re = /^[1249D]_/) {
-  const ps = Object.keys(lib).filter(p => re.test(p) && !p.startsWith(FORM) && !/공부용|내가 물어볼 때만/.test(C.parseMeta(lib[p])['쓰는 때'] || '')), ws = [...words(text)], has = ws.map(w => ps.filter(p => lib[p].includes(w)));
+export function related(lib, text, max = 5, room = 60000, re = /^[1249D]_/, now = '') {
+  const ps = Object.keys(lib).filter(p => re.test(p) && !p.startsWith(FORM) && (!/공부용|내가 물어볼 때만/.test(C.parseMeta(lib[p])['쓰는 때'] || '') || now && C.usesIn(lib[p]).includes(now))), ws = [...words(text)], has = ws.map(w => ps.filter(p => lib[p].includes(w)));
   const score = new Map(); has.forEach(l => l.forEach(p => { const o = score.get(p) || [0, 0]; o[0] += Math.log(1 + ps.length / l.length); o[1]++; score.set(p, o); }));
   // 자료에 붙인 키워드가 이번 사건에도 나오면 그 장을 앞세운다
   for (const p of ps) { const hit = (C.parseMeta(lib[p])['키워드'] || '').split('; ').filter(k => k && C.hasKey(text, k)); if (hit.length) { const o = score.get(p) || [0, 0]; o[0] += hit.length * 4; o[1] += hit.length * 2; score.set(p, o); } }
+  // 이 사건에서 쓰겠다고 내가 지정한 자료가 가장 먼저다. 키워드로 지정했으면 그 말이 나오는 사건에서 앞세운다
+  for (const p of ps) for (const u of C.usesIn(lib[p])) { const at = u === now ? 1000 : C.hasKey(text, u) ? 20 : 0; if (at) { const o = score.get(p) || [0, 0]; score.set(p, [o[0] + at, o[1] + 2]); } }
   const out = []; for (const [p, [, n]] of [...score].sort((a, b) => b[1][0] - a[1][0])) { if (out.length >= max) break; if (n < 2 || lib[p].length > room) continue; out.push(p); room -= lib[p].length; }
   return out;
 }
@@ -136,12 +138,12 @@ export function suggest(lib, task, group, mode, what = '', q = '') {
     const sf = fixes.filter(p => what && C.parseMeta(lib[p])['서면 종류'] === what); (sf.length ? sf : fixes).slice(-2).forEach(p => out.add(p));
     const same = mine.filter(p => what && (C.parseMeta(lib[p])['서면 종류'] || '').includes(what)); (same.length ? same : mine).slice(-3).forEach(p => out.add(p));
     if (g) past(lib, g).forEach(p => out.add(p));
-    if (g) related(lib, g.paths.filter(p => p[0] === '6').map(p => body(lib[p]).replace(/\n## 진행 기록[\s\S]*/, '').replace(/^## .*$/gm, '')).join('\n') + '\n' + q).forEach(p => out.add(p));
+    if (g) related(lib, g.paths.filter(p => p[0] === '6').map(p => body(lib[p]).replace(/\n## 진행 기록[\s\S]*/, '').replace(/^## .*$/gm, '')).join('\n') + '\n' + q, 5, 60000, /^[1249D]_/, group).forEach(p => out.add(p));
     else if (q.trim()) related(lib, q).forEach(p => out.add(p));
   }
   if (task === 'think') {
     past(lib, g, 3, q).forEach(p => out.add(p)); Object.keys(lib).filter(p => p.startsWith('B_')).sort().slice(-1).forEach(p => out.add(p));
-    related(lib, q + '\n' + (g ? g.paths.filter(p => p[0] === '6').map(p => body(lib[p]).replace(/\n## 진행 기록[\s\S]*/, '').replace(/^## .*$/gm, '')).join('\n') : ''), 6, 60000, /^[12459D]_/).forEach(p => out.add(p));
+    related(lib, q + '\n' + (g ? g.paths.filter(p => p[0] === '6').map(p => body(lib[p]).replace(/\n## 진행 기록[\s\S]*/, '').replace(/^## .*$/gm, '')).join('\n') : ''), 6, 60000, /^[12459D]_/, group).forEach(p => out.add(p));
   }
   if (task === 'grow') Object.keys(lib).filter(p => p[0] === '6').forEach(p => out.add(p));
   if (task === 'reuse') mine.slice(-2).forEach(p => out.add(p));
@@ -152,9 +154,9 @@ function learnPrompt(lib, paths) {
   const books = new Map(); for (const p of paths) if (/^[1D]/.test(p) && lib[p]) { const m = C.parseMeta(lib[p]); books.set(m['서명'], m); }
   const dir = [...books].map(([n, m]) => {
     const ks = (m['학습 방향'] || '').split(', '), ls = Object.values(C.LEARN).filter(l => ks.includes(l[0]));
-    return `"${n}"에서 배울 것\n${ls.map(l => `- ${l[0]}: ${l[1]}`).join('\n')}${m['특히 배울 점'] ? `\n- 특히: ${m['특히 배울 점']}` : ''}`;
+    return `"${n}"에서 배울 것\n${ls.map(l => `- ${l[0]}: ${l[1]}`).join('\n')}${m['활용할 사건'] ? `\n- 활용할 사건: ${m['활용할 사건']}. 이런 사건에서 바로 꺼내 쓸 주장, 요건, 근거를 앞에 정리해 줘.` : ''}${m['특히 배울 점'] ? `\n- 특히: ${m['특히 배울 점']}` : ''}`;
   }).join('\n\n');
-  return `아래 자료를 읽고 정해 둔 방향대로 학습 노트를 만들어 줘.\n\n${dir}\n\n지킬 것\n- 원문을 줄여 옮기지 말고, 위 방향에 필요한 것만 네 말로 정리해 줘. 방향과 상관없는 내용은 빼 줘.\n- 항목마다 근거 쪽수를 [p.123]처럼 적어 줘. 쪽수 표시가 없으면 쪽수를 지어내지 마.\n- 저자의 견해, 판례, 법령을 구별해 줘. 자료가 나온 뒤 바뀌었을 수 있는 것은 [확인 필요]로 표시해 줘.\n- 마지막에 "이럴 때 이 노트를 본다"를 세 줄로 적어 줘.`;
+  return `아래 자료를 읽고 정해 둔 방향대로 학습 노트를 만들어 줘.\n\n${dir}\n\n지킬 것\n- 원문을 줄여 옮기지 말고, 위 방향에 필요한 것만 네 말로 정리해 줘. 방향과 상관없는 내용은 빼 줘.\n- 항목마다 근거 쪽수를 [p.123]처럼 적어 줘. 쪽수 표시가 없으면 쪽수를 지어내지 마.\n- 저자의 견해, 판례, 법령을 구별해 줘. 자료가 나온 뒤 바뀌었을 수 있는 것은 [확인 필요]로 표시해 줘.\n- 마지막에 "이럴 때 이 노트를 본다"를 세 줄로 적어 줘.\n- 맨 끝 줄에 "키워드: 말1, 말2"처럼, 나중에 비슷한 사건에서 이 노트를 찾을 때 쓸 법률 용어를 다섯 개에서 여덟 개까지 적어 줘. 쟁점, 요건, 청구 이름처럼 서면에 그대로 나올 말로 골라 줘.`;
 }
 function writePrompt(what, mode) {
   return `이번 사건의 "${what || '서면'}" 초안을 처음부터 끝까지 완성된 글로 써 줘. 뼈대만 주지 마.
@@ -204,7 +206,7 @@ export function build(lib, task, paths, words, mode, hide = t => t, what = '', g
   if (task === 'reuse' && mode === 'asso') t[3] += '\n4) 서식은 "대표님이 쓴 서면"과 대표님 서식 노트를 따르고, 방향은 "대표님 진행 방향"을 따라 줘. 내 생각과 다른 점은 서면 밖에 따로 적어 줘.';
   const wt = task === 'write' || task === 'think', own = new Set(wt && groups(lib).get(group)?.paths || []), old = p => wt && p[0] === '6' && (own.size || task === 'think') && !own.has(p);
   const docs = [...paths].filter(p => lib[p]).sort().map(p => {
-    const h = HIDE.test(p) ? hide : x => x; const m = C.parseMeta(lib[p]), info = ['종류', '키워드', '쓰는 때', '학습 방향', '분류', '내 쪽', '결과', '다시 맡고 싶은 정도', '확신', '단계', '상태'].filter(k => m[k]).map(k => `${k}: ${m[k]}`).join(', '); return `<자료 파일="${h(C.diskPath(p))}">\n${info ? `(${info})\n` : ''}${old(p) ? '(지난 사건이다. 이번 사건이 아니다)\n' : ''}${h(old(p) ? secs(lib[p], ['핵심 쟁점', ...PAST]) : body(lib[p]).trim())}\n</자료>`; });
+    const h = HIDE.test(p) ? hide : x => x; const m = C.parseMeta(lib[p]), info = ['종류', '활용할 사건', '키워드', '쓰는 때', '학습 방향', '분류', '내 쪽', '결과', '다시 맡고 싶은 정도', '확신', '단계', '상태'].filter(k => m[k]).map(k => `${k}: ${m[k]}`).join(', '); return `<자료 파일="${h(C.diskPath(p))}">\n${info ? `(${info})\n` : ''}${old(p) ? '(지난 사건이다. 이번 사건이 아니다)\n' : ''}${h(old(p) ? secs(lib[p], ['핵심 쟁점', ...PAST]) : body(lib[p]).trim())}\n</자료>`; });
   return [COMMON, [t[3] && `# 할 일\n${t[3]}`, task === 'write' && pts && `# 내가 정한 내용\n${pts}`, words.trim() && `# ${t[3] ? '내가 덧붙이는 말' : '질문'}\n${words.trim()}`].filter(Boolean).join('\n\n'), docs.length ? `# 자료\n${docs.join('\n\n')}` : '', docs.length ? again(task, t, pts, role, words) : ''].filter(Boolean).join('\n\n');
 }
 // 화면에 보여 주는 묶음

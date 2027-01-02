@@ -4,7 +4,8 @@ export const WIN = `${JUDG}/내 판결문/승소`, LOSE = `${JUDG}/내 판결문
 export const RAW = '원본_실명포함', DOC = '비식별문서', WAIT = `${DOC}/확인전`, DONE = `${DOC}/확인후`;
 export const BOX = ['상담자료', '증거/당사자 제출', '증거/소송절차', '서면/서면초안', '서면/제출본', '상대방서면', '판결문'];
 export const MY = { strong: `${ME}/1_내 강점`, know: `${ME}/2_내 노하우`, past: `${ME}/3_끝난 사건 기록`, learn: `${ME}/4_배운 것` };
-export const TOP = [LAW, ...['민사', '형사', '가사', '행정', '학폭'].map(k => `${CASE}/${k}`), ...POST, WIN, LOSE, GOT, STYLE, ...Object.values(MY)];
+export const TALK = '상담';
+export const TOP = [LAW, `${CASE}/${TALK}`, ...['민사', '형사', '가사', '행정', '학폭'].map(k => `${CASE}/${k}`), ...POST, WIN, LOSE, GOT, STYLE, ...Object.values(MY)];
 export const isOurs = n => TOP.some(t => t.split('/')[0] === n) || [SYS, '법률자료', '비식별문서'].includes(n);
 export const INSIDE = [LAW, CASE, JUDG, STYLE, ME, SYS, RAW, DOC, '법률자료', '서면초안_실명포함', 'AI에게_보낼_파일', 'Claude에게_보낼_파일', '이름대조표_백업', '초안보관'];
 // 번호를 매긴 사건은 분류 폴더 안에서 번호로 시작한다: 민사/민사 2027-01 → 1_사건/민사/2027-01
@@ -13,7 +14,7 @@ export const home = dir => `${CASE}/${short(dir).replace(/^학폭위(?=\/|$)/, '
 // 잠시 "민사/민사 2027-01"로 만들었던 폴더의 새 자리. 바꿀 것이 없으면 그대로 돌려준다
 export const renamed = (k, n) => home(`${k}/${n}`);
 export const spoken = p => { const m = p.match(new RegExp(`^${CASE}/(.+?)/([^/]+)(/${RAW}.*)$`)); return (m ? (/^(?:19|20)\d{2}-\d{2,}$/.test(m[2]) ? m[1].replace('/', '') + ' ' : '') + m[2] + m[3].replace(`/${RAW}`, '') : p.replace(/^\d_/, '')).split('/').join(' › '); };
-export const caseFolders = dir => [...BOX.map(b => `${home(dir)}/${RAW}/${b}`), `${home(dir)}/${WAIT}`, `${home(dir)}/${DONE}`];
+export const caseFolders = dir => [...(dir.startsWith(TALK + '/') ? BOX.slice(0, 1) : BOX).map(b => `${home(dir)}/${RAW}/${b}`), `${home(dir)}/${WAIT}`, `${home(dir)}/${DONE}`];
 // 프로그램 안의 이름(민사/민사 2027-01/증거/갑1_비식별.docx)을 실제 자리로 바꾼다
 export function docPath(n, stage = DONE, old = false) {
   const p = n.split('/'), file = p.pop(), sub = p.pop(); if (p[0] === '참고 자료') return `${/판결문/.test(sub) ? GOT : /고친 기록/.test(sub) ? `${STYLE}/고친 기록` : /배운 것|공부/.test(sub) ? MY.learn : LAW}/${file}`;

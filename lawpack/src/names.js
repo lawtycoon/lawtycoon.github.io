@@ -9,7 +9,7 @@ export const ymd = s => { const m = String(s || '').match(/((?:19|20)\d{2})\D{1,
 export const dated = s => /^\d{6}(?!\d)/.test(s) && !!ymd(s.slice(0, 6)) || /^(?:19|20)\d{6}(?!\d)/.test(s) && !!ymd(s.slice(0, 8));
 // 이미 이 모양으로 지은 이름이면 가운데 서류 이름만 남긴다
 const marks = Object.values(MARK).join('|');
-export const core = s => { s = s.normalize('NFC'); return clean((dated(s) ? s.replace(/^\d{6,8}[\s_.-]*/, '') : s).replace(new RegExp(`\\((?:${marks}|상대방)\\).*$`), '').replace(/_비식별$/, '')) || clean(s); };
+export const core = s => { s = s.normalize('NFC'); return clean((dated(s) ? s.replace(/^\d{6,8}[\s_.-]*/, '') : s).replace(new RegExp(`\\((?:${marks}|상대방)\\).*$`), '').replace(/_비식별$/, '').replace(/^(?:상대방|증거|대표님)\s(?=.)/, '')) || clean(s); };
 // 사건의 당사자를 [실명들], [이름표들]로. 목록에 적은 이름이 먼저고, 없으면 그 사건의 이름표에서 찾는다
 export function parties(row, tab, side = '') {
   const n = tab?.n || {}, names = s => (s || '').split(/[,\n]/).map(x => x.trim()).filter(Boolean), num = l => +l.match(/(\d+)$/)?.[1] || 0;
@@ -22,5 +22,5 @@ export function parties(row, tab, side = '') {
 }
 export function build(date, what, p, { theirs = false, masked = false } = {}) {
   const k = masked ? 'mask' : 'real', [a, b] = !p ? [] : theirs ? [p.them, p.us] : [p.us, p.them], x = a?.[k] || [], y = b?.[k] || [], m = p?.sure && MARK[a.side];
-  const mark = m ? `(${m})` : theirs ? '(상대방)' : x.length ? ' ' : ''; return `${date}_${clean(what)}${x.length || y.length || theirs ? mark : ''}${party(x)}${y.length ? '-' + party(y) : ''}`;
+  const mark = m ? `(${m})` : theirs && !/^상대방/.test(what) ? '(상대방)' : x.length ? ' ' : ''; return `${date}_${clean(what)}${x.length || y.length || theirs ? mark : ''}${party(x)}${y.length ? '-' + party(y) : ''}`;
 }

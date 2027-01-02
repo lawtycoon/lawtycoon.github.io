@@ -19,7 +19,9 @@ async function write0(root, path, data) {
 async function writeNew0(root, path, data) {
   const ps = path.split('/'), name = ps.pop(), d = await dirOf(root, ps, true), [, a, b] = name.match(/^(.*?)(\.[^.]+)?$/); let n = name, k = 2;
   for (;;) { try { await d.getFileHandle(n); } catch (e) { if (e.name === 'NotFoundError') break; throw e; } n = `${a} (${k++})${b || ''}`; }
-  const w = await (await d.getFileHandle(n, { create: true })).createWritable(); await w.write(data); await w.close(); return [...ps, n].join('/');
+  // 새로 만들던 파일을 다 쓰지 못하면 빈 파일을 남기지 않는다
+  try { const w = await (await d.getFileHandle(n, { create: true })).createWritable(); await w.write(data); await w.close(); } catch (e) { await d.removeEntry(n).catch(() => {}); throw e; }
+  return [...ps, n].join('/');
 }
 async function remove0(root, path) {
   const ps = path.split('/');
