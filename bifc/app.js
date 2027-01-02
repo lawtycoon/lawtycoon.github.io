@@ -157,14 +157,17 @@ const WHO = [
   ['g3Tp2Dh5k8c', '해양금융종합센터', '', '배를 만들고 살 때|자금을 지원해요.', '1분'],
 ];
 const who = WHO.map(([id, n, full, d, t]) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="len"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><i>${t}</i></span><span class="tell"><b>${n}</b>${full ? ` <em>${full}</em>` : ''}<small>${lines(d)}</small></span></a>`).join('');
+// 여섯 곳을 다 보지 않아도 된다: 마음에 드는 세 곳이면 충분
+const ENOUGH = 3, whoSeen = s => WHO.filter(([id]) => s && s[id]).length;
+function markWho() { const s = view === 'board' ? cur.seen : seen; $('tourV').querySelectorAll('.video').forEach((a, i) => { if (s && s[WHO[i][0]]) { a.classList.add('on'); a.querySelector('i').textContent = '봤어요'; } }); }
 const TOURS = {
   bifc: { pic: '<img src="tower.webp" alt="">', t: 'BIFC는 뭐 하는 곳?', p: lines('부산국제금융센터(BIFC)는|<b>금융 관련 기관</b>이 모인 <b>63층</b> 건물이에요.', '부산을 <b>금융중심지</b>로 키우려고|2014년에 지었어요.', '아래쪽 <b>BIFC 몰</b>에는|가게와 식당이 있어요.'), x: video('te-7zLekgRE', '30초 영상으로 보기', '부산 금융중심지 (부산국제금융진흥원)') },
-  house: { six: 1, pic: '', t: 'BIFC에는 누가 있을까?', p: lines('빨간 단추를 누르면|영상이 나와요.'), x: who },
+  house: { six: 1, pic: '', t: 'BIFC에는 누가 있을까?', p: lines('마음에 드는|<b>세 곳</b>만 골라 봐요.'), x: who },
   money: { pic: draws(PLACES.money.d), t: '화폐전시관엔 뭐가 있을까?', p: lines('화폐는 <b>돈</b>이라는 뜻이에요.', '옛날 돈, 다른 나라 돈,|<b>부산이 그려진 돈</b>이 있어요.', '진짜 돈에 숨은|<b>비밀 그림</b>도 찾아봐요.'), x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀에서 종이돈까지 (한국은행)') },
 };
-const readTour = () => say([$('tourT'), ...($('tour').classList.contains('six') ? $('tourV').querySelectorAll('.tell') : [$('tourP')])].map(e => e.textContent).join('. '));
+const readTour = () => say([$('tourT'), $('tourP'), ...($('tour').classList.contains('six') ? $('tourV').querySelectorAll('.tell') : [])].map(e => e.textContent).join('. '));
 function openTour(k) {
-  const a = TOURS[k]; $('tour').classList.toggle('six', !!a.six); $('tourPic').innerHTML = a.pic; $('tourT').textContent = a.t; $('tourP').innerHTML = a.p; $('tourV').innerHTML = a.x;
+  const a = TOURS[k]; $('tour').classList.toggle('six', !!a.six); $('tourPic').innerHTML = a.pic; $('tourT').textContent = a.t; $('tourP').innerHTML = a.p; $('tourV').innerHTML = a.x; if (a.six) markWho();
   $('tour').showModal(); readTour(); saw(k);
 }
 $('tourNext').onclick = () => $('tour').close();
@@ -180,11 +183,11 @@ try { seen = JSON.parse(localStorage.getItem(SEEN)) || {}; } catch { }
 const keepSeen = () => { try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch { } };
 function saw(k) { if (view === 'board') { (cur.seen = cur.seen || {})[k] = 1; keep(); } else { seen[k] = 1; keepSeen(); } if ($('check').open) drawCheck(); }
 function takeSeen(m) { if (!m.seen && maps.includes(m)) for (const i of m.items) i.p = 1; m.seen = { ...m.seen, ...seen }; seen = {}; keepSeen(); keep(); }
-$('tourV').addEventListener('click', e => { if (e.target.closest('.video')) saw('video'); });
+$('tourV').addEventListener('click', e => { const a = e.target.closest('.video'); if (!a) return; saw('video'); if ($('tour').classList.contains('six')) { saw(WHO[[...$('tourV').children].indexOf(a)][0]); markWho(); } });
 const unpicked = m => m.items.find(i => i.t === 'place' && !i.p);
 const CHECKS = [
   ['BIFC 소개 보기', m => m.seen.bifc, '보러 가기', () => openTour('bifc')],
-  ['BIFC 기관 소개 보기', m => m.seen.house, '보러 가기', () => openTour('house')],
+  ['BIFC 기관 3곳 보기', m => whoSeen(m.seen) >= ENOUGH, '보러 가기', () => openTour('house'), m => `앱에서 ${whoSeen(m.seen)}곳 봤어요`],
   ['화폐전시관 소개 보기', m => m.seen.money, '보러 가기', () => openTour('money')],
   ['영상 함께 보기', m => m.seen.video, '보러 가기', () => openTour(cur.seen.bifc && !cur.seen.money ? 'money' : 'bifc')],
   ['친구 고르기', () => 1],
@@ -193,7 +196,7 @@ const CHECKS = [
 ];
 function drawCheck() {
   const ok = cur.ok = cur.ok || {}, left = CHECKS.filter(c => !ok[c[0]]).length;
-  $('checkL').innerHTML = CHECKS.map(([n, did, go], i) => { const d = did(cur), on = ok[n]; return `<li class="${on ? 'ok' : ''}"><button class="tick" data-ok="${i}" role="checkbox" aria-checked="${!!on}"><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8"/>${on ? '<path d="M11 21l7 7 12-15"/>' : ''}</svg><span>${n}<small>${d ? '앱에서 했어요' : '앱에서 아직 안 했어요'}</small></span></button>${d ? '' : `<button data-go="${i}">${go}</button>`}</li>`; }).join('');
+  $('checkL').innerHTML = CHECKS.map(([n, did, go, , note], i) => { const d = did(cur), on = ok[n]; return `<li class="${on ? 'ok' : ''}"><button class="tick" data-ok="${i}" role="checkbox" aria-checked="${!!on}"><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8"/>${on ? '<path d="M11 21l7 7 12-15"/>' : ''}</svg><span>${n}<small>${note ? note(cur) : d ? '앱에서 했어요' : '앱에서 아직 안 했어요'}</small></span></button>${d ? '' : `<button data-go="${i}">${go}</button>`}</li>`; }).join('');
 $('checkPrint').className = left ? '' : 'go';
 }
 $('checkL').onclick = e => {
