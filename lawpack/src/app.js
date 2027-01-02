@@ -1504,7 +1504,7 @@ function drawMe() {
   const days = cards.filter(isDay), rows = [...cases.flatMap(c => (c.log || '').split('\n').map(l => l.match(/^- (\d{4}-\d\d-\d\d)\s+(.*)/)).filter(Boolean).map(x => [x[1], x[2], c.name])), ...days.map(c => [(c.proof || '').slice(0, 10), c.how, c.when, c])].map((x, i) => [x, i]).sort((x, y) => y[0][0].localeCompare(x[0][0]) || y[1] - x[1]).map(x => x[0]);
   $('mesay').textContent = rows.length ? [`${rows[rows.length - 1][0]}부터`, cases.length && `맡은 사건 ${cases.length}건`, done.length && `끝난 사건 ${done.length}건`, days.length && `돌아본 글 ${days.length}편`].filter(Boolean).join(' · ') : '아직 비어 있습니다. 위의 물음에 한 줄 적는 것으로 시작하세요.';
   const item = ([d, t, n, c]) => el('li', {}, el('b', { textContent: d + '  ' }), t, el('span', { className: 'sub' }, n, ...(c ? [link('고치기', () => { view('grow'); dedit = c; drawDay(); $('dok').hidden = true; $('dtext').value = c.how; $('dtext').focus(); }), link('지우기', () => { if (confirm('이 글을 지울까요?')) { bury(c); cards = cards.filter(x => x !== c); if (dedit === c) { dedit = null; $('dtext').value = ''; drawDay(); } saveCards(); drawCards(); drawMe(); } })] : [])));
-  const st = strongs().slice(-1)[0]; $('mestr').replaceChildren(...(st ? [quoted(`${st.proof}에 찾은 것`, short1(st.how)), link('모두 보기', to('grow'))] : [el('p', { className: 'say' }, '내가 어떤 사건에 끌리고 무엇을 잘하는지 찾아보세요. 예전 사건을 한 줄씩 넣으면 오늘부터 볼 수 있습니다. ', link('강점 찾기', to('grow')))]));
+  const st = strongs().slice(-1)[0]; $('mestr').replaceChildren(...(st ? [quoted(`${st.proof}에 찾은 것`, short1(st.how)), link('모두 보기', to('grow'))] : [el('p', { className: 'say' }, '내가 어떤 사건에 끌리고 무엇을 잘하는지 찾아보세요. "끝난 사건 기록"에 예전 사건을 넣으면 오늘부터 볼 수 있습니다. ', link('강점 찾기', to('grow')))]));
   const list = n => $('melog').replaceChildren(...(rows.length ? [el('ol', { className: 'tl' }, ...rows.slice(0, n).map(item)), ...(rows.length > n ? [el('button', { type: 'button', className: 'x', textContent: `더 보기 (${rows.length - n}개 남음)`, onclick: () => list(n + 20) })] : [])] : [])); list(8);
   const nz = l => l.filter(x => x[1]).map(([t, n, u]) => `${t} ${n}${u}`).join(', '), head = [['책·자료집', cnt(/^[1D]_/), '권'], ['배운 것', cnt(/^2_/), '개'], ['변시 자료', cnt(/^5_/), '개'], ['학습 노트', cnt(/^9_/), '개'], ['판결문', cnt(/^[34]_/), '건']], mind = [['노하우', m.know, '개'], ['나의 스타일', m.style, '칸'], ['방향을 정한 사건', cases.filter(c => (c.plan || c.decide)?.trim()).length, '건']], life = [['맡은 사건', cases.length, '건'], ['돌아본 사건', m.past, '건']], pen = [['내 서면', m.brief, '편'], ['고친 기록', m.fix, '건']];
   const own = [['아는 것', nz(head), '책, 배운 것, 판결문. 변시 칠 때만큼 채웁니다.', '채우기', to('ref')],
@@ -1524,7 +1524,7 @@ function drawGrow() {
   const byF = new Map(); cases.forEach(c => { const k = [c.kind || '그 밖', c.area?.trim()].filter(Boolean).join(' · '), o = byF.get(k) || { l: 0, g: 0, d: 0, n: 0 }; o.n++; if (c.like === C.LIKES[0]) o.l++; if (c.like === C.LIKES[2]) o.d++; if (c.good?.trim()) o.g++; byF.set(k, o); });
   const Q = [['끌리고 잘하는 일', '앞세워 키울 강점입니다', o => o.l > o.d && o.g], ['끌리지만 아직 배우는 일', '공부하고 경험을 더할 곳입니다', o => o.l > o.d && !o.g], ['잘하지만 끌리지 않는 일', '다른 분야에 옮겨 쓸 재주를 찾아보세요', o => o.l <= o.d && o.g]], quad = Q.map(([t, d, f]) => [t, d, [...byF].filter(([, o]) => f(o)).sort((x, y) => y[1].n - x[1].n)]);
   $('grow').replaceChildren(
-    el('p', { className: 'sub', textContent: !done.length ? '아직 끝난 사건이 없습니다. 아래 "예전 사건 넣기"에서 한 줄씩 넣어 보세요.' : done.length < 5 ? `끝난 사건 ${done.length}건. ${5 - done.length}건을 더 넣으면 되풀이되는 모습이 보입니다. 지금은 참고로만 보세요.` : `끝난 사건 ${done.length}건에서 본 모습입니다.` }),
+    el('p', { className: 'sub', textContent: !done.length ? '아직 끝난 사건이 없습니다. "끝난 사건 기록"의 "예전 사건 넣기"에서 한 건씩 넣어 보세요.' : done.length < 5 ? `끝난 사건 ${done.length}건. ${5 - done.length}건을 더 넣으면 되풀이되는 모습이 보입니다. 지금은 참고로만 보세요.` : `끝난 사건 ${done.length}건에서 본 모습입니다.` }),
     cases.some(c => c.like || c.good?.trim()) ? el('div', { className: 'kinds' }, ...quad.map(([t, d, l]) => el('div', {}, el('h3', { textContent: t }), el('p', { textContent: d }), l.length ? el('ul', { className: 'qs' }, ...l.slice(0, 6).map(([k, o]) => el('li', { textContent: `${k} (${o.n}건)` }))) : el('p', { textContent: '아직 없음' })))) : '',
     good.length ? el('div', { className: 'card' }, el('h3', { textContent: '내가 잘한 것' }), el('ul', { className: 'qs' }, ...good.map(c => el('li', {}, c.good, el('span', { className: 'sub', textContent: `  ${named(c.name)}` }))))) : '',
     rows.length ? el('details', { className: 'card' }, el('summary', { textContent: '분야별 숫자 보기' }), el('div', { className: 'tw' }, el('table', {}, el('tr', {}, ...['분야', '맡은 사건', '끝난 사건', '이김', '끌림', '꺼림'].map(t => el('th', { textContent: t }))), ...rows.map(([k, o]) => el('tr', {}, el('th', { textContent: k }), ...[o.n, o.done, o.win, o.like, o.no].map(v => el('td', { textContent: v || '–' }))))))) : '');
@@ -1539,13 +1539,23 @@ $('gkeep').onsubmit = e => {
 };
 $('g-kind').append(...Object.keys(C.KINDS).map(k => el('option', { value: k, textContent: k }))); $('g-out').append(...C.OUTCOMES.map(k => el('option', { value: k, textContent: k }))); $('g-like').append(...['', ...C.LIKES].map(k => el('option', { value: k, textContent: k || '고르지 않음' })));
 { const y = new Date().getFullYear(); $('g-year').append(...Array.from({ length: 40 }, (_, i) => el('option', { value: y - i, textContent: `${y - i}년` }))); }
+// 서면이나 판결문을 저장한 사건에서만 노하우를 뽑는다
+function drawPull() {
+  const ks = [...A.groups(lib)].filter(([, g]) => g.paths.some(p => /^[378]/.test(p))).map(([k]) => k), cur = $('k-case').value; $('k-caseb').hidden = !ks.length; $('k-learn').disabled = !ks.length;
+  $('k-pullt').textContent = ks.length ? '저장한 서면과 판결문을 견주어, 다음에도 쓸 내 방법을 AI가 카드로 정리하게 합니다.' : '서면이나 판결문을 저장한 사건이 아직 없습니다. 1번에서 먼저 넣어 주세요.';
+  $('k-case').replaceChildren(...ks.map(k => el('option', { value: k, textContent: named(k) }))); if (ks.includes(cur)) $('k-case').value = cur;
+}
+$('k-learn').onclick = () => {
+  const k = $('k-case').value, go = () => { task = 'learn'; note(''); $('a-words').value = ''; $('a-done').hidden = true; view('claude'); $('a-case').value = A.groups(lib).has(k) ? k : ''; drawAsk(); };
+  wordsSaved() ? go() : saved1(go);
+};
 const drawOld = () => { $('g-id').textContent = `번호: ${idFor($('g-kind').value, false, '', $('g-year').value)}`; };
 $('g-year').onchange = $('g-kind').onchange = drawOld;
 $('gadd').onsubmit = e => {
   e.preventDefault(); const v = k => $('g-' + k).value.trim(); $('gok').hidden = false;
   const n = addRow({ kind: v('kind'), year: v('year'), client: v('who') }).id;
   const c = { id: 'C' + Date.now().toString(36) + cases.length, name: n, no: '', kind: v('kind'), area: v('area'), side: '', stage: '', date: '', done: 'yes', outcome: v('out'), like: v('like') }; C.CASE.forEach(([k]) => { c[k] = ''; }); c.good = v('good'); addLog(c, '예전 사건을 기록함'); cases.push(c);
-  saveCards(); drawCases(); drawLedger(); drawNext(); drawOld(); ['who', 'area', 'good'].forEach(k => { $('g-' + k).value = ''; }); told('gok', `"${n}" 사건을 넣었습니다. 끝난 사건 ${cases.filter(x => x.outcome).length}건.`, c.good); $('g-who').focus();
+  saveCards(); drawCases(); drawLedger(); drawNext(); drawOld(); drawLogs(); ['who', 'area', 'good'].forEach(k => { $('g-' + k).value = ''; }); told('gok', `"${n}" 사건을 넣었습니다. 끝난 사건 ${cases.filter(x => x.outcome).length}건.`, c.good); $('g-who').focus();
 };
 function drawCases() {
   $('cases').replaceChildren(...cases.map(c => el('li', {}, el('div', { className: 'top' }, el('strong', {}, c.name, ...(r => r && (r.nick || r.client) ? [el('span', { className: 'sub', textContent: ` ${r.nick || r.client}` })] : [])(rowOf(c.name))), el('span', { className: 'acts' },
@@ -1608,7 +1618,7 @@ function view(v) {
   const s = v === 'in' || v === 'ref'; if (s && step !== v) { step = v; draw(); }
   document.querySelectorAll('.view').forEach(x => { x.hidden = x.id !== 'v-' + (s ? 'in' : v); });
   if (s) { document.querySelectorAll('.st').forEach(x => { x.hidden = x.dataset.s !== v; }); $('nextb').textContent = v === 'in' ? '다음: 하급심·자료집·책 넣기' : '다음: 방향과 요청사항 적기'; $('nextb').onclick = () => view(v === 'in' ? 'ref' : 'case'); }
-  if (v === 'log') drawLogs(); if (v === 'grow') { drawGrow(); drawOld(); } if (v === 'me') drawMe(); if (v === 'fix') drawFix(); if (v === 'pen') drawPen(); if (v === 'draft') drawDrafts(); if (v === 'blog') drawBlog();
+  if (v === 'log') { drawLogs(); drawOld(); if (!cases.some(c => c.outcome)) $('g-box').open = true; } if (v === 'grow') drawGrow(); if (v === 'know') drawPull(); if (v === 'me') drawMe(); if (v === 'fix') drawFix(); if (v === 'pen') drawPen(); if (v === 'draft') drawDrafts(); if (v === 'blog') drawBlog();
   // 나를 쌓기: 비슷한 화면은 한 메뉴 안의 갈래로 묶고, 갈래 단추를 지금 화면으로 옮겨 온다
   const top = { know: 'style', fix: 'pen' }[v] || v, strip = document.querySelector(`.sub2:has([data-v=${v}])`);
   if (v === 'ref') drawLearn();
@@ -1722,19 +1732,26 @@ function drawKept() {
   x.replaceChildren(`직접 ${[n && `넣은 자료 ${n}개`, m && `뺀 자료 ${m}개`].filter(Boolean).join(', ')}는 사건이나 서면 종류를 바꿔도 그대로 둡니다. `, el('button', { type: 'button', className: 'link', textContent: '처음대로', onclick: () => { resetMats(); picked = suggestNow(); drawMats(); drawPrompt(); } }));
 }
 function moreMats() { if (task !== 'write') return; let n = 0; for (const x of suggestNow()) if (!picked.has(x) && !offMats.has(x)) { picked.add(x); n++; } if (n) { drawMats(); drawPrompt(); } }
+// 답을 받은 뒤 남기러 갈 곳: [안내, 단추, 화면, 칸]
+const TOSAVE = {
+  grow: ['AI의 답을 복사해 "내 강점 찾기"에 남기면, 다음에 물을 때 그때와 견주어 봅니다.', '강점으로 남기러 가기', 'grow', 'gtext'],
+  think: ['답에서 "맞아, 나는 이렇게 하지" 싶은 것은 노하우로 남기세요. 또 하나의 나가 그만큼 자랍니다.', '노하우로 남기러 가기', 'know', 'k-how'],
+  learn: ['AI가 뽑은 것 가운데 정말 내 방법인 것만 골라 노하우로 남기세요.', '노하우로 남기러 가기', 'know', 'k-how'],
+  why: ['AI가 찾은 이유에서 내가 보기에 맞는 것만 골라 사건 기록에 적으세요.', '끝난 사건 기록에 적으러 가기', 'log'],
+};
 const blogNow = () => task === 'write' && $('a-what').value.trim() === A.BLOG;
 function drawAsk(keep) {
   drawLearn();
-  const H = { think: ['또 하나의 나에게 묻기', '쌓아 둔 지식과 노하우, 겪은 사건을 묶어 나처럼 판단해 달라고 합니다.', 'me'], grow: ['강점과 넓혀 갈 방향 묻기', '겪은 사건과 적어 둔 글을 묶어 내 강점을 찾아 달라고 합니다.', 'grow'], blogvoice: ['블로그 문체 배우기', '쌓은 블로그 글에서 내 글버릇을 찾아 달라고 합니다.', 'blog'], topics: ['블로그 글감 찾기', '내 노하우와 겪은 사건에서 쓸 만한 주제를 찾아 달라고 합니다.', 'blog'], write: blogNow() && ['블로그 글쓰기', '주제와 전달할 정보를 적으면 내 블로그 문체로 쓰게 합니다. 다 쓴 글은 "블로그 쓰기"에 붙여 넣어 쌓으세요.', 'blog'] }[task], V = $('v-claude');
-  V.querySelector('h2').firstChild.textContent = H ? H[0] : '내 문체로 쓰기'; V.querySelector('.lead').textContent = H ? H[1] : '주요 내용을 내가 적으면 그것으로 프롬프트를 만듭니다. 복사해서 쓰는 AI에 붙여 넣으세요.'; V.classList.toggle('mine', !!H && H[2] !== 'blog'); V.classList.toggle('blogging', H?.[2] === 'blog');
+  const H = { think: ['또 하나의 나에게 묻기', '쌓아 둔 지식과 노하우, 겪은 사건을 묶어 나처럼 판단해 달라고 합니다.', 'me'], grow: ['강점과 넓혀 갈 방향 묻기', '겪은 사건과 적어 둔 글을 묶어 내 강점을 찾아 달라고 합니다.', 'grow'], blogvoice: ['블로그 문체 배우기', '쌓은 블로그 글에서 내 글버릇을 찾아 달라고 합니다.', 'blog'], topics: ['블로그 글감 찾기', '내 노하우와 겪은 사건에서 쓸 만한 주제를 찾아 달라고 합니다.', 'blog'], why: ['이긴 이유·진 이유 찾기', '판결문과 내 서면을 맞춰 보고 이유를 찾아 달라고 합니다.', 'log'], learn: ['노하우 뽑기', '한 사건의 서면과 판결문에서 다음에도 쓸 내 방법을 뽑아 달라고 합니다.', 'style'], book: ['책·자료집 학습하기', '정해 둔 방향대로 학습 노트를 만들어 달라고 합니다.', 'ref'], write: blogNow() && ['블로그 글쓰기', '주제와 전달할 정보를 적으면 내 블로그 문체로 쓰게 합니다. 다 쓴 글은 "블로그 쓰기"에 붙여 넣어 쌓으세요.', 'blog'] }[task], V = $('v-claude');
+  V.querySelector('h2').firstChild.textContent = H ? H[0] : '내 문체로 쓰기'; V.querySelector('.lead').textContent = H ? H[1] : '주요 내용을 내가 적으면 그것으로 프롬프트를 만듭니다. 복사해서 쓰는 AI에 붙여 넣으세요.'; V.classList.toggle('mine', !!H && H[2] !== 'blog'); V.classList.toggle('blogging', H?.[2] === 'blog'); V.classList.toggle('only', !!H);
   if (!V.hidden) document.querySelectorAll('nav [data-v]').forEach(b => { b.dataset.v === (H ? H[2] : 'claude') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   const has = Object.keys(lib).some(p => /^[0-9A-D]_|^00_나의/.test(p)); $('a-empty').hidden = has; $('a-body').hidden = !has && task !== 'write'; if (!has && task !== 'write') return;
   const gs = A.groups(lib), cur = $('a-case').value;
   $('a-case').replaceChildren(el('option', { value: '', textContent: '사건을 고르지 않음' }), ...[...gs].map(([k, g]) => el('option', { value: k, textContent: g.kind ? `[${g.kind}] ${k}` : k }))); const live = cases.filter(c => !c.outcome && c.done !== 'yes' && gs.has(c.name)); $('a-case').value = gs.has(cur) ? cur : task === 'write' && live.length === 1 ? live[0].name : '';
   const card = ([k, t, d]) => el('button', { type: 'button', className: 'task', ariaPressed: String(task === k), onclick: () => { task = k; if (k === 'write') noBlog(); drawAsk(); } }, el('b', { textContent: t }), el('span', { textContent: d }));
-  $('a-tasks').replaceChildren(...A.GROUPS.map(([h, ks]) => el('div', { className: 'tg' }, el('h3', { textContent: h }), ...ks.map(k => A.TASKS.find(x => x[0] === k)).filter(x => !x[5] || x[5] === mode).map(card))));
+  $('a-tasks').replaceChildren(...A.GROUPS.map(([h, ks]) => [h, ks.map(k => A.TASKS.find(x => x[0] === k)).filter(x => !x[5] || x[5] === mode)]).filter(x => x[1].length).map(([h, ts]) => el('div', { className: 'tg' }, el('h3', { textContent: h }), ...ts.map(card))));
   const w = task === 'write', g = gs.get($('a-case').value), now = A.TASKS.find(x => x[0] === task)[1];
-  ['a-whatb', 'a-check', 'a-ptsb'].forEach(i => { $(i).hidden = !w || i !== 'a-ptsb' && blogNow(); }); document.querySelectorAll('#a-pts [data-p]').forEach(x => { x.parentNode.hidden = blogNow() && !A.BLOGPTS.some(([k]) => k === x.dataset.p); }); for (const [k, t, q, ph] of blogNow() ? A.BLOGPTS : A.POINTS) { const x = document.querySelector(`#a-pts [data-p=${k}]`); x.placeholder = ph; x.parentNode.querySelector('b').textContent = t; x.parentNode.querySelector('.sub').textContent = ` ${q}`; $('a-pts').append(x.parentNode); } $('a-ptsh').textContent = blogNow() ? '적은 것만 들어갑니다. 핵심 주제와 전달할 정보만 적어도 됩니다.' : '적은 것만 들어갑니다. 쟁점과 우리 주장만 적어도 됩니다. "요청사항 및 소송 전략"에 적은 것은 저절로 들어갑니다.'; $('a-words').hidden = $('a-wordsl').hidden = blogNow(); setRole(role); $('a-wordsl').textContent = w ? '그 밖에 덧붙일 말' : '덧붙일 말'; const me1 = task === 'grow' || task === 'think'; $('a-self').hidden = !me1; if (me1) { $('a-selft').textContent = task === 'grow' ? 'AI의 답을 복사해 "내 강점 찾기"에 남기면, 다음에 물을 때 그때와 견주어 봅니다.' : '답에서 "맞아, 나는 이렇게 하지" 싶은 것은 노하우로 남기세요. 또 하나의 나가 그만큼 자랍니다.'; $('a-tome').textContent = task === 'grow' ? '강점으로 남기러 가기' : '노하우로 남기러 가기'; } $('a-other').open = !w && !H || $('a-other').open && !!keep; $('a-now').textContent = w ? '다른 일 시키기 (상대방 반박, 방향 비교, 문체 배우기 등)' : `지금 고른 일: ${now}`; $('a-old').hidden = wordsSaved();
+  ['a-whatb', 'a-check', 'a-ptsb'].forEach(i => { $(i).hidden = !w || i !== 'a-ptsb' && blogNow(); }); document.querySelectorAll('#a-pts [data-p]').forEach(x => { x.parentNode.hidden = blogNow() && !A.BLOGPTS.some(([k]) => k === x.dataset.p); }); for (const [k, t, q, ph] of blogNow() ? A.BLOGPTS : A.POINTS) { const x = document.querySelector(`#a-pts [data-p=${k}]`); x.placeholder = ph; x.parentNode.querySelector('b').textContent = t; x.parentNode.querySelector('.sub').textContent = ` ${q}`; $('a-pts').append(x.parentNode); } $('a-ptsh').textContent = blogNow() ? '적은 것만 들어갑니다. 핵심 주제와 전달할 정보만 적어도 됩니다.' : '적은 것만 들어갑니다. 쟁점과 우리 주장만 적어도 됩니다. "요청사항 및 소송 전략"에 적은 것은 저절로 들어갑니다.'; $('a-words').hidden = $('a-wordsl').hidden = blogNow(); setRole(role); $('a-wordsl').textContent = w ? '그 밖에 덧붙일 말' : '덧붙일 말'; const me1 = TOSAVE[task]; $('a-self').hidden = !me1; if (me1) { $('a-selft').textContent = me1[0]; $('a-tome').textContent = me1[1]; } $('a-other').open = !w && !H || $('a-other').open && !!keep; $('a-now').textContent = w ? '다른 일 시키기 (상대방 반박, 방향 비교, 직접 묻기 등)' : `지금 고른 일: ${now}`; $('a-old').hidden = wordsSaved();
   if (w) $('a-chips').replaceChildren(...[...(A.BRIEFS[g?.kind] || ['준비서면', '답변서', '소장', '의견서', '내용증명'])].map(t => el('button', { type: 'button', textContent: t, ariaPressed: String($('a-what').value.trim() === t), onclick: () => { $('a-what').value = t; $('a-done').hidden = true; drawAsk(); } })));
   if (w) loadPts(); if (!keep) pickMats();
   const tip = task === 'voice' || task === 'form'; $('a-tip').hidden = !tip; $('a-tipboss').hidden = task !== 'form'; if (tip) $('a-count').textContent = countText(task === 'form' ? 'A_' : '7_');
@@ -1889,6 +1906,7 @@ function drawPen() {
   const k = ks.find(([t]) => t === penKind), ds = k ? penDocs(k[1].paths) : [], off = penOff || new Set(ds.slice(5).map(x => x[0])), on = ds.filter(([id]) => !off.has(id)), n = on.length;
   $('n-count').textContent = !k ? '아직 저장한 내 서면이 없습니다. 같은 종류로 3건 이상 넣어 주세요.' : `${penKind} ${n}건을 골랐습니다. ${n < 3 ? `3건은 있어야 문체를 믿을 만하게 찾습니다.` : n < 5 ? '시작할 수 있습니다. 5건이면 더 좋습니다.' : '충분합니다.'}`;
   $('n-list').replaceChildren(...ds.map(([id, d]) => el('label', { className: 'chk' }, el('input', { type: 'checkbox', checked: !off.has(id), onchange: e => { penOff = off; e.target.checked ? off.delete(id) : off.add(id); drawPen(); const b = [...$('n-list').querySelectorAll('input')][ds.findIndex(x => x[0] === id)]; b?.focus(); } }), el('span', { textContent: d.t + (d.d && !d.t.includes(d.d) ? ` (${d.d})` : '') }))));
+  $('n-dir').hidden = !k || !folder; $('n-dir').textContent = `가린 사본은 저장 폴더의 "${T.STYLE} > ${penKind}"에 저절로 모입니다. 새 서면은 아래 "내 서면 더 넣기"로 넣어 주세요.`;
   $('n-out').value = n ? askText('voice', new Set([...(lib[C.STYLE_FILE] ? [C.STYLE_FILE] : []), ...on.flatMap(([, d]) => d.ps)])) : '';
   $('n-now').replaceChildren(learned('voice', '지금 저장된 내 문체'));
 }
@@ -2022,7 +2040,7 @@ $('a-note').onclick = async () => {
   { const ai = (t.match(/^[\s#*\->]*키워드[\s*]*[:：][\s*]*(.+)$/m)?.[1] || '').split(/[,;，、]/).map(x => x.replace(/[*\[\]."'`]/g, '').trim()).filter(x => x.length > 1 && x.length < 20).slice(0, 10), ks = ai.length ? ai : [...new Set(from.flatMap(p => (C.parseMeta(lib[p])['키워드'] || '').split('; ')).filter(Boolean))]; if (ks.length && !form) it.opt.keys = ks; if (!form) it.opt.uses = [...new Set(from.flatMap(p => C.usesIn(lib[p])))]; }
   items.push(it); $('a-paste').value = ''; await run([it]); if ($('maskbox').hidden) await ($('save').onclick)();
 };
-$('a-case').onchange = () => drawAsk(); $('a-words').onchange = () => { if (task === 'think') drawAsk(); else moreMats(); }; $('a-tome').onclick = () => { const g = task === 'grow'; view(g ? 'grow' : 'know'); $(g ? 'gtext' : 'k-how').focus(); }; $('a-find').oninput = drawMats; $('a-words').oninput = drawPrompt;
+$('a-case').onchange = () => drawAsk(); $('a-words').onchange = () => { if (task === 'think') drawAsk(); else moreMats(); }; $('a-tome').onclick = () => { const [, , v, f] = TOSAVE[task]; view(v); if (f) $(f).focus(); }; $('a-find').oninput = drawMats; $('a-words').oninput = drawPrompt;
 const sendFile = async () => {
   if (!ready()) return false; const name = `${today()} ${(task === 'write' ? $('a-what').value.trim() : A.TASKS.find(x => x[0] === task)[1]).replace(/\//g, ' ')}.md`, at = await deliver(`${SEND}/${name}`, new Blob([promptText()], { type: 'text/markdown' }));
   try { await navigator.clipboard.writeText(SAYFILE); } catch {}
