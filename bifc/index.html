@@ -8,16 +8,16 @@
 <meta name="description" content="좋아하는 친구를 고르고, 찾을 것을 직접 정해 보물지도를 만들어요. BIFC 몰 나들이용 어린이 보물찾기. 로그인과 광고가 없습니다.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://lawtycoon.github.io/bifc/"><meta property="og:title" content="내가 만드는 보물지도: BIFC 몰 탐험">
 <meta property="og:description" content="좋아하는 친구를 고르고, 찾을 것을 직접 정해 보물지도를 만들어요."><meta property="og:image" content="https://lawtycoon.github.io/bifc/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="theme-color" content="#c39a66"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="보물지도">
+<meta name="theme-color" content="#ecdfc8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="보물지도">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 @font-face{font-family:"Yeon Sung";src:url(title.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Jua;src:url(jua.woff2) format("woff2");font-display:swap;unicode-range:U+AC00-D7A3}
 @font-face{font-family:Jua;src:url(jua-basic.woff2) format("woff2");font-display:swap;unicode-range:U+20-7E}
-:root{color-scheme:light;--sea:#4d3027;--deep:#ead9b4;--ink:#4d3027;--sand:#fbf1dc;--red:#c8402f;--sun:#fbdc92;--hanji:#fdf6e6}
+:root{color-scheme:light;--sea:#4d3027;--deep:#f4ecdd;--ink:#4d3027;--sand:#fcf6ea;--red:#bf5a4a;--sun:#f4e2b8;--hanji:#fdf6e6}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#c39a66;color:var(--ink);font:18px/1.35 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+body{margin:0;background:#ecdfc8;color:var(--ink);font:18px/1.35 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;background:var(--hanji);border-radius:10px;padding:6px 14px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:active{transform:translateY(2px)}
 button:disabled{opacity:.4}
@@ -25,7 +25,7 @@ button:disabled{opacity:.4}
 svg,canvas{display:block;user-select:none;-webkit-user-select:none}
 h1,h2,p{margin:0;font-weight:400}
 [hidden]{display:none!important}
-.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f2a1d;font-size:24px;padding:12px 26px;min-height:60px;border-radius:12px}
+.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #96453a;font-size:24px;padding:12px 26px;min-height:60px;border-radius:12px}
 main{height:100%}
 .wrap{max-width:900px;margin:auto;padding:16px}
 
@@ -58,10 +58,10 @@ h1{font:400 clamp(36px,10.4vw,64px)/1.05 "Yeon Sung",Jua,serif;color:var(--ink)}
 #pick{min-height:100%;background:var(--sand) url(paper.webp)}
 #pick{height:100dvh;overflow:auto}#pick .wrap{max-width:620px;height:100%;min-height:340px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:clamp(6px,1.6vh,14px)}
 #pick h2{font-size:clamp(28px,7vw,40px);line-height:1.1;text-align:center}
-#favs{min-height:0;max-height:640px;grid-auto-rows:minmax(0,1fr);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#favs{min-height:0;max-height:760px;grid-auto-rows:minmax(0,1fr);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #favs button{padding:8px;font-size:20px;border-radius:12px;border:1.5px solid #d9b56a;box-shadow:0 4px 0 #e6cf9d;background:#fffdf7}
 #favs button{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}#favs svg{width:100%;height:100%;min-height:0}
-@media(min-aspect-ratio:1/1){#pick .wrap{max-width:1000px}#favs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-aspect-ratio:1/1){#pick .wrap{max-width:1000px}#favs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* 지도 만들기와 탐험 */
 #board{height:100%;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);background:var(--deep)}
@@ -99,7 +99,7 @@ h1{font:400 clamp(36px,10.4vw,64px)/1.05 "Yeon Sung",Jua,serif;color:var(--ink)}
 
 /* 말풍선 창 */
 dialog{border-radius:14px;border:3px solid var(--sun);padding:18px;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:var(--sand) url(paper.webp)}
-dialog::backdrop{background:#3b2419b3}
+dialog::backdrop{background:#7a654c99}
 dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
 .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .choices button{background:#fffdf7;border:1.5px solid #e2c88c;border-radius:12px;padding:10px 6px;font-size:19px;display:grid;justify-items:center;gap:4px}

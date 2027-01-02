@@ -34,7 +34,7 @@ const petal = (x, y, s, a, f = '#fffaf2') => `<path transform="translate(${x} ${
 const frame = (W, H, f = GOLD) => `<g data-raw="1"><rect x="14" y="14" width="${W - 28}" height="${H - 28}" rx="4" fill="none" stroke="${f}" stroke-width="4"/><rect x="23" y="23" width="${W - 46}" height="${H - 46}" rx="2" fill="none" stroke="${f}" stroke-width="1.5"/></g>`;
 const SCENES = {
   // 낡은 보물지도: 첫 화면과 같은 종이 위에 희미한 몰, 나침반, 산과 물결
-  old: [800, 1000, `<rect data-raw="1" width="800" height="1000" fill="#c39a66"/><image href="${BOK.map}" width="800" height="1000" preserveAspectRatio="none"/><g data-raw="1" fill="none" stroke="#a87b45" stroke-linecap="round" stroke-linejoin="round">` +
+  old: [800, 1000, `<rect data-raw="1" width="800" height="1000" fill="#f4ecdd"/><image href="${BOK.map}" width="800" height="1000" preserveAspectRatio="none"/><g data-raw="1" fill="none" stroke="#a87b45" stroke-linecap="round" stroke-linejoin="round">` +
     `<path d="M268 40V960M534 40V960M40 334H760M40 667H760" stroke-width="2" opacity=".28"/><path d="M271 40V960M537 40V960M40 337H760M40 670H760" stroke="#fff6dc" stroke-width="2.5" opacity=".6"/>` +
     [[92, 372, 1], [178, 300, .7], [690, 860, 1], [620, 905, .7], [330, 130, .8]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-34 22Q-12-8 0-26 14-4 36 22M-6-14L2-4 9-12M12 22Q26 2 34-6 46 8 58 22M-22 22h12M18 22h12" stroke="#8a5a2e" stroke-width="4" opacity=".6"/>`).join('') +
     [[380, 900], [470, 850], [90, 560], [150, 610], [700, 330], [650, 290], [400, 250]].map(([x, y]) => `<path d="M${x - 30} ${y}q10-13 20 0t20 0 20 0" stroke="#5f86a8" stroke-width="4.5" opacity=".6"/>`).join('') +

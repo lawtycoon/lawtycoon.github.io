@@ -48,7 +48,15 @@ await Promise.all([0, 1, 2, 3].map(async () => {
     out[k] = await enc.evaluate(async ([u, q, nogreen]) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); if (nogreen) { const m = g.getImageData(0, 0, c.width, c.height), a = m.data; for (let p = 0; p < a.length; p += 4) { const R = a[p], G = a[p + 1], B = a[p + 2], M = Math.max(R, G, B), N = Math.min(R, G, B), C = M - N; if (!C || M === R) continue; let h = M === G ? 60 * (2 + (B - R) / C) : 60 * (4 + (R - G) / C); if (h < 62 || h > 195) continue; const leaf = h < 125, k = leaf ? 38 : 212, s = leaf ? .95 : .8, L = leaf ? Math.min(255, M * 1.1) : M, q = L * (C / M) * s, f = (n => L - q * Math.max(0, Math.min(1, Math.min((n + k / 60) % 6, 4 - (n + k / 60) % 6)))); a[p] = f(5); a[p + 1] = f(3); a[p + 2] = f(1); } g.putImageData(m, 0, 0); } return c.toDataURL('image/webp', q); }, ['data:image/png;base64,' + png, q, k === 'b_space']); // 달밤의 짙은 초록 비단은 쪽빛으로
   }
 }));
-await b.close();
 // 캔바에서 받은 그림이 있으면 그것을 쓴다
 for (const f of fs.readdirSync(here + '/canva')) if (f.endsWith('.webp')) out[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync(here + '/canva/' + f).toString('base64');
+// 색을 덜어 차분하게, 어두운 밤 바탕은 더 밝게
+const tone = await b.newPage();
+for (const k in out) out[k] = await tone.evaluate(async ([u, k]) => {
+  const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d');
+  g.filter = k === 'b_old' ? 'none' : 'saturate(.68) brightness(1.05)'; g.drawImage(i, 0, 0); g.filter = 'none';
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(255,252,244,${k === 'b_space' ? .52 : k === 'b_old' ? 0 : k[0] === 'b' ? .16 : .06})`; g.fillRect(0, 0, c.width, c.height);
+  return c.toDataURL('image/webp', .88);
+}, [out[k], k]);
+await b.close();
 fs.writeFileSync(only ? process.argv[3] : here + '/../sprites.js', '// art-src/paint.mjs 가 만든 그림\nconst PX = {\n' + Object.keys(out).sort().map(k => `${k}: '${out[k]}'`).join(',\n') + '\n};\n');

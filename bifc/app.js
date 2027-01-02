@@ -375,10 +375,10 @@ $('shotSave').onclick = async () => {
 $('shotPrint').onclick = () => print();
 
 // ---- 처음, 고르기 ----
-$('favs').innerHTML = Object.entries(CHARS).map(([k, a]) => `<button data-f="${k}"><svg viewBox="0 0 100 100">${a.d}</svg>${a.n}</button>`).join('') + `<button data-f="own"><svg viewBox="0 0 100 100">${MI.pencil}</svg>내가 그릴래</button>`;
+$('favs').innerHTML = Object.entries(CHARS).map(([k, a]) => `<button data-f="${k}"><svg viewBox="0 0 100 100">${a.d}</svg>${a.n}</button>`).join('');
 const fresh = (fav, own = null) => ({ id: Date.now().toString(36), fav, own, back: 'old', ink: [], go: false, step: 0, prize: null, items: [{ i: 'start', t: 'start', x: 210, y: 850, s: 1 }, { i: 'money', t: 'place', k: 'money', x: 570, y: 680, s: 1, m: 0 }, { i: 'book', t: 'place', k: 'book', x: 250, y: 430, s: 1, m: 0 }, { i: 'chest', t: 'chest', x: 570, y: 190, s: 1 }] });
 const begin = m => { cur = m; maps.unshift(m); past = []; sel = null; tab = 'place'; keep(); const wait = show('board'), [a, b] = m.items.filter(i => i.t === 'place'), ask = () => cur === m && view === 'board' && askMission(a, () => askMission(b)); wait ? setTimeout(ask, wait + 100) : ask(); };
-$('favs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; if (b.dataset.f === 'own') openPad('좋아하는 걸 그려 봐!', s => begin(fresh('own', s))); else begin(fresh(b.dataset.f)); };
+$('favs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; begin(fresh(b.dataset.f)); };
 $('new').onclick = () => show('pick');
 $('pickBack').onclick = $('toHome').onclick = () => show('home');
 $('next').onclick = () => {
