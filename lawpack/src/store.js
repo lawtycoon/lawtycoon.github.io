@@ -47,6 +47,12 @@ export async function writeOnce(root, path, file) {
   const [, a, b] = path.match(/^(.*?)(\.[^./]+)?$/);
   for (let k = 1, p = path; ; p = `${a} (${++k})${b || ''}`) { const old = await has(root, p); if (!old) return [await writeNew(root, path, file), true]; if (await same(old, file)) return [p, false]; }
 }
+export async function dirs(root, path) { try { const o = []; for await (const [n, h] of (await dirOf(root, path.split('/'), false)).entries()) if (h.kind === 'directory') o.push(n); return o; } catch { return []; } }
+// 안이 모두 빈 폴더일 때만 치운다. 파일이 하나라도 있으면 그 폴더는 남는다
+async function prune0(root, path) {
+  const ps = path.split('/'), name = ps.pop(); let up, d; try { up = ps.length ? await dirOf(root, ps, false) : root; d = await up.getDirectoryHandle(name); } catch { return; }
+  const inside = []; for await (const [n, h] of d.entries()) if (h.kind === 'directory') inside.push(n); for (const n of inside) await prune0(root, `${path}/${n}`); try { await up.removeEntry(name); } catch {}
+}
 // 쓰는 일과 빈 폴더를 치우는 일이 겹치면 방금 만든 폴더가 사라질 수 있어, 파일 작업은 한 번에 하나씩 한다
 let last = Promise.resolve(); const turn = f => (...a) => { const r = last.then(() => f(...a)); last = r.catch(() => {}); return r; };
-export const write = turn(write0), writeNew = turn(writeNew0), remove = turn(remove0), list = turn(list0), readMd = turn(readMd0), mkdirs = turn(mkdirs0);
+export const write = turn(write0), writeNew = turn(writeNew0), remove = turn(remove0), list = turn(list0), readMd = turn(readMd0), mkdirs = turn(mkdirs0), prune = turn(prune0);

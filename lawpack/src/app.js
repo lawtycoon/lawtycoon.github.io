@@ -437,7 +437,7 @@ function setDo(d) {
 }
 // 어느 화면에서든 한 번에 온다. 파일을 이 단추 위에 바로 놓아도 된다
 const recent = () => stored('putdirs', []);
-function drawRecent() { const l = recent(); $('t-recent').hidden = doing !== 'put' || !l.length; $('t-recent').querySelector('.btns').replaceChildren(...l.map(p => el('button', { type: 'button', className: 'x', textContent: p.replace(new RegExp(`^${T.CASE}/(?:행정/)?[^/]+/`), '').replace(`/${T.RAW}`, '').replace(/^\d_/, '').split('/').join(' › '), onclick: () => putFiles(p) })));
+function drawRecent() { const l = recent(); $('t-recent').hidden = doing !== 'put' || !l.length; $('t-recent').querySelector('.btns').replaceChildren(...l.map(p => el('button', { type: 'button', className: 'x', textContent: T.spoken(p), onclick: () => putFiles(p) })));
   const r = rowOf(caseName()), box = r ? T.BOX.map(b => [b.split('/').pop(), `${T.home(caseDir(r.id))}/${T.RAW}/${b}`]) : []; $('t-box').hidden = doing !== 'put'; $('t-boxt').textContent = r ? `${r.id}의 어디에 넣을까요?` : '자주 쓰는 곳 (사건을 고르면 그 사건의 칸이 나옵니다)';
   $('t-box').querySelector('.btns').replaceChildren(...[...box, ...(r ? [] : [['홍보 › 업로드 전', T.POST[0]], ['홍보 › 업로드', T.POST[1]], ['승소', T.WIN], ['패소', T.LOSE], ['수집 판결문', T.GOT], ['법률자료집', T.LAW]])].map(([t, p]) => el('button', { type: 'button', className: 'x', textContent: t, onclick: () => putFiles(p) }))); }
 const fastPut = fs => { view('in'); setDo('put'); if (fs?.length) hold(fs); scrollTo(0, 0); $('t-text').focus({ preventScroll: true }); };
@@ -804,6 +804,7 @@ const wordsSaved = () => { try { return !hasMine() || localStorage.getItem('lawp
 async function loadFolder() {
   if (MINI) return;
   const moved = await fromOld().catch(e => { console.error(e); return '예전 폴더를 새 자리로 옮기다 멈췄습니다. 옛 폴더는 그대로 있습니다. 열어 둔 파일을 닫고 프로그램을 다시 열어 주세요.'; });
+  await shortNames().catch(e => { console.error(e); note('사건 폴더 이름을 바꾸다 멈췄습니다. 파일은 그대로 있습니다. 열어 둔 파일을 닫고 프로그램을 다시 열어 주세요.'); });
   await D.mkdirs(folder, T.TOP); await caseBoxes(ledger.map(r => caseDir(r.id)));
   disk = await D.readMd(folder, LIB); const files = C.toMem(disk); lib = { ...files }; drawAsk();
   await syncDrafts(); if (!Object.keys(files).length) return moved && note(moved);
@@ -822,6 +823,12 @@ async function fromOld() {
   const mark = `${T.SYS}/옛 폴더에서 옮겨 온 날.txt`, top = await D.names(folder); if (!top.includes('법률자료') || await D.has(folder, mark)) return '';
   const kinds = Object.values(C.KINDS).map(k => k.dir); let n = 0; for (const t of ['법률자료', '초안보관', '이름대조표_백업', '비식별문서', '서면초안_실명포함', '원본_실명포함']) for (const [p, f] of await D.list(folder, t)) { const to = T.fromOld(t, p, kinds); if (to && to !== `${t}/${p}` && !await D.has(folder, to)) { await D.write(folder, to, f); n++; } }
   await D.write(folder, mark, today()); return `폴더 짜임이 바뀌어, 예전에 저장한 파일 ${n}개를 새 자리에 복사했습니다. 옛 폴더(법률자료, 비식별문서 등)는 그대로 두었으니 새 폴더를 확인한 뒤 지우셔도 됩니다. 실명이 든 파일도 있으니 Claude에는 올리지 마세요.`;
+}
+// "민사/민사 2027-01"로 만든 폴더는 "민사/2027-01"로 이름을 바꾼다. 새 자리에 쓴 뒤에만 옛 자리를 치운다
+async function shortNames() {
+  const old = []; for (const { dir } of Object.values(C.KINDS)) for (const n of await D.dirs(folder, T.home(dir))) { const from = `${T.home(dir)}/${n}`, to = T.renamed(dir, n); if (from !== to) old.push([from, to]); }
+  for (const [from, to] of old) { for (const [p, file] of await D.list(folder, from)) { await D.writeOnce(folder, `${to}/${p}`, new Blob([await file.arrayBuffer()])); await D.remove(folder, `${from}/${p}`); } await D.prune(folder, from); }
+  if (old.length) { const l = recent().map(p => { const o = old.find(([a]) => p.startsWith(a + '/')); return o ? o[1] + p.slice(o[0].length) : p; }); try { localStorage.setItem('lawpack-putdirs', JSON.stringify([...new Set(l)])); } catch {} drawRecent(); }
 }
 const caseBoxes = dirs => D.mkdirs(folder, [...dirs].flatMap(T.caseFolders)).catch(e => console.error(e));
 const choose2 = async () => { try { return await connect(await rootIn(await D.pick())); } catch (e) { if (e.name !== 'AbortError') { console.error(e); note('이 폴더는 쓸 수 없습니다. 바탕화면이나 문서 안에 새 폴더를 만들어 골라 주세요.'); } return false; } };
