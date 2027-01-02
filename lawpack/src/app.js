@@ -12,6 +12,7 @@ import { hear } from './say.js';
 import * as G from './ledger.js';
 import * as T from './tree.js';
 import * as N from './names.js';
+import * as K from './cal.js';
 import { setWords, JOSA } from './words.js';
 
 const $ = id => document.getElementById(id);
@@ -354,7 +355,7 @@ function drawLedger() {
   $('lqb').hidden = ledger.length < 7; $('l-csv').hidden = !ledger.length; $('l-none').hidden = !!ledger.length; $('l-box').hidden = !ledger.length;
   const c = (t, v) => el('span', {}, el('i', { textContent: t }), v || '–');
   $('l-rows').replaceChildren(...l.map(r => { const li = el('li', { className: r.id === now ? 'on' : '' }, el('button', { type: 'button', className: 'lr', onclick: () => { pick(r.id); goOn(); } }, el('span', {}, el('b', { textContent: r.id }), r.nick ? el('em', { textContent: r.nick }) : ''), c('실제 사건번호', r.no), c('의뢰인', r.client), c('원고/피고', r.side), c('상대방', r.foe)), el('button', { type: 'button', className: 'link', textContent: '고치기', onclick: () => openRow(r) })); li.firstChild.setAttribute('aria-pressed', String(r.id === now)); return li; }));
-  $('l-now').textContent = now ? `지금 고른 사건: ${now}. 넣는 파일은 이 사건 폴더에 모입니다.` : ''; $('l-now').hidden = !now; $('l-off').hidden = !now; if (doing === 'put') drawRecent();
+  $('l-now').textContent = now ? `지금 고른 사건: ${now}. 넣는 파일은 이 사건 폴더에 모입니다.` : ''; $('l-now').hidden = !now; $('l-off').hidden = !now; if (doing === 'put') drawRecent(); nameDay();
 }
 function openRow(r, pre = {}) {
   rowEdit = r || null; const v = r || pre; $('n-kind').value = C.KINDS[v.kind] ? v.kind : '민사'; $('n-kind').disabled = !!r; sides($('n-kind').value, v.side); for (const k of ['no', 'client', 'foe', 'nick']) $('n-' + k).value = v[k] || '';
@@ -383,10 +384,11 @@ $('n-del').onclick = () => { if (!rowEdit || !confirm(`${rowEdit.id}을 목록�
 $('l-csv').onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob([G.csv(ledger)], { type: 'text/csv' })), download: '사건목록_실명포함.csv' }); document.body.append(a); a.click(); a.remove(); };
 $('cname').oninput = () => { byTalk = false; drawName(); };
 $('capply').onclick = async () => { const ps = unnamed(); ps.forEach(i => { i.opt.group = caseName(); }); await run(ps); drawName(); };
+const dateOf = new WeakMap();
 async function addFiles(list, quick, kind = '', told = null) {
   // 사건 서류는 어느 사건인지 먼저 정한다. 사건이 섞이지 않게 하는 가장 확실한 방법이다
   if (quick && !caseName() && !told?.skip) { list = [...list]; if (!list.some(f => OKEXT.test(f.name) && !/\.zip$/i.test(f.name))) { /* 묶음은 사건이 필요 없다 */ } else { view('in'); return whichCase(`파일 ${list.length}개를 받았습니다. 어느 사건인지 고르거나 새 번호를 매겨 주세요.`, () => addFiles(list, quick, kind, { ...told, skip: true })); } }
-  const spoken = !!told; if (told) { told = { ...told }; delete told.skip; if (!Object.keys(told).length) told = null; }
+  const spoken = !!told; if (told) { told = { ...told }; delete told.skip; for (const [f, d] of told.dates || []) if (d) dateOf.set(f, d); delete told.dates; if (!Object.keys(told).length) told = null; }
   const row = quick && rowOf(caseName()); if (row) told = { kind: row.kind, side: row.side, ...told };
   const msgs = [], fresh = []; view(quick ? 'in' : 'ref');
   for (const f of list) {
@@ -434,7 +436,7 @@ const DO = {
   put: ['폴더 이름', '민사 2027-01', '이 폴더에 넣기', '"민사 2027-01 증거"나 "홍보"처럼 적으세요. 가리지 않은 원본 그대로 들어가니, 넣은 파일은 Claude에 올리지 마세요. 없는 폴더는 새로 만듭니다.'] };
 function setDo(d) {
   doing = d; $('one').dataset.do = d; document.querySelectorAll('.seg [data-do]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.do === d)));
-  const [l, p, g, t] = DO[d]; $('t-lab').textContent = l; $('t-text').placeholder = p; $('t-go').textContent = g; $('t-hint').textContent = t; $('t-textb').hidden = $('cases1').hidden = d === 'back'; $('t-pasteb').hidden = d !== 'back'; waitFor = null; $('l-ask').hidden = true; say0(''); drawRecent();
+  const [l, p, g, t] = DO[d]; $('t-lab').textContent = l; $('t-text').placeholder = p; $('t-go').textContent = g; $('t-hint').textContent = t; $('t-textb').hidden = $('cases1').hidden = d === 'back'; $('t-pasteb').hidden = d !== 'back'; waitFor = null; $('l-ask').hidden = true; say0(''); drawRecent(); nameDay();
 }
 // 어느 화면에서든 한 번에 온다. 파일을 이 단추 위에 바로 놓아도 된다
 const recent = () => stored('putdirs', []);
@@ -454,8 +456,8 @@ function rawPath(text) {
 }
 // 그대로 넣는 파일도 날짜로 시작하게 하고, 사건 폴더면 당사자를 붙인다. 이미 날짜로 시작하는 이름은 그대로 둔다
 function putName(f, path) {
-  const ext = f.name.match(/\.[^.]+$/)?.[0] || '', s = stemOf(f).replace(/[\\/:*?"<>|]/g, ' '), r = ledger.find(r => path.startsWith(T.home(caseDir(r.id)) + '/')); if (N.dated(s)) return s + ext;
-  return N.build(now6(), s, r ? N.parties(r, null) : null, { theirs: path.includes('/' + T.BOX[5]) }) + ext;
+  const ext = f.name.match(/\.[^.]+$/)?.[0] || '', s = stemOf(f).replace(/[\\/:*?"<>|]/g, ' '), r = ledger.find(r => path.startsWith(T.home(caseDir(r.id)) + '/')); d = chosen(f); if (N.dated(s) && !d) return s + ext;
+  return N.build(N.ymd(d) || now6(), d ? N.core(s) : s, r ? N.parties(r, null) : null, { theirs: path.includes('/' + T.BOX[5]) }) + ext;
 }
 async function putFiles(to) {
   const p = to ? { path: to } : rawPath($('t-text').value), fs = held; if (!fs.length) return say0('먼저 파일을 놓아 주세요.', true);
@@ -464,29 +466,39 @@ async function putFiles(to) {
   if (!folder) return say0(MINI ? '저장 폴더를 먼저 정해 주세요.' : '저장 폴더를 먼저 정해 주세요. 설정에서 정할 수 있습니다.', true);
   const bad = []; let n = 0, at = ''; for (const f of fs) try { at = await D.writeNew(folder, `${p.path}/${putName(f, p.path)}`, f); n++; } catch (e) { console.error(e); bad.push(f); }
   if (n) { try { localStorage.setItem('lawpack-putdirs', JSON.stringify([p.path, ...recent().filter(x => x !== p.path)].slice(0, 6))); } catch {} drawRecent(); }
-  held = bad; drawHeld(); if (!bad.length) $('t-text').value = ''; say0(`${n ? `파일 ${n}개를 넣었습니다: ${folder.name} > ${at.split('/').slice(0, -1).join(' > ')}. 파일 이름: ${at.split('/').pop()}${n > 1 ? ' 등' : ''}` : ''}${bad.length ? ` ${bad.map(f => f.name).join(', ')}은(는) 넣지 못했습니다. 저장 폴더를 다시 연결해 주세요.` : ''}`, bad.length);
+  held = bad; bad.length ? drawHeld() : noDay(); if (!bad.length) $('t-text').value = ''; say0(`${n ? `파일 ${n}개를 넣었습니다: ${folder.name} > ${at.split('/').slice(0, -1).join(' > ')}. 파일 이름: ${at.split('/').pop()}${n > 1 ? ' 등' : ''}` : ''}${bad.length ? ` ${bad.map(f => f.name).join(', ')}은(는) 넣지 못했습니다. 저장 폴더를 다시 연결해 주세요.` : ''}`, bad.length);
 }
 function hold(list) {
   const ok = f => doing === 'put' || OKEXT.test(f.name) && !/\.zip$/i.test(f.name); held.push(...[...list].filter(ok)); drawHeld();
   const no = [...list].filter(f => !ok(f)); $('t-say').hidden = !no.length; $('t-say').className = 'need'; if (no.length) $('t-say').textContent = `여기에 넣을 수 없는 형식입니다: ${no.map(f => f.name).join(', ')}`;
 }
-function drawHeld() { $('t-list').replaceChildren(...held.map((f, i) => el('li', {}, f.name + ' ', el('button', { type: 'button', className: 'link', textContent: '빼기', onclick: () => { held.splice(i, 1); drawHeld(); } })))); $('t-list').hidden = !held.length; }
-$('t-file').onchange = e => { hold(e.target.files); e.target.value = ''; }; setDo('mask');
+let day = ''; const days = new WeakMap(), chosen = f => days.get(f) || day, dayFor = f => chosen(f) || (N.dated(f.name) ? K.full(N.ymd(f.name.match(/^\d+/)[0])) : ''); // day: 달력에서 고른 날. 안 고르면 오늘
+function drawHeld() {
+  $('t-list').replaceChildren(...held.map((f, i) => el('li', {}, el('span', { textContent: f.name }), held.length > 1 ? K.button(() => dayFor(f) || K.now(), s => { days.set(f, s); nameDay(); }, undefined, true) : '', el('button', { type: 'button', className: 'link', textContent: '빼기', onclick: () => { held.splice(i, 1); drawHeld(); } })))); $('t-list').hidden = !held.length; nameDay();
+}
+const dayB = K.button(() => held.length === 1 && dayFor(held[0]) || day || K.now(), s => { day = s; for (const f of held) days.delete(f); drawHeld(); }); $('t-day').append(dayB);
+// 고른 날짜로 이름이 어떻게 시작하는지 바로 보여 준다
+function nameDay() {
+  dayB.fresh(); const r = rowOf(caseName()), d = held.length === 1 ? dayFor(held[0]) : day, who = r && doing !== 'back' ? N.parties(r, null) : null, f = held[0], x = doing === 'put' && f && N.dated(f.name) && !chosen(f) ? stemOf(f) : N.build(N.ymd(d || K.now()), doing === 'put' && f ? N.core(stemOf(f)) : '준비서면', who);
+  $('t-dayl').textContent = held.length > 1 ? '모든 파일을 같은 날짜로 (하나만 바꾸려면 파일 옆 날짜를 누르세요)' : '파일 이름의 날짜 (누르면 달력)';
+  $('t-name').textContent = doing === 'put' && f ? x : `예: ${x}`;
+}
+$('t-file').onchange = e => { hold(e.target.files); e.target.value = ''; }; const noDay = () => { day = ''; drawHeld(); }; setDo('mask');
 // 알아들은 대로 칸을 채우고 바로 처리한다. 사건이 바뀌면 앞 사건에 적어 둔 이름은 비운다
 $('talk').onsubmit = async e => {
   e.preventDefault(); const paste = $('t-paste').value.trim();
   if (running) return say0('앞에 넣은 파일을 처리하는 중입니다. 끝나면 다시 눌러 주세요.', true); if (!held.length && !(doing === 'back' && paste)) return say0('먼저 파일을 놓아 주세요.', true);
   if (doing === 'put') return putFiles();
   // Claude가 써 준 초안이면 가리는 것이 아니라 실명으로 되돌린다
-  if (doing === 'back' || /초안|실명(?:으로|화)|실제\s?이름으로|되돌/.test($('t-text').value) || await allDrafts(held)) { const l = held; held = []; drawHeld(); $('t-text').value = ''; $('t-paste').value = ''; say0('실명으로 되돌리는 중…'); if (paste && doing === 'back') l.push(new File([paste], '붙여 넣은 초안.md')); return takeDrafts(l); }
+  if (doing === 'back' || /초안|실명(?:으로|화)|실제\s?이름으로|되돌/.test($('t-text').value) || await allDrafts(held)) { const l = held; $('t-text').value = ''; $('t-paste').value = ''; if (paste && doing === 'back') l.push(new File([paste], '붙여 넣은 초안.md')); const dates = new Map(l.map(f => [f, dayFor(f)])); held = []; noDay(); say0('실명으로 되돌리는 중…'); return takeDrafts(l, dates); }
   const text = $('t-text').value, o = hear(text, { cases: caseNames().filter(c => !rowOf(c)), people, realNo, isName }), ref = ['coll', 'other', 'exam', 'book', 'note'].includes(o.type), fs = held;
   if (o.type === 'boss' && mode !== 'asso') o.type = 'brief';
   const opt = { ...(o.kind ? { kind: o.kind } : {}), ...(o.side ? { side: o.side } : {}), ...(o.outcome ? { outcome: o.outcome } : {}), ...(o.by ? { by: o.by } : {}), ...(o.exhibit && fs.length === 1 ? { exhibit: o.exhibit } : {}) };
   const go = async () => {
-    const cs = caseName(), r = rowOf(cs); held = []; drawHeld(); $('t-text').value = '';
+    const cs = caseName(), r = rowOf(cs), dates = new Map(fs.map(f => [f, dayFor(f)])); held = []; noDay(); $('t-text').value = '';
     const got = [o.type && C.TYPES[o.type].name, !ref && cs && `"${cs}" 사건`, !ref && (r?.side || o.side) && `내 쪽 ${r?.side || o.side}`, !ref && o.outcome, !ref && o.by && `${o.by} 쪽이 낸 것`, !ref && fs.length === 1 && o.exhibit].filter(Boolean);
     say0(`${got.length ? `이렇게 알아들었습니다: ${got.join(', ')}. ` : ''}${o.type ? '' : '종류는 파일을 보고 정합니다. '}${!ref && !cs ? '사건은 서면 속 사건번호로 묶습니다. ' : ''}다르면 아래 목록에서 바꿔 주세요.`);
-    oneTap = true; if (r) { delete opt.kind; delete opt.side; } await addFiles(fs, !ref, o.type || '', { ...opt, skip: true });
+    oneTap = true; if (r) { delete opt.kind; delete opt.side; } await addFiles(fs, !ref, o.type || '', { ...opt, skip: true, dates });
     if (ref) note($('t-say').textContent); // 자료 화면으로 옮겨 가므로 거기서도 알려 준다
     // 책처럼 가릴 것이 없으면 확인할 것도 없으니 바로 저장한다
     if (folder && !$('result').hidden && $('maskbox').hidden && items.some(i => i.done)) await saveAll();
@@ -534,9 +546,10 @@ function draw() {
         field(it, '사건 묶음 (같은 사건은 같은 이름)', 'group', { placeholder: '예: 상가 명도 A' }),
         choose('내 쪽', it.opt.side || '', [['', '고르지 않음'], ...C.SIDES.map(t => [t, t])], v => { it.opt.side = v; }),
         choose('결과 (내 쪽 기준)', it.opt.outcome || '', [['', '고르지 않음'], ...['이김', '일부 이김', '짐', '조정·화해', '진행 중'].map(t => [t, t])], v => { it.opt.outcome = v; })) : '',
+      el('div', { className: 'dayrow' }, el('span', { className: 'lab', textContent: '파일 이름의 날짜' }), K.button(() => it.opt.date || dateOf.get(it.file) || K.full(it.day || now6()), s => { it.opt.date = s; if (it.done && !it.pre) { touched(); note('날짜를 바꿨습니다. 아래에서 "확인한 것으로 저장"을 누르면 파일 이름이 바뀝니다.'); } }, () => paperDay(it))),
       el('details', { open: !!it.open, ontoggle: e => { it.open = e.target.open; } }, el('summary', { textContent: '자세히 정하기 (안 해도 됩니다)' }), el('div', { className: 'grid' },
         C.isBook(it.type) ? choose('원문을 꺼내 볼 때', C.useOf({ type: it.type, use: it.opt.use }), Object.entries(C.BOOK_USE).map(([k, t]) => [k, t[0]]), v => { it.opt.use = v; }) : '',
-        field(it, '파일 이름의 날짜 (비우면 자동)', 'date', { placeholder: '예: 270102' }), field(it, '제목', 'title', { placeholder: '비워도 됩니다' }), field(it, '저자', 'author'), field(it, '판·발행연도', 'edition', { placeholder: '예: 제5판, 2024' }),
+        field(it, '제목', 'title', { placeholder: '비워도 됩니다' }), field(it, '저자', 'author'), field(it, '판·발행연도', 'edition', { placeholder: '예: 제5판, 2024' }),
         ...(C.isBook(it.type) ? [] : [field(it, '몇 쪽부터 (PDF 순서)', 'from', { type: 'number', min: 1 }), field(it, '몇 쪽까지 (PDF 순서)', 'to', { type: 'number', min: 1 })]),
         field(it, '첫 쪽의 실제 책 쪽수', 'first', { type: 'number', min: 1, placeholder: '비우면 자동' }),
         choose('글자 인식', it.opt.ocr, [['auto', '필요한 쪽만'], ['always', '모든 쪽'], ['never', '안 함']], v => { it.opt.ocr = v; }),
@@ -763,8 +776,9 @@ function caseDirs(src) {
   const at = m => dirs[keyOf(m)] || `${(C.KINDS[m['분류']] || C.KINDS['그 밖']).dir}/사건 미정`;
   return { dirs, at, byNo, of: it => !SUB[it.type] ? `참고 자료/${C.safe(C.TYPES[it.type].name)}` : `${at(metaOf(it))}/${SUB[it.type]}` };
 }
-// 서면은 작성일, 판결문은 선고일, 없으면 넣은 날
-const now6 = () => N.ymd(today()), dayOf = it => N.ymd(it.opt.date) || N.ymd(metaOf(it)[it.type === 'mine' || it.type === 'other' ? '선고일' : '작성일']) || (it.day ||= now6());
+// 달력에서 고른 날, 안 골랐으면 넣은 날. 서류에 적힌 날짜는 달력에서 한 번에 고를 수 있게 한다
+const paperDay = it => { const d = it.done && it.res && N.ymd(metaOf(it)[it.type === 'mine' || it.type === 'other' ? '선고일' : '작성일']); return d ? K.full(d) : ''; };
+const now6 = () => N.ymd(today()), dayOf = it => N.ymd(it.opt.date ||= dateOf.get(it.file) || '') || (it.day ||= now6());
 const whoIn = it => N.parties(rowOf((it.opt.group || '').trim() || metaOf(it)['사건 묶음']), it.tab, it.type === 'opp' ? '' : it.opt.side);
 // 상대방이 낸 서류인가: 상대방 서면, 상대방이 낸 증거, 우리 쪽과 다른 갑·을 번호
 function theirs(it, p) {
@@ -787,7 +801,7 @@ async function maskedDocs(src = lib) {
       const d = await maskedDoc(it), at = cs.of(it), key = T.docPath(`${at}/x`).replace(/x$/, ''); let base = touch(it)(fileName(it, true));
       // 다시 넣은 같은 파일은 처음 이름을 그대로 쓰고, 이름만 같은 다른 파일은 덮어쓰지 않고 번호를 붙인다
       const tail = `_비식별.${d.ext}`, h = folder ? it.hash ||= await hashOf(it.file) : '', old = await there(key.slice(0, -1)), mineAt = f => owners[key + f] === h, like = f => f.endsWith(tail) && f.slice(6, -tail.length).replace(/ \d+$/, '') === base.slice(6);
-      const again = old.find(f => mineAt(f) && like(f) && (it.day || f.startsWith(base.slice(0, 6))) && !used.has(key + f.slice(0, -tail.length))); if (again && it.day) { it.day = again.slice(0, 6); base = it.day + base.slice(6); }
+      const again = old.find(f => mineAt(f) && like(f) && (!it.opt.date || f.startsWith(base.slice(0, 6))) && !used.has(key + f.slice(0, -tail.length))); if (again && !it.opt.date) { it.day = again.slice(0, 6); base = it.day + base.slice(6); }
       let n = again ? again.slice(0, -tail.length) : base, k = 2; while (used.has(key + n) || old.includes(n + tail) && !mineAt(n + tail)) n = `${base} ${k++}`; used.add(key + n);
       it.docNew = `${at}/${n}_비식별.${d.ext}`;
       out.push([it.docNew, d.blob, it]);
@@ -1451,7 +1465,7 @@ async function draftWord(d, src) {
   const lone = [...new Set(t.match(/(?<![가-힣])(?:원고|피고인|피고|신청인|피신청인|청구인|고소인|피의자|의뢰인|상대방|관련인|증인|가족|회사|상호|대화자|가림)(?:회사)?\d+(?:-\d+)?/g) || [])];
   const ps = t.split('\n').map(l => ({ b: /^\s*#{1,6}\s/.test(l) || /^\s*\*\*[^*]+\*\*\s*$/.test(l), t: l.replace(/^\s*#{1,6}\s+/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trimEnd() })).filter((l, i, a) => l.t || a[i - 1]?.t).filter(l => !/^\s*-{3,}\s*$/.test(l.t));
   const ext = src && /\.(docx|hwpx)$/i.exec(src.name)?.[1].toLowerCase(); let same = null; if (ext) try { same = await O.backOffice(src, ext, x => P.unmask(x, all)); } catch (e) { console.error(e); }
-  const at = await deliver(`${T.home(caseDir(d.name || ''))}/${T.RAW}/${T.BOX[3]}/${N.build(N.ymd(d.date) || now6(), d.what, N.parties(rowOf(d.name), tabBy(groupKey(d.name || ''), d.name)))}_초안${d.no}.${same ? ext : 'docx'}`, same || await O.makeDocx(ps)), left = (t.match(/\[확인 필요[^\]]*\]/g) || []).length;
+  const at = await deliver(`${T.home(caseDir(d.name || ''))}/${T.RAW}/${T.BOX[3]}/${N.build(N.ymd(draftDay || d.date) || now6(), d.what, N.parties(rowOf(d.name), tabBy(groupKey(d.name || ''), d.name)))}_초안${d.no}.${same ? ext : 'docx'}`, same || await O.makeDocx(ps)), left = (t.match(/\[확인 필요[^\]]*\]/g) || []).length;
   return `실명으로 되돌린 파일: ${at}.${left ? ` [확인 필요] 표시가 ${left}곳 있습니다.` : ''}${lone.length ? ` 실제 이름을 몰라 그대로 둔 이름표: ${lone.join(', ')}. "이름을 직접 정해서 되돌리기"에 적고 목록에서 다시 받으세요.` : ''} 이름이 맞게 돌아왔는지, 판례와 사실은 내기 전에 원문으로 확인하세요.`;
 }
 // 초안의 이름표(원고3-1)와 제목으로 어느 사건의 무슨 서면인지 알아낸다
@@ -1465,12 +1479,13 @@ const DOCEXT = /\.(docx|hwpx|hwp|md|txt)$/i, textOf = async f => (await readOthe
 async function allDrafts(l) { if (!l.length) return false; for (const f of l) { if (!DOCEXT.test(f.name)) return false; try { const t = await textOf(f); if ((t.match(LABELS) || []).length < 2 || !whose(t).name) return false; } catch { return false; } } return true; }
 let draftSrc = null;
 const fillDraft = (t, f) => { $('a-ans').value = t; draftSrc = f || null; const w = whose(t); drawDrafts(w.name || undefined, w.what || undefined); return w; };
-async function takeDrafts(l) {
+let draftDay = '';
+async function takeDrafts(l, dates) {
   const out = [];
   for (const f of l) {
     if (!DOCEXT.test(f.name)) { out.push(`${f.name}: 워드, 한글, 글 파일만 되돌릴 수 있습니다.`); continue; }
     let t = ''; try { t = await textOf(f); } catch (e) { console.error(e); } if (!t) { out.push(`${f.name}: 글자를 찾지 못했습니다.`); continue; }
-    $('d-what').value = ''; const w = fillDraft(t, f); if (!w.what) $('d-what').value = '서면'; await $('a-docx').onclick(); out.push($('d-msg').textContent);
+    $('d-what').value = ''; const w = fillDraft(t, f); if (!w.what) $('d-what').value = '서면'; draftDay = dates?.get(f) || ''; try { await $('a-docx').onclick(); } finally { draftDay = ''; } out.push($('d-msg').textContent);
   }
   const bad = /못했습니다|이름표:|만 되돌릴/.test(out.join()); say3(out.join('\n'), bad); say0(out.join('\n'), bad);
 }
@@ -1479,7 +1494,7 @@ $('a-docx').onclick = async () => {
   const raw = $('a-ans').value.trim(), name = $('d-case').value, what = $('d-what').value.trim(); if (!raw) return say3('Claude의 답을 붙여 넣거나 파일을 골라 주세요.', true); if (!what) return say3('서면 종류를 적어 주세요. 예: 준비서면', true);
   // 파일에 실제 이름이 섞여 있어도 목록에는 가린 글만 남긴다
   const mask = people.reduce((f, t) => { const g = C.makeNameMasker(new Map([...P.seeds(t)].filter(([n, l]) => n.length > 2 && P.rank(l) > 1))); return x => g(f(x)); }, x => x), tab = tabBy(groupKey(name), name), text = hideIds(mask(tab ? C.makeNameMasker(P.seeds(tab))(raw) : raw));
-  const same = myDrafts.find(d => d.name === name && d.what === what && d.text === text), d = same || { what, name, date: today(), text, no: Math.max(0, ...myDrafts.filter(x => x.name === name && x.what === what).map(x => x.no)) + 1 };
+  const same = myDrafts.find(d => d.name === name && d.what === what && d.text === text), d = same || { what, name, date: draftDay || today(), text, no: Math.max(0, ...myDrafts.filter(x => x.name === name && x.what === what).map(x => x.no)) + 1 };
   $('a-docx').disabled = true;
   try {
     if (!same) { keepDrafts([d, ...myDrafts]); if (folder) await D.write(folder, draftFile(d), draftMd(d)); }
