@@ -324,9 +324,9 @@ $('padNo').onclick = () => $('draw').close();
 $('padOk').onclick = () => { $('draw').close(); padDone(strokes); };
 
 // ---- 그림으로 저장 ----
-const embedded = !!window.claude; let saver = null, png = null;
-if (embedded) Promise.resolve(window.claude.use && window.claude.use('downloads')).then(d => { saver = d; $('shotSave').hidden = !d; }).catch(() => { });
-$('shotSave').hidden = embedded; $('shotPrint').hidden = embedded;
+const embedded = !!window.claude; let saver = null, png = null, pdf = null;
+if (embedded) Promise.resolve(window.claude.use && window.claude.use('downloads')).then(d => { saver = d; $('shotSave').hidden = $('shotPdf').hidden = !d; }).catch(() => { });
+$('shotSave').hidden = embedded; $('shotPdf').hidden = embedded;
 let fontData = null;
 async function getFont() {
   if (fontData === null) fontData = (await Promise.all([['jua.woff2', 'U+AC00-D7A3'], ['jua-basic.woff2', 'U+20-7E']].map(a => oneFont(...a)))).join('');
@@ -359,25 +359,56 @@ async function paintMap(m, x) {
   });
   go(); await new Promise(r => setTimeout(r, 150)); go(); // 사파리는 첫 번에 글꼴을 빼먹는다
 }
+// A4 한 장 (1860 x 2631 = 210 x 297mm): 제목, 이름 칸, 지도, 찾을 것과 도장 칸
+async function paintA4(map, m) {
+  await Promise.all([document.fonts.load('96px "Yeon Sung"', '내가 만드는 보물지도'), document.fonts.load('44px Jua', '이름 화폐전시관')]);
+  const c = document.createElement('canvas'); c.width = 1860; c.height = 2631; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 1860, 2631); x.fillStyle = INK; x.strokeStyle = '#b8935f'; x.textBaseline = 'alphabetic';
+  x.font = '112px "Yeon Sung",Jua'; x.textAlign = 'left'; x.fillText('내가 만드는 보물지도', 130, 220);
+  x.font = '46px Jua'; x.textAlign = 'right'; x.fillText('이름', 1290, 218); x.lineWidth = 4; x.beginPath(); x.moveTo(1315, 226); x.lineTo(1730, 226); x.stroke();
+  x.drawImage(map, 130, 270, 1600, 2000);
+  m.items.filter(i => i.t === 'place').forEach((it, n) => {
+    const q = mission(m, it), y = 2365 + n * 92; x.textAlign = 'left';
+    x.lineWidth = 5; x.beginPath(); x.roundRect ? x.roundRect(134, y - 50, 62, 62, 12) : x.rect(134, y - 50, 62, 62); x.stroke();
+    x.font = '48px Jua'; const a = `${n + 1}. ${PLACES[it.k].n}`; x.fillText(a, 226, y); x.font = '42px Jua'; x.fillText(q.text, 640, y, 1090);
+  });
+  return c;
+}
+// 그림 한 장을 담은 A4 PDF
+async function toPdf(c) {
+  const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .92))).arrayBuffer());
+  const enc = t => new TextEncoder().encode(t), parts = [], at = []; let n = 0;
+  const put = b => { const u = typeof b === 'string' ? enc(b) : b; parts.push(u); n += u.length; }, obj = (i, ...b) => { at[i] = n; put(`${i} 0 obj\n`); b.forEach(put); put('\nendobj\n'); };
+  const draw = 'q 595.28 0 0 841.89 0 0 cm /M Do Q';
+  put('%PDF-1.4\n'); obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, '<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</M 4 0 R>>>>/Contents 5 0 R>>');
+  obj(4, `<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`, jpg, '\nendstream');
+  obj(5, `<</Length ${draw.length}>>stream\n${draw}\nendstream`);
+  const x = n; put('xref\n0 6\n0000000000 65535 f \n' + at.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
 async function snapshot() {
   try {
     const c = document.createElement('canvas'); c.width = 1600; c.height = 2000;
     await paintMap(cur, c.getContext('2d'));
     png = await new Promise(r => c.toBlob(r, 'image/png'));
-    $('shotImg').src = c.toDataURL('image/png');
-    $('shotMsg').textContent = '저장 단추가 안 되면 그림을 길게 눌러 저장하세요.';
-  } catch { png = null; $('shotImg').removeAttribute('src'); $('shotMsg').textContent = '그림 파일을 만들지 못했어요. 화면을 캡처해 주세요.'; }
-  $('shotSave').disabled = !png; $('shot').showModal();
+    const a4 = await paintA4(c, cur); pdf = await toPdf(a4); $('shotImg').src = a4.toDataURL('image/jpeg', .85);
+    $('shotMsg').textContent = '종이에 뽑을 때는 A4 PDF로 저장하세요.';
+  } catch { png = pdf = null; $('shotImg').removeAttribute('src'); $('shotMsg').textContent = '그림 파일을 만들지 못했어요. 화면을 캡처해 주세요.'; }
+  $('shotSave').disabled = !png; $('shotPdf').disabled = !pdf; $('shot').showModal();
 }
 $('save').onclick = snapshot;
-$('shotSave').onclick = async () => {
-  const filename = '내-보물지도.png';
+async function saveFile(filename, data) {
   try {
-    if (saver) await saver.save({ filename, data: png });
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(png); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }
-  } catch { $('shotMsg').textContent = '저장하지 않았어요. 그림을 길게 눌러 저장할 수도 있어요.'; }
-};
-$('shotPrint').onclick = () => print();
+    if (saver) { await saver.save({ filename, data }); $('shotMsg').textContent = '저장했어요!'; }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }
+  } catch (e) {
+    const code = e && e.code;
+    $('shotMsg').textContent = code === 'declined' ? '저장하지 않았어요.' : code === 'rate_limited' ? '조금 뒤에 다시 눌러 주세요.' : '이 앱에서는 저장할 수 없어요. 인터넷 브라우저나 컴퓨터에서 열어 저장해 주세요.';
+  }
+}
+$('shotPdf').onclick = () => saveFile('내-보물지도-A4.pdf', pdf);
+$('shotSave').onclick = () => saveFile('내-보물지도.png', png);
 
 // ---- 처음, 고르기 ----
 $('favs').innerHTML = Object.entries(CHARS).map(([k, a]) => `<button data-f="${k}"><svg viewBox="0 0 100 100">${a.d}</svg>${a.n}</button>`).join('');
