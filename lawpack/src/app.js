@@ -1687,7 +1687,7 @@ function drawAsk(keep) {
   const card = ([k, t, d]) => el('button', { type: 'button', className: 'task', ariaPressed: String(task === k), onclick: () => { task = k; if (k === 'write') noBlog(); drawAsk(); } }, el('b', { textContent: t }), el('span', { textContent: d }));
   $('a-tasks').replaceChildren(...A.GROUPS.map(([h, ks]) => el('div', { className: 'tg' }, el('h3', { textContent: h }), ...ks.map(k => A.TASKS.find(x => x[0] === k)).filter(x => !x[5] || x[5] === mode).map(card))));
   const w = task === 'write', g = gs.get($('a-case').value), now = A.TASKS.find(x => x[0] === task)[1];
-  ['a-whatb', 'a-check', 'a-ptsb'].forEach(i => { $(i).hidden = !w || i !== 'a-ptsb' && blogNow(); }); for (const [k, t, q, ph] of blogNow() ? A.BLOGPTS : A.POINTS) { const x = document.querySelector(`#a-pts [data-p=${k}]`); x.placeholder = ph; x.parentNode.querySelector('b').textContent = t; x.parentNode.querySelector('.sub').textContent = ` ${q}`; $('a-pts').append(x.parentNode); } $('a-ptsh').textContent = blogNow() ? '적은 것만 들어갑니다. 핵심 주제와 전달할 정보만 적어도 됩니다.' : '적은 것만 들어갑니다. 쟁점과 결론만 적어도 됩니다. 방향·요청에 적은 것은 저절로 들어갑니다.'; $('a-words').hidden = $('a-wordsl').hidden = blogNow(); setRole(role); $('a-wordsl').textContent = w ? '그 밖에 덧붙일 말' : '덧붙일 말'; const me1 = task === 'grow' || task === 'think'; $('a-self').hidden = !me1; if (me1) { $('a-selft').textContent = task === 'grow' ? 'AI의 답을 복사해 "내 강점 찾기"에 남기면, 다음에 물을 때 그때와 견주어 봅니다.' : '답에서 "맞아, 나는 이렇게 하지" 싶은 것은 노하우로 남기세요. 또 하나의 나가 그만큼 자랍니다.'; $('a-tome').textContent = task === 'grow' ? '강점으로 남기러 가기' : '노하우로 남기러 가기'; } $('a-other').open = !w && !H || $('a-other').open && !!keep; $('a-now').textContent = w ? '다른 일 시키기 (상대방 반박, 방향 비교, 문체 배우기 등)' : `지금 고른 일: ${now}`; $('a-old').hidden = wordsSaved();
+  ['a-whatb', 'a-check', 'a-ptsb'].forEach(i => { $(i).hidden = !w || i !== 'a-ptsb' && blogNow(); }); for (const [k, t, q, ph] of blogNow() ? A.BLOGPTS : A.POINTS) { const x = document.querySelector(`#a-pts [data-p=${k}]`); x.placeholder = ph; x.parentNode.querySelector('b').textContent = t; x.parentNode.querySelector('.sub').textContent = ` ${q}`; $('a-pts').append(x.parentNode); } $('a-ptsh').textContent = blogNow() ? '적은 것만 들어갑니다. 핵심 주제와 전달할 정보만 적어도 됩니다.' : '적은 것만 들어갑니다. 쟁점과 우리 주장만 적어도 됩니다. 방향·요청에 적은 것은 저절로 들어갑니다.'; $('a-words').hidden = $('a-wordsl').hidden = blogNow(); setRole(role); $('a-wordsl').textContent = w ? '그 밖에 덧붙일 말' : '덧붙일 말'; const me1 = task === 'grow' || task === 'think'; $('a-self').hidden = !me1; if (me1) { $('a-selft').textContent = task === 'grow' ? 'AI의 답을 복사해 "내 강점 찾기"에 남기면, 다음에 물을 때 그때와 견주어 봅니다.' : '답에서 "맞아, 나는 이렇게 하지" 싶은 것은 노하우로 남기세요. 또 하나의 나가 그만큼 자랍니다.'; $('a-tome').textContent = task === 'grow' ? '강점으로 남기러 가기' : '노하우로 남기러 가기'; } $('a-other').open = !w && !H || $('a-other').open && !!keep; $('a-now').textContent = w ? '다른 일 시키기 (상대방 반박, 방향 비교, 문체 배우기 등)' : `지금 고른 일: ${now}`; $('a-old').hidden = wordsSaved();
   if (w) $('a-chips').replaceChildren(...[...(A.BRIEFS[g?.kind] || ['준비서면', '답변서', '소장', '의견서', '내용증명'])].map(t => el('button', { type: 'button', textContent: t, ariaPressed: String($('a-what').value.trim() === t), onclick: () => { $('a-what').value = t; $('a-done').hidden = true; drawAsk(); } })));
   if (w) loadPts(); if (!keep) { offMats.clear(); picked = suggestNow(); }
   const tip = task === 'voice' || task === 'form'; $('a-tip').hidden = !tip; $('a-tipboss').hidden = task !== 'form'; if (tip) $('a-count').textContent = countText(task === 'form' ? 'A_' : '7_');
@@ -1773,10 +1773,10 @@ function preCheck(text, warn) {
     const k = [...picked].filter(p => A.isBlog(lib, p)).length; if (k < 3) out.push(['', `본보기가 될 내 블로그 글이 ${k}편입니다. 3편은 있어야 내 문체에 가까워집니다`]);
   } else if (w) {
     if (!has('issue')) out.push(['', '쟁점이 비었습니다. AI가 쟁점을 짐작합니다', at('issue')]);
-    if (!has('end')) out.push(['', '내 결론이 비었습니다. AI가 결론을 정하게 됩니다', at('end')]);
-    if (!has('why')) out.push(['', '이유와 증거가 비었습니다', at('why')]);
-    else if (!/[갑을병]\s?(?:제\s?)?\d|[갑을]호증|증거|증인|녹취|영수증|내역|계약서|진술|사진|문자|카톡|기록|확인서|진단서|등기|감정|판결/.test(pts.why)) out.push(['', '이유에 증거가 안 보입니다. 무엇으로 증명하는지 적으면 답이 단단해집니다', at('why')]);
-    if (!has('weak')) out.push(['', role === 'check' ? '걱정되는 점을 적으면 그곳부터 점검합니다' : '걱정되는 점이 비었습니다. 상대방 반박에 대비하지 못합니다', at('weak')]);
+    if (!has('end')) out.push(['', '우리 주장이 비었습니다. AI가 주장을 정하게 됩니다', at('end')]);
+    if (!has('why')) out.push(['', '근거와 증거가 비었습니다', at('why')]);
+    else if (!/[갑을병]\s?(?:제\s?)?\d|[갑을]호증|증거|증인|녹취|영수증|내역|계약서|진술|사진|문자|카톡|기록|확인서|진단서|등기|감정|판결/.test(pts.why)) out.push(['', '근거에 증거가 안 보입니다. 무엇으로 증명하는지 적으면 답이 단단해집니다', at('why')]);
+    if (!has('weak')) out.push(['', role === 'check' ? '약점과 예상 반박을 적으면 그곳부터 점검합니다' : '약점과 예상 반박이 비었습니다. 상대방 반박에 대비하지 못합니다', at('weak')]);
     if (role === 'write' && n(/^7_/) < 3) out.push(['', `문체 본보기가 될 내 서면이 ${n(/^7_/)}개입니다. 3개는 있어야 내 문체에 가까워집니다`]);
   } else if (task === 'free' && !$('a-words').value.trim()) out.push(['', '물을 말이 비었습니다', () => $('a-words').focus()]);
   { const k = [...new Set(C.clues([blogNow() ? '' : $('a-words').value, task === 'write' ? A.points(pts) : ''].join('\n')).map(x => x.n))]; if (k.length) out.push(['', `이름이 없어도 누구인지 짐작될 수 있는 말: ${k.slice(0, 6).join(', ')}. 두루뭉술하게 바꿔 적으세요`]); }
@@ -1794,9 +1794,9 @@ function drawPrompt() {
 }
 // 서면 종류와 사건을 골랐는지 보고, 사건 기록에 남긴다
 const ready = () => {
-  if (task !== 'write') return true; const miss = blogNow() ? (pts.issue?.trim() ? '' : '무엇에 대해 쓸지 주제를 먼저 적어 주세요.') : !$('a-case').value && A.groups(lib).size ? '사건을 먼저 골라 주세요.' : !$('a-what').value.trim() ? '어떤 서면인지 골라 주세요.' : role === 'check' && !pts.issue?.trim() && !pts.end?.trim() ? '점검받을 내 판단이 없습니다. 쟁점이나 내 결론을 먼저 적어 주세요.' : '';
+  if (task !== 'write') return true; const miss = blogNow() ? (pts.issue?.trim() ? '' : '무엇에 대해 쓸지 주제를 먼저 적어 주세요.') : !$('a-case').value && A.groups(lib).size ? '사건을 먼저 골라 주세요.' : !$('a-what').value.trim() ? '어떤 서면인지 골라 주세요.' : role === 'check' && !pts.issue?.trim() && !pts.end?.trim() ? '점검받을 내 판단이 없습니다. 쟁점이나 우리 주장을 먼저 적어 주세요.' : '';
   $('a-done').hidden = !miss; $('a-done').textContent = miss; if (miss) return false;
-  logTo(`${$('a-what').value.trim()} ${role === 'check' ? '내 판단을 AI로 점검함' : '초안을 AI에 시킴'} (자료 ${picked.size}개)${pts.end?.trim() ? `. 내 결론: ${short(pts.end)}` : ''}`); return true;
+  logTo(`${$('a-what').value.trim()} ${role === 'check' ? '내 판단을 AI로 점검함' : '초안을 AI에 시킴'} (자료 ${picked.size}개)${pts.end?.trim() ? `. 우리 주장: ${short(pts.end)}` : ''}`); return true;
 };
 const logTo = t => { const cf = [...picked].find(p => p[0] === '6'), c = cf && cases.find(x => x.id === C.parseMeta(lib[cf])['번호']); if (c) { addLog(c, t); saveCards(); } };
 $('a-what').oninput = () => { document.querySelectorAll('#a-chips button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === $('a-what').value.trim()))); drawPrompt(); }; $('a-what').onchange = () => drawAsk();
