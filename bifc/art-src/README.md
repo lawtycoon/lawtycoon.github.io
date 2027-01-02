@@ -1,6 +1,6 @@
 # 그림 만드는 법
 
-동양화 느낌의 매화, 산, 비단, 한지는 새해 福 앱(`../../bok`)의 그림을 함께 쓴다. 제목 글꼴은 송명체(`SONGMYUNG-LICENSE.txt`).
+동양화 느낌의 매화, 산, 비단, 한지는 새해 福 앱(`../../bok`)의 그림을 함께 쓴다. 제목 글꼴은 연성체(`YEONSUNG-LICENSE.txt`).
 
 - `shapes.js`: 친구, 장소, 미션의 밑그림 (100x100 칸)
 - `scenes.js`: 지도 바탕 (첫 화면의 BIFC 몰은 `canva/b_hero.webp`)
@@ -13,3 +13,8 @@
 고친 뒤에는 Playwright 가 있는 곳에서 `node art-src/paint.mjs` 를 실행한다.
 
 - `mall.py`: 캔바의 BIFC 몰 그림에서 몰만 남긴다. `oldmap.cjs`: 첫 화면의 낡은 지도 종이(`../map.webp`)를 굽는다
+
+## 첫 화면과 BIFC 소개
+- 바탕 `b_old`(보물지도)는 `../map.webp`와 `canva/b_hero.webp`를 겹쳐 `scenes.js`에서 그려요.
+- 소개 창 내용은 `app.js`의 `TOURS`에 있어요. BIFC는 짧은 설명 한 장과 영상 링크예요. 건물 그림은 `../tower.webp`(캔바)예요.
+- 펼쳐지는 효과는 `app.js`의 `unroll`이고, 기기에서 "동작 줄이기"를 켜면 나오지 않아요.

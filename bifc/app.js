@@ -70,6 +70,7 @@ function show(v) {
   for (const s of ['home', 'pick', 'board']) $(s).hidden = s !== v;
   if (v === 'home') drawHome();
   if (v === 'board') draw();
+  if (v === 'board') return unroll($('map'), 850);
   scrollTo(0, 0);
 }
 function drawHome() {
@@ -149,11 +150,49 @@ const SEE = [
   ['light', '진짜 돈의 비밀', '진짜 돈에는 비밀 그림이 숨어 있어요. 가짜 돈을 찾아내는 놀이도 해 봐요.'],
   ['press', '책갈피 만들기', '기계로 꾹 눌러 동전 무늬 책갈피를 만들어요.'],
 ];
-$('seeList').innerHTML = SEE.map(([k, n, t]) => `<li><svg viewBox="0 0 100 100">${MI[k]}</svg><div><b>${n}</b><p>${t}</p></div></li>`).join('');
-$('seePic').innerHTML = PLACES.money.d;
-const openSee = () => { $('see').showModal(); $('see').scrollTop = 0; say('화폐전시관에는 뭐가 있을까? ' + SEE.map(a => a[1] + '. ' + a[2]).join(' ')); };
-$('peek').onclick = $('missionSee').onclick = openSee;
-$('see').addEventListener('close', hush);
+// ---- 한 장씩 넘겨 보는 이야기 (BIFC, 화폐전시관) ----
+const draws = d => `<svg viewBox="0 0 100 100">${d}</svg>`;
+const video = (id, t, s) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><span>${t}<small>${s}</small></span></a>`;
+const TOURS = {
+  // 짧은 설명 한 장과 영상
+  bifc: [{ pic: '<img src="tower.webp" alt="">', t: 'BIFC는 뭐 하는 곳?', p: '돈과 관련된 일을 하는 어른들이 모여 일하는 <b>63층</b> 건물이에요. 부산을 <b>금융 도시</b>로 키우려고 2014년에 지었어요. 아래쪽 <b>BIFC 몰</b>에는 가게와 식당이 모여 있어요.', x: video('te-7zLekgRE', '30초 영상으로 보기', '부산 금융중심지 (부산국제금융진흥원)') }],
+  money: [
+    { pic: draws(PLACES.money.d), t: '화폐전시관엔 뭐가 있을까?', p: '화폐는 <b>돈</b>이라는 뜻이에요. 돈이 천 개 넘게 모여 있는 곳이에요!' },
+    ...SEE.map(([k, n, t]) => ({ pic: draws(MI[k]), t: n, p: t })),
+    { t: '영상으로 먼저 만나기', p: '유튜브가 열려요. 어른과 함께 보세요.', x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈을 찾아요 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀과 소금에서 종이돈까지 (한국은행)') },
+  ],
+};
+let tour = [], page = 0;
+function drawTour(way = 1) {
+  const a = tour[page], last = page === tour.length - 1;
+  $('tourPic').innerHTML = a.pic || a.x; $('tourPic').className = a.pic ? '' : 'list';
+  $('tourT').textContent = a.t; $('tourP').innerHTML = a.p;
+  $('tourV').innerHTML = a.pic && a.x || ''; $('tourDots').hidden = tour.length < 2;
+  $('tourDots').innerHTML = tour.map((_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join(''); $('tourDots').setAttribute('aria-label', `${tour.length}장 가운데 ${page + 1}장`);
+  $('tourPrev').hidden = !page; $('tourNext').textContent = last ? '다 봤어!' : '다음';
+  if (!calm && $('tourCard').animate) $('tourCard').animate([{ opacity: 0, transform: `translateX(${way * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+  readTour();
+}
+const readTour = () => say($('tourT').textContent + '. ' + $('tourP').textContent);
+function openTour(k) { tour = TOURS[k]; page = 0; $('tour').showModal(); drawTour(); }
+$('tourNext').onclick = () => { if (page === tour.length - 1) return $('tour').close(); page++; drawTour(); };
+$('tourPrev').onclick = () => { page--; drawTour(-1); };
+$('about').onclick = () => openTour('bifc');
+$('peek').onclick = $('missionSee').onclick = () => openTour('money');
+$('tour').addEventListener('close', hush);
+
+// ---- 두루마리처럼 펼쳐지는 지도 ----
+function unroll(el, ms = 1100) {
+  if (calm || !el.animate) return 0;
+  const r = el.getBoundingClientRect(), mid = r.left + r.width / 2, ease = 'cubic-bezier(.5,.05,.2,1)';
+  el.animate([{ clipPath: 'inset(0 49% 0 49%)' }, { clipPath: 'inset(0 0% 0 0%)' }], { duration: ms, easing: ease });
+  for (const side of [-1, 1]) {
+    const d = document.createElement('div'); d.className = 'roll'; d.style.cssText = `top:${Math.max(-6, r.top - 6)}px;height:${Math.min(innerHeight + 12, r.height + 12)}px;left:${mid - 15}px`; document.body.append(d);
+    const end = side * (r.width / 2 - 8);
+    d.animate([{ transform: 'translateX(0) scaleX(1.25)', opacity: 1 }, { transform: `translateX(${end}px) scaleX(.55)`, opacity: 1, offset: .86, easing: 'linear' }, { transform: `translateX(${end}px) scaleX(.2)`, opacity: 0 }], { duration: ms * 1.16, easing: ease }).onfinish = () => d.remove();
+  }
+  return ms;
+}
 
 // ---- 읽어 주기 ----
 const voice = window.speechSynthesis; let speaking = false;
@@ -164,7 +203,8 @@ function speak() {
   say(t);
 }
 function say(t) { if (!speaking || !voice) return; voice.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .9; voice.speak(u); }
-$('say').onclick = () => { speaking = !speaking; $('say').setAttribute('aria-pressed', speaking); $('say').textContent = speaking ? '그만 읽어' : '읽어 줘'; speaking ? speak() : hush(); };
+function toggleSay() { speaking = !speaking; for (const b of [$('say'), $('tourSay')]) { b.setAttribute('aria-pressed', speaking); b.textContent = speaking ? '그만 읽어' : '읽어 줘'; } if (!speaking) hush(); else if ($('tour').open) readTour(); else speak(); }
+$('say').onclick = $('tourSay').onclick = toggleSay; $('tourSay').hidden = !voice;
 
 // ---- 놓고, 끌고, 그리기 ----
 const svgPt = e => { const q = $('map').getScreenCTM().inverse(), z = new DOMPoint(e.clientX, e.clientY).matrixTransform(q); return [z.x, z.y]; };
@@ -336,8 +376,8 @@ $('shotPrint').onclick = () => print();
 
 // ---- 처음, 고르기 ----
 $('favs').innerHTML = Object.entries(CHARS).map(([k, a]) => `<button data-f="${k}"><svg viewBox="0 0 100 100">${a.d}</svg>${a.n}</button>`).join('') + `<button data-f="own"><svg viewBox="0 0 100 100">${MI.pencil}</svg>내가 그릴래</button>`;
-const fresh = (fav, own = null) => ({ id: Date.now().toString(36), fav, own, back: 'sea', ink: [], go: false, step: 0, prize: null, items: [{ i: 'start', t: 'start', x: 210, y: 850, s: 1 }, { i: 'money', t: 'place', k: 'money', x: 570, y: 680, s: 1, m: 0 }, { i: 'book', t: 'place', k: 'book', x: 250, y: 430, s: 1, m: 0 }, { i: 'chest', t: 'chest', x: 570, y: 190, s: 1 }] });
-const begin = m => { cur = m; maps.unshift(m); past = []; sel = null; tab = 'place'; keep(); show('board'); const [a, b] = m.items.filter(i => i.t === 'place'); askMission(a, () => askMission(b)); };
+const fresh = (fav, own = null) => ({ id: Date.now().toString(36), fav, own, back: 'old', ink: [], go: false, step: 0, prize: null, items: [{ i: 'start', t: 'start', x: 210, y: 850, s: 1 }, { i: 'money', t: 'place', k: 'money', x: 570, y: 680, s: 1, m: 0 }, { i: 'book', t: 'place', k: 'book', x: 250, y: 430, s: 1, m: 0 }, { i: 'chest', t: 'chest', x: 570, y: 190, s: 1 }] });
+const begin = m => { cur = m; maps.unshift(m); past = []; sel = null; tab = 'place'; keep(); const wait = show('board'), [a, b] = m.items.filter(i => i.t === 'place'), ask = () => cur === m && view === 'board' && askMission(a, () => askMission(b)); wait ? setTimeout(ask, wait + 100) : ask(); };
 $('favs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; if (b.dataset.f === 'own') openPad('좋아하는 걸 그려 봐!', s => begin(fresh('own', s))); else begin(fresh(b.dataset.f)); };
 $('new').onclick = () => show('pick');
 $('pickBack').onclick = $('toHome').onclick = () => show('home');
@@ -356,8 +396,8 @@ $('adult').onclick = () => $('guide').showModal();
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 // 첫 화면 그림
-$('hero').innerHTML = `<svg viewBox="150 0 900 930" role="img" aria-label="BIFC 몰로 가는 보물지도">${pic('b_hero', 0, 0, 1146, 768)}<text x="600" y="495" text-anchor="middle" font-family="Song Myung,Jua,serif" font-size="42" letter-spacing="3" fill="#4d3027">BIFC 몰</text>
- <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M262 868C350 770 440 900 560 868S880 880 872 792 720 742 664 720" stroke="#c8402f" stroke-width="11" stroke-dasharray="22 21"/><path d="M576 672l48 48M624 672l-48 48" stroke="#c8402f" stroke-width="17"/><circle cx="240" cy="888" r="17" fill="#fff6e0" stroke="#c8402f" stroke-width="9"/>
+$('hero').innerHTML = `<svg viewBox="150 0 900 930" role="img" aria-label="BIFC 몰로 가는 보물지도">${pic('b_hero', 0, 0, 1146, 768)}<text x="600" y="495" text-anchor="middle" font-family="Yeon Sung,Jua" font-size="46" letter-spacing="3" fill="#4d3027">BIFC 몰</text>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round"><mask id="way" maskUnits="userSpaceOnUse" x="150" y="600" width="900" height="330"><path class="way" pathLength="1" d="M262 868C350 770 440 900 560 868S880 880 872 792 720 742 664 720" stroke="#fff" stroke-width="30"/></mask><path mask="url(#way)" d="M262 868C350 770 440 900 560 868S880 880 872 792 720 742 664 720" stroke="#c8402f" stroke-width="11" stroke-dasharray="22 21"/><path class="goal" d="M576 672l48 48M624 672l-48 48" stroke="#c8402f" stroke-width="17"/><circle cx="240" cy="888" r="17" fill="#fff6e0" stroke="#c8402f" stroke-width="9"/>
  <g stroke="#5f86a8" stroke-width="5" opacity=".75"><path d="M392 800q12-14 24 0t24 0 24 0M960 872q12-14 24 0t24 0M700 906q12-14 24 0t24 0 24 0M200 790q12-14 24 0t24 0"/></g></g>
  <g transform="translate(934 150)" stroke="#8a5a2e" stroke-width="4" stroke-linejoin="round"><circle r="62" fill="none"/><circle r="52" fill="none" stroke-width="1.5"/><path d="M0-84L13-13 84 0 13 13 0 84-13 13-84 0-13-13z" fill="#f4dca6"/><path d="M0-84L13-13 0 0zM84 0L13 13 0 0zM0 84L-13 13 0 0zM-84 0L-13-13 0 0z" fill="#c8402f" stroke-width="2"/></g></svg>`;
 
@@ -370,4 +410,5 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ maps, id: cur && cur.id, view }));
 show('home');
 if (hot && hot.ready) hot.ready(start); else if (hot && hot.data) start(hot.data);
+unroll($('home'), 1200);
 }

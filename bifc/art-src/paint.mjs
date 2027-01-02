@@ -3,6 +3,7 @@ import { createRequire } from 'module'; import fs from 'fs'; import path from 'p
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const here = path.dirname(new URL(import.meta.url).pathname);
 const bok = Object.fromEntries(['branch', 'scene', 'cover', 'paper'].map(k => [k, 'data:image/webp;base64,' + fs.readFileSync(`${here}/../../bok/${k}.webp`).toString('base64')]));
+for (const [k, f] of [['map', '/../map.webp'], ['mall', '/canva/b_hero.webp'], ['font', '/../title.woff2']]) bok[k] = `data:${k === 'font' ? 'font/woff2' : 'image/webp'};base64,` + fs.readFileSync(here + f).toString('base64');
 const src = `const BOK = ${JSON.stringify(bok)};\n` + fs.readFileSync(here + '/shapes.js', 'utf8') + "\nconst at = (x, y, s, d) => `<g transform=\"translate(${x - s / 2} ${y - s / 2}) scale(${s / 100})\">${d}</g>`;\n" + fs.readFileSync(here + '/scenes.js', 'utf8');
 // u: 물감 결의 크기 (100칸 그림은 1, 800칸 배경은 크게)
 const filter = (id, u, { wob = 1.5, dark = .3, lite = .42, mott = .5, grain = .1 }) => `<filter id="${id}" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1900" height="1700" color-interpolation-filters="sRGB">
@@ -30,8 +31,9 @@ await Promise.all([0, 1, 2, 3].map(async () => {
   for (let j; (j = todo.shift());) {
     const [k, w, h, d, s, q] = j;
     await pg.setViewportSize({ width: Math.round(w * s), height: Math.round(h * s) });
-    await pg.setContent(`<body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${w === 100 ? '-3 -3 106 106' : `0 0 ${w} ${h}`}" width="100%" style="display:block;font-family:sans-serif;font-weight:800">${defs}${d}</svg>`);
+    await pg.setContent(`<style>@font-face{font-family:Yeon;src:url(${bok.font})}</style><body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${w === 100 ? '-3 -3 106 106' : `0 0 ${w} ${h}`}" width="100%" style="display:block;font-family:sans-serif;font-weight:800">${defs}${d}</svg>`);
     await pg.evaluate(async () => {
+      await document.fonts.load('40px Yeon', 'BIFC 몰');
       await Promise.all([...document.querySelectorAll('image')].map(i => i.decode ? i.decode() : 0));
       const svg = document.querySelector('svg');
       for (const e of [...svg.querySelectorAll('[data-f]')]) e.setAttribute('filter', `url(#${e.dataset.f})`);
