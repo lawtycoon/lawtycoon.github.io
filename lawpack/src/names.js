@@ -10,6 +10,10 @@ export const dated = s => /^\d{6}(?!\d)/.test(s) && !!ymd(s.slice(0, 6)) || /^(?
 // 이미 이 모양으로 지은 이름이면 가운데 서류 이름만 남긴다
 const marks = Object.values(MARK).join('|');
 export const core = s => { s = s.normalize('NFC'); return clean((dated(s) ? s.replace(/^\d{6,8}[\s_.-]*/, '') : s).replace(new RegExp(`\\((?:${marks}|상대방)\\).*$`), '').replace(/_비식별$/, '').replace(/^(?:상대방|증거|대표님)\s(?=.)/, '')) || clean(s); };
+// 긴 죄명과 법원 이름은 흔히 쓰는 줄임말로 적는다
+const SHORT = [['특정경제범죄가중처벌등에관한법률', '특경법'], ['특정범죄가중처벌등에관한법률', '특가법'], ['성폭력범죄의처벌등에관한특례법', '성폭법'], ['아동[·ㆍ]?청소년의성보호에관한법률', '청소년성보호법'], ['폭력행위등처벌에관한법률', '폭처법'], ['정보통신망이용촉진및정보보호등에관한법률', '정통망법'], ['교통사고처리특례법', '교특법'], ['도로교통법', '도교법'], ['마약류관리에관한법률', '마약류관리법'], ['아동학대범죄의처벌등에관한특례법', '아동학대처벌법'], ['가정폭력범죄의처벌등에관한특례법', '가정폭력처벌법'], ['스토킹범죄의처벌등에관한법률', '스토킹처벌법'], ['보건범죄단속에관한특별조치법', '보건범죄단속법'], ['전기통신사업법', '전기통신사업법']].map(([a, b]) => [new RegExp([...a.replace('[·ㆍ]?', '·')].map(c => c === '·' ? '[·ㆍ]?' : c).join('\\s*'), 'g'), b]);
+export const shortCase = (s, max = 18) => { s = clean(SHORT.reduce((x, [re, to]) => x.replace(re, to), s || ''), 80); if (s.length <= max) return s; s = s.slice(0, max); const a = s.lastIndexOf('('), b = s.lastIndexOf(')'); return (a > b && a > 2 ? s.slice(0, a) : s).replace(/[\s,·ㆍ]+$/, ''); };
+export const shortCourt = s => (s || '').replace(/지방법원/, '지법').replace(/고등법원/, '고법').replace(/가정법원/, '가법').replace(/행정법원/, '행법').replace(/^중앙행정심판위원회$/, '중앙행심위').replace(/행정심판위원회/, '행심위').trim();
 // 사건의 당사자를 [실명들], [이름표들]로. 목록에 적은 이름이 먼저고, 없으면 그 사건의 이름표에서 찾는다
 export function parties(row, tab, side = '') {
   const n = tab?.n || {}, names = s => (s || '').split(/[,\n]/).map(x => x.trim()).filter(Boolean), num = l => +l.match(/(\d+)$/)?.[1] || 0;
@@ -22,5 +26,8 @@ export function parties(row, tab, side = '') {
 }
 export function build(date, what, p, { theirs = false, masked = false } = {}) {
   const k = masked ? 'mask' : 'real', [a, b] = !p ? [] : theirs ? [p.them, p.us] : [p.us, p.them], x = a?.[k] || [], y = b?.[k] || [], m = p?.sure && MARK[a.side];
-  const mark = m ? `(${m})` : theirs && !/^상대방/.test(what) ? '(상대방)' : x.length ? ' ' : ''; return `${date}_${clean(what, 70)}${x.length || y.length || theirs ? mark : ''}${party(x)}${y.length ? '-' + party(y) : ''}`;
+  // 가린 문서에는 당사자 가명을 적지 않는다. 누구인지 알 수 없는 말이라 이름만 길어진다
+  if (masked) return `${date}_${clean(what, 40)}${m ? `(${m})` : theirs && !/^상대방/.test(what) ? '(상대방)' : ''}`;
+  const mark = m ? `(${m})` : theirs && !/^상대방/.test(what) ? '(상대방)' : x.length ? ' ' : ''; return `${date}_${clean(what, 50)}${x.length || y.length || theirs ? mark : ''}${party(x)}${y.length ? '-' + party(y) : ''}`;
 }
+export const safeName = s => clean(s, 50);

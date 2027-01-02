@@ -51,7 +51,7 @@ export async function writeOnce(root, path, file) {
 }
 // 그 폴더에 이름이 달라도 내용이 똑같은 파일이 있으면 그 자리를 돌려준다
 export async function twin(root, dir, file) { try { for await (const [n, h] of (await dirOf(root, dir.split('/'), false)).entries()) if (h.kind === 'file' && await same(await h.getFile(), file)) return `${dir}/${n}`; } catch {} return ''; }
-export async function dirs(root, path) { try { const o = []; for await (const [n, h] of (await dirOf(root, path.split('/'), false)).entries()) if (h.kind === 'directory') o.push(n); return o; } catch { return []; } }
+export async function dirs(root, path) { try { const o = []; for await (const [n, h] of (path ? await dirOf(root, path.split('/'), false) : root).entries()) if (h.kind === 'directory') o.push(n); return o; } catch { return []; } }
 // 안이 모두 빈 폴더일 때만 치운다. 파일이 하나라도 있으면 그 폴더는 남는다
 async function prune0(root, path) {
   const ps = path.split('/'), name = ps.pop(); let up, d; try { up = ps.length ? await dirOf(root, ps, false) : root; d = await up.getDirectoryHandle(name); } catch { return; }

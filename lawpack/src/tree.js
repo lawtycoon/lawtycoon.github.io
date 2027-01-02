@@ -21,7 +21,7 @@ export const spoken = p => { const m = p.match(new RegExp(`^${CASE}/(.+?)/([^/]+
 export const caseFolders = dir => [...(dir.startsWith(TALK + '/') ? BOX.slice(0, 1) : BOX).map(b => `${home(dir)}/${RAW}/${b}`), `${home(dir)}/${WAIT}`, `${home(dir)}/${DONE}`];
 // 프로그램 안의 이름(민사/민사 2027-01/증거/갑1_비식별.docx)을 실제 자리로 바꾼다
 export function docPath(n, stage = DONE, old = false) {
-  const p = n.split('/'), file = p.pop(), sub = p.pop(); if (p[0] === '참고 자료') return `${/판결문/.test(sub) ? GOT : /고친 기록/.test(sub) ? `${STYLE}/고친 기록` : /배운 것|공부/.test(sub) ? MY.learn : LAW}/${file}`;
+  const p = n.split('/'), file = p.pop(), sub = p.pop(); if (p[0] === '참고 자료') return `${/판결문/.test(sub) ? GOT : /블로그/.test(sub) ? `${STYLE}/블로그 글` : /고친 기록/.test(sub) ? `${STYLE}/고친 기록` : /배운 것|공부/.test(sub) ? MY.learn : LAW}/${file}`;
   return `${home(p.join('/'))}/${stage}/${old ? sub.replace(/\s/g, '') + '_' : ''}${file}`;
 }
 export const tag = dir => { const p = dir.split('/'), n = p.pop(); return n === '사건 미정' ? `${p.join('')} ${n}` : n; };

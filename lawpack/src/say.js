@@ -25,7 +25,7 @@ export function hear(text, know = {}) {
   const has = re => new RegExp(re).test(t), all = ` ${text} `, hasAll = re => new RegExp(re).test(all);
   // 종류
   const ex = t.match(/(소?[갑을병])\s?제?\s?(\d+(?:-\d+)?)\s?(?:호증|호)?/); if (ex) o.exhibit = `${ex[1]} ${ex[2]}`;
-  if (has('자료집')) o.type = 'coll'; else if (has('하급심|(?:수집|참고|다른|남의|찾은)[가-힣\\s]{0,8}판결')) o.type = 'other'; else if (has('변시|기출')) o.type = 'exam';
+  if (has('블로그|마케팅\\s?글|홍보\\s?글|칼럼')) { o.type = 'brief'; o.blog = true; } else if (has('자료집')) o.type = 'coll'; else if (has('하급심|(?:수집|참고|다른|남의|찾은)[가-힣\\s]{0,8}판결')) o.type = 'other'; else if (has('변시|기출')) o.type = 'exam';
   else if (has('교과서|주석서|단행본|(?<![가-힣])책(?!임)')) o.type = 'book'; else if (has('강의|세미나|(?<![가-힣])메모|배운')) o.type = 'note';
   else if (ex || has('증거|카톡|카카오톡|녹취|계약서|영수증|통장|거래내역|내용증명|진단서|사진|등기부|문자')) { o.type = 'evid'; if (has(FOE)) o.by = '상대방'; else if (has('우리|의뢰인|내가')) o.by = '우리'; }
   else if (has('대표님|대표변호사')) o.type = 'boss'; else if (has('판결|결정문|재결')) o.type = 'mine';

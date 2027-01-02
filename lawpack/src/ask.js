@@ -68,6 +68,7 @@ export const TASKS = [
 - (이렇게 쓴다 / 이렇게 쓰지 않는다). 예: "초안 표현" → "최종 표현"
 실제 이름, 사건번호, 사건 내용은 적지 마.`, ['B']],
   ['voice', '내 문체 배우기', '서면에서 내 글쓰기 버릇을 찾습니다', '내가 쓴 서면에서 첫머리, 주장을 펴는 순서, 반박하는 방법, 자주 쓰는 표현, 쓰지 않는 표현을 실제 문장과 함께 정리해 줘. "나의 스타일"에 적은 것과 다른 점도 알려 줘.\n- 서로 다른 서면 3건 이상에서 되풀이되는 것만 "내 문체"로 보고, 그보다 적으면 "참고"라고 표시해 줘.\n- 사건 내용이나 쟁점 때문에 나온 표현은 문체로 보지 마.\n- 서면이 3건보다 적으면 먼저 그렇다고 알려 줘.', ['7']],
+  ['blogvoice', '블로그 문체 배우기', '내 블로그 글에서 글 쓰는 버릇을 찾습니다', '내가 쓴 블로그 글에서 제목 짓는 법, 첫 문장으로 눈길을 끄는 법, 어려운 법을 풀어 말하는 법, 문단과 소제목의 길이, 말끝(~해요, ~합니다), 자주 쓰는 표현과 쓰지 않는 표현, 글을 맺고 상담으로 잇는 법을 실제 문장과 함께 정리해 줘.\n- 서로 다른 글 3편 이상에서 되풀이되는 것만 "내 블로그 문체"로 보고, 그보다 적으면 "참고"라고 표시해 줘.\n- 서면 문체와 섞지 마. 주제 때문에 나온 표현은 문체로 보지 마.\n- 마지막에 다음 글을 쓸 때 그대로 따를 지침을 10줄 이내로 적어 줘.', ['7']],
   ['book', '책·자료집 학습하기', '정한 방향대로 학습 노트를 만듭니다', '', []],
   ['free', '직접 묻기', '자료만 골라 마음대로 묻습니다', '', ['6']],
 ];
@@ -87,7 +88,8 @@ export function briefKinds(lib, dir) {
   for (const p of Object.keys(lib).filter(p => p.startsWith(dir)).sort()) { const m = C.parseMeta(lib[p]), k = m['서면 종류'] || '종류 모름', id = m['자료번호'] || p; if (!g.has(k)) g.set(k, { paths: [], n: 0 }); const o = g.get(k); o.paths.push(p); if (!seen.has(id)) { seen.add(id); o.n++; o.ids = [...(o.ids || []), id]; } }
   return [...g].sort((a, b) => b[1].n - a[1].n);
 }
-const sameKind = (lib, dir) => { const t = briefKinds(lib, dir)[0]; if (!t) return []; const ids = t[1].ids.slice(-5); return t[1].paths.filter(p => ids.includes(C.parseMeta(lib[p])['자료번호'] || p)); };
+export const BLOG = '블로그 글', isBlog = (lib, p) => C.parseMeta(lib[p])['서면 종류'] === BLOG;
+const sameKind = (lib, dir, blog = false) => { const t = briefKinds(lib, dir).find(x => (x[0] === BLOG) === blog); if (!t) return []; const ids = t[1].ids.slice(-5); return t[1].paths.filter(p => ids.includes(C.parseMeta(lib[p])['자료번호'] || p)); };
 export const BRIEFS = { 민사: ['소장', '답변서', '준비서면', '항소이유서', '가처분신청서', '내용증명'], 형사: ['변호인의견서', '변론요지서', '고소장', '항소이유서', '반대신문사항'], 가사: ['소장', '답변서', '준비서면', '조정신청서'], 행정소송: ['소장', '집행정지신청서', '준비서면', '답변서'], 행정심판: ['행정심판청구서', '보충서면', '집행정지신청서', '답변서'], 학폭위: ['의견서', '행정심판청구서', '집행정지신청서', '소장'] };
 // 사건에 적은 말과 많이 겹치는 판결문·노트·책을 고른다. 흔한 말은 덜 친다
 const COMMON_WORDS = new Set('원고 피고 사건 판결 법원 주장 진행 계획 방향 의뢰인 상대방 한다 있다 없다 경우 대한 위한 그리고 먼저 다툰다 민사 형사 행정 가사 이유 사실 인정 제출 청구 요청사항 목표 기록'.split(' '));
@@ -125,18 +127,22 @@ export function suggest(lib, task, group, mode, what = '', q = '') {
   if (task === 'book') { // 아직 노트를 만들지 않은 첫 부분부터
     const next = progress(lib).find(b => b.next)?.next; return new Set(next ? [next] : []);
   }
+  // 블로그 글에는 사건 자료를 넣지 않는다. 내 블로그 글과 나의 스타일, 주제에 맞는 책·판결만 고른다
+  if (task === 'write' && what === BLOG) { const ps = Object.keys(lib).filter(p => p[0] === '7' && isBlog(lib, p)).sort(); return new Set([...(lib[C.STYLE_FILE] ? [C.STYLE_FILE] : []), ...ps.slice(-5), ...(q.trim() ? related(lib, q, 4, 40000, /^[1249D]_/) : [])]); }
   const want = TASKS.find(t => t[0] === task)[4], g = group && groups(lib).get(group), out = new Set();
-  for (const p in lib) if (p === C.STYLE_FILE || (p.startsWith(C.KNOW + '/') && task !== 'voice' && (task === 'grow' || !C.SELF.includes(C.parseMeta(lib[p])['분야'])))) out.add(p);
+  for (const p in lib) if (p === C.STYLE_FILE || (p.startsWith(C.KNOW + '/') && task !== 'voice' && task !== 'blogvoice' && (task === 'grow' || !C.SELF.includes(C.parseMeta(lib[p])['분야'])))) out.add(p);
   if (g) g.paths.filter(p => want.includes(p[0])).forEach(p => out.add(p));
   const boss = Object.keys(lib).filter(p => p.startsWith('A_')).sort((a, b) => !!(g && C.parseMeta(lib[a])['분류'] === g.kind) - !!(g && C.parseMeta(lib[b])['분류'] === g.kind));
   if (task === 'form') return new Set(sameKind(lib, 'A_'));
   if (task === 'polish' || ((task === 'reuse' || task === 'write') && mode === 'asso')) { boss.slice(-2).forEach(p => out.add(p)); Object.keys(lib).filter(p => p.startsWith(FORM)).forEach(p => out.add(p)); }
-  const mine = Object.keys(lib).filter(p => p[0] === '7' && !(g && g.paths.includes(p)) && (!g || C.parseMeta(lib[p])['분류'] === g.kind));
+  const mine = Object.keys(lib).filter(p => p[0] === '7' && !isBlog(lib, p) && !(g && g.paths.includes(p)) && (!g || C.parseMeta(lib[p])['분류'] === g.kind));
   const fixes = Object.keys(lib).filter(p => p.startsWith('B_')).sort();
   if (task === 'habit') return new Set([...(lib[C.STYLE_FILE] ? [C.STYLE_FILE] : []), ...fixes.slice(-8)]);
   if (task === 'write') {
+    // 무죄를 다투는 사건에는 무죄주장 서면을, 선처를 구하는 사건에는 양형참작 서면을 본보기로
+    const aim = q + (g ? g.paths.filter(p => p[0] === '6').map(p => lib[p]).join('\n') : ''), tone = p => { const u = C.parseMeta(lib[p])['유형'] || ''; return /무죄주장/.test(u) ? (/무죄|부인|다툰/.test(aim) ? 1 : 0) : /양형참작/.test(u) ? (/양형|선처|자백|인정/.test(aim) ? 1 : 0) : 0; };
     const sf = fixes.filter(p => what && C.parseMeta(lib[p])['서면 종류'] === what); (sf.length ? sf : fixes).slice(-2).forEach(p => out.add(p));
-    const same = mine.filter(p => what && (C.parseMeta(lib[p])['서면 종류'] || '').includes(what)); (same.length ? same : mine).slice(-3).forEach(p => out.add(p));
+    const same = mine.filter(p => what && (C.parseMeta(lib[p])['서면 종류'] || '').includes(what)); (same.length ? same : mine).sort((x, y) => tone(x) - tone(y)).slice(-3).forEach(p => out.add(p));
     if (g) past(lib, g).forEach(p => out.add(p));
     if (g) related(lib, g.paths.filter(p => p[0] === '6').map(p => body(lib[p]).replace(/\n## 진행 기록[\s\S]*/, '').replace(/^## .*$/gm, '')).join('\n') + '\n' + q, 5, 60000, /^[1249D]_/, group).forEach(p => out.add(p));
     else if (q.trim()) related(lib, q).forEach(p => out.add(p));
@@ -147,7 +153,7 @@ export function suggest(lib, task, group, mode, what = '', q = '') {
   }
   if (task === 'grow') Object.keys(lib).filter(p => p[0] === '6').forEach(p => out.add(p));
   if (task === 'reuse') mine.slice(-2).forEach(p => out.add(p));
-  if (task === 'voice') sameKind(lib, '7_').forEach(p => out.add(p));
+  if (task === 'voice' || task === 'blogvoice') sameKind(lib, '7_', task === 'blogvoice').forEach(p => out.add(p));
   return out;
 }
 function learnPrompt(lib, paths) {
@@ -158,6 +164,20 @@ function learnPrompt(lib, paths) {
   }).join('\n\n');
   return `아래 자료를 읽고 정해 둔 방향대로 학습 노트를 만들어 줘.\n\n${dir}\n\n지킬 것\n- 원문을 줄여 옮기지 말고, 위 방향에 필요한 것만 네 말로 정리해 줘. 방향과 상관없는 내용은 빼 줘.\n- 항목마다 근거 쪽수를 [p.123]처럼 적어 줘. 쪽수 표시가 없으면 쪽수를 지어내지 마.\n- 저자의 견해, 판례, 법령을 구별해 줘. 자료가 나온 뒤 바뀌었을 수 있는 것은 [확인 필요]로 표시해 줘.\n- 마지막에 "이럴 때 이 노트를 본다"를 세 줄로 적어 줘.\n- 맨 끝 줄에 "키워드: 말1, 말2"처럼, 나중에 비슷한 사건에서 이 노트를 찾을 때 쓸 법률 용어를 다섯 개에서 여덟 개까지 적어 줘. 쟁점, 요건, 청구 이름처럼 서면에 그대로 나올 말로 골라 줘.`;
 }
+const blogPrompt = role => role === 'check' ? `블로그 글을 쓰기 전에 아래 "내가 정한 내용"을 점검해 줘. 글을 대신 쓰지 마.
+1) 이 글을 읽을 사람이 누구이고 무엇을 가장 궁금해할지
+2) 법이나 판례가 틀렸거나 바뀌었을 수 있어 확인할 곳
+3) 의뢰인이나 사건을 알아볼 수 있는 내용이 있는지
+4) 광고 규정에 걸릴 수 있는 말(승소율, 최고·유일, 결과를 보장하는 말)이 있는지
+5) 제목 후보 다섯 개` : `아래 "내가 정한 내용"으로 내 블로그에 올릴 글을 처음부터 끝까지 써 줘.
+기준
+- 문체는 "서면 종류: 블로그 글"인 내 글을 따라 줘. 제목 짓는 법, 첫 문장, 말끝, 문단 길이, 맺는 법까지 닮게 써 줘. 서면 같은 딱딱한 말투는 쓰지 마. 내 블로그 글이 3편보다 적으면 그렇다고 먼저 알려 줘.
+- 읽는 사람은 법을 모르는 의뢰인이다. 어려운 말은 쉬운 말로 풀고, 꼭 필요한 법률 말은 한 번 설명해 줘.
+- 내 결론과 경험이 글의 중심이다. 어디서나 볼 수 있는 일반론으로 채우지 마.
+- 실제 사건을 알아볼 수 있는 내용(이름, 학교, 회사, 지역, 날짜, 특이한 사정)은 쓰지 말고, 필요하면 여러 사건을 섞은 예로 바꿔 줘.
+- 승소율, "최고", "유일", 결과를 보장하는 말은 쓰지 마. 변호사 광고 규정에 걸릴 수 있다.
+- 법 조문과 판례는 자료에 있는 것만 쓰고, 나머지는 [확인 필요: 무엇]으로 표시해 줘.
+답하는 순서: 1) 제목 후보 세 개 2) 글 전문 3) 올리기 전에 내가 확인할 것`;
 function writePrompt(what, mode) {
   return `이번 사건의 "${what || '서면'}" 초안을 처음부터 끝까지 완성된 글로 써 줘. 뼈대만 주지 마.
 기준
@@ -201,13 +221,13 @@ function again(task, t, pts, role, words) {
 }
 export function build(lib, task, paths, words, mode, hide = t => t, what = '', group = '', pts = '', role = '') {
   const t = [...TASKS.find(x => x[0] === task)];
-  if (task === 'write') t[3] = role === 'check' ? checkPrompt(what) : writePrompt(what, mode) + (pts ? '\n\n"내가 정한 내용"이 이 서면의 뼈대다. 진행 계획과 다르면 이것을 따라 줘. 쟁점, 결론, 이유를 네 생각으로 바꾸지 말고, 꼭 넣을 말은 빠짐없이 넣고, 빼거나 조심할 것은 쓰지 마. 걱정되는 점은 서면에서 먼저 드러내지 말고 대비만 해 둔 뒤, 어떻게 대비했는지 서면 밖에 알려 줘. 다르게 보는 점이 있으면 서면 밖에 따로 적어 줘.' : '');
+  if (task === 'write') t[3] = what === BLOG ? blogPrompt(role) : role === 'check' ? checkPrompt(what) : writePrompt(what, mode) + (pts ? '\n\n"내가 정한 내용"이 이 서면의 뼈대다. 진행 계획과 다르면 이것을 따라 줘. 쟁점, 결론, 이유를 네 생각으로 바꾸지 말고, 꼭 넣을 말은 빠짐없이 넣고, 빼거나 조심할 것은 쓰지 마. 걱정되는 점은 서면에서 먼저 드러내지 말고 대비만 해 둔 뒤, 어떻게 대비했는지 서면 밖에 알려 줘. 다르게 보는 점이 있으면 서면 밖에 따로 적어 줘.' : '');
   if (task === 'book') t[3] = learnPrompt(lib, paths);
   if (task === 'reuse' && mode === 'asso') t[3] += '\n4) 서식은 "대표님이 쓴 서면"과 대표님 서식 노트를 따르고, 방향은 "대표님 진행 방향"을 따라 줘. 내 생각과 다른 점은 서면 밖에 따로 적어 줘.';
   const wt = task === 'write' || task === 'think', own = new Set(wt && groups(lib).get(group)?.paths || []), old = p => wt && p[0] === '6' && (own.size || task === 'think') && !own.has(p);
   const docs = [...paths].filter(p => lib[p]).sort().map(p => {
-    const h = HIDE.test(p) ? hide : x => x; const m = C.parseMeta(lib[p]), info = ['종류', '활용할 사건', '키워드', '쓰는 때', '학습 방향', '분류', '내 쪽', '결과', '다시 맡고 싶은 정도', '확신', '단계', '상태'].filter(k => m[k]).map(k => `${k}: ${m[k]}`).join(', '); return `<자료 파일="${h(C.diskPath(p))}">\n${info ? `(${info})\n` : ''}${old(p) ? '(지난 사건이다. 이번 사건이 아니다)\n' : ''}${h(old(p) ? secs(lib[p], ['핵심 쟁점', ...PAST]) : body(lib[p]).trim())}\n</자료>`; });
+    const h = HIDE.test(p) ? hide : x => x; const m = C.parseMeta(lib[p]), info = ['종류', '유형', '활용할 사건', '키워드', '쓰는 때', '학습 방향', '분류', '내 쪽', '결과', '다시 맡고 싶은 정도', '확신', '단계', '상태'].filter(k => m[k]).map(k => `${k}: ${m[k]}`).join(', '); return `<자료 파일="${h(C.diskPath(p))}">\n${info ? `(${info})\n` : ''}${old(p) ? '(지난 사건이다. 이번 사건이 아니다)\n' : ''}${h(old(p) ? secs(lib[p], ['핵심 쟁점', ...PAST]) : body(lib[p]).trim())}\n</자료>`; });
   return [COMMON, [t[3] && `# 할 일\n${t[3]}`, task === 'write' && pts && `# 내가 정한 내용\n${pts}`, words.trim() && `# ${t[3] ? '내가 덧붙이는 말' : '질문'}\n${words.trim()}`].filter(Boolean).join('\n\n'), docs.length ? `# 자료\n${docs.join('\n\n')}` : '', docs.length ? again(task, t, pts, role, words) : ''].filter(Boolean).join('\n\n');
 }
 // 화면에 보여 주는 묶음
-export const GROUPS = [['서면 쓰기', ['write', 'rebut', 'reuse', 'polish', 'free']], ['방향 정하기', ['think', 'compare', 'compare2', 'plan']], ['배우게 하기', ['why', 'grow', 'habit', 'voice', 'form', 'learn', 'book']]];
+export const GROUPS = [['서면 쓰기', ['write', 'rebut', 'reuse', 'polish', 'free']], ['방향 정하기', ['think', 'compare', 'compare2', 'plan']], ['배우게 하기', ['why', 'grow', 'habit', 'voice', 'blogvoice', 'form', 'learn', 'book']]];
