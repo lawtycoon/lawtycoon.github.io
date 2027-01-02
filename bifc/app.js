@@ -148,12 +148,12 @@ const lines = (...a) => a.map(s => `<span class="line">${s.split('|').map(t => `
 const video = (id, t, s) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><span>${t}<small>${s}</small></span></a>`;
 // BIFC에 있는 기관: 줄을 누르면 영상이 열린다. 6살에게 읽어 줄 쉬운 말로 쓴다. 법 조문 원문은 어른 안내에 있다
 const WHO = [
-  ['g-4_WHlKVOo', 'HUG', '주택도시보증공사', '집을 빌릴 때 맡긴 돈을|지켜 줘요.', '30초'],
-  ['scahmduF8o4', 'HF', '한국주택금융공사', '집을 살 때 모자란 돈을|빌려줘요.', '30초'],
+  ['g-4_WHlKVOo', 'HUG', '주택도시보증공사', '집을 빌리거나 살 때 낸 돈을|지켜 주고, 집 짓는 일을 도와요.', '30초'],
+  ['scahmduF8o4', 'HF', '한국주택금융공사', '집 살 돈을 빌려주고,|할머니 할아버지가|집을 맡기면 생활비를 줘요.', '30초'],
   ['lhvag7ms0Ak', '한국거래소', '', '회사를 나눈 조각, 주식을|사고파는 시장이에요.', '8분'],
-  ['kp1bCMJ5zx4', '한국예탁결제원', '', '사람들이 산 주식을|안전하게 맡아 줘요.', '30초'],
+  ['kp1bCMJ5zx4', '한국예탁결제원', '', '주식을 안전하게 맡아 주고,|사고판 돈이 잘 오가게 해요.', '30초'],
   ['Z6tutezBqG0', '캠코', '한국자산관리공사', '빚 때문에 힘든 사람을 돕고|나라 땅을 돌봐요.', '30초'],
-  ['g3Tp2Dh5k8c', '해양금융종합센터', '', '커다란 배를 만들 때|필요한 돈을 빌려줘요.', '1분'],
+  ['g3Tp2Dh5k8c', '해양금융종합센터', '', '배를 만들거나 살 때|필요한 돈을 빌려주고 보증해요.', '1분'],
 ];
 const play = t => `<span class="len"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><i>${t}</i></span>`;
 const who = WHO.map(([id, n, full, d, t]) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${play(t)}<span class="tell"><b>${n}</b>${full ? ` <em>${full}</em>` : ''}<small>${lines(d)}</small></span></a>`).join('');
