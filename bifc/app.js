@@ -162,7 +162,7 @@ const who = WHO.map(([id, n, full, d, t]) => `<a class="video" href="https://www
 const ENOUGH = 3, whoSeen = s => WHO.filter(([id]) => s && s[id]).length;
 function markWho() { const s = view === 'board' ? cur.seen : seen; $('tourV').querySelectorAll('.video').forEach((a, i) => { if (s && s[WHO[i][0]]) { a.classList.add('on'); a.querySelector('i').textContent = '봤어요'; } }); }
 const TOURS = {
-  bifc: { six: 1, pic: '', t: 'BIFC는 뭐 하는 곳?', p: `<a class="intro" href="https://www.youtube.com/watch?v=te-7zLekgRE" target="_blank" rel="noopener">${play('30초')}<span class="tell">${lines('<b>금융 관련 기관</b>이 모인|<b>63층</b> 건물이에요.', '부산을 <b>금융중심지</b>로|키우려고 2014년에 지었어요.')}</span><img src="tower.webp" alt=""></a><span class="three">누가 있을까? <b>세 곳</b>만 골라 봐요.</span>`, x: who },
+  bifc: { six: 1, pic: '', t: 'BIFC에는 누가 있을까?', p: `<a class="intro" href="https://www.youtube.com/watch?v=te-7zLekgRE" target="_blank" rel="noopener">${play('30초')}<span class="tell">${lines('<b>금융 관련 기관</b>이 모인|<b>63층</b> 건물이에요.', '부산을 <b>금융중심지</b>로|키우려고 2014년에 지었어요.')}</span><img src="tower.webp" alt=""></a><span class="three">마음에 드는 <b>세 곳</b>만 골라 봐요.</span>`, x: who },
   money: { pic: draws(PLACES.money.d), t: '화폐전시관엔 뭐가 있을까?', p: lines('화폐는 <b>돈</b>이라는 뜻이에요.', '옛날 돈, 다른 나라 돈,|<b>부산이 그려진 돈</b>이 있어요.', '진짜 돈에 숨은|<b>비밀 그림</b>도 찾아봐요.'), x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀에서 종이돈까지 (한국은행)') },
 };
 const readTour = () => say([...($('tour').classList.contains('six') ? $('tour').querySelectorAll('#tourT,.tell,.three') : [$('tourT'), $('tourP')])].map(e => e.textContent).join('. '));
