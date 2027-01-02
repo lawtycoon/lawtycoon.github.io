@@ -148,7 +148,7 @@ const lines = (...a) => a.map(s => `<span class="line">${s.split('|').map(t => `
 const draws = d => `<svg viewBox="0 0 100 100">${d}</svg>`;
 const video = (id, t, s) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><span>${t}<small>${s}</small></span></a>`;
 const TOURS = {
-  bifc: { pic: '<img src="tower.webp" alt="">', t: 'BIFC는 뭐 하는 곳?', p: lines('돈과 관련된 일을 하는|어른들이 모인 <b>63층</b> 건물이에요.', '부산을 <b>금융 도시</b>로 키우려고|2014년에 지었어요.', '아래쪽 <b>BIFC 몰</b>에는|가게와 식당이 있어요.'), x: video('te-7zLekgRE', '30초 영상으로 보기', '부산 금융중심지 (부산국제금융진흥원)') },
+  bifc: { pic: '<img src="tower.webp" alt="">', t: 'BIFC는 뭐 하는 곳?', p: lines('부산국제금융센터(BIFC)는|<b>금융기관</b>이 모인 <b>63층</b> 건물이에요.', '부산을 <b>금융중심지</b>로 키우려고|2014년에 지었어요.', '아래쪽 <b>BIFC 몰</b>에는|가게와 식당이 있어요.'), x: video('te-7zLekgRE', '30초 영상으로 보기', '부산 금융중심지 (부산국제금융진흥원)') },
   money: { pic: draws(PLACES.money.d), t: '화폐전시관엔 뭐가 있을까?', p: lines('화폐는 <b>돈</b>이라는 뜻이에요.', '옛날 돈, 다른 나라 돈,|<b>부산이 그려진 돈</b>이 있어요.', '진짜 돈에 숨은|<b>비밀 그림</b>도 찾아봐요.'), x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀에서 종이돈까지 (한국은행)') },
 };
 const readTour = () => say($('tourT').textContent + '. ' + $('tourP').textContent);
