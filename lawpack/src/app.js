@@ -67,8 +67,11 @@ async function readPdf(file, opt, tell) {
     const pdf = await task.promise;
     const a = Math.max(1, opt.from || 1), b = Math.min(pdf.numPages, opt.to || pdf.numPages);
     if (a > b) throw new Error(`쪽 범위가 맞지 않습니다 (이 PDF는 ${pdf.numPages}쪽).`);
+    const list = opt.part ? C.pageList(opt.pages, pdf.numPages) : Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    if (!list.length) throw new Error(`"일부 쪽만"을 골랐는데 쪽이 비어 있습니다. 쪽을 고르거나 "전체"로 바꿔 주세요 (이 PDF는 ${pdf.numPages}쪽).`);
     const out = [], jobs = new Set(); let done = 0;
-    for (let n = a; n <= b && !stop; n++) {
+    for (const n of list) {
+      if (stop) break;
       const pg = await pdf.getPage(n), vp = pg.getViewport({ scale: 1 });
       const hs = halves(vp.width, vp.height, opt.spread);
       const tc = await pg.getTextContent();
@@ -96,14 +99,14 @@ async function readPdf(file, opt, tell) {
           c.getContext('2d').drawImage(cv, -p.off * scale, 0);
           const j = ocr(c).then(r => {
             p.ocr = true; p.conf = r.conf; p.lines = r.lines.map(l => ({ t: l.t, x0: l.x0 / scale, x1: l.x1 / scale, y: l.y / scale, h: l.h / scale }));
-            c.width = 0; tell(++done, `글자 인식 중 (PDF ${p.pdf}쪽)`, b - a + 1);
+            c.width = 0; tell(++done, `글자 인식 중 (PDF ${p.pdf}쪽)`, list.length);
           }).finally(() => jobs.delete(j));
           jobs.add(j);
           const pool = await ocrPool;
           while (jobs.size > pool.size) await Promise.race(jobs);
         }
         cv.width = 0;
-      } else tell(++done, `읽는 중 (PDF ${n}쪽)`, b - a + 1);
+      } else tell(++done, `읽는 중 (PDF ${n}쪽)`, list.length);
       pg.cleanup();
     }
     await Promise.all(jobs);
@@ -155,7 +158,7 @@ async function guess(it) {
   const ext = it.file.name.split('.').pop().toLowerCase(), nm = it.file.name;
   let text = '', total = 0;
   try {
-    if (ext === 'pdf') { const s = await readPdf(it.file, { from: 1, to: 4, ocr: 'never', spread: 'no', quiet: true }, () => {}); total = s.total; text = s.pages.flatMap(p => p.lines.map(l => l.t)).join('\n'); }
+    if (ext === 'pdf') { const s = await readPdf(it.file, { from: 1, to: 4, ocr: 'never', spread: 'no', quiet: true }, () => {}); total = it.total = s.total; text = s.pages.flatMap(p => p.lines.map(l => l.t)).join('\n'); }
     else if (!/^(jpe?g|png|webp|bmp)$/.test(ext)) text = (await readOther(it.file, ext)).texts.map(t => t.trim()).filter(Boolean).join('\n');
   } catch {}
   const me = $('me').value.replace(/\s/g, ''), side = C.sideOf(text, me), brief = C.isBrief(text);
@@ -582,6 +585,33 @@ function usesBox(it) {
     rows.length ? el('div', { className: 'chips' }, el('span', { className: 'sub', textContent: '내 사건에서 고르기' }), ...rows.map(r => el('button', { type: 'button', textContent: `${r.id}${r.nick ? ' ' + r.nick : ''}`, onclick: () => set([...on, r.id]) }))) : '');
   return box;
 }
+// PDF에서 넣을 쪽: 전체 또는 일부. 일부를 고르면 쪽 그림이 나오고, 누르거나 번호를 적어 고른다
+async function openPages(file) {
+  const port = new Worker(blobUrl('d-pdfw')), worker = new pdfjs.PDFWorker({ port }), task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), worker, CMapReaderFactory: CMaps, cMapPacked: true, useWorkerFetch: false, isEvalSupported: false });
+  task.onPassword = (cb, why) => { const p = prompt(`${file.name}\n${why === 2 ? '비밀번호가 맞지 않습니다. 다시 입력하세요.' : '비밀번호가 걸린 PDF입니다. 비밀번호를 입력하세요.'}`); p === null ? task.destroy() : cb(p); };
+  const end = () => { task.destroy().catch(() => {}).then(() => port.terminate()); }; try { return { pdf: await task.promise, end }; } catch (e) { end(); throw e; }
+}
+let shown = null; // 쪽 그림은 한 번에 한 파일만 펼쳐 메모리를 아낀다
+function pagesBox(it) {
+  const o = it.opt, box = el('fieldset', { className: 'pages' }), nm = 'pg' + (it.pid ||= ++pagesBox.n), all = it.total ? ` (${it.total}쪽)` : '', redo = () => { if (it.done) { it.done = false; it.state = '쪽을 바꿨습니다. "한 번에 정리하기"를 다시 눌러 주세요.'; const s = it.row?.querySelector('.state'); if (s) s.textContent = it.state; } };
+  const pick = (v, t) => el('label', { className: 'chk' }, el('input', { type: 'radio', name: nm, checked: !!o.part === v, onchange: () => { o.part = v; redo(); const n = pagesBox(it); box.replaceWith(n); n.querySelectorAll('input[type=radio]')[+v].focus(); } }), el('span', { textContent: t }));
+  box.append(el('legend', { textContent: 'PDF에서 넣을 쪽' }), el('div', { className: 'picks' }, pick(false, '전체' + all), pick(true, '일부 쪽만')));
+  if (!o.part) { if (shown?.it === it) { shown.end(); shown = null; } return box; }
+  const inp = el('input', { value: o.pages || '', placeholder: '예: 3-10, 25', ariaLabel: '넣을 쪽 번호', autocomplete: 'off', oninput: () => { o.pages = inp.value; redo(); paint(); } }), sum = el('p', { className: 'hint', role: 'status' }), grid = el('div', { className: 'thumbs', role: 'group', ariaLabel: '쪽 고르기' });
+  const on = () => C.pageList(o.pages, it.total || 9999), put = l => { o.pages = inp.value = C.pageText(l); redo(); paint(); };
+  const paint = () => { const s = new Set(on()); sum.textContent = s.size ? `${it.total ? `${it.total}쪽 가운데 ` : ''}${s.size}쪽을 넣습니다.` : '쪽을 누르거나 번호를 적어 주세요. 번호는 PDF에서 몇 번째 쪽인지입니다.'; grid.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(s.has(+b.dataset.n)))); };
+  box.append(el('label', {}, '쪽 번호 (쉼표와 -로 여러 쪽)', inp), el('div', { className: 'btns' }, el('button', { type: 'button', className: 'x', textContent: '모두 지우기', onclick: () => put([]) })), sum, el('p', { className: 'hint', textContent: '그림을 누르면 고르고, 한 번 더 누르면 빠집니다. 첫 쪽을 누른 뒤 Shift를 누른 채 끝 쪽을 누르면 그 사이를 모두 고릅니다.' }), grid); paint();
+  // 화면에 보이는 쪽만 그린다
+  const fill = ({ pdf }) => {
+    it.total = pdf.numPages; let last = 0; const jobs = []; let busy = false;
+    const next = async () => { if (busy) return; busy = true; while (jobs.length && shown?.it === it) { const b = jobs.shift(); if (!b.isConnected) continue; try { const pg = await pdf.getPage(+b.dataset.n), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: 220 / Math.max(v0.width, v0.height * .7) }), cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height; await pg.render({ canvasContext: cv.getContext('2d'), viewport: v, background: '#fff' }).promise; b.firstChild.replaceWith(cv); pg.cleanup(); } catch (e) { if (shown?.it === it) console.warn(e); } } busy = false; };
+    const see = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { see.unobserve(e.target); jobs.push(e.target); } next(); }, { root: grid, rootMargin: '300px' });
+    grid.replaceChildren(...Array.from({ length: pdf.numPages }, (_, i) => { const n = i + 1, b = el('button', { type: 'button', ariaLabel: `${n}쪽`, disabled: running, onclick: e => { const s = new Set(on()); if (e.shiftKey && last) for (let k = Math.min(last, n); k <= Math.max(last, n); k++) s.add(k); else s.has(n) ? s.delete(n) : s.add(n); last = n; put([...s]); } }, el('i'), el('span', { textContent: String(n) })); b.dataset.n = n; see.observe(b); return b; })); paint();
+  };
+  if (shown?.it === it) fill(shown); else { shown?.end(); const me = shown = { it, end: () => {} }; grid.textContent = '쪽 그림을 여는 중…'; openPages(it.file).then(x => { if (shown !== me) return x.end(); Object.assign(me, x); const g = it.row?.querySelector('.thumbs'); if (g === grid || !g) fill(me); else { const b = it.row.querySelector('.pages'); b.replaceWith(pagesBox(it)); } }).catch(e => { console.warn(e); if (shown === me) shown = null; grid.textContent = '쪽 그림을 열지 못했습니다. 위 칸에 쪽 번호를 적으면 됩니다.'; }); }
+  return box;
+}
+pagesBox.n = 0;
 const typeList = now => Object.entries(C.TYPES).filter(([k]) => k === now || (k !== 'digest' && k !== 'fix' && (k !== 'boss' || mode === 'asso'))).map(([k, t]) => [k, t.name]);
 const field = (it, label, key, props = {}) => el('label', {}, label, el('input', { value: it.opt[key] ?? '', ...props, oninput: e => { it.opt[key] = props.type === 'number' ? +e.target.value || 0 : e.target.value; } }));
 const choose = (label, val, opts, on) => { const s = el('select', { onchange: e => on(e.target.value) }, ...opts.map(([v, t]) => el('option', { value: v, textContent: t }))); s.value = val; return el('label', {}, label, s); };
@@ -599,8 +629,7 @@ function draw() {
         return el('label', { className: 'chk', title: t[1] }, el('input', { type: 'checkbox', checked: on().includes(k), onchange: e => { it.opt.learn = e.target.checked ? [...on(), k] : on().filter(x => x !== k); } }), el('span', { textContent: t[0] }));
       }))) : '',
       KEYED.has(it.type) ? usesBox(it) : '',
-      C.isBook(it.type) ? el('div', { className: 'grid' },
-        field(it, '넣을 쪽: 부터 (PDF 순서)', 'from', { type: 'number', min: 1 }), field(it, '까지', 'to', { type: 'number', min: 1 })) : '',
+      /\.pdf$/i.test(it.file.name) ? pagesBox(it) : '',
 
       it.done && it.res && KEYED.has(it.type) && !it.pre ? keyBox(it) : '',
       it.type === 'evid' && it.done && !it.link && !it.opt.group ? el('p', { className: 'hint need', style: 'margin:12px 0', textContent: '어느 사건의 증거인지 정하지 못했습니다. 위의 사건번호 칸이나 아래 사건 묶음을 적고 "한 번에 정리하기"를 눌러 주세요.' }) : '',
@@ -619,8 +648,7 @@ function draw() {
       el('details', { open: !!it.open, ontoggle: e => { it.open = e.target.open; } }, el('summary', { textContent: '자세히 정하기 (안 해도 됩니다)' }), el('div', { className: 'grid' },
         C.isBook(it.type) ? choose('원문을 꺼내 볼 때', C.useOf({ type: it.type, use: it.opt.use }), Object.entries(C.BOOK_USE).map(([k, t]) => [k, t[0]]), v => { it.opt.use = v; }) : '',
         field(it, '제목', 'title', { placeholder: '비워도 됩니다' }), field(it, '저자', 'author'), field(it, '판·발행연도', 'edition', { placeholder: '예: 제5판, 2024' }),
-        ...(C.isBook(it.type) ? [] : [field(it, '몇 쪽부터 (PDF 순서)', 'from', { type: 'number', min: 1 }), field(it, '몇 쪽까지 (PDF 순서)', 'to', { type: 'number', min: 1 })]),
-        field(it, '첫 쪽의 실제 책 쪽수', 'first', { type: 'number', min: 1, placeholder: '비우면 자동' }),
+        field(it, '넣은 첫 쪽의 실제 책 쪽수', 'first', { type: 'number', min: 1, placeholder: '비우면 자동' }),
         choose('글자 인식', it.opt.ocr, [['auto', '필요한 쪽만'], ['always', '모든 쪽'], ['never', '안 함']], v => { it.opt.ocr = v; }),
         choose('두 쪽 펼침 스캔', it.opt.spread, [['auto', '알아서 구분'], ['yes', '둘로 나누기'], ['no', '나누지 않기']], v => { it.opt.spread = v; }),
         choose('개인정보 가리기', it.opt.mask, [['auto', '판결문, 서면, 증거'], ['yes', '가리기'], ['no', '가리지 않기']], v => { it.opt.mask = v; }))),

@@ -105,7 +105,15 @@ const pageNumOf = t => {
   let m = t.match(/^[-–—\s·|]*(\d{1,4})[-–—\s·|]*(?:쪽|면)?$/) || t.match(/^(\d{1,4})\s+\D/) || t.match(/\D\s+(\d{1,4})$/);
   return m ? +m[1] : null;
 };
+// "3-10, 25" → [3,4,…,10,25]. 이 PDF에 없는 쪽은 뺀다
+export function pageList(s, total) {
+  const o = new Set(); for (const m of String(s || '').matchAll(/(\d+)(?:\s*(?:[-–—~∼〜]|부터|에서)\s*(\d+)?)?/g)) { const a = +m[1], b = m[0] === m[1] ? a : +(m[2] || total), [x, y] = a < b ? [a, b] : [b, a]; for (let n = Math.max(1, x); n <= Math.min(total, y); n++) o.add(n); }
+  return [...o].sort((a, b) => a - b);
+}
+export const pageText = l => { const o = []; for (const n of [...l].sort((a, b) => a - b)) { const e = o.at(-1); if (e && e[1] === n - 1) e[1] = n; else o.push([n, n]); } return o.map(([a, b]) => a === b ? a : `${a}-${b}`).join(', '); };
 export function cleanPages(pages, firstPage) {
+  // 쪽을 띄엄띄엄 골랐으면 건너뛴 만큼 세어 인쇄된 쪽번호와 맞춘다
+  const pos = []; pages.forEach((p, i) => { const q = pages[i - 1]; pos.push(!q ? 0 : pos[i - 1] + 1 + (p.pdf > q.pdf + 1 ? (p.pdf - q.pdf - 1) * (q.half ? 2 : 1) : 0)); if (q && p.pdf > q.pdf + 1) p.gap = true; });
   const removed = [], keyCount = new Map(), votes = new Map();
   const edge = p => p.lines.filter((l, i) => (i < 2 && l.y < p.h * 0.14) || (i >= p.lines.length - 2 && l.y > p.h * 0.86));
   const key = t => squash(t).replace(/\d+/g, '');
@@ -117,7 +125,7 @@ export function cleanPages(pages, firstPage) {
     p.all = p.lines; p.edge = edge(p); const seen = new Set();
     for (const l of p.edge) {
       const k = key(l.t); if (k.length > 1) seen.add(k);
-      const n = pageNumOf(l.t); if (n !== null) votes.set(n - i, (votes.get(n - i) || 0) + 1);
+      const n = pageNumOf(l.t); if (n !== null) votes.set(n - pos[i], (votes.get(n - pos[i]) || 0) + 1);
     }
     seen.forEach(k => keyCount.set(k, (keyCount.get(k) || 0) + 1));
   });
@@ -127,11 +135,11 @@ export function cleanPages(pages, firstPage) {
   const seen = off;
   if (firstPage) { off = firstPage - 1; basis = '직접 입력'; }
   pages.forEach((p, i) => {
-    p.label = off !== null && i + off > 0 ? `p.${i + off}` : `PDF p.${p.pdf}${p.half ? (p.half === 1 ? '왼쪽' : '오른쪽') : ''}`;
+    p.label = off !== null && pos[i] + off > 0 ? `p.${pos[i] + off}` : `PDF p.${p.pdf}${p.half ? (p.half === 1 ? '왼쪽' : '오른쪽') : ''}`;
     p.lines = p.lines.filter(l => {
       if (!p.edge.includes(l)) return true;
       const n = pageNumOf(l.t), k = key(l.t);
-      const isNo = n !== null && !isNote(l.t) && ((seen !== null && n === i + seen && l.t.length < 50) || /^[-–—\s]*\d{1,4}[-–—\s]*$/.test(l.t));
+      const isNo = n !== null && !isNote(l.t) && ((seen !== null && n === pos[i] + seen && l.t.length < 50) || /^[-–—\s]*\d{1,4}[-–—\s]*$/.test(l.t));
       const isRepeat = l.t.length < 60 && !isNote(l.t) && apart(p, l) && (keyCount.get(k) || 0) >= (l.h < body * 0.95 ? 2 : 3) && !/[다요]\.$/.test(l.t);
       if (isNo || isRepeat) { removed.push(`${p.label}: ${l.t}`); return false; }
       return true;
@@ -172,6 +180,7 @@ export function buildParagraphs(pages) {
 
   let prevShort = true;
   for (const p of pages) {
+    if (p.gap) { close(); prevShort = true; } // 건너뛴 쪽의 글과 이어 붙이지 않는다
     const body = p.ocr ? median(p.lines.filter(l => l.t.length > 12).map(l => l.h)) || bodyText : anyOcr ? pct(p.lines.map(l => l.h), 0.6) || bodyText : bodyText;
     // 각주 분리: 아래쪽에서 번호로 시작하고 본문보다 작은 글자
     const isFn = t => t.match(/^(?:\[각주 (\d{1,3})\]|(\d{1,3})\s*\))\s*(.*)$/);
@@ -713,7 +722,7 @@ export const BOOK_USE = {
 /* ---------- 키워드 ---------- */
 // 책과 판결에서 법률 말을 뽑아 권한다. 사전에 있는 명사와 법률 꼬리말을 보고, 앞뒤 두 낱말이 붙어 다니면 하나로 묶는다
 const LAWEND = /(?:권|죄|행위|계약|책임|해지|해제|취소|무효|청구|손해|배상|처분|소송|의무|이익|등기|점유|임대차|채무|채권|시효|대위|보증|담보|상속|증여|유류분|과실|고의|위법성|재량|하자|이행|불이행|변제|상계|공탁|통지|갱신|해고|임금|양도|압류|인도|부당이득|증명|추정|항변|반환|연체|대항력|기판력|집행력|구속력|약정|특약|위자료|분할|친권|양육|법리|판례)$/;
-const DULL = new Set('원고 피고 피고인 사건 판결 법원 대법원 이유 경우 내용 사실 주장 인정 규정 당사자 상대방 사람 의미 부분 관계 문제 판단 방법 필요 가능 이상 이하 기준 적용 해당 설명 참조 정도 다음 결과 사유 청구 처분 계약 소송 행위 책임 의무 판례 법리 권리 법률 이행 손해 통지 제출 기재 선고 주문 변론 종결 반환 인도 연체 이 그 수 것 때 등 및 또는 경우에 대하여 관하여'.split(' '));
+const DULL = new Set('없이 관한 대한 위한 따른 통해 대해 관해 의해 이미 모두 다시 함께 바로 먼저 또는 그리고 그러나 따라서 원고 피고 피고인 사건 판결 법원 대법원 이유 경우 내용 사실 주장 인정 규정 당사자 상대방 사람 의미 부분 관계 문제 판단 방법 필요 가능 이상 이하 기준 적용 해당 설명 참조 정도 다음 결과 사유 청구 처분 계약 소송 행위 책임 의무 판례 법리 권리 법률 이행 손해 통지 제출 기재 선고 주문 변론 종결 반환 인도 연체 이 그 수 것 때 등 및 또는 경우에 대하여 관하여'.split(' '));
 export const hasKey = (t, k) => squash(t).includes(squash(k));
 export function keywords(md, max = 10) {
   const sc = new Map(), up = (w, n) => sc.set(w, (sc.get(w) || 0) + n), good = w => w.length > 1 && w.length < 13 && !DULL.has(w) && !/\d|가림|다$/.test(w);
