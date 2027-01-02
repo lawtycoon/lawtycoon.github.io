@@ -147,17 +147,24 @@ const drawPrize = () => { const m = cur; openPad('내가 찾은 보물을 그려
 const lines = (...a) => a.map(s => `<span class="line">${s.split('|').map(t => `<span>${t}</span>`).join(' ')}</span>`).join(' ');
 const draws = d => `<svg viewBox="0 0 100 100">${d}</svg>`;
 const video = (id, t, s) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><span>${t}<small>${s}</small></span></a>`;
-// 집 두 채: 방패는 보증(HUG), 동전은 주택금융(HF)
-const house = (x, name, roof, mark) => `<g transform="translate(${x} 0)" stroke="#4d3027" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 46h62v40H14z" fill="#fdf3dc"/><path d="M6 48L45 14l39 34z" fill="${roof}"/><path d="M24 86V62h15v24z" fill="#b98352"/><path d="M50 62h16v13H50zM58 62v13" fill="#cfe3e6"/>${mark}<text x="45" y="104" text-anchor="middle" font-family="Jua" font-size="15" fill="#4d3027" stroke="none">${name}</text></g>`;
-const houses = `<svg viewBox="0 0 200 110">${house(4, 'HUG', '#9dbfd0', '<path d="M76 46l17 6v13c0 12-8 19-17 23-9-4-17-11-17-23V52z" fill="#e8f0d8"/><path d="M68 66l6 7 11-13" fill="none" stroke="#6f9450" stroke-width="4"/>')}${house(104, 'HF', '#d99a86', '<circle cx="76" cy="68" r="18" fill="#f2cf7c"/><circle cx="76" cy="68" r="13" fill="none" stroke-width="1.4"/><path d="M69 62l3.5 12L76 63l3.5 11L83 62M67 67h18" fill="none"/>')}</svg>`;
+// BIFC에 있는 기관: 줄을 누르면 영상이 열린다
+const WHO = [
+  ['g-4_WHlKVOo', 'HUG', '주택도시보증공사', '전세보증금을 지켜 주는|보증을 해요.', '30초'],
+  ['scahmduF8o4', 'HF', '한국주택금융공사', '집을 살 때 필요한|주택자금을 빌려줘요.', '30초'],
+  ['lhvag7ms0Ak', '한국거래소', '', '주식을 사고파는|시장을 운영해요.', '8분'],
+  ['kp1bCMJ5zx4', '한국예탁결제원', '', '주식과 채권을|안전하게 맡아 줘요.', '30초'],
+  ['Z6tutezBqG0', '캠코', '한국자산관리공사', '부실채권과|나라 재산을 관리해요.', '30초'],
+  ['g3Tp2Dh5k8c', '해양금융종합센터', '', '배를 만들고 살 때|자금을 지원해요.', '1분'],
+];
+const who = WHO.map(([id, n, full, d, t]) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="len"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><i>${t}</i></span><span class="tell"><b>${n}</b>${full ? ` <em>${full}</em>` : ''}<small>${lines(d)}</small></span></a>`).join('');
 const TOURS = {
-  bifc: { pic: '<img src="tower.webp" alt="">', t: 'BIFC는 뭐 하는 곳?', p: lines('부산국제금융센터(BIFC)는|<b>금융기관</b>이 모인 <b>63층</b> 건물이에요.', '부산을 <b>금융중심지</b>로 키우려고|2014년에 지었어요.', '아래쪽 <b>BIFC 몰</b>에는|가게와 식당이 있어요.'), x: video('te-7zLekgRE', '30초 영상으로 보기', '부산 금융중심지 (부산국제금융진흥원)') },
-  house: { pic: houses, t: 'HUG와 HF는 뭐 하는 곳?', p: lines('<b>HUG</b> 주택도시보증공사는|<b>전세보증금</b>을 지켜 주는|보증을 해요.', '<b>HF</b> 한국주택금융공사는|집을 살 때 필요한|<b>주택자금</b>을 빌려줘요.'), x: video('g-4_WHlKVOo', 'HUG 30초 영상', '주택도시보증공사') + video('scahmduF8o4', 'HF 30초 영상', '한국주택금융공사') },
+  bifc: { pic: '<img src="tower.webp" alt="">', t: 'BIFC는 뭐 하는 곳?', p: lines('부산국제금융센터(BIFC)는|<b>금융 관련 기관</b>이 모인 <b>63층</b> 건물이에요.', '부산을 <b>금융중심지</b>로 키우려고|2014년에 지었어요.', '아래쪽 <b>BIFC 몰</b>에는|가게와 식당이 있어요.'), x: video('te-7zLekgRE', '30초 영상으로 보기', '부산 금융중심지 (부산국제금융진흥원)') },
+  house: { six: 1, pic: '', t: 'BIFC에는 누가 있을까?', p: lines('빨간 단추를 누르면|영상이 나와요.'), x: who },
   money: { pic: draws(PLACES.money.d), t: '화폐전시관엔 뭐가 있을까?', p: lines('화폐는 <b>돈</b>이라는 뜻이에요.', '옛날 돈, 다른 나라 돈,|<b>부산이 그려진 돈</b>이 있어요.', '진짜 돈에 숨은|<b>비밀 그림</b>도 찾아봐요.'), x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀에서 종이돈까지 (한국은행)') },
 };
-const readTour = () => say($('tourT').textContent + '. ' + $('tourP').textContent);
+const readTour = () => say([$('tourT'), ...($('tour').classList.contains('six') ? $('tourV').querySelectorAll('.tell') : [$('tourP')])].map(e => e.textContent).join('. '));
 function openTour(k) {
-  const a = TOURS[k]; $('tourPic').innerHTML = a.pic; $('tourT').textContent = a.t; $('tourP').innerHTML = a.p; $('tourV').innerHTML = a.x;
+  const a = TOURS[k]; $('tour').classList.toggle('six', !!a.six); $('tourPic').innerHTML = a.pic; $('tourT').textContent = a.t; $('tourP').innerHTML = a.p; $('tourV').innerHTML = a.x;
   $('tour').showModal(); readTour(); saw(k);
 }
 $('tourNext').onclick = () => $('tour').close();
@@ -177,7 +184,7 @@ $('tourV').addEventListener('click', e => { if (e.target.closest('.video')) saw(
 const unpicked = m => m.items.find(i => i.t === 'place' && !i.p);
 const CHECKS = [
   ['BIFC 소개 보기', m => m.seen.bifc, '보러 가기', () => openTour('bifc')],
-  ['HUG와 HF 소개 보기', m => m.seen.house, '보러 가기', () => openTour('house')],
+  ['BIFC 기관 소개 보기', m => m.seen.house, '보러 가기', () => openTour('house')],
   ['화폐전시관 소개 보기', m => m.seen.money, '보러 가기', () => openTour('money')],
   ['영상 함께 보기', m => m.seen.video, '보러 가기', () => openTour(cur.seen.bifc && !cur.seen.money ? 'money' : 'bifc')],
   ['친구 고르기', () => 1],
