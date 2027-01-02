@@ -11,3 +11,5 @@
 - `cut.py`: 흰 바탕의 캔바 시트를 한 개씩 오린다
 
 고친 뒤에는 Playwright 가 있는 곳에서 `node art-src/paint.mjs` 를 실행한다.
+
+- `mall.py`: 캔바의 BIFC 몰 그림에서 몰만 남긴다. `oldmap.cjs`: 첫 화면의 낡은 지도 종이(`../map.webp`)를 굽는다

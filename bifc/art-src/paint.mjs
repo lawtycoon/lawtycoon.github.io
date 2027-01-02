@@ -43,7 +43,7 @@ await Promise.all([0, 1, 2, 3].map(async () => {
       }
     });
     const png = (await pg.screenshot({ omitBackground: true, timeout: 120000 })).toString('base64');
-    out[k] = await enc.evaluate(async ([u, q]) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/webp', q); }, ['data:image/png;base64,' + png, q]);
+    out[k] = await enc.evaluate(async ([u, q, nogreen]) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); if (nogreen) { const m = g.getImageData(0, 0, c.width, c.height), a = m.data; for (let p = 0; p < a.length; p += 4) { const R = a[p], G = a[p + 1], B = a[p + 2], M = Math.max(R, G, B), N = Math.min(R, G, B), C = M - N; if (!C || M === R) continue; let h = M === G ? 60 * (2 + (B - R) / C) : 60 * (4 + (R - G) / C); if (h < 62 || h > 195) continue; const leaf = h < 125, k = leaf ? 38 : 212, s = leaf ? .95 : .8, L = leaf ? Math.min(255, M * 1.1) : M, q = L * (C / M) * s, f = (n => L - q * Math.max(0, Math.min(1, Math.min((n + k / 60) % 6, 4 - (n + k / 60) % 6)))); a[p] = f(5); a[p + 1] = f(3); a[p + 2] = f(1); } g.putImageData(m, 0, 0); } return c.toDataURL('image/webp', q); }, ['data:image/png;base64,' + png, q, k === 'b_space']); // 달밤의 짙은 초록 비단은 쪽빛으로
   }
 }));
 await b.close();

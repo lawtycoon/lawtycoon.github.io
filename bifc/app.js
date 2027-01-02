@@ -356,7 +356,10 @@ $('adult').onclick = () => $('guide').showModal();
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 // 첫 화면 그림
-$('hero').innerHTML = `<svg viewBox="0 0 1146 768" preserveAspectRatio="xMidYMid slice" role="img" aria-label="BIFC 몰">${pic('b_hero', 0, 0, 1146, 768)}<text x="600" y="495" text-anchor="middle" font-family="Song Myung,Jua,serif" font-size="42" letter-spacing="3" fill="#4d3027">BIFC 몰</text></svg>`;
+$('hero').innerHTML = `<svg viewBox="150 0 900 930" role="img" aria-label="BIFC 몰로 가는 보물지도">${pic('b_hero', 0, 0, 1146, 768)}<text x="600" y="495" text-anchor="middle" font-family="Song Myung,Jua,serif" font-size="42" letter-spacing="3" fill="#4d3027">BIFC 몰</text>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M262 868C350 770 440 900 560 868S880 880 872 792 720 742 664 720" stroke="#c8402f" stroke-width="11" stroke-dasharray="22 21"/><path d="M576 672l48 48M624 672l-48 48" stroke="#c8402f" stroke-width="17"/><circle cx="240" cy="888" r="17" fill="#fff6e0" stroke="#c8402f" stroke-width="9"/>
+ <g stroke="#5f86a8" stroke-width="5" opacity=".75"><path d="M392 800q12-14 24 0t24 0 24 0M960 872q12-14 24 0t24 0M700 906q12-14 24 0t24 0 24 0M200 790q12-14 24 0t24 0"/></g></g>
+ <g transform="translate(934 150)" stroke="#8a5a2e" stroke-width="4" stroke-linejoin="round"><circle r="62" fill="none"/><circle r="52" fill="none" stroke-width="1.5"/><path d="M0-84L13-13 84 0 13 13 0 84-13 13-84 0-13-13z" fill="#f4dca6"/><path d="M0-84L13-13 0 0zM84 0L13 13 0 0zM0 84L-13 13 0 0zM-84 0L-13-13 0 0z" fill="#c8402f" stroke-width="2"/></g></svg>`;
 
 // 새 판으로 바뀌어도 하던 화면을 이어서 연다
 const start = d => {
