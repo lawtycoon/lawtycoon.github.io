@@ -1384,12 +1384,23 @@ for (const [k, t, ph] of [...FORM].sort((a, b) => ((x, y) => x(a) - x(b))(z => {
 const opts = (id, list, v) => { $(id).replaceChildren(...[...new Set(v ? [...list, v] : list)].map(t => el('option', { value: t, textContent: t }))); if (v) $(id).value = v; };
 opts('c-side', C.SIDES); opts('c-kind', Object.keys(C.KINDS));
 const stages = v => opts('c-stage', C.KINDS[$('c-kind').value || '민사'].stages, v);
-$('c-kind').onchange = () => stages();
+$('c-kind').onchange = () => { stages(); drawPick(); };
+// 사건은 1번의 사건 목록에서 고른다. 새 사건은 저장할 때 번호가 저절로 붙는다
+function drawPick() {
+  const now = $('c-name').value, who = r => r.nick || [r.client, r.foe].filter(Boolean).join(' / '), rows = G.sorted(ledger).flat(), rest = cases.map(c => c.name).filter(n => !rowOf(n));
+  $('c-pick').replaceChildren(el('option', { value: '', textContent: `새 사건: ${idFor($('c-kind').value || '민사')}` }), ...rows.map(r => el('option', { value: r.id, textContent: r.id + (who(r) ? ` · ${who(r)}` : '') })), ...[...new Set(now && !rowOf(now) ? [now, ...rest] : rest)].map(n => el('option', { value: n, textContent: n })));
+  $('c-pick').value = now; $('c-kind').disabled = !!rowOf(now);
+}
+function pickCase(id) {
+  const c = cases.find(x => x.name === id), r = rowOf(id); $('c-msg').hidden = true; if (c) return fillCase(c); if (editCase) fillCase();
+  $('c-name').value = id; if (r) { $('c-kind').value = C.KINDS[r.kind] ? r.kind : '그 밖'; stages(); if (C.SIDES.includes(r.side)) $('c-side').value = r.side; $('c-no').value = r.no.split(',')[0]; } drawPick();
+}
+$('c-pick').onchange = () => pickCase($('c-pick').value);
 function fillCase(c) {
   CF.forEach(k => { $('c-' + k).value = c?.[k] || ''; });
   opts('c-side', C.SIDES, c?.side || C.SIDES[0]); $('c-kind').value = c?.kind || (c ? '그 밖' : '민사'); stages(c?.stage); $('c-done').value = c?.done || 'no';
   $('c-morebox').open = !!c && FORM.some(([k]) => !MAIN.includes(k) && c[k]?.trim());
-  editCase = c || null; $('c-save').textContent = c ? '고친 내용 저장' : '사건 저장'; $('c-cancel').hidden = !c;
+  editCase = c || null; $('c-save').textContent = c ? '고친 내용 저장' : '사건 저장'; $('c-cancel').hidden = !c; $('c-msg').hidden = true; drawPick();
 }
 // 방향을 나란히 놓고 본다. 어쏘 버전은 대표님 방향이 가운데 기준이 된다
 function compareBox(c) {
@@ -1528,14 +1539,20 @@ $('gadd').onsubmit = e => {
   saveCards(); drawCases(); ['name', 'area', 'good'].forEach(k => { $('g-' + k).value = ''; }); told('gok', `"${n}" 사건을 넣었습니다. 끝난 사건 ${cases.filter(x => x.outcome).length}건.`, `${n} ${c.good}`); $('g-name').focus();
 };
 function drawCases() {
-  $('cases').replaceChildren(...cases.map(c => el('li', {}, el('div', { className: 'top' }, el('strong', { textContent: c.name }), el('span', { className: 'acts' },
-    el('button', { type: 'button', className: 'x', textContent: '고치기', onclick: () => { fillCase(c); $('c-name').focus(); } }),
+  $('cases').replaceChildren(...cases.map(c => el('li', {}, el('div', { className: 'top' }, el('strong', {}, c.name, ...(r => r && (r.nick || r.client) ? [el('span', { className: 'sub', textContent: ` ${r.nick || r.client}` })] : [])(rowOf(c.name))), el('span', { className: 'acts' },
+    el('button', { type: 'button', className: 'x', textContent: '고치기', onclick: () => { fillCase(c); $('c-plan').focus(); } }),
     el('button', { type: 'button', className: 'x', textContent: '지우기', onclick: () => { if (confirm(`"${c.name}" 계획을 지울까요?`)) { bury(c); cases = cases.filter(x => x !== c); if (editCase === c) fillCase(); saveCards(); drawCases(); } } }))),
     el('p', { className: 'sub', textContent: [c.kind, c.side, c.stage, c.done === 'yes' ? '끝남' : '진행 중', c.date && `다음 기일 ${c.date}`].filter(Boolean).join(' · ') }), compareBox(c))));
   $('ccount').textContent = cases.length ? `저장한 사건 ${cases.length}건` : ''; draw();
 }
 $('case').onsubmit = e => {
-  e.preventDefault(); const c = editCase || { id: 'C' + Date.now().toString(36) };
+  e.preventDefault(); const no = $('c-no').value.replace(/\s/g, '');
+  if (!$('c-name').value) {
+    const same = no && ledger.find(r => G.nos(r).includes(no)); if (same && cases.some(x => x.name === same.id)) { $('c-msg').textContent = `이 사건번호는 ${same.id}에 이미 있습니다. 위에서 ${same.id}을 골라 고쳐 주세요.`; $('c-msg').hidden = false; $('c-pick').focus(); return; }
+    $('c-name').value = (same || addRow({ kind: $('c-kind').value, no, side: $('c-side').value })).id; drawLedger(); drawNext();
+  }
+  { const r = rowOf($('c-name').value); if (r && no && !r.no) { r.no = no; keepLedger(); drawLedger(); } }
+  const c = editCase || { id: 'C' + Date.now().toString(36) };
   const old = editCase ? { ...editCase } : null; CF.forEach(k => { c[k] = $('c-' + k).value.trim(); });
   if (!old) addLog(c, `사건 시작${c.stage ? ` (${c.stage})` : ''}`); else if (old.stage !== c.stage) addLog(c, `단계: ${old.stage || '없음'} → ${c.stage}`);
   for (const k in WATCH) if (c[k] && c[k] !== old?.[k]) addLog(c, old?.[k] ? `${WATCH[k]}을 바꿈: ${short(c[k])} (전에는: ${short(old[k])})` : `${WATCH[k]}: ${short(c[k])}`);
@@ -1576,7 +1593,7 @@ $('again').onclick = () => { $('again').hidden = true; if (!running) run(); };
 
 /* ---------- 화면 이동과 보기 설정 ---------- */
 // 고른 사건의 번호와 지위를 방향·요청 칸에 미리 채운다
-function fillFromRow() { const r = rowOf(caseName()); if (!r || editCase || $('c-name').value.trim() || cases.some(c => c.name === r.id)) return; fillCase(); $('c-name').value = r.id; $('c-kind').value = r.kind; $('c-kind').onchange?.(); if (C.SIDES.includes(r.side)) $('c-side').value = r.side; $('c-no').value = r.no.split(',')[0]; }
+function fillFromRow() { const r = rowOf(caseName()); if (!r || editCase || $('c-name').value || cases.some(c => c.name === r.id)) drawPick(); else pickCase(r.id); }
 function view(v) {
   if (v === 'case') fillFromRow();
   const s = v === 'in' || v === 'ref'; if (s && step !== v) { step = v; draw(); }
