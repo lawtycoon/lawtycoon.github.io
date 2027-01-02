@@ -2,6 +2,7 @@
 import * as C from './core.js';
 const COMMON = `너는 이 자료의 주인인 변호사를 돕는다. 일반론이 아니라 이 변호사라면 어떻게 판단할지를 자료에 근거해서 답해 줘.
 - 자료에 없는 내용은 "자료에 없음"이라고 하고 짐작으로 채우지 마. 내 방식이라고 말할 때는 어느 노하우인지 밝혀 줘.
+- 자료를 근거로 판단을 설명할 때는 먼저 그 대목을 짧게 그대로 옮기고 파일 이름을 적은 뒤에 말해 줘. 옮길 문장이 없으면 근거가 없다고 해 줘.
 - 판례와 조문은 지금 유효한지 원문으로 확인하고, 확인하지 못한 것은 [확인 필요]라고 표시해 줘. 판례번호를 지어내지 마.
 - 상대방 서면과 당사자 주장은 법원의 판단과 구별해 줘.
 - 원고1-1, 피고1-1, [전화 가림] 같은 표시는 비식별화한 것이다. 그대로 두고 실제 이름을 추측하지 마. 앞 숫자는 사건, 뒤 숫자는 그 사건 안의 사람 차례라서 이름표가 같으면 같은 사람이고, 앞 숫자가 다르면 다른 사건의 사람이다. 앞 숫자가 없는 원고1은 자료마다 따로 매긴 것이다. 사건번호1, 지방법원1도 가린 것이고, 이것은 번호가 같으면 같은 사건, 같은 법원이다.`;
@@ -163,6 +164,7 @@ function writePrompt(what, mode) {
 - 문체와 짜임은 "내가 쓴 서면"과 "나의 스타일"을 따라 줘.${mode === 'asso' ? ' 서식은 "대표님이 쓴 서면"과 대표님 서식 노트를 따라 줘.' : ''}
 - "초안을 고칠 때 되풀이되는 습관"과 "초안을 고친 기록"이 있으면, 지난 초안을 내가 그렇게 고쳤다는 뜻이다. 같은 수정을 또 하지 않게 처음부터 그렇게 써 줘. 거기 적힌 사실은 다른 사건의 것이니 옮기지 마.
 - "지난 사건"이라고 표시된 자료가 있으면, 거기서 통한 주장은 이번 사건에도 맞는지 살펴 쓰고, 진 이유는 되풀이하지 않게 해 줘. 어느 사건에서 배운 것을 어디에 썼는지 서면 밖에 한 줄로 알려 줘. 지난 사건의 사실은 옮기지 마.
+- 쟁점마다 결론, 법리(요건), 이 사건의 사실과 증거, 맺음 순서로 생각을 정리한 뒤 써 줘. 글의 짜임은 내 문체를 따르고, 요건 가운데 사실이나 증거가 빠진 것은 서면 밖에 알려 줘.
 - 모르는 사실, 날짜, 금액, 증거번호는 지어내지 말고 [확인 필요: 무엇]으로 비워 줘.
 답하는 순서
 1) 서면 전문
@@ -170,15 +172,37 @@ function writePrompt(what, mode) {
 3) 쓴 판례·책 목록과 출처 파일, 원문을 다시 확인할 것
 4) 내가 채우거나 정해야 할 것`;
 }
-export function build(lib, task, paths, words, mode, hide = t => t, what = '', group = '') {
+// 내가 먼저 적는 주요 내용: [열쇠, 물음, 보기]. 적은 것만 프롬프트에 들어간다
+export const POINTS = [
+  ['issue', '쟁점', '무엇을 다투나요', '예: 차임 2기 연체로 계약이 해지되었는지'],
+  ['end', '내 결론', '나는 어떻게 보나요', '예: 통지 전에 다 냈으니 해지는 무효다'],
+  ['why', '이유와 증거', '왜 그렇게 보나요', '예: 3월 5일에 모두 냈다. 갑 제3호증 이체내역'],
+  ['must', '꼭 넣을 말', '강조할 점, 빠지면 안 되는 말', '예: 상대방이 영수증을 써 준 사실'],
+  ['weak', '걱정되는 점', '약점, 상대방이 할 말', '예: 4월분이 사흘 늦었다'],
+  ['not', '빼거나 조심할 것', '쓰면 안 되는 말', '예: 조정 때 오간 이야기'],
+];
+export const points = o => POINTS.filter(([k]) => o[k]?.trim()).map(([k, t]) => `## ${t}\n${o[k].trim()}`).join('\n');
+const checkPrompt = what => `이번 사건의 "${what || '서면'}"을 쓰기 전에 아래 "내가 정한 내용"을 점검해 줘. 서면을 대신 쓰지 말고, 결론을 대신 정하지도 마. 판단은 내가 한다.
+1) 내 판단을 두세 줄로 되짚기. 잘못 알아들은 곳이 없는지 보려는 것이다
+2) 빈틈: 사실, 증거, 법리에서 근거가 약한 곳을 중요한 순서로 다섯 개까지. 왜 약한지, 무엇이 있으면 메워지는지
+3) 상대방이라면 할 가장 강한 반박 세 개까지
+4) 내가 답해야 할 질문 다섯 개까지. 답을 대신 적지 마
+5) 내 노하우, 나의 스타일, 지난 사건과 어긋나거나 거기 있는데 빠뜨린 점. 어느 파일인지 적어 줘
+항목마다 번호를 붙여 줘. 좋은 말로 감싸지 말고 바로 말해 줘.`;
+// 자료가 길면 앞의 부탁이 흐려지므로 끝에서 한 번 더 말한다
+function again(task, t, pts, role, words) {
+  const w = task === 'write', first = pts.match(/## 내 결론\n([^\n]+)/)?.[1];
+  return `# 다시 확인\n자료는 여기까지다. 이제 맨 위의 ${t[3] ? `"할 일"(${w && role === 'check' ? '내 판단 점검' : t[1]})` : '"질문"'}을 해 줘.${w && pts ? ` "내가 정한 내용"이 기준이다.${first ? ` 내 결론: ${first}` : ''}` : ''}${t[3] && words.trim() ? ' "내가 덧붙이는 말"도 지켜 줘.' : ''}`;
+}
+export function build(lib, task, paths, words, mode, hide = t => t, what = '', group = '', pts = '', role = '') {
   const t = [...TASKS.find(x => x[0] === task)];
-  if (task === 'write') t[3] = writePrompt(what, mode);
+  if (task === 'write') t[3] = role === 'check' ? checkPrompt(what) : writePrompt(what, mode) + (pts ? '\n\n"내가 정한 내용"이 이 서면의 뼈대다. 진행 계획과 다르면 이것을 따라 줘. 쟁점, 결론, 이유를 네 생각으로 바꾸지 말고, 꼭 넣을 말은 빠짐없이 넣고, 빼거나 조심할 것은 쓰지 마. 걱정되는 점은 서면에서 먼저 드러내지 말고 대비만 해 둔 뒤, 어떻게 대비했는지 서면 밖에 알려 줘. 다르게 보는 점이 있으면 서면 밖에 따로 적어 줘.' : '');
   if (task === 'book') t[3] = learnPrompt(lib, paths);
   if (task === 'reuse' && mode === 'asso') t[3] += '\n4) 서식은 "대표님이 쓴 서면"과 대표님 서식 노트를 따르고, 방향은 "대표님 진행 방향"을 따라 줘. 내 생각과 다른 점은 서면 밖에 따로 적어 줘.';
   const wt = task === 'write' || task === 'think', own = new Set(wt && groups(lib).get(group)?.paths || []), old = p => wt && p[0] === '6' && (own.size || task === 'think') && !own.has(p);
   const docs = [...paths].filter(p => lib[p]).sort().map(p => {
     const h = HIDE.test(p) ? hide : x => x; const m = C.parseMeta(lib[p]), info = ['종류', '쓰는 때', '학습 방향', '분류', '내 쪽', '결과', '다시 맡고 싶은 정도', '확신', '단계', '상태'].filter(k => m[k]).map(k => `${k}: ${m[k]}`).join(', '); return `<자료 파일="${h(C.diskPath(p))}">\n${info ? `(${info})\n` : ''}${old(p) ? '(지난 사건이다. 이번 사건이 아니다)\n' : ''}${h(old(p) ? secs(lib[p], ['핵심 쟁점', ...PAST]) : body(lib[p]).trim())}\n</자료>`; });
-  return [COMMON, [t[3] && `# 할 일\n${t[3]}`, words.trim() && `# ${t[3] ? '내가 덧붙이는 말' : '질문'}\n${words.trim()}`].filter(Boolean).join('\n\n'), docs.length ? `# 자료\n${docs.join('\n\n')}` : ''].filter(Boolean).join('\n\n');
+  return [COMMON, [t[3] && `# 할 일\n${t[3]}`, task === 'write' && pts && `# 내가 정한 내용\n${pts}`, words.trim() && `# ${t[3] ? '내가 덧붙이는 말' : '질문'}\n${words.trim()}`].filter(Boolean).join('\n\n'), docs.length ? `# 자료\n${docs.join('\n\n')}` : '', docs.length ? again(task, t, pts, role, words) : ''].filter(Boolean).join('\n\n');
 }
 // 화면에 보여 주는 묶음
 export const GROUPS = [['서면 쓰기', ['write', 'rebut', 'reuse', 'polish', 'free']], ['방향 정하기', ['think', 'compare', 'compare2', 'plan']], ['배우게 하기', ['why', 'grow', 'habit', 'voice', 'form', 'learn', 'book']]];
