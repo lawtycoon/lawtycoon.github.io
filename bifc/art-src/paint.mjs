@@ -2,7 +2,7 @@
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const here = path.dirname(new URL(import.meta.url).pathname);
-const bok = Object.fromEntries(['branch', 'scene', 'cover', 'paper'].map(k => [k, 'data:image/webp;base64,' + fs.readFileSync(`${here}/../../bok/${k}.webp`).toString('base64')]));
+const bok = {};
 for (const [k, f] of [['map', '/../map.webp'], ['mall', '/canva/b_hero.webp'], ['font', '/../title.woff2']]) bok[k] = `data:${k === 'font' ? 'font/woff2' : 'image/webp'};base64,` + fs.readFileSync(here + f).toString('base64');
 const src = `const BOK = ${JSON.stringify(bok)};\n` + fs.readFileSync(here + '/shapes.js', 'utf8') + "\nconst at = (x, y, s, d) => `<g transform=\"translate(${x - s / 2} ${y - s / 2}) scale(${s / 100})\">${d}</g>`;\n" + fs.readFileSync(here + '/scenes.js', 'utf8');
 // u: 물감 결의 크기 (100칸 그림은 1, 800칸 배경은 크게)
@@ -50,12 +50,12 @@ await Promise.all([0, 1, 2, 3].map(async () => {
 }));
 // 캔바에서 받은 그림이 있으면 그것을 쓴다
 for (const f of fs.readdirSync(here + '/canva')) if (f.endsWith('.webp')) out[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync(here + '/canva/' + f).toString('base64');
-// 색을 덜어 차분하게, 어두운 밤 바탕은 더 밝게
+// 색을 덜어 차분하게
 const tone = await b.newPage();
 for (const k in out) out[k] = await tone.evaluate(async ([u, k]) => {
   const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d');
   g.filter = k === 'b_old' ? 'none' : 'saturate(.68) brightness(1.05)'; g.drawImage(i, 0, 0); g.filter = 'none';
-  g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(255,252,244,${k === 'b_space' ? .52 : k === 'b_old' ? 0 : k[0] === 'b' ? .16 : .06})`; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(255,252,244,${k === 'b_old' ? 0 : k[0] === 'b' ? .16 : .06})`; g.fillRect(0, 0, c.width, c.height);
   return c.toDataURL('image/webp', .88);
 }, [out[k], k]);
 await b.close();

@@ -38,7 +38,4 @@ const MI = Object.fromEntries(Object.keys(PX).filter(k => k.startsWith('m_')).ma
 const chest = open => px(open ? 'x_open' : 'x_shut');
 
 // 지도 바탕 (800x1000)
-const BACKS = {
-  old: { n: '보물지도' }, sea: { n: '바다 섬' }, town: { n: '산마을' }, space: { n: '달밤' }, candy: { n: '꽃동산' },
-};
-for (const k in BACKS) BACKS[k].d = pic('b_' + k, 0, 0, 800, 1000);
+const GROUND = pic('b_old', 0, 0, 800, 1000);

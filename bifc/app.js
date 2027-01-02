@@ -7,13 +7,13 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const copy = o => JSON.parse(JSON.stringify(o));
 
 // ---- 저장한 지도 ----
-// 지도 하나: {id, fav, own, back, items:[{i,t,k,x,y,s,m}], ink:[{c,w,d}], go, step, prize}
+// 지도 하나: {id, fav, own, items:[{i,t,k,x,y,s,m}], ink:[{c,w,d}], go, step, prize}
 // t: start 출발, chest 보물상자, place 장소, deco 스티커
 let maps = [], cur = null, view = 'home';
 try { maps = JSON.parse(localStorage.getItem(KEY)) || []; } catch { }
 let past = [], tab = 'place', sel = null, pen = COLORS[0], rub = false, moving = false;
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(maps)); } catch { } };
-const mark = () => { past.push(copy({ items: cur.items, ink: cur.ink, back: cur.back })); if (past.length > 60) past.shift(); };
+const mark = () => { past.push(copy({ items: cur.items, ink: cur.ink })); if (past.length > 60) past.shift(); };
 
 // ---- 그림 ----
 const inkSvg = (list, tag = '') => list.map((s, i) => `<path ${tag && `data-ink="${i}"`} d="${s.d}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
@@ -60,7 +60,7 @@ function mapSvg(m, edit) {
   }).join('');
   let hero = '';
   if (m.go) { const s = stops(m)[Math.min(m.step, order.length + 1)]; hero = `<g id="walker" transform="translate(${m.step > order.length ? s.x + (s.x > 400 ? -125 : 125) : s.x} ${m.step > order.length ? s.y + 85 : s.y})">${at(0, -84, 104, favArt(m))}</g>`; }
-  return `<g>${BACKS[m.back].d}</g><g>${inkSvg(m.ink, 'y')}</g><g>${route}</g>${items}${hero}`;
+  return `<g>${GROUND}</g><g>${inkSvg(m.ink, 'y')}</g><g>${route}</g>${items}${hero}`;
 }
 
 // ---- 화면 ----
@@ -77,7 +77,7 @@ function drawHome() {
   $('maps').innerHTML = maps.map(m => `<div><button class="open" data-open="${m.id}" aria-label="지도 열기"><svg viewBox="0 0 800 1000">${mapSvg(m)}</svg></button><button class="del" data-del="${m.id}" aria-label="지도 지우기"><svg viewBox="0 0 40 40" width="22" style="margin:auto"><path d="M9 9l22 22M31 9L9 31" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></svg></button></div>`).join('');
 }
 const FIXED = ['money', 'book']; // 정해진 갈 곳. 이 순서로 간다
-const TABS = { place: '찾을 것', deco: '스티커', pen: '그리기', back: '바탕' };
+const TABS = { place: '찾을 것', deco: '스티커', pen: '그리기' };
 function draw() {
   const edit = !cur.go;
   $('map').innerHTML = mapSvg(cur, edit);
@@ -100,7 +100,6 @@ function drawTray() {
     const all = { ...CHARS, ...DECOS }; if (cur.fav === 'own') delete all.ship;
     t.innerHTML = (cur.fav === 'own' ? pic(inkSvg(cur.own), '', 'class="drag" data-add="deco:own" aria-label="내 그림"') : '') + Object.entries(all).map(([k, a]) => pic(a.d, '', `class="drag" data-add="deco:${k}" aria-label="${a.n}"`)).join('');
   }
-  if (tab === 'back') t.innerHTML = Object.entries(BACKS).map(([k, a]) => `<button data-back="${k}" aria-pressed="${k === cur.back}"><svg viewBox="0 0 800 1000">${a.d}</svg>${a.n}</button>`).join('');
   if (tab === 'pen') t.innerHTML = COLORS.map((f, i) => `<button data-pen="${f}" class="${!rub && f === pen ? 'on' : ''}" aria-label="크레용 ${i + 1}"><i style="background:${f}"></i></button>`).join('') + `<button data-rub="1" class="${rub ? 'on' : ''}">지우개</button>`;
 }
 
@@ -199,7 +198,7 @@ const voice = window.speechSynthesis; let speaking = false;
 $('say').hidden = !voice;
 function hush() { if (voice) voice.cancel(); }
 function speak() {
-  const t = cur && cur.go ? $('askText').textContent : { place: '무엇을 찾을지 골라요', deco: '스티커를 눌러 지도를 꾸며요', pen: '크레용으로 지도에 그림을 그려요', back: '마음에 드는 바탕을 골라요' }[tab];
+  const t = cur && cur.go ? $('askText').textContent : { place: '무엇을 찾을지 골라요', deco: '스티커를 눌러 지도를 꾸며요', pen: '크레용으로 지도에 그림을 그려요' }[tab];
   say(t);
 }
 function say(t) { if (!speaking || !voice) return; voice.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .9; voice.speak(u); }
@@ -252,7 +251,6 @@ $('tray').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.ask) return askMission(cur.items.find(i => i.i === d.ask));
   if (d.add) return placed(add(d.add, ...freeSpot()));
-  if (d.back && d.back !== cur.back) { mark(); cur.back = d.back; }
   if (d.pen) { pen = d.pen; rub = false; }
   if (d.rub) rub = true;
   keep(); draw();
@@ -376,7 +374,7 @@ $('shotPrint').onclick = () => print();
 
 // ---- 처음, 고르기 ----
 $('favs').innerHTML = Object.entries(CHARS).map(([k, a]) => `<button data-f="${k}"><svg viewBox="0 0 100 100">${a.d}</svg>${a.n}</button>`).join('');
-const fresh = (fav, own = null) => ({ id: Date.now().toString(36), fav, own, back: 'old', ink: [], go: false, step: 0, prize: null, items: [{ i: 'start', t: 'start', x: 210, y: 850, s: 1 }, { i: 'money', t: 'place', k: 'money', x: 570, y: 680, s: 1, m: 0 }, { i: 'book', t: 'place', k: 'book', x: 250, y: 430, s: 1, m: 0 }, { i: 'chest', t: 'chest', x: 570, y: 190, s: 1 }] });
+const fresh = (fav, own = null) => ({ id: Date.now().toString(36), fav, own, ink: [], go: false, step: 0, prize: null, items: [{ i: 'start', t: 'start', x: 210, y: 850, s: 1 }, { i: 'money', t: 'place', k: 'money', x: 570, y: 680, s: 1, m: 0 }, { i: 'book', t: 'place', k: 'book', x: 250, y: 430, s: 1, m: 0 }, { i: 'chest', t: 'chest', x: 570, y: 190, s: 1 }] });
 const begin = m => { cur = m; maps.unshift(m); past = []; sel = null; tab = 'place'; keep(); const wait = show('board'), [a, b] = m.items.filter(i => i.t === 'place'), ask = () => cur === m && view === 'board' && askMission(a, () => askMission(b)); wait ? setTimeout(ask, wait + 100) : ask(); };
 $('favs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; begin(fresh(b.dataset.f)); };
 $('new').onclick = () => show('pick');
