@@ -7,7 +7,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const copy = o => JSON.parse(JSON.stringify(o));
 
 // ---- 저장한 지도 ----
-// 지도 하나: {id, fav, own, seen:{bifc,house,money,video}, ok:{어른이 확인한 줄}, items:[{i,t,k,x,y,s,m}], ink:[{c,w,d}], go, step, prize}
+// 지도 하나: {id, fav, own, seen:{bifc,money,영상 번호}, ok:{어른이 확인한 줄}, items:[{i,t,k,x,y,s,m}], ink:[{c,w,d}], go, step, prize}
 // t: start 출발, chest 보물상자, place 장소, deco 스티커
 let maps = [], cur = null, view = 'home';
 try { maps = JSON.parse(localStorage.getItem(KEY)) || []; } catch { }
@@ -150,29 +150,28 @@ const video = (id, t, s) => `<a class="video" href="https://www.youtube.com/watc
 // BIFC에 있는 기관: 줄을 누르면 영상이 열린다
 const WHO = [
   ['g-4_WHlKVOo', 'HUG', '주택도시보증공사', '전세보증금을 지켜 주는|보증을 해요.', '30초'],
-  ['scahmduF8o4', 'HF', '한국주택금융공사', '집을 살 때 필요한|주택자금을 빌려줘요.', '30초'],
+  ['scahmduF8o4', 'HF', '한국주택금융공사', '집 살 때 필요한|주택자금을 빌려줘요.', '30초'],
   ['lhvag7ms0Ak', '한국거래소', '', '주식을 사고파는|시장을 운영해요.', '8분'],
   ['kp1bCMJ5zx4', '한국예탁결제원', '', '주식과 채권을|안전하게 맡아 줘요.', '30초'],
   ['Z6tutezBqG0', '캠코', '한국자산관리공사', '부실채권과|나라 재산을 관리해요.', '30초'],
   ['g3Tp2Dh5k8c', '해양금융종합센터', '', '배를 만들고 살 때|자금을 지원해요.', '1분'],
 ];
-const who = WHO.map(([id, n, full, d, t]) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="len"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><i>${t}</i></span><span class="tell"><b>${n}</b>${full ? ` <em>${full}</em>` : ''}<small>${lines(d)}</small></span></a>`).join('');
+const play = t => `<span class="len"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><i>${t}</i></span>`;
+const who = WHO.map(([id, n, full, d, t]) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${play(t)}<span class="tell"><b>${n}</b>${full ? ` <em>${full}</em>` : ''}<small>${lines(d)}</small></span></a>`).join('');
 // 여섯 곳을 다 보지 않아도 된다: 마음에 드는 세 곳이면 충분
 const ENOUGH = 3, whoSeen = s => WHO.filter(([id]) => s && s[id]).length;
 function markWho() { const s = view === 'board' ? cur.seen : seen; $('tourV').querySelectorAll('.video').forEach((a, i) => { if (s && s[WHO[i][0]]) { a.classList.add('on'); a.querySelector('i').textContent = '봤어요'; } }); }
 const TOURS = {
-  bifc: { pic: '<img src="tower.webp" alt="">', t: 'BIFC는 뭐 하는 곳?', p: lines('부산국제금융센터(BIFC)는|<b>금융 관련 기관</b>이 모인 <b>63층</b> 건물이에요.', '부산을 <b>금융중심지</b>로 키우려고|2014년에 지었어요.', '아래쪽 <b>BIFC 몰</b>에는|가게와 식당이 있어요.'), x: video('te-7zLekgRE', '30초 영상으로 보기', '부산 금융중심지 (부산국제금융진흥원)') },
-  house: { six: 1, pic: '', t: 'BIFC에는 누가 있을까?', p: lines('마음에 드는|<b>세 곳</b>만 골라 봐요.'), x: who },
+  bifc: { six: 1, pic: '', t: 'BIFC는 뭐 하는 곳?', p: `<a class="intro" href="https://www.youtube.com/watch?v=te-7zLekgRE" target="_blank" rel="noopener">${play('30초')}<span class="tell">${lines('<b>금융 관련 기관</b>이 모인|<b>63층</b> 건물이에요.', '부산을 <b>금융중심지</b>로|키우려고 2014년에 지었어요.')}</span><img src="tower.webp" alt=""></a><span class="three">누가 있을까? <b>세 곳</b>만 골라 봐요.</span>`, x: who },
   money: { pic: draws(PLACES.money.d), t: '화폐전시관엔 뭐가 있을까?', p: lines('화폐는 <b>돈</b>이라는 뜻이에요.', '옛날 돈, 다른 나라 돈,|<b>부산이 그려진 돈</b>이 있어요.', '진짜 돈에 숨은|<b>비밀 그림</b>도 찾아봐요.'), x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀에서 종이돈까지 (한국은행)') },
 };
-const readTour = () => say([$('tourT'), $('tourP'), ...($('tour').classList.contains('six') ? $('tourV').querySelectorAll('.tell') : [])].map(e => e.textContent).join('. '));
+const readTour = () => say([...($('tour').classList.contains('six') ? $('tour').querySelectorAll('#tourT,.tell,.three') : [$('tourT'), $('tourP')])].map(e => e.textContent).join('. '));
 function openTour(k) {
   const a = TOURS[k]; $('tour').classList.toggle('six', !!a.six); $('tourPic').innerHTML = a.pic; $('tourT').textContent = a.t; $('tourP').innerHTML = a.p; $('tourV').innerHTML = a.x; if (a.six) markWho();
   $('tour').showModal(); readTour(); saw(k);
 }
 $('tourNext').onclick = () => $('tour').close();
 $('about').onclick = () => openTour('bifc');
-$('homes').onclick = () => openTour('house');
 $('peek').onclick = $('missionSee').onclick = () => openTour('money');
 $('tour').addEventListener('close', hush);
 
@@ -183,10 +182,10 @@ try { seen = JSON.parse(localStorage.getItem(SEEN)) || {}; } catch { }
 const keepSeen = () => { try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch { } };
 function saw(k) { if (view === 'board') { (cur.seen = cur.seen || {})[k] = 1; keep(); } else { seen[k] = 1; keepSeen(); } if ($('check').open) drawCheck(); }
 function takeSeen(m) { if (!m.seen && maps.includes(m)) for (const i of m.items) i.p = 1; m.seen = { ...m.seen, ...seen }; seen = {}; keepSeen(); keep(); }
-$('tourV').addEventListener('click', e => { const a = e.target.closest('.video'); if (!a) return; saw('video'); if ($('tour').classList.contains('six')) { saw(WHO[[...$('tourV').children].indexOf(a)][0]); markWho(); } });
+$('tourV').addEventListener('click', e => { const a = e.target.closest('.video'); if (!a) return; if ($('tour').classList.contains('six')) { saw(WHO[[...$('tourV').children].indexOf(a)][0]); markWho(); } });
 const unpicked = m => m.items.find(i => i.t === 'place' && !i.p);
-// 소개 가운데 아직 안 본 것 (BIFC, 기관 세 곳, 화폐전시관)
-const toSee = m => [!m.seen.bifc && ['BIFC', 'bifc'], whoSeen(m.seen) < ENOUGH && [`기관 ${ENOUGH - whoSeen(m.seen)}곳`, 'house'], !m.seen.money && ['화폐전시관', 'money']].filter(Boolean);
+// 소개 가운데 아직 안 본 것 (BIFC 기관 세 곳, 화폐전시관)
+const toSee = m => [whoSeen(m.seen) < ENOUGH && [`BIFC 기관 ${ENOUGH - whoSeen(m.seen)}곳`, 'bifc'], !m.seen.money && ['화폐전시관', 'money']].filter(Boolean);
 const CHECKS = [
   ['소개와 영상 보기', m => !toSee(m).length, '보러 가기', () => openTour(toSee(cur)[0][1]), m => `남은 것: ${toSee(m).map(x => x[0]).join(', ')}`],
   ['찾을 것 고르기', m => !unpicked(m), '하러 가기', function next() { const it = unpicked(cur); if (it) askMission(it, next); else drawCheck(); }],
