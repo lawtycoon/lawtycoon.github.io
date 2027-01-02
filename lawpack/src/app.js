@@ -1678,7 +1678,7 @@ function moreMats() { if (task !== 'write') return; let n = 0; for (const x of s
 const blogNow = () => task === 'write' && $('a-what').value.trim() === A.BLOG;
 function drawAsk(keep) {
   drawLearn();   $('s-count').textContent = countText('7_');
-  const H = { think: ['또 하나의 나에게 묻기', '쌓아 둔 지식과 노하우, 겪은 사건을 묶어 나처럼 판단해 달라고 합니다.', 'me'], grow: ['강점과 넓혀 갈 방향 묻기', '겪은 사건과 적어 둔 글을 묶어 내 강점을 찾아 달라고 합니다.', 'grow'], blogvoice: ['블로그 문체 배우기', '쌓은 블로그 글에서 내 글버릇을 찾아 달라고 합니다.', 'blog'], topics: ['블로그 글감 찾기', '내 노하우와 겪은 사건에서 쓸 만한 주제를 찾아 달라고 합니다.', 'blog'], write: blogNow() && ['블로그 글쓰기', '주제와 하고 싶은 말을 적으면 내 블로그 문체로 쓰게 합니다. 다 쓴 글은 "블로그 쓰기"에 붙여 넣어 쌓으세요.', 'blog'] }[task], V = $('v-claude');
+  const H = { think: ['또 하나의 나에게 묻기', '쌓아 둔 지식과 노하우, 겪은 사건을 묶어 나처럼 판단해 달라고 합니다.', 'me'], grow: ['강점과 넓혀 갈 방향 묻기', '겪은 사건과 적어 둔 글을 묶어 내 강점을 찾아 달라고 합니다.', 'grow'], blogvoice: ['블로그 문체 배우기', '쌓은 블로그 글에서 내 글버릇을 찾아 달라고 합니다.', 'blog'], topics: ['블로그 글감 찾기', '내 노하우와 겪은 사건에서 쓸 만한 주제를 찾아 달라고 합니다.', 'blog'], write: blogNow() && ['블로그 글쓰기', '주제와 전달할 정보를 적으면 내 블로그 문체로 쓰게 합니다. 다 쓴 글은 "블로그 쓰기"에 붙여 넣어 쌓으세요.', 'blog'] }[task], V = $('v-claude');
   V.querySelector('h2').firstChild.textContent = H ? H[0] : '내 문체로 쓰기'; V.querySelector('.lead').textContent = H ? H[1] : '주요 내용을 내가 적으면 그것으로 프롬프트를 만듭니다. 복사해서 쓰는 AI에 붙여 넣으세요.'; V.classList.toggle('mine', !!H && H[2] !== 'blog'); V.classList.toggle('blogging', H?.[2] === 'blog');
   if (!V.hidden) document.querySelectorAll('nav [data-v]').forEach(b => { b.dataset.v === (H ? H[2] : 'claude') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   const has = Object.keys(lib).some(p => /^[0-9A-D]_|^00_나의/.test(p)); $('a-empty').hidden = has; $('a-body').hidden = !has && task !== 'write'; if (!has && task !== 'write') return;
@@ -1687,7 +1687,7 @@ function drawAsk(keep) {
   const card = ([k, t, d]) => el('button', { type: 'button', className: 'task', ariaPressed: String(task === k), onclick: () => { task = k; if (k === 'write') noBlog(); drawAsk(); } }, el('b', { textContent: t }), el('span', { textContent: d }));
   $('a-tasks').replaceChildren(...A.GROUPS.map(([h, ks]) => el('div', { className: 'tg' }, el('h3', { textContent: h }), ...ks.map(k => A.TASKS.find(x => x[0] === k)).filter(x => !x[5] || x[5] === mode).map(card))));
   const w = task === 'write', g = gs.get($('a-case').value), now = A.TASKS.find(x => x[0] === task)[1];
-  ['a-whatb', 'a-check', 'a-ptsb'].forEach(i => { $(i).hidden = !w || i !== 'a-ptsb' && blogNow(); }); for (const [k, t, q, ph] of blogNow() ? A.BLOGPTS : A.POINTS) { const x = document.querySelector(`#a-pts [data-p=${k}]`); x.placeholder = ph; x.parentNode.querySelector('b').textContent = t; x.parentNode.querySelector('.sub').textContent = ` ${q}`; } setRole(role); $('a-wordsl').textContent = w ? '그 밖에 덧붙일 말' : '덧붙일 말'; const me1 = task === 'grow' || task === 'think'; $('a-self').hidden = !me1; if (me1) { $('a-selft').textContent = task === 'grow' ? 'AI의 답을 복사해 "내 강점 찾기"에 남기면, 다음에 물을 때 그때와 견주어 봅니다.' : '답에서 "맞아, 나는 이렇게 하지" 싶은 것은 노하우로 남기세요. 또 하나의 나가 그만큼 자랍니다.'; $('a-tome').textContent = task === 'grow' ? '강점으로 남기러 가기' : '노하우로 남기러 가기'; } $('a-other').open = !w && !H || $('a-other').open && !!keep; $('a-now').textContent = w ? '다른 일 시키기 (상대방 반박, 방향 비교, 문체 배우기 등)' : `지금 고른 일: ${now}`; $('a-old').hidden = wordsSaved();
+  ['a-whatb', 'a-check', 'a-ptsb'].forEach(i => { $(i).hidden = !w || i !== 'a-ptsb' && blogNow(); }); for (const [k, t, q, ph] of blogNow() ? A.BLOGPTS : A.POINTS) { const x = document.querySelector(`#a-pts [data-p=${k}]`); x.placeholder = ph; x.parentNode.querySelector('b').textContent = t; x.parentNode.querySelector('.sub').textContent = ` ${q}`; $('a-pts').append(x.parentNode); } $('a-ptsh').textContent = blogNow() ? '적은 것만 들어갑니다. 핵심 주제와 전달할 정보만 적어도 됩니다.' : '적은 것만 들어갑니다. 쟁점과 결론만 적어도 됩니다. 방향·요청에 적은 것은 저절로 들어갑니다.'; $('a-words').hidden = $('a-wordsl').hidden = blogNow(); setRole(role); $('a-wordsl').textContent = w ? '그 밖에 덧붙일 말' : '덧붙일 말'; const me1 = task === 'grow' || task === 'think'; $('a-self').hidden = !me1; if (me1) { $('a-selft').textContent = task === 'grow' ? 'AI의 답을 복사해 "내 강점 찾기"에 남기면, 다음에 물을 때 그때와 견주어 봅니다.' : '답에서 "맞아, 나는 이렇게 하지" 싶은 것은 노하우로 남기세요. 또 하나의 나가 그만큼 자랍니다.'; $('a-tome').textContent = task === 'grow' ? '강점으로 남기러 가기' : '노하우로 남기러 가기'; } $('a-other').open = !w && !H || $('a-other').open && !!keep; $('a-now').textContent = w ? '다른 일 시키기 (상대방 반박, 방향 비교, 문체 배우기 등)' : `지금 고른 일: ${now}`; $('a-old').hidden = wordsSaved();
   if (w) $('a-chips').replaceChildren(...[...(A.BRIEFS[g?.kind] || ['준비서면', '답변서', '소장', '의견서', '내용증명'])].map(t => el('button', { type: 'button', textContent: t, ariaPressed: String($('a-what').value.trim() === t), onclick: () => { $('a-what').value = t; $('a-done').hidden = true; drawAsk(); } })));
   if (w) loadPts(); if (!keep) { offMats.clear(); picked = suggestNow(); }
   const tip = task === 'voice' || task === 'form'; $('a-tip').hidden = !tip; $('a-tipboss').hidden = task !== 'form'; if (tip) $('a-count').textContent = countText(task === 'form' ? 'A_' : '7_');
@@ -1747,7 +1747,8 @@ function safeWords() {
   for (const r of ledger) for (const n of G.people(r)) if (n.length > 2) ns.set(n, '[이름 가림]'); // 사건 목록에만 적어 둔 이름도 가린다
   const g = $('a-case').value, t = tabBy(groupKey(g), g) || (A.groups(lib).get(g)?.paths || []).map(p => tabOfMeta(C.parseMeta(lib[p]))).find(Boolean), row = rowOf(g), who = row && N.parties(row, t), known = new Map([...(who ? [who.us, who.them].flatMap(w => w.real.map((n, i) => [n, w.mask[i] || '[이름 가림]'])) : []), ...(t ? P.seeds(t) : [])]), f = known.size ? C.makeNameMasker(known) : x => x;
   const hide = C.makeMasker(ns), safe = x => hideIds(hide(f(x)));
-  return { words: safe($('a-words').value), what: safe($('a-what').value.trim()), pts: safe(A.points(pts, blogNow())), g };
+  return { words: blogNow() ? '' : safe($('a-words').value), // 블로그는 '기타 참고사항' 칸을 쓴다
+     what: safe($('a-what').value.trim()), pts: safe(A.points(pts, blogNow())), g };
 }
 // 마지막 문: 프롬프트 전체를 한 번 더 훑어, 이 PC가 아는 실명과 번호가 남았으면 가린다
 let swept = [];
@@ -1766,9 +1767,9 @@ function preCheck(text, warn) {
   if (warn.length) out.push(['bad', `실명일 수 있는 말: ${warn.join(', ')}`]);
   if (swept.length) out.push(['ok', `남아 있던 이름·번호 ${new Set(swept).size}개를 마지막에 더 가렸습니다`]);
   if (blogNow()) {
-    if (!has('issue')) out.push(['', '주제가 비었습니다', at('issue')]);
-    if (!has('end')) out.push(['', '하고 싶은 말이 비었습니다. 어디서나 볼 수 있는 글이 되기 쉽습니다', at('end')]);
-    if (!has('why')) out.push(['', '내 경험이 비었습니다. 한 줄만 적어도 내 글다워집니다', at('why')]);
+    if (!has('issue')) out.push(['', '핵심 주제가 비었습니다', at('issue')]);
+    if (!has('end')) out.push(['', '전달할 정보가 비었습니다. 어디서나 볼 수 있는 글이 되기 쉽습니다', at('end')]);
+    if (!has('why')) out.push(['', '쓸 경험이 비었습니다. 한 줄만 적어도 내 글다워집니다', at('why')]);
     const k = [...picked].filter(p => A.isBlog(lib, p)).length; if (k < 3) out.push(['', `본보기가 될 내 블로그 글이 ${k}편입니다. 3편은 있어야 내 문체에 가까워집니다`]);
   } else if (w) {
     if (!has('issue')) out.push(['', '쟁점이 비었습니다. AI가 쟁점을 짐작합니다', at('issue')]);
@@ -1778,7 +1779,7 @@ function preCheck(text, warn) {
     if (!has('weak')) out.push(['', role === 'check' ? '걱정되는 점을 적으면 그곳부터 점검합니다' : '걱정되는 점이 비었습니다. 상대방 반박에 대비하지 못합니다', at('weak')]);
     if (role === 'write' && n(/^7_/) < 3) out.push(['', `문체 본보기가 될 내 서면이 ${n(/^7_/)}개입니다. 3개는 있어야 내 문체에 가까워집니다`]);
   } else if (task === 'free' && !$('a-words').value.trim()) out.push(['', '물을 말이 비었습니다', () => $('a-words').focus()]);
-  { const k = [...new Set(C.clues([$('a-words').value, task === 'write' ? A.points(pts) : ''].join('\n')).map(x => x.n))]; if (k.length) out.push(['', `이름이 없어도 누구인지 짐작될 수 있는 말: ${k.slice(0, 6).join(', ')}. 두루뭉술하게 바꿔 적으세요`]); }
+  { const k = [...new Set(C.clues([blogNow() ? '' : $('a-words').value, task === 'write' ? A.points(pts) : ''].join('\n')).map(x => x.n))]; if (k.length) out.push(['', `이름이 없어도 누구인지 짐작될 수 있는 말: ${k.slice(0, 6).join(', ')}. 두루뭉술하게 바꿔 적으세요`]); }
   if (text.length > 120000) out.push(['', '자료가 아주 깁니다. 꼭 필요한 것만 남기면 답이 더 정확합니다']);
   const todo = out.filter(x => x[0] !== 'ok').length;
   $('a-pre').replaceChildren(el('p', { className: 'lab', textContent: todo ? `복사 전 점검: 살펴볼 것 ${todo}가지` : '복사 전 점검: 빠진 것이 없습니다' }), el('ul', { className: 'check' }, ...out.map(([k, t, go]) => el('li', { className: k === 'bad' ? 'need' : '' }, el('b', { textContent: k === 'ok' ? '✓' : k === 'bad' ? '!' : '–' }), el('span', {}, t, ' ', go ? el('button', { type: 'button', className: 'link', textContent: '적기', onclick: go }) : '')))));
