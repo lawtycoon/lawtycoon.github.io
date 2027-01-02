@@ -22,5 +22,5 @@ export function parties(row, tab, side = '') {
 }
 export function build(date, what, p, { theirs = false, masked = false } = {}) {
   const k = masked ? 'mask' : 'real', [a, b] = !p ? [] : theirs ? [p.them, p.us] : [p.us, p.them], x = a?.[k] || [], y = b?.[k] || [], m = p?.sure && MARK[a.side];
-  const mark = m ? `(${m})` : theirs && !/^상대방/.test(what) ? '(상대방)' : x.length ? ' ' : ''; return `${date}_${clean(what)}${x.length || y.length || theirs ? mark : ''}${party(x)}${y.length ? '-' + party(y) : ''}`;
+  const mark = m ? `(${m})` : theirs && !/^상대방/.test(what) ? '(상대방)' : x.length ? ' ' : ''; return `${date}_${clean(what, 70)}${x.length || y.length || theirs ? mark : ''}${party(x)}${y.length ? '-' + party(y) : ''}`;
 }

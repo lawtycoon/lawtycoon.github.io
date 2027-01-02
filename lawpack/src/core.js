@@ -272,16 +272,36 @@ export function isJudgment(text) {
   if (/학교폭력/.test(h) && /(조치결정|조치사항|심의의결|처분서)/.test(h.slice(0, 500)) && !/의견서|청구서|신청서/.test(h.slice(0, 200))) return true;
   return /(법원|헌법재판소)/.test(h) && findCases(text.slice(0, 1500)).length > 0 && /주문/.test(h) && /(이유|청구취지|범죄사실|판시사항|선고)/.test(h);
 }
+// 판결문 첫머리에서 사건명을 읽는다: "사 건 2023가단1(본소) 손해배상(기)", 다음 줄로 넘어간 것, "가. 사기 나. 횡령", "선고 … 판결 [대여금]"
+const NOHEAD = /^(?:제?\s*\d{2,4}\s*[가-힣]{1,4}\s*\d+(?:-\d+)?|[가-힣]{2,4}\s?행심\s?(?:제\s?)?\d{2,4}-\d+|(?:제\s*)?\d{4}-\d+)\s*호?\s*(?:[(\[][^)\]]{1,12}[)\]])?\s*[,·ㆍ]?\s*/;
+const PARTY = /(?:^|\s+)(?:\(?(?:본소|반소)?\)?\s*(?:원\s*고|피\s*고|항\s*소\s*인|상\s*고\s*인|항\s*고\s*인|재\s*항\s*고|신\s*청\s*인|청\s*구\s*인|채\s*권\s*자|채\s*무\s*자|피\s*(?:신\s*청|청\s*구|항\s*소|상\s*고)\s*인|검\s*사|변\s*호\s*인|사\s*건\s*본\s*인|주\s*문|이\s*유|판\s*결|재\s*결|변\s*론|배\s*상\s*신\s*청|제\s*1\s*심|원\s*심|환\s*송))(?=[\s(:,]|$)[\s\S]*$/;
+export function caseTitle(text) {
+  const ls = text.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 45), LAB = /^[【\[(]?\s*사\s*건\s*(?:명|번\s*호(?:\s*및\s*사\s*건\s*명)?)?\s*[】\])]?\s*[:：]?(?=[\s\d]|$)\s*/;
+  const bare = l => { for (let b; (b = l.replace(NOHEAD, '')) !== l;) l = b; return l.replace(PARTY, '').trim(); }, item = /(?:^|\s)[가나다라마바사아자차카타파하]\s*\.\s*/;
+  const tidy = s => { s = s.replace(/[\[【](?:전자|본소|반소|병합)[\]】]/g, '').replace(/\s+/g, ' ').replace(/^[,·ㆍ:.\s]+|[,·ㆍ:\s]+$/g, ''); if (/^(?:[가-힣]\s){2,}[가-힣](?:\s?\(|$|\s[가-힣](?:\s|$|\())/.test(s)) s = s.replace(/(?<=[가-힣])\s(?=[가-힣](?:\s|$|\())/g, ''); return s.replace(/\s+(?=\()/g, ''); };
+  const fit = s => s.length > 1 && s.length < 70 && /[가-힣]{2}/.test(s) && !/(?:니다|[가-힣]다)\.?$/.test(s);
+  let got = [];
+  const named = ls.findIndex(l => /^[【\[(]?\s*사\s*건\s*명/.test(l)), from = named >= 0 ? named : ls.findIndex(l => LAB.test(l) && (NOHEAD.test(l.replace(LAB, '')) || NOHEAD.test(ls[ls.indexOf(l) + 1] || '')));
+  if (from >= 0) {
+    const first = ls[from].replace(LAB, ''); let t = bare(first), k = from + 1; const ended = PARTY.test(first.replace(NOHEAD, ''));
+    while (!t && !ended && k < ls.length && k < from + 4 && !PARTY.test(' ' + ls[k])) t = bare(ls[k++]);
+    got = [t]; while (t && !ended && k < ls.length && k < from + 12 && (/^[나다라마바사아자차카타파하]\s*\.\s*\S/.test(ls[k]) || NOHEAD.test(ls[k]))) got.push(bare(ls[k++]));
+  }
+  if (!got.map(tidy).some(fit)) { const m = text.slice(0, 2500).match(/(?:판결|결정|명령|재결)\s*[\[【〔(]([^\]】〕\n]{2,60})[\]】〕]/); got = m ? [m[1]] : []; }
+  // 여럿이면 짧을 때는 모두, 길면 "○○ 등"으로 적는다
+  const all = [...new Set(got.flatMap(g => g.split(item)).flatMap(g => g.split(/,(?![^(]*\))/)).map(tidy).filter(fit))]; if (!all.length) return '';
+  const s = all.join(', '); return s.length <= 24 || all.length === 1 ? s : `${all[0].replace(/\s등$/, '')} 등`;
+}
 export function judgmentInfo(paras) {
   const txt = paras.map(p => p.t.replace(/\[(?:PDF )?p\.[^\]]*\]\s*/g, '')).join('\n'), head = txt.slice(0, 2500);
   const court = (head.match(/대\s*법\s*원|(?:중앙|[가-힣]{2,8})행정심판위원회|[가-힣]{2,12}교육지원청|헌\s*법\s*재\s*판\s*소|[가-힣]{2,4}\s?(?:지방|고등|가정|행정|회생)\s?법\s?원(?:\s[가-힣]{2,4}지원)?|특\s*허\s*법\s*원|[가-힣](?:\s+[가-힣]){4,10}\s+원(?=\s|$)/) || [''])[0];
   const no = findCases(head)[0] || '';
   const d = head.match(/(?:판\s*결\s*선\s*고|선\s*고)[^\d]{0,12}(\d{4}\s*\.\s*\d{1,2}\s*\.\s*\d{1,2})/) || head.match(/(\d{4}\s*\.\s*\d{1,2}\s*\.\s*\d{1,2})\s*\.?\s*선고/);
-  const nm = no && head.match(/사\s*건\s+\S*?\d+\s*(?:\([^)]*\)\s*)?([가-힣()·, ]{2,30}?)(?=\s*(?:\n|$|원\s*고|피\s*고|신\s*청))/);
+  const name = caseTitle(txt);
   const i = paras.findIndex(p => p.lvl && squash(p.t) === '주문');
   let order = '';
   if (i >= 0) for (let k = i + 1; k < paras.length && !paras[k].lvl3 && !(JUDG.test(squash(paras[k].t))); k++) order += paras[k].t + ' ';
-  return { court: squash(court).replace(/법원(?=.+지원)/, '법원 '), no, date: d ? d[1].replace(/\s/g, '') : '', name: nm ? nm[1].trim() : '', order: order.trim().slice(0, 400) };
+  return { court: squash(court).replace(/법원(?=.+지원)/, '법원 '), no, date: d ? d[1].replace(/\s/g, '') : '', name, order: order.trim().slice(0, 400) };
 }
 
 /* ---------- 내가 쓴 서면 ---------- */
