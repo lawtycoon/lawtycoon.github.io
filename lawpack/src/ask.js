@@ -221,14 +221,7 @@ function learnPrompt(lib, paths) {
   }).join('\n\n');
   return `위 자료를 읽고, 정해 둔 방향대로 학습 노트를 만들어 줘. 나중에 비슷한 사건을 만나면 책 대신 이 노트를 펴 볼 것이다.\n\n${dir}\n\n쓰는 법\n- 위 방향에 필요한 것만 골라 네 말로 정리해 줘. 방향과 상관없는 내용은 빼 줘.\n- 항목마다 근거 쪽수를 [p.123]처럼 적어 줘. 쪽수 표시가 없으면 "쪽수 없음"이라고 적어 줘.\n- 저자의 견해, 판례, 법령을 구별해 줘. 자료가 나온 뒤 바뀌었을 수 있는 것은 [확인 필요]를 붙여 줘.\n- 마지막에 "이럴 때 이 노트를 본다"를 세 줄로 적어 줘.\n- 맨 끝 줄에 "키워드: 말1, 말2"처럼, 나중에 비슷한 사건에서 이 노트를 찾을 때 쓸 법률 용어를 다섯 개에서 여덟 개까지 적어 줘. 쟁점, 요건, 청구 이름처럼 서면에 그대로 나올 말로 골라 줘.`;
 }
-const blogPrompt = role => role === 'check' ? `블로그 글을 쓰기 전에 아래 "내가 정한 내용"을 점검해 줘. 글은 점검이 끝난 뒤에 따로 부탁할 것이다.
-1) "타겟 독자"가 이 주제에서 가장 궁금해할 것
-2) 법이나 판례가 틀렸거나 바뀌었을 수 있어 확인할 곳
-3) 의뢰인이나 사건을 알아볼 수 있는 내용
-4) 위의 광고 규정에 걸릴 수 있는 말과 바꿔 쓸 말
-5) 글을 더 내 글답게 만들려면 내가 답해야 할 질문 세 개
-6) 제목 후보 다섯 개
-해당하는 것이 없는 항목은 "없음"이라고 적어 줘.` : `아래 "내가 정한 내용"으로 내 블로그에 올릴 글을 처음부터 끝까지 써 줘.
+const blogPrompt = () => `아래 "내가 정한 내용"으로 내 블로그에 올릴 글을 처음부터 끝까지 써 줘.
 기준
 - 중심: "핵심 주제" 하나에 집중하고, "전달할 정보"는 빠짐없이 담고, "쓸 경험"은 내 목소리로 살려 줘. 어디서나 볼 수 있는 설명은 이해에 필요한 만큼만 넣어 줘. "전달할 정보"나 "쓸 경험"이 비어 있으면 내게 물을 것을 글이 끝난 뒤에 적어 줘.
 - 문체: "유형: 블로그"라고 적힌 내 글이 본보기다. 제목 짓는 법, 첫 문장, 말끝, 문단 길이, 맺는 법을 닮게 쓰고, 내용과 사례는 새로 써 줘. 본보기가 3편보다 적으면 글이 끝난 뒤에 알려 줘.
@@ -290,7 +283,7 @@ const checkPrompt = what => `이번 사건의 "${what || '서면'}"을 쓰기 �
 약한 곳은 돌려 말하지 말고 바로 말해 줘. 서면을 내기 전에 알아야 고칠 수 있다.`;
 export function build(lib, task, paths, words, mode, hide = t => t, what = '', group = '', pts = '', role = '') {
   const t = [...TASKS.find(x => x[0] === task)], post = task === 'write' && what === BLOG, blog = post || task === 'blogvoice' || task === 'topics';
-  if (task === 'write') t[3] = post ? blogPrompt(role) : role === 'check' ? checkPrompt(what) : writePrompt(what, mode, pts);
+  if (task === 'write') t[3] = post ? blogPrompt() : role === 'check' ? checkPrompt(what) : writePrompt(what, mode, pts);
   if (task === 'book') t[3] = learnPrompt(lib, paths);
   if (task === 'topics') { const l = blogs(lib); t[3] += `\n\n이미 쓴 글: ${l.length ? '\n' + l.slice(0, 80).map(b => `- ${b.title}`).join('\n') : '없음'}`; }
   if (task === 'reuse' && mode === 'asso') t[3] += '\n서식은 "대표님이 쓴 서면"과 대표님 서식 노트를, 방향은 "대표님 진행 방향"을 따라 줘. 내 생각과 다른 점은 서면 뒤에 따로 적어 줘.';

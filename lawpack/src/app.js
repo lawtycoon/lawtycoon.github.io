@@ -1737,7 +1737,7 @@ function loadPts() {
   const carry = half && wrote() && !all[k] && ![k, ptKey].some(x => x.endsWith(A.BLOG)); if (carry) { delete all[ptKey]; try { localStorage.setItem('lawpack-points', JSON.stringify(all)); } catch {} } ptKey = k; if (carry) return keepPts();
   for (const [p] of A.POINTS) pts[p] = all[k]?.[p] || ''; document.querySelectorAll('#a-pts textarea').forEach(x => { x.value = pts[x.dataset.p]; });
 }
-const setRole = r => { role = r; document.querySelectorAll('#a-role button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.role === r))); const w = task === 'write'; $('a-back').hidden = !w || r === 'check' || blogNow(); $('a-next').hidden = !w || r !== 'check'; };
+const setRole = r => { role = r = blogNow() ? 'write' : r; const w = task === 'write', c = w && r === 'check'; document.querySelectorAll('#a-role button').forEach(b => { b.hidden = b.dataset.role === r; }); $('a-role').hidden = !w || blogNow(); $('a-rolet').textContent = c ? '지금은 빈틈 점검 프롬프트입니다. 서면은 쓰지 않습니다.' : '쓰기 전에 빈틈과 예상 반박부터 물어볼 수도 있습니다.'; $('a-copy').textContent = c ? '점검 프롬프트 복사하기' : '프롬프트 복사하기'; $('a-back').hidden = !w || r === 'check' || blogNow(); $('a-next').hidden = !w || r !== 'check'; };
 document.querySelectorAll('#a-role button').forEach(b => { b.onclick = () => { setRole(b.dataset.role); $('a-done').hidden = true; drawPrompt(); }; });
 $('a-towrite').onclick = () => { setRole('write'); $('a-done').hidden = true; drawPrompt(); $('a-ptsb').scrollIntoView({ block: 'start' }); };
 // 직접 적은 글을 가려서 돌려준다
@@ -1779,16 +1779,16 @@ function preCheck(text, warn) {
     if (!has('weak')) out.push(['', role === 'check' ? '약점과 예상 반박을 적으면 그곳부터 점검합니다' : '약점과 예상 반박이 비었습니다. 상대방 반박에 대비하지 못합니다', at('weak')]);
     if (role === 'write' && n(/^7_/) < 3) out.push(['', `문체 본보기가 될 내 서면이 ${n(/^7_/)}개입니다. 3개는 있어야 내 문체에 가까워집니다`]);
   } else if (task === 'free' && !$('a-words').value.trim()) out.push(['', '물을 말이 비었습니다', () => $('a-words').focus()]);
-  { const k = [...new Set(C.clues([blogNow() ? '' : $('a-words').value, task === 'write' ? A.points(pts) : ''].join('\n')).map(x => x.n))]; if (k.length) out.push(['', `이름이 없어도 누구인지 짐작될 수 있는 말: ${k.slice(0, 6).join(', ')}. 두루뭉술하게 바꿔 적으세요`]); }
+  { const k = [...new Set(C.clues([blogNow() ? '' : $('a-words').value, task === 'write' ? A.points(pts) : ''].join('\n')).map(x => x.n))]; if (k.length) { const s = `이름이 없어도 누구인지 짐작될 수 있는 말: ${k.slice(0, 6).join(', ')}. 두루뭉술하게 바꿔 적으세요`; out.push(['', s]); $('a-warn').textContent += `${$('a-warn').hidden ? '' : ' / '}${s}`; $('a-warn').hidden = false; } }
   if (text.length > 120000) out.push(['', '자료가 아주 깁니다. 꼭 필요한 것만 남기면 답이 더 정확합니다']);
   const todo = out.filter(x => x[0] !== 'ok').length;
-  $('a-pre').replaceChildren(el('p', { className: 'lab', textContent: todo ? `복사 전 점검: 살펴볼 것 ${todo}가지` : '복사 전 점검: 빠진 것이 없습니다' }), el('ul', { className: 'check' }, ...out.map(([k, t, go]) => el('li', { className: k === 'bad' ? 'need' : '' }, el('b', { textContent: k === 'ok' ? '✓' : k === 'bad' ? '!' : '–' }), el('span', {}, t, ' ', go ? el('button', { type: 'button', className: 'link', textContent: '적기', onclick: go }) : '')))));
+  $('a-pre').replaceChildren(el('p', { className: 'lab', textContent: todo ? `점검: 살펴볼 것 ${todo}가지` : '점검: 빠진 것이 없습니다' }), el('ul', { className: 'check' }, ...out.map(([k, t, go]) => el('li', { className: k === 'bad' ? 'need' : '' }, el('b', { textContent: k === 'ok' ? '✓' : k === 'bad' ? '!' : '–' }), el('span', {}, t, ' ', go ? el('button', { type: 'button', className: 'link', textContent: '적기', onclick: go }) : '')))));
   $('a-pre').querySelector('ul').hidden = !out.length;
 }
 function drawPrompt() {
   if (task === 'write') { loadPts(); drawCheck(); }
   const t = promptText(); $('a-out').value = t; const big = t.length > 120000;
-  $('a-size').textContent = `자료 ${picked.size}개 · ${t.length.toLocaleString()}자${big ? ' · 아주 깁니다. 꼭 필요한 자료만 남기면 답이 더 정확합니다.' : t.length > LONG ? ' · 길어서 파일(md)로 전달합니다.' : ''}`; $('a-go').textContent = t.length > LONG ? '파일로 받고 AI 열기' : '복사하고 AI 열기'; $('a-size').className = big ? 'need' : 'sub';
+  $('a-size').textContent = `자료 ${picked.size}개 · ${t.length.toLocaleString()}자${big ? ' · 아주 깁니다. 꼭 필요한 자료만 남기면 답이 더 정확합니다.' : t.length > LONG ? ' · 길어서 파일(md)로 전달합니다.' : ''}`; $('a-go').textContent = t.length > LONG ? '파일로 받고 클로드 열기' : '복사하고 클로드 열기'; $('a-size').className = big ? 'need' : 'sub';
   const sw = safeWords(), wt = [sw.words, task === 'write' ? sw.pts.replace(/^## .*$/gm, '') : ''].join('\n').replace(/\[[^\]]*가림\]/g, ''), ns = [...new Set([...[...C.ownNames(wt), ...C.suspects(wt)].map(x => x.n), ...ledger.flatMap(G.people).filter(n => n.length === 2 && new RegExp(`(?<![가-힣])${n}`).test(wt))])]; $('a-warn').hidden = !ns.length; $('a-warn').textContent = ns.length ? `실명이면 별칭으로 바꿔 주세요: ${ns.join(', ')}` : '';
   preCheck(t, ns);
 }
@@ -1922,7 +1922,7 @@ function drawDrafts(pick, what) {
 $('d-case').onchange = () => drawDrafts();
 // 이보다 길면 붙여 넣기 대신 파일로 전달한다
 const LONG = 20000;
-const copy = async () => { if (!ready()) return false; try { await navigator.clipboard.writeText(promptText()); } catch { $('a-out').select(); document.execCommand('copy'); } $('a-done').hidden = false; $('a-done').textContent = '복사했습니다. AI 대화창에 붙여 넣으세요. (Ctrl+V)'; return true; };
+const copy = async () => { if (!ready()) return false; try { await navigator.clipboard.writeText(promptText()); } catch { $('a-out').select(); document.execCommand('copy'); } $('a-done').hidden = false; $('a-done').textContent = `복사했습니다. AI 대화창에 붙여 넣으세요. (Ctrl+V)${$('a-out').value.length > LONG ? ' 길어서 잘 안 들어가면 "파일로 받기"를 쓰세요.' : ''}`; return true; };
 // AI가 정리한 답을 붙여 넣으면 학습 노트로 저장한다
 $('a-note').onclick = async () => {
   const t = $('a-paste').value.trim(), form = task === 'form', from = [...picked].filter(p => (form ? /^A_/ : /^[1D]_/).test(p)); if (!t || !from.length) { $('a-done').hidden = false; $('a-done').textContent = t ? form ? '대표님 서면을 골라 주세요.' : '배운 부분을 골라 주세요.' : 'AI의 답을 먼저 붙여 넣어 주세요.'; return; }
