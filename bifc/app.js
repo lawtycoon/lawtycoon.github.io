@@ -181,13 +181,14 @@ const CHECKS = [
 function drawCheck() {
   const ok = cur.ok = cur.ok || {}, left = CHECKS.filter((c, i) => !ok[i]).length;
   $('checkL').innerHTML = CHECKS.map(([n, did, go], i) => { const d = did(cur); return `<li class="${ok[i] ? 'ok' : ''}"><button class="tick" data-ok="${i}" role="checkbox" aria-checked="${!!ok[i]}"><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8"/>${ok[i] ? '<path d="M11 21l7 7 12-15"/>' : ''}</svg><span>${n}<small>${d ? '앱에서 했어요' : '앱에서 아직 안 했어요'}</small></span></button>${d ? '' : `<button data-go="${i}">${go}</button>`}</li>`; }).join('');
-  $('checkGo').textContent = left ? '그냥 출발' : '출발!'; $('checkGo').className = left ? '' : 'go';
+$('checkPrint').className = left ? '' : 'go';
 }
 $('checkL').onclick = e => {
   const t = e.target.closest('[data-ok]'), b = e.target.closest('[data-go]');
   if (t) { const k = t.dataset.ok; cur.ok[k] = cur.ok[k] ? 0 : 1; keep(); drawCheck(); document.querySelector(`[data-ok="${k}"]`).focus(); }
   if (b) CHECKS[b.dataset.go][3]();
 };
+$('checkPrint').onclick = async () => { const b = $('checkPrint'); b.disabled = true; b.textContent = '만드는 중…'; await snapshot(); b.disabled = false; b.textContent = '종이로 뽑기'; $('check').close(); };
 $('checkGo').onclick = () => { $('check').close(); cur.go = true; cur.step = 0; cur.prize = null; sel = null; keep(); draw(); };
 
 // ---- 두루마리처럼 펼쳐지는 지도 ----
@@ -362,7 +363,7 @@ async function paintMap(m, x) {
   });
   go(); await new Promise(r => setTimeout(r, 150)); go(); // 사파리는 첫 번에 글꼴을 빼먹는다
 }
-// A4 한 장 (1860 x 2631 = 210 x 297mm): 제목, 이름 칸, 지도, 찾을 것과 도장 칸
+// A4 한 장 (1860 x 2631 = 210 x 297mm): 제목, 이름 칸, 지도, 찾을 것과 스티커 칸
 async function paintA4(map, m) {
   await Promise.all([document.fonts.load('96px "Yeon Sung"', '내가 만드는 보물지도'), document.fonts.load('44px Jua', '이름 화폐전시관')]);
   const c = document.createElement('canvas'); c.width = 1860; c.height = 2631; const x = c.getContext('2d');
@@ -371,9 +372,9 @@ async function paintA4(map, m) {
   x.font = '46px Jua'; x.textAlign = 'right'; x.fillText('이름', 1290, 218); x.lineWidth = 4; x.beginPath(); x.moveTo(1315, 226); x.lineTo(1730, 226); x.stroke();
   x.drawImage(map, 130, 270, 1600, 2000);
   m.items.filter(i => i.t === 'place').forEach((it, n) => {
-    const q = mission(m, it), y = 2365 + n * 92; x.textAlign = 'left';
-    x.lineWidth = 5; x.beginPath(); x.roundRect ? x.roundRect(134, y - 50, 62, 62, 12) : x.rect(134, y - 50, 62, 62); x.stroke();
-    x.font = '48px Jua'; const a = `${n + 1}. ${PLACES[it.k].n}`; x.fillText(a, 226, y); x.font = '42px Jua'; x.fillText(q.text, 640, y, 1090);
+    const q = mission(m, it), l = 130 + n * 810, y = 2315; x.textAlign = 'left';
+    x.lineWidth = 5; x.setLineDash([16, 12]); x.beginPath(); x.roundRect ? x.roundRect(l + 3, y, 180, 180, 26) : x.rect(l + 3, y, 180, 180); x.stroke(); x.setLineDash([]);
+    x.font = '50px Jua'; x.fillText(`${n + 1}. ${PLACES[it.k].n}`, l + 210, y + 78); x.font = '36px Jua'; x.fillText(q.text, l + 210, y + 138, 580);
   });
   return c;
 }
