@@ -44,16 +44,16 @@ h1{font:400 clamp(36px,10.4vw,64px)/1.05 "Yeon Sung",Jua,serif;color:var(--ink)}
 #maps .del{position:absolute;right:-14px;top:-10px;width:44px;padding:0;background:none}#maps .del svg{background:var(--hanji);border-radius:50%;padding:4px;box-shadow:0 1px 3px #0005}
 .look{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,400px)}.look button{background:#fff8e6cc;border:1.5px solid #a87b45;font-size:17px;line-height:1.2;padding:8px 4px}
 #home .menu{display:grid;gap:10px;width:min(100%,400px)}#home .menu .go{width:100%;margin-bottom:4px}#home .look{width:100%}
-#adult{background:#fff8e6cc;border:1.5px solid #a87b45;font-size:17px;min-height:46px}
+
 
 .way{stroke-dasharray:1;animation:way 1.5s 1.1s ease-in-out backwards}.goal{transform-box:fill-box;transform-origin:center;animation:goal .5s 2.5s cubic-bezier(.3,1.8,.5,1) backwards}
 @keyframes way{from{stroke-dashoffset:1}}@keyframes goal{from{transform:scale(0);opacity:0}}
 .roll{position:fixed;z-index:20;width:30px;border-radius:9px/7px;pointer-events:none;background:linear-gradient(90deg,#9a6a36,#e9c88d 28%,#fbeac2 45%,#d9ae6b 70%,#8a5a2b);box-shadow:0 3px 10px #3b241988}
 @media(min-aspect-ratio:1/1){#home{grid-template:minmax(0,1fr)/1.1fr 1fr;align-items:center}#home .hero{height:100%}h1{font-size:clamp(34px,min(5.6vw,12vh),84px)}#home .wrap{gap:clamp(4px,2vh,18px)}}
-@media(max-height:460px){#home p{display:none}#home .go{min-height:46px;padding:6px 22px}#home .menu{gap:7px}#home .menu .go{margin:0}#home .look button{padding:4px}#adult{min-height:44px}#maps div,#maps .open{width:54px}#home .wrap{padding-bottom:2px}}
+@media(max-height:460px){#home p{display:none}#home .go{min-height:46px;padding:6px 22px}#home .menu{gap:7px}#home .menu .go{margin:0}#home .look button{padding:4px}#maps div,#maps .open{width:54px}#home .wrap{padding-bottom:2px}}
 @media(max-height:700px) and (max-aspect-ratio:1/1){#home p{font-size:17px}#home .go{min-height:52px;padding:8px 26px}}
 
-@media(min-aspect-ratio:1/1) and (min-width:1000px) and (min-height:600px){#home p{font-size:26px}#home .go{font-size:30px;min-height:72px;padding:14px 38px}#home .menu{width:min(100%,500px)}#adult{font-size:21px;min-height:54px}.look button{font-size:21px;padding:12px 6px}#maps div,#maps .open{width:88px}}
+@media(min-aspect-ratio:1/1) and (min-width:1000px) and (min-height:600px){#home p{font-size:26px}#home .go{font-size:30px;min-height:72px;padding:14px 38px}#home .menu{width:min(100%,500px)}.look button{font-size:21px;padding:12px 6px}#maps div,#maps .open{width:88px}}
 
 /* 친구 고르기 */
 #pick{min-height:100%;background:var(--sand) url(paper.webp)}
@@ -131,10 +131,14 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
 #checkL .tick{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:center;text-align:left;background:none;border:0;padding:6px 8px 6px 12px;min-height:58px}#checkL small{display:block;font-size:14px;color:#7d6242}
 #checkL svg{width:32px;fill:#fff;stroke:#b8935f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#checkL .ok svg{stroke:#6f9450}#checkL .ok path{stroke-width:5;fill:none}#checkL [data-go]{background:var(--sun);font-size:16px;padding:6px 10px;white-space:nowrap}
 #check .row button{min-height:52px;flex:1}
-@media(max-height:460px){#check{width:min(780px,calc(100vw - 24px));padding:10px 14px}#check h2{font-size:26px;margin:0}#checkL{grid-template-columns:1fr 1fr;margin-top:6px}#checkL li,#checkL .tick{min-height:50px}#check .row{margin-top:8px}#check .row button{min-height:44px;padding-block:4px}}
-@media(max-width:400px){#checkL{gap:5px}#checkL .tick{font-size:17px;gap:9px;padding-left:10px;min-height:54px}#checkL small{font-size:13px}#check h2{font-size:28px}#checkL button{font-size:15px;padding:6px 8px}}
+@media(max-height:460px){#check{width:min(780px,calc(100vw - 24px));padding:10px 14px}#check h2{font-size:26px;margin:0}#checkL{grid-template-columns:1fr 1fr;margin-top:6px}#checkL{gap:5px}#checkL li,#checkL .tick{min-height:46px}#checkL .tick{padding-block:0;line-height:1.15;font-size:17px}#checkL [data-go]{min-height:40px;padding:3px 10px}#check .row{margin-top:6px}#check .row button{min-height:44px;padding-block:4px}}
+@media(max-width:400px){#checkL{gap:5px}#checkL li,#checkL .tick{min-height:50px}#checkL .tick{font-size:16px;gap:9px;padding:3px 6px 3px 10px}#check{padding:14px}#checkL small{font-size:13px}#check h2{font-size:28px}#checkL button{font-size:15px;padding:6px 8px}}
 #guide{font:16px/1.55 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:20px 16px 0}
 #guide h2{font-size:32px;text-align:center;margin:0 0 14px;outline:none}#guide section{background:#fffdf7;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+#guide h3{margin:0 0 8px;font:400 20px/1.2 Jua,sans-serif}#guide ul{margin:0;padding-left:18px;display:grid;gap:8px}#guide li::marker{color:#c9a866}
+#guide span{display:inline-block}#guide mark{color:inherit;font-weight:700;background:linear-gradient(transparent 52%,#ffe58a 52% 94%,transparent 94%);padding:0 2px}
+#guide dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}#guide dl+ul{margin-top:12px;padding-top:12px;border-top:1px solid #ecdfc8}#guide dt{color:#7d6242}#guide dd{margin:0}#guide dd a{color:inherit;font-weight:700;white-space:nowrap}
+#guide .src{margin-top:10px;font-size:14px;color:#7d6242}#guide .row{position:sticky;bottom:0;margin:0 -16px;padding:10px 16px 14px;background:linear-gradient(transparent,var(--sand) 30%)}#guide .row button{min-width:140px}
 #guide h3{margin:0 0 8px;font:400 20px/1.2 Jua,sans-serif}#guide ul{margin:0;padding-left:18px;display:grid;gap:8px}#guide li::marker{color:#c9a866}
 #guide span{display:inline-block}#guide mark{color:inherit;font-weight:700;background:linear-gradient(transparent 52%,#ffe58a 52% 94%,transparent 94%);padding:0 2px}
 #guide dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}#guide dl+ul{margin-top:12px;padding-top:12px;border-top:1px solid #ecdfc8}#guide dt{color:#7d6242}#guide dd{margin:0}#guide dd a{color:inherit;font-weight:700;white-space:nowrap}
@@ -181,8 +185,8 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
   <p>BIFC 몰로 보물 찾으러 가자!</p>
   <div id="maps"></div>
   <div class="menu"><button class="go" id="new">새 지도 만들기</button>
-  <div class="look"><button id="about">BIFC는<br>뭐 하는 곳?</button><button id="peek">화폐전시관엔<br>뭐가 있을까?</button></div>
-  <button id="adult">엄마 아빠 안내</button></div>
+  <div class="look"><button id="about">BIFC는<br>뭐 하는 곳?</button><button id="homes">HUG와 HF는<br>뭐 하는 곳?</button><button id="peek">화폐전시관엔<br>뭐가 있을까?</button>
+  <button id="adult">엄마 아빠<br>안내</button></div></div>
  </div>
 </section>
 <section id="pick" hidden><div class="wrap">
@@ -214,7 +218,7 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
  <section><h3>BIFC 몰에서</h3><ul><li><span><mark>종이 지도는 아이가 들고,</mark></span> <span>엄마 아빠는 길을 안내해요.</span></li><li><span>찾으면 지도 아래 빈칸에</span> <span><mark>스티커를 붙이거나 표시</mark>해요.</span></li><li><span>못 찾아도 괜찮아요.</span> <span>비슷한 것을 찾으면</span> <span>스티커를 붙여 주세요.</span></li><li><span>지도는 상상 그림이에요.</span> <span><mark>실제 길은 몰 안내판</mark>을</span> <span>따라 주세요.</span></li></ul></section>
  <section><h3>화폐전시관</h3><dl><dt>어디</dt><dd><span>한국은행 부산본부 1층</span> <span>(문현금융로 25)</span></dd><dt>언제</dt><dd><span><mark>평일 10~16시</mark></span> <span>(12~13시 쉼)</span> <span>주말, 공휴일은 쉬어요.</span></dd><dt>단체</dt><dd><span><mark>하루 전까지 예약</mark></span></dd><dt>전화</dt><dd><span><a href="tel:051-240-3809">051-240-3809</a></span></dd></dl><ul><li><span>시간, 전시품, 책갈피 체험은</span> <span>바뀔 수 있어요.</span> <span><mark>가기 전에 전화로</mark></span> <span>확인해 주세요.</span></li><li><span>2025년 6월에 새로 단장하면서</span> <span>‘화폐와 부산’, ‘위조지폐 감별’</span> <span>코너가 생겼다고 해요.</span></li><li><span>부산 물가 비교 코너와</span> <span>경제 낱말 퀴즈는</span> <span>초등학생에게 더 맞아요.</span></li></ul></section>
  <section><h3>종로문고 스퀘어가든점</h3><dl><dt>어디</dt><dd><span><mark>BIFC2 3층</mark></span></dd></dl></section>
- <section><h3>BIFC 이야기 더하기</h3><ul><li><span><mark>2009년 1월</mark></span> <span>부산 문현지구가</span> <span>해양, 파생 금융중심지로</span> <span>지정됐어요.</span></li><li><span><mark>2014년 8월</mark></span> <span>부산국제금융센터(BIFC)가</span> <span>준공됐어요.</span></li><li><span><mark>지상 63층, 289m</mark>로</span> <span>여의도 63빌딩보다</span> <span>약 40m 높다고 보도됐어요.</span></li><li><span>한국자산관리공사,</span> <span>한국주택금융공사,</span> <span>한국예탁결제원 같은</span> <span>금융 공공기관이 있어요.</span> <span>입주 기관은 바뀔 수 있어요.</span></li></ul><p class="src"><span>출처: 부산시 보도자료,</span> <span>부산일보(2014),</span> <span>경향신문(2001)</span></p></section>
+ <section><h3>BIFC 이야기 더하기</h3><ul><li><span><mark>2009년 1월</mark></span> <span>부산 문현지구가</span> <span>해양, 파생 금융중심지로</span> <span>지정됐어요.</span></li><li><span><mark>2014년 8월</mark></span> <span>부산국제금융센터(BIFC)가</span> <span>준공됐어요.</span></li><li><span><mark>지상 63층, 289m</mark>로</span> <span>여의도 63빌딩보다</span> <span>약 40m 높다고 보도됐어요.</span></li><li><span><mark>HUG 주택도시보증공사:</mark></span> <span>전세보증금 반환보증,</span> <span>분양보증 등</span></li><li><span><mark>HF 한국주택금융공사:</mark></span> <span>보금자리론, 전월세 보증,</span> <span>주택연금 등</span></li><li><span>한국자산관리공사,</span> <span>한국예탁결제원 등도 있어요.</span> <span>입주 기관은 바뀔 수 있어요.</span></li></ul><p class="src"><span>출처: 부산시 보도자료,</span> <span>부산일보(2014),</span> <span>경향신문(2001),</span> <span>HUG·HF 누리집</span></p></section>
  <section><h3>저장</h3><p><span>지도는 <mark>이 기기에만</mark> 남고</span> <span>어디로도 보내지 않아요.</span></p></section>
  <div class="row"><button data-close>닫기</button></div></dialog>
 <script src="sprites.js"></script>

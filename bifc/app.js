@@ -7,7 +7,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const copy = o => JSON.parse(JSON.stringify(o));
 
 // ---- 저장한 지도 ----
-// 지도 하나: {id, fav, own, seen:{bifc,money,video}, ok:{어른이 확인한 줄}, items:[{i,t,k,x,y,s,m}], ink:[{c,w,d}], go, step, prize}
+// 지도 하나: {id, fav, own, seen:{bifc,house,money,video}, ok:{어른이 확인한 줄}, items:[{i,t,k,x,y,s,m}], ink:[{c,w,d}], go, step, prize}
 // t: start 출발, chest 보물상자, place 장소, deco 스티커
 let maps = [], cur = null, view = 'home';
 try { maps = JSON.parse(localStorage.getItem(KEY)) || []; } catch { }
@@ -147,8 +147,12 @@ const drawPrize = () => { const m = cur; openPad('내가 찾은 보물을 그려
 const lines = (...a) => a.map(s => `<span class="line">${s.split('|').map(t => `<span>${t}</span>`).join(' ')}</span>`).join(' ');
 const draws = d => `<svg viewBox="0 0 100 100">${d}</svg>`;
 const video = (id, t, s) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><span>${t}<small>${s}</small></span></a>`;
+// 집 두 채: 방패는 보증(HUG), 동전은 주택금융(HF)
+const house = (x, name, roof, mark) => `<g transform="translate(${x} 0)" stroke="#4d3027" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 46h62v40H14z" fill="#fdf3dc"/><path d="M6 48L45 14l39 34z" fill="${roof}"/><path d="M24 86V62h15v24z" fill="#b98352"/><path d="M50 62h16v13H50zM58 62v13" fill="#cfe3e6"/>${mark}<text x="45" y="104" text-anchor="middle" font-family="Jua" font-size="15" fill="#4d3027" stroke="none">${name}</text></g>`;
+const houses = `<svg viewBox="0 0 200 110">${house(4, 'HUG', '#9dbfd0', '<path d="M76 46l17 6v13c0 12-8 19-17 23-9-4-17-11-17-23V52z" fill="#e8f0d8"/><path d="M68 66l6 7 11-13" fill="none" stroke="#6f9450" stroke-width="4"/>')}${house(104, 'HF', '#d99a86', '<circle cx="76" cy="68" r="18" fill="#f2cf7c"/><circle cx="76" cy="68" r="13" fill="none" stroke-width="1.4"/><path d="M69 62l3.5 12L76 63l3.5 11L83 62M67 67h18" fill="none"/>')}</svg>`;
 const TOURS = {
   bifc: { pic: '<img src="tower.webp" alt="">', t: 'BIFC는 뭐 하는 곳?', p: lines('부산국제금융센터(BIFC)는|<b>금융기관</b>이 모인 <b>63층</b> 건물이에요.', '부산을 <b>금융중심지</b>로 키우려고|2014년에 지었어요.', '아래쪽 <b>BIFC 몰</b>에는|가게와 식당이 있어요.'), x: video('te-7zLekgRE', '30초 영상으로 보기', '부산 금융중심지 (부산국제금융진흥원)') },
+  house: { pic: houses, t: 'HUG와 HF는 뭐 하는 곳?', p: lines('<b>HUG</b> 주택도시보증공사는|<b>전세보증금</b>을 지켜 주는|보증을 해요.', '<b>HF</b> 한국주택금융공사는|집을 살 때 필요한|<b>주택자금</b>을 빌려줘요.'), x: video('g-4_WHlKVOo', 'HUG 30초 영상', '주택도시보증공사') + video('scahmduF8o4', 'HF 30초 영상', '한국주택금융공사') },
   money: { pic: draws(PLACES.money.d), t: '화폐전시관엔 뭐가 있을까?', p: lines('화폐는 <b>돈</b>이라는 뜻이에요.', '옛날 돈, 다른 나라 돈,|<b>부산이 그려진 돈</b>이 있어요.', '진짜 돈에 숨은|<b>비밀 그림</b>도 찾아봐요.'), x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀에서 종이돈까지 (한국은행)') },
 };
 const readTour = () => say($('tourT').textContent + '. ' + $('tourP').textContent);
@@ -158,6 +162,7 @@ function openTour(k) {
 }
 $('tourNext').onclick = () => $('tour').close();
 $('about').onclick = () => openTour('bifc');
+$('homes').onclick = () => openTour('house');
 $('peek').onclick = $('missionSee').onclick = () => openTour('money');
 $('tour').addEventListener('close', hush);
 
@@ -172,6 +177,7 @@ $('tourV').addEventListener('click', e => { if (e.target.closest('.video')) saw(
 const unpicked = m => m.items.find(i => i.t === 'place' && !i.p);
 const CHECKS = [
   ['BIFC 소개 보기', m => m.seen.bifc, '보러 가기', () => openTour('bifc')],
+  ['HUG와 HF 소개 보기', m => m.seen.house, '보러 가기', () => openTour('house')],
   ['화폐전시관 소개 보기', m => m.seen.money, '보러 가기', () => openTour('money')],
   ['영상 함께 보기', m => m.seen.video, '보러 가기', () => openTour(cur.seen.bifc && !cur.seen.money ? 'money' : 'bifc')],
   ['친구 고르기', () => 1],
@@ -179,13 +185,13 @@ const CHECKS = [
   ['지도 꾸미기', m => m.ink.length || m.items.some(i => i.t === 'deco'), '하러 가기', () => { $('check').close(); tab = 'deco'; sel = null; draw(); }],
 ];
 function drawCheck() {
-  const ok = cur.ok = cur.ok || {}, left = CHECKS.filter((c, i) => !ok[i]).length;
-  $('checkL').innerHTML = CHECKS.map(([n, did, go], i) => { const d = did(cur); return `<li class="${ok[i] ? 'ok' : ''}"><button class="tick" data-ok="${i}" role="checkbox" aria-checked="${!!ok[i]}"><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8"/>${ok[i] ? '<path d="M11 21l7 7 12-15"/>' : ''}</svg><span>${n}<small>${d ? '앱에서 했어요' : '앱에서 아직 안 했어요'}</small></span></button>${d ? '' : `<button data-go="${i}">${go}</button>`}</li>`; }).join('');
+  const ok = cur.ok = cur.ok || {}, left = CHECKS.filter(c => !ok[c[0]]).length;
+  $('checkL').innerHTML = CHECKS.map(([n, did, go], i) => { const d = did(cur), on = ok[n]; return `<li class="${on ? 'ok' : ''}"><button class="tick" data-ok="${i}" role="checkbox" aria-checked="${!!on}"><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8"/>${on ? '<path d="M11 21l7 7 12-15"/>' : ''}</svg><span>${n}<small>${d ? '앱에서 했어요' : '앱에서 아직 안 했어요'}</small></span></button>${d ? '' : `<button data-go="${i}">${go}</button>`}</li>`; }).join('');
 $('checkPrint').className = left ? '' : 'go';
 }
 $('checkL').onclick = e => {
   const t = e.target.closest('[data-ok]'), b = e.target.closest('[data-go]');
-  if (t) { const k = t.dataset.ok; cur.ok[k] = cur.ok[k] ? 0 : 1; keep(); drawCheck(); document.querySelector(`[data-ok="${k}"]`).focus(); }
+  if (t) { const k = t.dataset.ok, n = CHECKS[k][0]; cur.ok[n] = cur.ok[n] ? 0 : 1; keep(); drawCheck(); document.querySelector(`[data-ok="${k}"]`).focus(); }
   if (b) CHECKS[b.dataset.go][3]();
 };
 $('checkPrint').onclick = async () => { const b = $('checkPrint'); b.disabled = true; b.textContent = '만드는 중…'; await snapshot(); b.disabled = false; b.textContent = '종이로 뽑기'; $('check').close(); };
