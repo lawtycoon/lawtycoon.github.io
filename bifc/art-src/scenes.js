@@ -46,7 +46,7 @@ const SCENES = {
     ['#7fdcd8 36', '#dff8ee 16', '#fbdc9c 0'].map(s => s.split(' ')).map(([f, w]) => `<path data-f="land" d="M200 470q40-110 300-124 260-26 400 30 110 34 130 84 0 62-420 62T200 470z" fill="${f}" stroke="${f}" stroke-width="${w}"/>`).join('') +
     `<path data-f="land" d="M262 400q100-72 310-66 250-18 330 66-160 42-330 28-180 24-310-28z" fill="#a5d974"/>` +
     at(604, 226, 300, PLACES.tower.d) + pine(505, 372, .8) + pine(700, 372, .8) + round(345, 385, .95) + round(862, 385, .95) + bush(545, 376, .55) + bush(665, 376, .55, '#7cc766') + bush(300, 394, .7) + bush(908, 394, .7) +
-    at(436, 322, 150, PLACES.money.d) + at(774, 324, 146, PLACES.book.d) + [[520, 402], [560, 414], [640, 408], [690, 416], [350, 410], [850, 410]].map(([x, y], i) => bloom(x, y, .7, PINKS[i % 4])).join('') + tuft(590, 405, .7) + tuft(730, 412, .7) +
+    blob(ell(436, 391, 78, 9, '#6fa64c') + ell(774, 391, 74, 9, '#6fa64c'), 'shade') + [[520, 402], [560, 414], [640, 408], [690, 416], [350, 410], [850, 410]].map(([x, y], i) => bloom(x, y, .7, PINKS[i % 4])).join('') + tuft(590, 405, .7) + tuft(730, 412, .7) +
     `<path d="M520 486q80-52 170-6" fill="none" stroke="#e8553f" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 22"/>` + shell(900, 470, .8, '#ff9d8a') + shell(330, 470, .7, '#ffb9cf') +
-    blob(ell(462, 512, 50, 8, '#c99a55') + ell(604, 512, 42, 8, '#c99a55') + ell(742, 514, 58, 8, '#c99a55'), 'shade') + at(742, 458, 122, chest(1)) + at(150, 420, 120, DECOS.ship.d)],
+    blob(ell(462, 512, 50, 8, '#c99a55') + ell(604, 512, 42, 8, '#c99a55') + ell(742, 514, 58, 8, '#c99a55'), 'shade') + ''],
 };

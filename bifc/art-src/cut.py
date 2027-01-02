@@ -5,7 +5,8 @@ from scipy import ndimage as nd
 sheet,cols,names=sys.argv[1],int(sys.argv[2]),sys.argv[3:]
 a=np.asarray(Image.open(sheet).convert('RGB')).astype(float);print(a.shape)
 d=255-a.min(2)                       # 흰색에서 먼 정도
-white=d<14
+import os
+white=d<float(os.environ.get('T',14))  # 스티커 테두리가 있으면 T=46
 lab,n=nd.label(white);edge=set(lab[0])|set(lab[-1])|set(lab[:,0])|set(lab[:,-1]);edge.discard(0)
 bg=np.isin(lab,list(edge))
 fg=nd.binary_opening(~bg,iterations=1)
@@ -21,6 +22,6 @@ for k,name in enumerate(names):
     col=np.where(al[...,None]>0,(rgb-255*(1-al[...,None]))/np.maximum(al[...,None],.08),rgb).clip(0,255)
     im=Image.fromarray(np.dstack([col,al*255]).astype('uint8'),'RGBA');w,h=im.size;q=max(w,h)
     sq=Image.new('RGBA',(q,q));sq.paste(im,((q-w)//2,(q-h)))
-    sq=sq.resize((340,340),Image.LANCZOS);sq.save(f'cv/{name}.png')
+    sq=sq.resize((340,340),Image.LANCZOS);sq.save(f'{os.environ.get("OUT","cv")}/{name}.png')
     holes=[int(s) for s in nd.sum(white&~bg,nd.label(white&~bg&M)[0],range(1,200)) if s>400]
     print(name,(w,h),'parts',len(ids),'inner white',holes[:8])
