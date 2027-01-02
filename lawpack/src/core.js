@@ -963,12 +963,20 @@ export const STYLE = [
   ['who', '나는 어떤 변호사인가', '예: 사실관계를 끝까지 파고드는 편. 말보다 서면으로 승부한다'],
   ['flow', '사건을 푸는 순서와 습관', '예: 시간표부터 만든다. 상대방 서면은 두 번 읽고 하루 뒤에 답을 쓴다'],
   ['write', '내가 쓰는 글', '예: 결론부터 쓴다. 문장은 짧게. 상대방을 비난하는 표현은 쓰지 않는다'],
+  ['voice', '서면에서 찾은 내 문체', ''],
   ['court', '법정에서의 나', '예: 구술은 세 문장 안으로. 재판장이 묻는 것에 먼저 답한다'],
   ['client', '의뢰인을 대하는 방식', '예: 질 수 있는 점을 첫 상담에서 말한다'],
   ['never', '중요하게 여기는 것, 절대 하지 않는 것', '예: 확인하지 않은 판례는 쓰지 않는다'],
-  ['habit', '초안을 고칠 때 되풀이되는 습관', '"내 노하우 적기"의 "고친 습관"에서 채웁니다. 직접 고쳐도 됩니다'],
+  ['habit', '초안을 고칠 때 되풀이되는 습관', ''],
   ['weak', '내 약점, AI가 챙겨 줄 것', '예: 마감 직전에 몰아 쓴다. 손해액 계산을 다시 확인해 줘'],
 ];
+// 이 두 칸은 "내 문체 익히기"에서 채우고 고친다
+export const LEARNED = ['voice', 'habit'];
+// 문체 지침은 서면 종류마다 따로 둔다: [준비서면] 아래 목록
+export const voices = t => { const m = new Map(); let k = '공통'; for (const l of (t || '').split('\n')) { const h = l.match(/^\[([^\]]+)\]\s*$/); if (h) { k = h[1]; if (!m.has(k)) m.set(k, []); } else if (l.trim() || m.has(k)) m.set(k, [...(m.get(k) || []), l]); } return m; };
+export const putVoice = (t, kind, rule) => { const m = voices(t); m.set(kind, rule.split('\n')); return [...m].map(([k, l]) => [k, l.join('\n').trim()]).filter(x => x[1]).map(([k, x]) => `[${k}]\n${x}`).join('\n\n'); };
+// AI의 답에서 저장할 지침만 꺼낸다. 표와 실제 문장은 사건 내용이라 남기지 않는다
+export const pickRules = t => { const l = t.replace(/\r/g, '').split('\n'), i = l.findLastIndex(x => /^[\s#*\d.)]*저장할 지침/.test(x)); return { found: i >= 0, text: l.slice(i + 1).filter(x => !/^\s*(?:```|-{3,}\s*$)/.test(x)).join('\n').replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim() }; };
 export const renderStyle = c => front([['종류', '나의 스타일']]) + '# 나의 스타일\n\n' + sections(STYLE, c) + '\n';
 export const parseStyle = md => parseSections(STYLE, md.replace(/^# 나의 스타일\s*$/m, ''), 'who');
 
