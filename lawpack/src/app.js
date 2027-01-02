@@ -421,7 +421,7 @@ async function moveTalk(r, v) {
   // 프로그램이 읽는 자료: 사건 이름과 분류, 이 상담을 "활용할 사건"으로 지정한 책까지
   const mine = new Set(g0?.paths || []), d0 = `(?:${T.TALK}|${C.KINDS[r.kind].dir})`, d1 = C.KINDS[v.kind].dir, next = {};
   for (const [p, t] of Object.entries(lib)) { if (isOwn(p)) continue; const on = mine.has(p), hd = t.match(/^---[\s\S]*?\n---/)?.[0] || ''; next[sw(on ? p.replace(new RegExp(`^([^/]+)/${d0}/`), `$1/${d1}/`) : p)] = (on ? hd.replace(/\n분류: [^\n]*/, `\n분류: ${v.kind}`).replace(/\n내 쪽: [^\n]+/, `\n내 쪽: ${v.side}`) : hd).replaceAll(from, to) + t.slice(hd.length); }
-  const c = cases.find(c => c.name === from); if (c) { Object.assign(c, { name: to, kind: v.kind, side: v.side || c.side, stage: C.KINDS[v.kind].stages[0] }); addLog(c, '상담을 사건으로 옮김'); saveCards(); }
+  const c = cases.find(c => c.name === from); if (c) { Object.assign(c, { name: to, kind: v.kind, side: v.side || c.side, stage: C.steps(v.kind, v.side)[0] }); addLog(c, '상담을 사건으로 옮김'); saveCards(); }
   for (const x of cards) for (const k in x) if (typeof x[k] === 'string') x[k] = sw(x[k]);
   const t = tabBy(groupKey(from)); if (t) { t.keys = t.keys.map(k => k === groupKey(from) ? groupKey(to) : k); t.side = v.side || t.side; }
   items = items.filter(i => i.opt.group !== from || !i.done); for (const i of items) { if (i.opt.group === from) Object.assign(i.opt, { group: to, kind: v.kind, side: v.side }); if (i.opt.uses) i.opt.uses = i.opt.uses.map(u => u === from ? to : u); }
@@ -1380,14 +1380,17 @@ function drawStyle() {
 let editCase = null;
 const FORM = C.CASE.filter(x => !C.REVIEW.includes(x[0]));
 const CF = ['name', 'no', 'kind', 'area', 'side', 'stage', 'done', 'date', ...FORM.map(x => x[0])];
-const MAIN = ['boss', 'plan', 'known', 'facts', 'stress'], LATER = ['issue', 'goal', 'decide', 'todo']; // 꼭 적을 칸만 펴 두고 나머지는 "더 적기"에 둔다
+const MAIN = ['stress', 'boss', 'plan', 'known', 'facts'], LATER = ['issue', 'goal', 'decide', 'todo']; // 꼭 적을 칸만 펴 두고 나머지는 "더 적기"에 둔다
 const PLAN = { solo: '내가 진행하려는 방향', asso: '내가 생각한 방향' };
 for (const [k, t, ph] of [...FORM].sort((a, b) => ((x, y) => x(a) - x(b))(z => { const l = [...MAIN, ...LATER], i = l.indexOf(z[0]); return i < 0 ? l.length : i; }))) $(MAIN.includes(k) ? 'c-main' : 'c-more').append(el('label', { id: 'l-' + k }, el('span', { textContent: t }), el('textarea', { id: 'c-' + k, rows: k === 'plan' ? 5 : 3, placeholder: ph, required: k === 'plan' })));
 const opts = (id, list, v) => { $(id).replaceChildren(...[...new Set(v ? [...list, v] : list)].map(t => el('option', { value: t, textContent: t }))); if (v) $(id).value = v; };
 opts('c-side', C.SIDES); opts('c-kind', Object.keys(C.KINDS));
 // 맡은 사건에는 수임 전 단계가 없다. 상담 번호를 고른 때에만 상담 단계를 보인다
-const stages = v => opts('c-stage', G.isTalk($('c-name').value) ? ['상담 중', '수임 검토'] : C.KINDS[$('c-kind').value || '민사'].stages, v);
-$('c-kind').onchange = () => { stages(); drawPick(); };
+const stages = v => opts('c-stage', G.isTalk($('c-name').value) ? ['상담 중', '수임 검토'] : C.steps($('c-kind').value || '민사', $('c-side').value), v);
+// 분류에 맞는 자리를 앞에 둔다
+const caseSides = v => { const l = SIDEOF[$('c-kind').value] || ['원고', '피고']; opts('c-side', [...new Set([...l, ...C.SIDES])], v || l[0]); };
+$('c-kind').onchange = () => { caseSides(); stages(); drawPick(); };
+$('c-side').onchange = () => { const v = $('c-stage').value; stages(); if ([...$('c-stage').options].some(o => o.value === v)) $('c-stage').value = v; };
 // 사건은 1번의 사건 목록에서 고른다. 새 사건은 저장할 때 번호가 저절로 붙는다
 function drawPick() {
   const now = $('c-name').value, who = r => r.nick || [r.client, r.foe].filter(Boolean).join(' / '), rows = G.sorted(ledger).flat(), rest = cases.map(c => c.name).filter(n => !rowOf(n));
@@ -1396,12 +1399,12 @@ function drawPick() {
 }
 function pickCase(id) {
   const c = cases.find(x => x.name === id), r = rowOf(id); $('c-msg').hidden = true; if (c) return fillCase(c); if (editCase) fillCase();
-  $('c-name').value = id; if (r) { $('c-kind').value = C.KINDS[r.kind] ? r.kind : '그 밖'; stages(); if (C.SIDES.includes(r.side)) $('c-side').value = r.side; $('c-no').value = r.no.split(',')[0]; } drawPick();
+  $('c-name').value = id; if (r) { $('c-kind').value = C.KINDS[r.kind] ? r.kind : '그 밖'; caseSides(C.SIDES.includes(r.side) ? r.side : ''); stages(); $('c-no').value = r.no.split(',')[0]; } drawPick();
 }
 $('c-pick').onchange = () => pickCase($('c-pick').value);
 function fillCase(c) {
   CF.forEach(k => { $('c-' + k).value = c?.[k] || ''; });
-  opts('c-side', C.SIDES, c?.side || C.SIDES[0]); $('c-kind').value = c?.kind || (c ? '그 밖' : '민사'); stages(c?.stage); $('c-done').value = c?.done || 'no';
+  $('c-kind').value = c?.kind || (c ? '그 밖' : '민사'); caseSides(c?.side); stages(c?.stage); $('c-done').value = c?.done || 'no';
   $('c-morebox').open = !!c && FORM.some(([k]) => !MAIN.includes(k) && c[k]?.trim());
   editCase = c || null; $('c-save').textContent = c ? '고친 내용 저장' : '사건 저장'; $('c-cancel').hidden = !c; $('c-msg').hidden = true; drawPick();
 }
@@ -1415,7 +1418,7 @@ function compareBox(c) {
 }
 // 저장한 글만 넘길 수 있으므로, 고친 내용이 있으면 확인하고 저장한 뒤 이어서 간다
 function askCase(c, t) {
-  const open = () => { const k = [...A.groups(lib)].find(([, g]) => g.paths.some(p => p[0] === '6' && C.parseMeta(lib[p])['번호'] === c.id))?.[0]; task = t; note(''); view('claude'); $('a-case').value = k || ''; $('a-what').value = ''; drawAsk(); };
+  const open = () => { const k = [...A.groups(lib)].find(([, g]) => g.paths.some(p => p[0] === '6' && C.parseMeta(lib[p])['번호'] === c.id))?.[0]; task = t; note(''); view('claude'); $('a-case').value = k || ''; $('a-what').value = t === 'write' ? C.stepDoc(c.stage) : ''; drawAsk(); };
   saved1(open);
 }
 function saved1(open) {
@@ -1434,7 +1437,7 @@ function drawLogs() {
   $('l-findb').hidden = cases.length < 4;
   $('l-sum').replaceChildren(...[['', `전체 ${cases.length}`], ...[...C.OUTCOMES, '진행 중'].map(o => [o, `${o} ${cnt(o)}`])].map(([v, t]) => el('button', { type: 'button', textContent: t, ariaPressed: String(only === v), onclick: () => { only = v; drawLogs(); } })));
   const list = [...cases].reverse().filter(c => (!only || (only === '진행 중' ? !c.outcome : c.outcome === only)) && (!q || JSON.stringify(c).includes(q))), gs = A.groups(lib);
-  $('logs').replaceChildren(...(list.length ? list.map(c => logCard(c, gs)) : [el('div', { className: 'card' }, el('p', { textContent: cases.length ? '해당하는 사건이 없습니다.' : '아직 사건이 없습니다. "3. 방향·요청"에 사건을 적으면 여기에 쌓입니다.' }))]));
+  $('logs').replaceChildren(...(list.length ? list.map(c => logCard(c, gs)) : [el('div', { className: 'card' }, el('p', { textContent: cases.length ? '해당하는 사건이 없습니다.' : '아직 사건이 없습니다. "3. 요청사항 및 소송 전략"에 사건을 적으면 여기에 쌓입니다.' }))]));
 }
 function logCard(c, gs) {
   const box = (k, label, ph, rows = 3) => { const t = el('textarea', { rows, value: c[k] || '', placeholder: ph }); inputs[k] = t; return el('label', {}, el('span', { textContent: label }), t); }, inputs = {};
@@ -1598,7 +1601,7 @@ $('exclear').onclick = () => { pick(''); $('exmiss').hidden = true; exCheck(); e
 $('again').onclick = () => { $('again').hidden = true; if (!running) run(); };
 
 /* ---------- 화면 이동과 보기 설정 ---------- */
-// 고른 사건의 번호와 지위를 방향·요청 칸에 미리 채운다
+// 고른 사건의 번호와 지위를 요청사항 및 소송 전략 칸에 미리 채운다
 function fillFromRow() { const r = rowOf(caseName()); if (!r || editCase || $('c-name').value || cases.some(c => c.name === r.id)) drawPick(); else pickCase(r.id); }
 function view(v) {
   if (v === 'case') fillFromRow();
@@ -1731,7 +1734,7 @@ function drawAsk(keep) {
   const card = ([k, t, d]) => el('button', { type: 'button', className: 'task', ariaPressed: String(task === k), onclick: () => { task = k; if (k === 'write') noBlog(); drawAsk(); } }, el('b', { textContent: t }), el('span', { textContent: d }));
   $('a-tasks').replaceChildren(...A.GROUPS.map(([h, ks]) => el('div', { className: 'tg' }, el('h3', { textContent: h }), ...ks.map(k => A.TASKS.find(x => x[0] === k)).filter(x => !x[5] || x[5] === mode).map(card))));
   const w = task === 'write', g = gs.get($('a-case').value), now = A.TASKS.find(x => x[0] === task)[1];
-  ['a-whatb', 'a-check', 'a-ptsb'].forEach(i => { $(i).hidden = !w || i !== 'a-ptsb' && blogNow(); }); document.querySelectorAll('#a-pts [data-p]').forEach(x => { x.parentNode.hidden = blogNow() && !A.BLOGPTS.some(([k]) => k === x.dataset.p); }); for (const [k, t, q, ph] of blogNow() ? A.BLOGPTS : A.POINTS) { const x = document.querySelector(`#a-pts [data-p=${k}]`); x.placeholder = ph; x.parentNode.querySelector('b').textContent = t; x.parentNode.querySelector('.sub').textContent = ` ${q}`; $('a-pts').append(x.parentNode); } $('a-ptsh').textContent = blogNow() ? '적은 것만 들어갑니다. 핵심 주제와 전달할 정보만 적어도 됩니다.' : '적은 것만 들어갑니다. 쟁점과 우리 주장만 적어도 됩니다. 방향·요청에 적은 것은 저절로 들어갑니다.'; $('a-words').hidden = $('a-wordsl').hidden = blogNow(); setRole(role); $('a-wordsl').textContent = w ? '그 밖에 덧붙일 말' : '덧붙일 말'; const me1 = task === 'grow' || task === 'think'; $('a-self').hidden = !me1; if (me1) { $('a-selft').textContent = task === 'grow' ? 'AI의 답을 복사해 "내 강점 찾기"에 남기면, 다음에 물을 때 그때와 견주어 봅니다.' : '답에서 "맞아, 나는 이렇게 하지" 싶은 것은 노하우로 남기세요. 또 하나의 나가 그만큼 자랍니다.'; $('a-tome').textContent = task === 'grow' ? '강점으로 남기러 가기' : '노하우로 남기러 가기'; } $('a-other').open = !w && !H || $('a-other').open && !!keep; $('a-now').textContent = w ? '다른 일 시키기 (상대방 반박, 방향 비교, 문체 배우기 등)' : `지금 고른 일: ${now}`; $('a-old').hidden = wordsSaved();
+  ['a-whatb', 'a-check', 'a-ptsb'].forEach(i => { $(i).hidden = !w || i !== 'a-ptsb' && blogNow(); }); document.querySelectorAll('#a-pts [data-p]').forEach(x => { x.parentNode.hidden = blogNow() && !A.BLOGPTS.some(([k]) => k === x.dataset.p); }); for (const [k, t, q, ph] of blogNow() ? A.BLOGPTS : A.POINTS) { const x = document.querySelector(`#a-pts [data-p=${k}]`); x.placeholder = ph; x.parentNode.querySelector('b').textContent = t; x.parentNode.querySelector('.sub').textContent = ` ${q}`; $('a-pts').append(x.parentNode); } $('a-ptsh').textContent = blogNow() ? '적은 것만 들어갑니다. 핵심 주제와 전달할 정보만 적어도 됩니다.' : '적은 것만 들어갑니다. 쟁점과 우리 주장만 적어도 됩니다. "요청사항 및 소송 전략"에 적은 것은 저절로 들어갑니다.'; $('a-words').hidden = $('a-wordsl').hidden = blogNow(); setRole(role); $('a-wordsl').textContent = w ? '그 밖에 덧붙일 말' : '덧붙일 말'; const me1 = task === 'grow' || task === 'think'; $('a-self').hidden = !me1; if (me1) { $('a-selft').textContent = task === 'grow' ? 'AI의 답을 복사해 "내 강점 찾기"에 남기면, 다음에 물을 때 그때와 견주어 봅니다.' : '답에서 "맞아, 나는 이렇게 하지" 싶은 것은 노하우로 남기세요. 또 하나의 나가 그만큼 자랍니다.'; $('a-tome').textContent = task === 'grow' ? '강점으로 남기러 가기' : '노하우로 남기러 가기'; } $('a-other').open = !w && !H || $('a-other').open && !!keep; $('a-now').textContent = w ? '다른 일 시키기 (상대방 반박, 방향 비교, 문체 배우기 등)' : `지금 고른 일: ${now}`; $('a-old').hidden = wordsSaved();
   if (w) $('a-chips').replaceChildren(...[...(A.BRIEFS[g?.kind] || ['준비서면', '답변서', '소장', '의견서', '내용증명'])].map(t => el('button', { type: 'button', textContent: t, ariaPressed: String($('a-what').value.trim() === t), onclick: () => { $('a-what').value = t; $('a-done').hidden = true; drawAsk(); } })));
   if (w) loadPts(); if (!keep) pickMats();
   const tip = task === 'voice' || task === 'form'; $('a-tip').hidden = !tip; $('a-tipboss').hidden = task !== 'form'; if (tip) $('a-count').textContent = countText(task === 'form' ? 'A_' : '7_');
@@ -1776,7 +1779,7 @@ let role = 'write', ptKey = '|'; const pts = {}, keyNow = () => `${$('a-case').v
 $('a-pts').append(...A.POINTS.map(([k, t, q, ph]) => { const x = el('textarea', { rows: 2, placeholder: ph, oninput: () => { pts[k] = x.value; keepPts(); $('a-done').hidden = true; drawPrompt(); }, onchange: moreMats }); x.dataset.p = k; return el('label', {}, el('b', { textContent: t }), el('span', { className: 'sub', textContent: ` ${q}` }), x); }));
 const wrote = () => A.POINTS.some(([k]) => pts[k]?.trim());
 function keepPts() { const all = stored('points', {}); delete all[ptKey]; if (wrote()) all[ptKey] = { ...pts }; try { localStorage.setItem('lawpack-points', JSON.stringify(Object.fromEntries(Object.entries(all).slice(-60)))); } catch {} }
-// "방향·요청"에 적어 둔 것으로 빈칸을 먼저 채운다. 여기서 고쳐도 사건 기록은 바뀌지 않는다
+// "요청사항 및 소송 전략"에 적어 둔 것으로 빈칸을 먼저 채운다. 여기서 고쳐도 사건 기록은 바뀌지 않는다
 let pre = {};
 function preNow() {
   const f = blogNow() ? null : A.groups(lib).get($('a-case').value)?.paths.find(p => p[0] === '6'), c = f ? C.parseCase(lib[f], f) : null; if (!c) return {};
