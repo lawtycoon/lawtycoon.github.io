@@ -1,7 +1,7 @@
 {
  "name": "내가 만드는 보물지도",
  "short_name": "보물지도",
- "description": "좋아하는 친구를 고르고 BIFC 몰 보물지도를 직접 만드는 어린이 놀이",
+ "description": "좋아하는 친구를 고르고 BIFC몰 보물지도를 직접 만드는 어린이 놀이",
  "lang": "ko",
  "id": "/bifc/",
  "start_url": "./",

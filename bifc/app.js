@@ -145,16 +145,15 @@ const drawPrize = () => { const m = cur; openPad('내가 찾은 보물을 그려
 // ---- 한 장짜리 소개 (BIFC, 화폐전시관) ----
 // 한 문장씩 줄을 바꾸고, | 로 나눈 덩어리 안에서는 줄이 끊기지 않는다
 const lines = (...a) => a.map(s => `<span class="line">${s.split('|').map(t => `<span>${t}</span>`).join(' ')}</span>`).join(' ');
-const draws = d => `<svg viewBox="0 0 100 100">${d}</svg>`;
 const video = (id, t, s) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><span>${t}<small>${s}</small></span></a>`;
-// BIFC에 있는 기관: 줄을 누르면 영상이 열린다
+// BIFC에 있는 기관: 줄을 누르면 영상이 열린다. 6살에게 읽어 줄 쉬운 말로 쓴다. 법 조문 원문은 어른 안내에 있다
 const WHO = [
-  ['g-4_WHlKVOo', 'HUG', '주택도시보증공사', '전세보증금을 지켜 주는|보증을 해요.', '30초'],
-  ['scahmduF8o4', 'HF', '한국주택금융공사', '집 살 때 필요한|주택자금을 빌려줘요.', '30초'],
-  ['lhvag7ms0Ak', '한국거래소', '', '주식을 사고파는|시장을 운영해요.', '8분'],
-  ['kp1bCMJ5zx4', '한국예탁결제원', '', '주식과 채권을|안전하게 맡아 줘요.', '30초'],
-  ['Z6tutezBqG0', '캠코', '한국자산관리공사', '부실채권과|나라 재산을 관리해요.', '30초'],
-  ['g3Tp2Dh5k8c', '해양금융종합센터', '', '배를 만들고 살 때|자금을 지원해요.', '1분'],
+  ['g-4_WHlKVOo', 'HUG', '주택도시보증공사', '집을 빌릴 때 맡긴 돈을|지켜 줘요.', '30초'],
+  ['scahmduF8o4', 'HF', '한국주택금융공사', '집을 살 때 모자란 돈을|빌려줘요.', '30초'],
+  ['lhvag7ms0Ak', '한국거래소', '', '회사를 나눈 조각, 주식을|사고파는 시장이에요.', '8분'],
+  ['kp1bCMJ5zx4', '한국예탁결제원', '', '사람들이 산 주식을|안전하게 맡아 줘요.', '30초'],
+  ['Z6tutezBqG0', '캠코', '한국자산관리공사', '빚 때문에 힘든 사람을 돕고|나라 땅을 돌봐요.', '30초'],
+  ['g3Tp2Dh5k8c', '해양금융종합센터', '', '커다란 배를 만들 때|필요한 돈을 빌려줘요.', '1분'],
 ];
 const play = t => `<span class="len"><svg viewBox="0 0 60 44"><rect width="60" height="44" rx="11" fill="#ff4f3e"/><path d="M24 12l18 10-18 10z" fill="#fff"/></svg><i>${t}</i></span>`;
 const who = WHO.map(([id, n, full, d, t]) => `<a class="video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${play(t)}<span class="tell"><b>${n}</b>${full ? ` <em>${full}</em>` : ''}<small>${lines(d)}</small></span></a>`).join('');
@@ -162,8 +161,8 @@ const who = WHO.map(([id, n, full, d, t]) => `<a class="video" href="https://www
 const ENOUGH = 3, whoSeen = s => WHO.filter(([id]) => s && s[id]).length;
 function markWho() { const s = view === 'board' ? cur.seen : seen; $('tourV').querySelectorAll('.video').forEach((a, i) => { if (s && s[WHO[i][0]]) { a.classList.add('on'); a.querySelector('i').textContent = '봤어요'; } }); }
 const TOURS = {
-  bifc: { six: 1, pic: '', t: 'BIFC에는 누가 있을까?', p: `<a class="intro" href="https://www.youtube.com/watch?v=te-7zLekgRE" target="_blank" rel="noopener">${play('30초')}<span class="tell">${lines('<b>금융 관련 기관</b>이 모인|<b>63층</b> 건물이에요.', '부산을 <b>금융중심지</b>로|키우려고 2014년에 지었어요.')}</span><img src="tower.webp" alt=""></a><span class="three">마음에 드는 <b>세 곳</b>만 골라 봐요.</span>`, x: who },
-  money: { pic: draws(PLACES.money.d), t: '화폐전시관엔 뭐가 있을까?', p: lines('화폐는 <b>돈</b>이라는 뜻이에요.', '옛날 돈, 다른 나라 돈,|<b>부산이 그려진 돈</b>이 있어요.', '진짜 돈에 숨은|<b>비밀 그림</b>도 찾아봐요.'), x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀에서 종이돈까지 (한국은행)') },
+  bifc: { six: 1, pic: '', t: 'BIFC 탐험하기', p: `<a class="intro" href="https://www.youtube.com/watch?v=te-7zLekgRE" target="_blank" rel="noopener">${play('30초')}<span class="tell">${lines('<b>금융 관련 기관</b>이 모인|<b>63층</b> 건물이에요.', '<b>금융</b>은 돈을 맡아 주고|빌려주는 일이에요.')}</span><img src="tower.webp" alt=""></a><span class="three">마음에 드는 <b>세 곳</b>만 골라 봐요.</span>`, x: who },
+  money: { pic: '<img src="money.webp" alt="옛날 돈과 요즘 돈">', t: '화폐전시관엔 뭐가 있을까?', p: lines('화폐는 <b>돈</b>이라는 뜻이에요.', '옛날 돈, 다른 나라 돈,|<b>부산이 그려진 돈</b>이 있어요.', '진짜 돈에 숨은|<b>비밀 그림</b>도 찾아봐요.'), x: video('WE13_hyKxPo', '누가 내 돈에 구멍을 냈어?', '우리나라 첫 돈 (재정경제부)') + video('BeRwr2sWxQ8', '화폐의 역사 대탐험!', '쌀에서 종이돈까지 (한국은행)') },
 };
 const readTour = () => say([...($('tour').classList.contains('six') ? $('tour').querySelectorAll('#tourT,.tell,.three') : [$('tourT'), $('tourP')])].map(e => e.textContent).join('. '));
 function openTour(k) {
@@ -450,7 +449,7 @@ $('adult').onclick = () => $('guide').showModal();
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 // 첫 화면 그림
-$('hero').innerHTML = `<svg viewBox="150 0 900 930" role="img" aria-label="BIFC 몰로 가는 보물지도">${pic('b_hero', 0, 0, 1146, 768)}<text x="600" y="495" text-anchor="middle" font-family="Yeon Sung,Jua" font-size="46" letter-spacing="3" fill="#4d3027">BIFC 몰</text>
+$('hero').innerHTML = `<svg viewBox="150 0 900 930" role="img" aria-label="BIFC몰로 가는 보물지도">${pic('b_hero', 0, 0, 1146, 768)}<text x="600" y="495" text-anchor="middle" font-family="Yeon Sung,Jua" font-size="46" letter-spacing="3" fill="#4d3027">BIFC몰</text>
  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><mask id="way" maskUnits="userSpaceOnUse" x="150" y="600" width="900" height="330"><path class="way" pathLength="1" d="M262 868C350 770 440 900 560 868S880 880 872 792 720 742 664 720" stroke="#fff" stroke-width="30"/></mask><path mask="url(#way)" d="M262 868C350 770 440 900 560 868S880 880 872 792 720 742 664 720" stroke="#c8402f" stroke-width="11" stroke-dasharray="22 21"/><path class="goal" d="M576 672l48 48M624 672l-48 48" stroke="#c8402f" stroke-width="17"/><circle cx="240" cy="888" r="17" fill="#fff6e0" stroke="#c8402f" stroke-width="9"/>
  <g stroke="#5f86a8" stroke-width="5" opacity=".75"><path d="M392 800q12-14 24 0t24 0 24 0M960 872q12-14 24 0t24 0M700 906q12-14 24 0t24 0 24 0M200 790q12-14 24 0t24 0"/></g></g>
  <g transform="translate(934 150)" stroke="#8a5a2e" stroke-width="4" stroke-linejoin="round"><circle r="62" fill="none"/><circle r="52" fill="none" stroke-width="1.5"/><path d="M0-84L13-13 84 0 13 13 0 84-13 13-84 0-13-13z" fill="#f4dca6"/><path d="M0-84L13-13 0 0zM84 0L13 13 0 0zM0 84L-13 13 0 0zM-84 0L-13-13 0 0z" fill="#c8402f" stroke-width="2"/></g></svg>`;

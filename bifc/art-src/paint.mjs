@@ -33,7 +33,7 @@ await Promise.all([0, 1, 2, 3].map(async () => {
     await pg.setViewportSize({ width: Math.round(w * s), height: Math.round(h * s) });
     await pg.setContent(`<style>@font-face{font-family:Yeon;src:url(${bok.font})}</style><body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${w === 100 ? '-3 -3 106 106' : `0 0 ${w} ${h}`}" width="100%" style="display:block;font-family:sans-serif;font-weight:800">${defs}${d}</svg>`);
     await pg.evaluate(async () => {
-      await document.fonts.load('40px Yeon', 'BIFC 몰');
+      await document.fonts.load('40px Yeon', 'BIFC몰');
       await Promise.all([...document.querySelectorAll('image')].map(i => i.decode ? i.decode() : 0));
       const svg = document.querySelector('svg');
       for (const e of [...svg.querySelectorAll('[data-f]')]) e.setAttribute('filter', `url(#${e.dataset.f})`);

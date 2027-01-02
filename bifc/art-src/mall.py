@@ -1,4 +1,4 @@
-"""캔바의 BIFC 몰 그림(2720x1536)에서 몰만 남긴다: mall.py 그림.png. 종이색을 희게 만들어 옛 지도 위에 곱하기로 얹는다."""
+"""캔바의 BIFC몰 그림(2720x1536)에서 몰만 남긴다: mall.py 그림.png. 종이색을 희게 만들어 옛 지도 위에 곱하기로 얹는다."""
 import sys, os, numpy as np
 from PIL import Image, ImageDraw
 a = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(float); H, W, _ = a.shape
