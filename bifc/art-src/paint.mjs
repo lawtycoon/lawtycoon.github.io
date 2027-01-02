@@ -2,7 +2,8 @@
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const here = path.dirname(new URL(import.meta.url).pathname);
-const src = fs.readFileSync(here + '/shapes.js', 'utf8') + "\nconst at = (x, y, s, d) => `<g transform=\"translate(${x - s / 2} ${y - s / 2}) scale(${s / 100})\">${d}</g>`;\n" + fs.readFileSync(here + '/scenes.js', 'utf8');
+const bok = Object.fromEntries(['branch', 'scene', 'cover', 'paper'].map(k => [k, 'data:image/webp;base64,' + fs.readFileSync(`${here}/../../bok/${k}.webp`).toString('base64')]));
+const src = `const BOK = ${JSON.stringify(bok)};\n` + fs.readFileSync(here + '/shapes.js', 'utf8') + "\nconst at = (x, y, s, d) => `<g transform=\"translate(${x - s / 2} ${y - s / 2}) scale(${s / 100})\">${d}</g>`;\n" + fs.readFileSync(here + '/scenes.js', 'utf8');
 // u: 물감 결의 크기 (100칸 그림은 1, 800칸 배경은 크게)
 const filter = (id, u, { wob = 1.5, dark = .3, lite = .42, mott = .5, grain = .1 }) => `<filter id="${id}" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1900" height="1700" color-interpolation-filters="sRGB">
 <feTurbulence type="fractalNoise" baseFrequency="${.05 / u}" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${wob * u}" xChannelSelector="R" yChannelSelector="G" result="w"/>
@@ -14,7 +15,10 @@ const filter = (id, u, { wob = 1.5, dark = .3, lite = .42, mott = .5, grain = .1
 <feMerge><feMergeNode in="w"/><feMergeNode in="sh"/><feMergeNode in="li"/><feMergeNode in="m1"/><feMergeNode in="m2"/><feMergeNode in="gr"/></feMerge></filter>`;
 const defs = '<defs>' + filter('paint', 1, {}) + filter('tiny', .5, { dark: .16, lite: .2, mott: .3 }) + filter('soft', 1.6, { wob: 1.8, dark: .26 }) + filter('land', 5, { wob: 1.6, dark: .2, lite: .3, mott: .42 }) + filter('wash', 9, { wob: 0, dark: 0, lite: 0, mott: .36 }) +
   '<filter id="ink" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="w"/><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 0 0 0 2.5"/><feComposite in="w" operator="in"/></filter>' +
-  '<filter id="shade" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="4"/></filter><filter id="mist" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1600" height="1700"><feGaussianBlur stdDeviation="38"/></filter></defs>';
+  '<filter id="shade" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="4"/></filter><filter id="mist" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1600" height="1700"><feGaussianBlur stdDeviation="38"/></filter>' +
+  '<linearGradient id="gT" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".3" stop-color="#fff"/></linearGradient><linearGradient id="gS" x2="0" y2="1"><stop offset=".1" stop-color="#000"/><stop offset=".4" stop-color="#fff"/></linearGradient>' +
+  ['fadeT gT', 'sea gS'].map(a => a.split(' ')).map(([m, g]) => `<mask id="${m}" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#${g})"/></mask>`).join('') +
+  '<linearGradient id="dawn" x2="0" y2="1"><stop offset="0" stop-color="#c6dde0"/><stop offset=".5" stop-color="#f5e3c4"/><stop offset=".8" stop-color="#f9c99b"/><stop offset="1" stop-color="#f9c99b" stop-opacity="0"/></linearGradient><radialGradient id="glow"><stop offset=".4" stop-color="#fbe7ae" stop-opacity=".55"/><stop offset="1" stop-color="#fbe7ae" stop-opacity="0"/></radialGradient></defs>';
 const b = await chromium.launch(), only = process.argv[2];
 const jobs = [];
 const pg0 = await b.newPage(); await pg0.addScriptTag({ content: src });
@@ -27,13 +31,14 @@ await Promise.all([0, 1, 2, 3].map(async () => {
     const [k, w, h, d, s, q] = j;
     await pg.setViewportSize({ width: Math.round(w * s), height: Math.round(h * s) });
     await pg.setContent(`<body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${w === 100 ? '-3 -3 106 106' : `0 0 ${w} ${h}`}" width="100%" style="display:block;font-family:sans-serif;font-weight:800">${defs}${d}</svg>`);
-    await pg.evaluate(() => {
+    await pg.evaluate(async () => {
+      await Promise.all([...document.querySelectorAll('image')].map(i => i.decode ? i.decode() : 0));
       const svg = document.querySelector('svg');
       for (const e of [...svg.querySelectorAll('[data-f]')]) e.setAttribute('filter', `url(#${e.dataset.f})`);
       for (const e of [...svg.querySelectorAll('path,circle,rect,ellipse')]) {
-        if (e.closest('defs,[data-f]')) continue;
+        if (e.closest('defs,[data-f],[data-raw]')) continue;
         const cs = getComputedStyle(e), bb = e.getBBox(), lined = cs.stroke !== 'none', big = Math.min(bb.width, bb.height) > 13;
-        if (lined) { const i = e.cloneNode(); i.setAttribute('fill', 'none'); { const w = parseFloat(cs.strokeWidth); i.setAttribute('stroke-width', w > 4 ? w : w * .58); } i.setAttribute('filter', 'url(#ink)'); if (!i.closest('g[stroke-width]')) i.removeAttribute('filter'); e.after(i); }
+        if (lined) { const i = e.cloneNode(); i.setAttribute('fill', 'none'); { const w = parseFloat(cs.strokeWidth); i.setAttribute('stroke-width', w > 4 && !e.closest('[data-thin]') ? w : w * (e.closest('[data-thin]') ? .3 : .58)); } i.setAttribute('filter', 'url(#ink)'); if (!i.closest('g[stroke-width]')) i.removeAttribute('filter'); e.after(i); }
         if (cs.fill === 'none') e.remove(); else { e.setAttribute('stroke', 'none'); e.setAttribute('filter', big ? 'url(#paint)' : 'url(#tiny)'); }
       }
     });
@@ -44,4 +49,4 @@ await Promise.all([0, 1, 2, 3].map(async () => {
 await b.close();
 // 캔바에서 받은 그림이 있으면 그것을 쓴다
 for (const f of fs.readdirSync(here + '/canva')) if (f.endsWith('.webp')) out[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync(here + '/canva/' + f).toString('base64');
-fs.writeFileSync(only ? process.argv[3] : here + '/../sprites.js', '// art-src/paint.mjs 가 만든 그림\nconst PX = {\n' + jobs.filter(j => out[j[0]]).map(j => `${j[0]}: '${out[j[0]]}'`).join(',\n') + '\n};\n');
+fs.writeFileSync(only ? process.argv[3] : here + '/../sprites.js', '// art-src/paint.mjs 가 만든 그림\nconst PX = {\n' + Object.keys(out).sort().map(k => `${k}: '${out[k]}'`).join(',\n') + '\n};\n');

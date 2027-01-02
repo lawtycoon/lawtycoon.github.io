@@ -1,4 +1,4 @@
-// 동화책 배경. data-f 가 붙은 묶음은 한 덩어리로 물감을 칠한다.
+// 동양화 느낌의 배경. 새해 福 앱(../bok)의 매화, 산, 비단, 한지를 함께 쓴다. data-f 가 붙은 묶음은 한 덩어리로 물감을 칠한다.
 const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const blob = (s, f = 'land') => `<g data-f="${f}">${s}</g>`;
 const ell = (x, y, a, b, f) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
@@ -14,39 +14,52 @@ const shell = (x, y, s, f) => move(x, y, s, blob(p('M0 12L-16-4q2-14 16-14T16-4z
 const paper = (w, h, f) => `<rect data-f="wash" x="-20" y="-20" width="${w + 40}" height="${h + 40}" fill="${f}"/>`;
 const PINKS = ['#ff8fb4', '#fff4e2', '#ffb054', '#b99cf0'];
 const scatter = (n, seed, box, fn) => { const q = rnd(seed); return Array.from({ length: n }, (_, i) => fn(box[0] + q() * box[2], box[1] + q() * box[3], q, i)).join(''); };
+
+const GOLD = '#e0b25a', HANJI = '#fbf1dc', PINE = '#11483c';
+// 새해 福 앱의 그림에서 [x, y, 너비, 높이] 만큼 오려 붙인다
+const crop = (k, [w0, h0], [a, b, w, h], x, y, W, H, o = '') => `<svg x="${x}" y="${y}" width="${W}" height="${H}" viewBox="${a} ${b} ${w} ${h}" preserveAspectRatio="none" ${o}><image href="${BOK[k]}" width="${w0}" height="${h0}"/></svg>`;
+const sheet = (W, H) => crop('paper', [990, 520], [0, 0, 990, 520], 0, 0, W, H);
+const silk = (W, H) => crop('cover', [941, 1672], [60, 640, 820, 560], 0, 0, W, H);
+let maskNo = 0;
+// 오려 붙인 그림의 위아래를 안개처럼 흐린다 (up, down: 흐려지는 높이의 비율)
+const misty = (x, y, W, H, up, down, d, o = '') => { const k = 'mk' + maskNo++; return `<defs><linearGradient id="g${k}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y}" y2="${y + H}"><stop offset="0" stop-color="#000"/><stop offset="${up}" stop-color="#fff"/><stop offset="${1 - down}" stop-color="#fff"/><stop offset="1" stop-color="${down ? '#000' : '#fff'}"/></linearGradient><mask id="${k}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${W}" height="${H}"><rect x="${x}" y="${y}" width="${W}" height="${H}" fill="url(#g${k})"/></mask></defs><g mask="url(#${k})" ${o}>${d}</g>`; };
+const hills = (x, y, W, H) => misty(x, y, W, H, .3, .3, crop('scene', [1170, 2598], [0, 2215, 1170, 383], x, y, W, H), 'style="mix-blend-mode:multiply"');
+const plum = (x, y, W, flip) => `<g transform="translate(${x} ${y})${flip ? ` translate(${W} 0) scale(-1 1)` : ''}">${crop('branch', [941, 310], [0, 0, 941, 310], 0, 0, W, W * 310 / 941)}</g>`;
+const swirl = (x, y, s, f = GOLD, o = .9) => move(x, y, s, `<path d="M-64 0H22q17 0 17-12T26-25 15-14M-30-12H2q12 0 12-10T3-31-6-23M-40 12H70M-4 23H44" fill="none" stroke="${f}" stroke-width="3" stroke-linecap="round" opacity="${o}"/>`);
+// 구름처럼 층진 소나무
+const sol = (x, y, s, f = '#3f6f57') => move(x, y, s, blob(`<path d="M-4 0Q4-22-6-40T6-82" fill="none" stroke="#7a5238" stroke-width="10" stroke-linecap="round"/><path d="M-4-36Q-22-42-32-50M0-58Q20-60 30-70" fill="none" stroke="#7a5238" stroke-width="6" stroke-linecap="round"/>`, 'soft') +
+  [[-36, -54, 30, 11], [34, -74, 30, 11], [-8, -84, 34, 13], [12, -102, 25, 11]].map(([a, b, c1, d]) => blob(ell(a, b, c1, d, f) + ell(a - 8, b - 6, c1 * .6, d * .8, f) + ell(a + 10, b - 5, c1 * .5, d * .8, f), 'soft') + `<path d="M${a - c1 * .6} ${b - d * .4}q${c1 * .6}-${d} ${c1 * 1.2} 0" fill="none" stroke="#dcc27a" stroke-width="1.6" opacity=".8"/>`).join(''));
+const ripple = (x, y, s, f = '#fffaf0', o = .7) => move(x, y, s, `<path d="M-40 0q13-16 26 0t26 0 26 0M-20 11q11-12 22 0t22 0" fill="none" stroke="${f}" stroke-width="3.5" stroke-linecap="round" opacity="${o}"/>`);
+const petal = (x, y, s, a, f = '#fffaf2') => `<path transform="translate(${x} ${y}) rotate(${a}) scale(${s})" d="M0 9Q-11 1-5-8L0-5 5-8Q11 1 0 9z" fill="${f}" stroke="#e7a9a0" stroke-width="1"/>`;
+const frame = (W, H, f = GOLD) => `<g data-raw="1"><rect x="14" y="14" width="${W - 28}" height="${H - 28}" rx="4" fill="none" stroke="${f}" stroke-width="4"/><rect x="23" y="23" width="${W - 46}" height="${H - 46}" rx="2" fill="none" stroke="${f}" stroke-width="1.5"/></g>`;
 const SCENES = {
-  sea: [800, 1000, paper(800, 1000, '#3fbccb') + scatter(46, 77, [0, 0, 800, 1000], (x, y, q) => surf(x, y, .7 + q() * .6, '#a9ebe8', .55)) +
-    `<path d="${ISLE}" fill="#7fdcd8" stroke="#7fdcd8" stroke-width="44" data-f="land"/><path d="${ISLE}" fill="#dff8ee" stroke="#dff8ee" stroke-width="20" data-f="land"/><path d="${ISLE}" fill="#fbdc9c" data-f="land"/>` +
-    scatter(70, 5, [60, 100, 680, 830], (x, y, q) => c(x, y, 2 + q() * 2, '#e5b968')) +
-    `<g transform="translate(64 78) scale(.84)"><path d="${ISLE}" fill="#a5d974" data-f="land"/></g>` +
-    blob(ell(300, 330, 150, 60, '#b9e487') + ell(540, 560, 130, 70, '#b9e487') + ell(300, 760, 150, 60, '#b9e487'), 'mist') +
-    scatter(26, 31, [150, 210, 500, 620], (x, y, q) => tuft(x, y, .55 + q() * .3, '#84bf5c')) + scatter(14, 1234, [150, 210, 500, 620], (x, y, q, i) => bloom(x, y, .7, PINKS[i % 4])) +
-    pine(170, 225, .75) + round(222, 240, .72) + bush(270, 236, .6) + round(650, 560, .6) + bush(672, 600, .7, '#7cc766') + bush(150, 560, .7) + pine(136, 545, .6) + bush(480, 866, .7) + round(540, 872, .7) + pine(592, 850, .62) +
-    shell(110, 850, .9, '#ff9d8a') + shell(690, 260, .7, '#ffb9cf') + shell(98, 300, .7, '#ffcf70')],
-  town: [800, 1000, paper(800, 1000, '#bfe6f0') + c(690, 74, 40, '#ffd45c') + cloud(150, 66, .9) + cloud(470, 46, .7) +
-    blob(p('M0 190Q120 90 260 160T540 130t260 40v200H0z', '#9ccfc0')) +
-    [[10, 118, '#f7b38c'], [84, 150, '#fff0cf'], [156, 96, '#8fc6dc'], [226, 140, '#f59c8f'], [300, 170, '#ffdc8a'], [372, 84, '#7db8d8'], [436, 150, '#fff0cf'], [508, 120, '#c5b1e6'], [580, 160, '#f7b38c'], [652, 110, '#a8d8b4'], [724, 150, '#ffdc8a']].map(([x, y, f], i) => `<rect data-f="soft" x="${x}" y="${y}" width="68" height="200" rx="5" fill="${f}"/>` + (i % 3 ? `<path data-f="soft" d="M${x - 5} ${y + 4}l39-34 39 34z" fill="${i % 2 ? '#d9654f' : '#5f8fb8'}"/>` : '') + [0, 1, 2].map(a => [0, 1].map(b => r(x + 13 + b * 25, y + 20 + a * 32, 16, 18, a + b & 1 ? '#fff6d2' : '#e9fbff', 2)).join('')).join('')).join('') +
-    bush(60, 268, 1, '#7cc766') + round(170, 272, .7) + bush(300, 268, .9) + round(430, 270, .65, '#7cc766') + bush(560, 270, 1, '#7cc766') + round(690, 272, .7) + bush(770, 268, .9) +
-    `<path data-f="land" d="M-20 262q210-20 420 0t420-6v780H-20z" fill="#ffe7b8"/>` + scatter(60, 99, [20, 300, 760, 500], (x, y, q) => ell(x, y, 9 + q() * 9, 5 + q() * 3, '#f8d598')) +
-    `<path data-f="land" d="M-20 830q250-60 430 0t410-16v210H-20z" fill="#a5d974"/>` + scatter(18, 7, [20, 872, 760, 110], (x, y, q) => tuft(x, y, .7)) + scatter(12, 18, [20, 880, 760, 100], (x, y, q, i) => bloom(x, y, .9, PINKS[i % 4])) + bush(40, 880, 1) + bush(764, 872, 1)],
-  space: [800, 1000, paper(800, 1000, '#3d4c9e') + blob(ell(200, 260, 260, 120, '#6a63bd') + ell(620, 560, 280, 130, '#5a5fb8') + ell(240, 900, 260, 110, '#6a63bd'), 'mist') +
-    scatter(90, 42, [0, 0, 800, 1000], (x, y, q) => c(x, y, 1.5 + q() * 3, '#ffeeb0')) + scatter(13, 2024, [30, 30, 740, 930], (x, y, q) => move(x, y, .5 + q() * .5, p('M0-20Q3-3 18 0 3 3 0 20-3 3-18 0-3-3 0-20z', '#ffe48a'))) +
-    c(720, 90, 140, '#cfc4ee', 'data-f="land"') + [[668, 70, 20], [740, 150, 28], [750, 50, 15], [650, 140, 11]].map(a => c(...a, '#b3a5de', 'data-f="soft"')).join('') +
-    `<g transform="rotate(-18 90 800)">${c(90, 800, 84, '#ff9db8', 'data-f="land"')}<path d="M16 774q74 26 148 0M10 820q80 28 160 0" stroke="#ffc4d2" stroke-width="12" fill="none"/><path data-f="soft" d="M-50 800a140 24 0 0 0 280 0" fill="none" stroke="#ffd45c" stroke-width="15" stroke-linecap="round"/></g>` +
-    c(560, 1030, 130, '#56c0bd', 'data-f="land"') + blob(ell(520, 960, 46, 16, '#8adcc9') + ell(610, 985, 40, 14, '#8adcc9'), 'soft')],
-  candy: [800, 1000, paper(800, 1000, '#ffd0de') + blob(ell(220, 340, 240, 110, '#ffdfe8') + ell(590, 600, 250, 120, '#ffdfe8'), 'mist') +
-    scatter(64, 303, [20, 190, 760, 620], (x, y, q, i) => `<rect x="${x}" y="${y}" width="16" height="6" rx="3" fill="${['#ff8fb4', '#ffd45c', '#7fd0c4', '#fffaf0', '#b99cf0'][i % 5]}" transform="rotate(${q() * 180} ${x} ${y})"/>`) +
-    `<path data-f="land" d="M-20-20h840v160q-20 60-58 0-30-34-62 10-4 66-46 60-40-4-36-62-30-40-70 0 0 30-30 32-34 0-32-38-34-34-72 0 2 92-44 90-44-4-36-88-30-36-70 0-4 44-38 42-32-4-28-44-36-34-72 4-2 70-44 62-36-6-28-68-30-30-54 0z" fill="#fffaf0"/>` +
-    `<path data-f="land" d="M-20 880q120-76 240-10t230-6 210 4 160-8v170H-20z" fill="#9fdcc6"/><path data-f="land" d="M-20 940q180-50 330 0t290-4 220-4v100H-20z" fill="#c4ecd6"/>` +
-    [[70, 900, '#ff8fb4'], [738, 890, '#8fc6ee'], [660, 930, '#ffc35c']].map(([x, y, f]) => `<path d="M${x} ${y + 50}V${y - 30}" stroke="#fffaf0" stroke-width="9" stroke-linecap="round"/>` + c(x, y - 50, 36, f, 'data-f="soft"') + `<path d="M${x} ${y - 50}q8-10 14 0t-14 14-22-16 24-22 28 24" stroke="#fffaf0" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('') +
-    [[160, 950, 34], [560, 966, 30]].map(([x, y, q]) => c(x, y, q, '#dca163', 'data-f="soft"') + [[-12, -8], [10, -12], [0, 10], [16, 8]].map(a => c(x + a[0], y + a[1], 5, '#7a4a32')).join('')).join('')],
-  hero: [1200, 560, paper(1200, 560, '#b5e4ee') + c(850, 96, 46, '#ffd45c', 'data-f="soft"') + c(850, 96, 66, '#ffe9a0', 'opacity=".4"') + cloud(420, 90, 1) + cloud(150, 130, 1.1) + cloud(1040, 110, 1.1) + cloud(725, 58, .7) +
-    `<path data-f="land" d="M-20 310q150-90 320-30t300-40 330 20 290 10v200H-20z" fill="#9ccfc0"/><path data-f="land" d="M-20 340q190-50 390-6t420-20 430 10v160H-20z" fill="#80c2ae"/>` +
-    `<path data-f="land" d="M-20 388h1240v200H-20z" fill="#3fbccb"/>` + scatter(26, 64, [0, 410, 1200, 140], (x, y, q) => surf(x, y, .6 + q() * .4, '#b9efea', .7)) +
-    ['#7fdcd8 36', '#dff8ee 16', '#fbdc9c 0'].map(s => s.split(' ')).map(([f, w]) => `<path data-f="land" d="M200 470q40-110 300-124 260-26 400 30 110 34 130 84 0 62-420 62T200 470z" fill="${f}" stroke="${f}" stroke-width="${w}"/>`).join('') +
-    `<path data-f="land" d="M262 400q100-72 310-66 250-18 330 66-160 42-330 28-180 24-310-28z" fill="#a5d974"/>` +
-    at(604, 226, 300, PLACES.tower.d) + pine(505, 372, .8) + pine(700, 372, .8) + round(345, 385, .95) + round(862, 385, .95) + bush(545, 376, .55) + bush(665, 376, .55, '#7cc766') + bush(300, 394, .7) + bush(908, 394, .7) +
-    blob(ell(436, 391, 78, 9, '#6fa64c') + ell(774, 391, 74, 9, '#6fa64c'), 'shade') + [[520, 402], [560, 414], [640, 408], [690, 416], [350, 410], [850, 410]].map(([x, y], i) => bloom(x, y, .7, PINKS[i % 4])).join('') + tuft(590, 405, .7) + tuft(730, 412, .7) +
-    `<path d="M520 486q80-52 170-6" fill="none" stroke="#e8553f" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 22"/>` + shell(900, 470, .8, '#ff9d8a') + shell(330, 470, .7, '#ffb9cf') +
-    blob(ell(462, 512, 50, 8, '#c99a55') + ell(604, 512, 42, 8, '#c99a55') + ell(742, 514, 58, 8, '#c99a55'), 'shade') + ''],
+  sea: [800, 1000, paper(800, 1000, '#8fc3ba') + scatter(54, 77, [0, 0, 800, 1000], (x, y, q) => ripple(x, y, .7 + q() * .5)) +
+    `<path d="${ISLE}" fill="#c9e3d6" stroke="#c9e3d6" stroke-width="40" data-f="land"/><path d="${ISLE}" fill="#f6e5bf" data-f="land"/><path d="${ISLE}" fill="none" stroke="${GOLD}" stroke-width="3" opacity=".8"/>` +
+    `<g transform="translate(64 78) scale(.84)"><path d="${ISLE}" fill="#c5d59c" data-f="land"/></g>` +
+    blob(ell(300, 330, 150, 60, '#e6e6bd') + ell(540, 560, 130, 70, '#e6e6bd') + ell(300, 760, 150, 60, '#e6e6bd'), 'mist') +
+    scatter(22, 31, [150, 230, 500, 600], (x, y, q) => tuft(x, y, .5 + q() * .3, '#9db273')) + scatter(12, 1234, [150, 230, 500, 600], (x, y, q, i) => bloom(x, y, .7, ['#fffaf2', '#f2b3ac', '#fffaf2', '#e98b7c'][i % 4], '#e0a63c')) +
+    sol(170, 236, .8) + sol(262, 222, .62, '#5b8666') + sol(668, 590, .66) + sol(140, 590, .6, '#5b8666') + sol(480, 882, .62, '#5b8666') + sol(560, 888, .74) +
+    swirl(350, 318, .8, '#c99a45', .55) + swirl(520, 430, .8, '#c99a45', .55) + swirl(330, 640, .8, '#c99a45', .5) + frame(800, 1000)],
+  town: [800, 1000, sheet(800, 1000) + `<rect data-raw="1" width="800" height="330" fill="url(#dawn)"/>` + `<circle data-raw="1" cx="640" cy="82" r="38" fill="#e8674c" opacity=".88"/>` + hills(0, 78, 800, 262) +
+    swirl(190, 92, 1.1) + swirl(440, 60, .8) +
+    [[92, 372, .9], [226, 352, .72], [340, 380, .8], [716, 384, .86]].map(([x, y, s]) => move(x, y, s, `<rect data-f="soft" x="-44" y="-34" width="88" height="36" fill="#fbeed2"/><path d="M-44-34V2M-15-34V2M15-34V2M44-34V2M-44-16H44" stroke="#8a5a3c" stroke-width="4" fill="none"/><path data-f="soft" d="M-66-32Q-52-38-38-62H38Q52-38 66-32 30-38 0-38T-66-32z" fill="#55616b"/><path d="M-40-63H40M-22-60l-8 20M0-61v21M22-60l8 20" stroke="#3b454d" stroke-width="4" stroke-linecap="round" fill="none"/>`)).join('') +
+    sol(28, 384, .7) + sol(160, 372, .55, '#5b8666') + sol(776, 372, .7) +
+    scatter(16, 7, [40, 440, 720, 420], (x, y, q) => tuft(x, y, .5, '#c5bd8b')) + `<g mask="url(#fadeT)"><path data-f="land" d="M-20 830q250-60 430 0t410-16v210H-20z" fill="#b9cc93"/></g>` + scatter(16, 18, [40, 890, 720, 76], (x, y, q, i) => bloom(x, y, .9, ['#fffaf2', '#f2b3ac', '#e98b7c'][i % 3], '#e0a63c')) +
+    sol(748, 958, .8) + sol(52, 966, .7, '#5b8666') + frame(800, 1000)],
+  space: [800, 1000, silk(800, 1000) + `<circle data-raw="1" cx="250" cy="170" r="150" fill="url(#glow)"/>` + c(250, 170, 74, '#fbe7ae', 'data-f="land"') +
+    scatter(70, 42, [30, 30, 740, 700], (x, y, q) => c(x, y, 1.3 + q() * 2, '#f3d68d')) + scatter(11, 2024, [50, 50, 700, 640], (x, y, q) => move(x, y, .5 + q() * .4, p('M0-20Q3-3 18 0 3 3 0 20-3 3-18 0-3-3 0-20z', '#fbdc92'))) +
+    swirl(170, 236, 1.3) + swirl(350, 120, 1) + swirl(690, 330, 1) + swirl(110, 560, 1) + swirl(420, 610, .9) +
+    misty(0, 700, 800, 300, .25, 0, crop('cover', [941, 1672], [0, 1330, 941, 342], 0, 700, 800, 300)) + frame(800, 1000)],
+  candy: [800, 1000, sheet(800, 1000) + `<rect data-raw="1" width="800" height="1000" fill="#f4b9b2" opacity=".42"/>` + blob(ell(300, 420, 260, 130, '#fbe3da') + ell(560, 700, 240, 130, '#fbe3da'), 'mist') +
+    `<g mask="url(#fadeT)"><path data-f="land" d="M-20 850q150-70 330-10t300-20 210 10v200H-20z" fill="#c3d2a2"/></g>` + swirl(620, 400, .9, '#c99a45', .6) + swirl(140, 690, .9, '#c99a45', .6) + swirl(420, 560, .8, '#c99a45', .5) +
+    plum(-30, 12, 500, 1) + plum(470, 800, 360) + scatter(34, 303, [30, 170, 740, 760], (x, y, q, i) => petal(x, y, 1.1 + q() * .7, q() * 360, i % 3 ? '#fffaf2' : '#f7c5bd')) + sol(60, 950, .8) + sol(150, 966, .6, '#5b8666') + frame(800, 1000)],
+  hero: [1200, 560, sheet(1200, 560) + `<rect data-raw="1" width="1200" height="430" fill="url(#dawn)"/>` + `<circle data-raw="1" cx="480" cy="98" r="40" fill="#e8674c" opacity=".9"/>` + hills(-10, 110, 1220, 330) +
+    swirl(430, 150, .9) + swirl(190, 90, 1.2) + swirl(730, 196, .7) + swirl(980, 200, 1) +
+    `<g mask="url(#sea)"><rect data-f="wash" x="-20" y="380" width="1240" height="200" fill="#1c5647"/></g>` + scatter(30, 64, [0, 440, 1200, 84], (x, y, q) => ripple(x, y, .6 + q() * .3, '#e9cf8e', .55)) +
+    ['#9cc2ae 30', '#f6e5bf 0'].map(s => s.split(' ')).map(([f, w]) => `<path data-f="land" d="M200 470q40-110 300-124 260-26 400 30 110 34 130 84 0 62-420 62T200 470z" fill="${f}" stroke="${f}" stroke-width="${w}"/>`).join('') + `<path d="M200 470q40-110 300-124 260-26 400 30 110 34 130 84 0 62-420 62T200 470z" fill="none" stroke="${GOLD}" stroke-width="2.5"/>` +
+    `<path data-f="land" d="M262 400q100-72 310-66 250-18 330 66-160 42-330 28-180 24-310-28z" fill="#b5c98c"/>` +
+    `<g data-thin="1" style="filter:saturate(.62) hue-rotate(-22deg)">${at(604, 226, 300, PLACES.tower.d)}</g>` + sol(322, 388, 1.15) + sol(890, 388, 1.15) + sol(520, 380, .6, '#5b8666') + sol(688, 380, .6, '#5b8666') +
+    blob(ell(436, 391, 78, 9, '#7d9658') + ell(774, 391, 74, 9, '#7d9658'), 'shade') + [[520, 404], [560, 414], [640, 408], [690, 416], [350, 410], [850, 410]].map(([x, y], i) => bloom(x, y, .7, ['#fffaf2', '#f2b3ac', '#e98b7c'][i % 3], '#e0a63c')).join('') + tuft(590, 405, .7, '#8fa763') + tuft(730, 412, .7, '#8fa763') +
+    `<path d="M520 486q80-52 170-6" fill="none" stroke="#c8402f" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 22"/>` + blob(ell(462, 512, 50, 8, '#c99a55') + ell(604, 512, 42, 8, '#c99a55') + ell(742, 514, 52, 8, '#c99a55'), 'shade') +
+    plum(690, -14, 540)],
 };
