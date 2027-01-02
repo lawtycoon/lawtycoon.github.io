@@ -123,8 +123,22 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
 .inks .on{outline:4px solid var(--sun);outline-offset:1px}
 #shot img{display:block;max-width:100%;max-height:56vh;margin:auto;border-radius:12px}
 #shot p{text-align:center;margin-top:8px;font-size:16px}
-#guide{font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.55}
-#guide h2{font-family:Jua,sans-serif}#guide h3{margin:16px 0 2px;font-size:17px}#guide ul{margin:0;padding-left:20px}
+#check h2{font-size:32px;margin-bottom:4px}#checkP{text-align:center;font-size:19px;color:#b5301f}#checkL{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+#checkL li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;min-height:54px;padding:4px 8px 4px 12px;border-radius:12px;background:#fffdf7;text-wrap:balance}#checkL .ok{background:#eef3e2}
+#checkL svg{width:34px;fill:none;stroke:#cdb58a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#checkL .ok svg{stroke:#7fa35f}#checkL .ok path{stroke-width:5}#checkL button{background:var(--sun);font-size:16px;padding:6px 10px;white-space:nowrap}
+#check .row button{min-height:52px;flex:1}
+@media(max-height:460px){#check{width:min(780px,calc(100vw - 24px));padding:10px 14px}#check h2{font-size:26px;margin:0}#checkL{grid-template-columns:1fr 1fr;margin-top:6px}#checkL li{min-height:50px}#check .row{margin-top:8px}#check .row button{min-height:44px;padding-block:4px}}
+@media(max-width:400px){#checkL{gap:5px}#checkL li{font-size:17px;grid-template-columns:28px 1fr auto;gap:8px}#checkL svg{width:28px}#check h2{font-size:28px}#checkL button{font-size:15px;padding:6px 8px}}
+#guide{font:16px/1.55 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:20px 16px 0}
+#guide h2{font-size:32px;text-align:center;margin:0 0 14px;outline:none}#guide section{background:#fffdf7;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+#guide h3{margin:0 0 8px;font:400 20px/1.2 Jua,sans-serif}#guide ul{margin:0;padding-left:18px;display:grid;gap:8px}#guide li::marker{color:#c9a866}
+#guide span{display:inline-block}#guide mark{color:inherit;font-weight:700;background:linear-gradient(transparent 52%,#ffe58a 52% 94%,transparent 94%);padding:0 2px}
+#guide dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}#guide dl+ul{margin-top:12px;padding-top:12px;border-top:1px solid #ecdfc8}#guide dt{color:#7d6242}#guide dd{margin:0}#guide dd a{color:inherit;font-weight:700;white-space:nowrap}
+#guide .src{margin-top:10px;font-size:14px;color:#7d6242}#guide .row{position:sticky;bottom:0;margin:0 -16px;padding:10px 16px 14px;background:linear-gradient(transparent,var(--sand) 30%)}#guide .row button{min-width:140px}
+#guide h3{margin:0 0 8px;font:400 20px/1.2 Jua,sans-serif}#guide ul{margin:0;padding-left:18px;display:grid;gap:8px}#guide li::marker{color:#c9a866}
+#guide span{display:inline-block}#guide mark{color:inherit;font-weight:700;background:linear-gradient(transparent 52%,#ffe58a 52% 94%,transparent 94%);padding:0 2px}
+#guide dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}#guide dl+ul{margin-top:12px;padding-top:12px;border-top:1px solid #ecdfc8}#guide dt{color:#7d6242}#guide dd{margin:0}#guide dd a{color:inherit;font-weight:700;white-space:nowrap}
+#guide .src{margin-top:10px;font-size:14px;color:#7d6242}#guide .row{position:sticky;bottom:0;margin:0 -16px;padding:10px 16px 14px;background:linear-gradient(transparent,var(--sand) 30%)}#guide .row button{min-width:140px}
 .conf{position:fixed;top:-20px;width:12px;height:18px;pointer-events:none;animation:fall 2.6s ease-in forwards;z-index:9}
 @keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
 @media(min-width:760px) and (orientation:landscape){
@@ -175,12 +189,14 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
 <dialog id="draw"><h2 id="drawT"></h2><svg id="pad" viewBox="0 0 100 100" aria-label="그림 그리는 곳"></svg><div class="inks" id="inks"></div><div class="row"><button id="padUndo">한 줄 지우기</button><button id="padNo">그만하기</button><button id="padOk" class="go">다 그렸어!</button></div></dialog>
 <dialog id="shot"><h2>내 보물지도</h2><img id="shotImg" alt="완성한 보물지도"><p id="shotMsg" role="status"></p><div class="row"><button id="shotSave" class="go">그림으로 저장</button><button id="shotPrint">종이에 인쇄</button><button data-close>닫기</button></div></dialog>
 <dialog id="sure"><h2>이 지도를 지울까?</h2><div class="row"><button data-close>아니, 그냥 둘래</button><button id="sureOk" class="go">지우기</button></div></dialog>
-<dialog id="guide"><h2>어른이 볼 안내</h2>
- <h3>가기 전, 집에서</h3><ul><li>갈 곳은 화폐전시관, 종로문고 순서로 정해져 있어요. 아이는 좋아하는 친구와 두 곳에서 찾을 것을 고르고 지도를 꾸미면 됩니다.</li><li>저장을 누르면 그림으로 간직하거나 인쇄할 수 있어요.</li><li>작은 간식이나 스티커를 보물로 미리 준비해 주세요.</li></ul>
- <h3>BIFC 몰에서</h3><ul><li>화면은 어른이 들고, 아이는 눈으로 찾게 해 주세요. 도장을 찍을 때만 보여 주면 됩니다.</li><li>못 찾아도 괜찮아요. 비슷한 것을 찾으면 도장을 찍어 주세요.</li><li>지도는 상상으로 만든 그림이에요. 실제 길은 몰의 안내판을 따라 주세요.</li></ul>
- <h3>가는 곳</h3><ul><li><b>화폐전시관</b>: 한국은행 부산본부 1층 화폐전시관(문현금융로 25). 평일 10~16시, 12~13시 휴게, 주말과 공휴일 휴무로 안내됩니다. 단체는 하루 전까지 예약하세요. 051-240-3809</li><li><b>종로문고 스퀘어가든점</b>: BIFC2 3층</li><li>전시관은 2025년 6월에 새로 단장하면서 ‘화폐와 부산’, ‘위조지폐 감별’ 코너가 생겼다고 해요. 부산 물가를 비교하는 코너와 경제 낱말 퀴즈는 초등학생에게 더 맞아요.</li><li>시간과 전시품, 책갈피 체험은 바뀔 수 있으니 가기 전에 전화로 확인해 주세요.</li></ul>
- <h3>BIFC 이야기 더하기</h3><ul><li>2009년 1월 부산 문현지구가 해양, 파생 분야에 특화된 금융중심지로 지정됐고, 부산국제금융센터(BIFC)는 2014년 8월에 준공됐어요. 지상 63층, 289m로 여의도 63빌딩보다 약 40m 높다고 보도됐습니다.</li><li>한국자산관리공사, 한국주택금융공사, 한국예탁결제원처럼 서울에서 옮겨 온 금융 공공기관이 많이 들어와 있어요. 화폐전시관은 같은 문현금융단지의 한국은행 부산본부에 있습니다.</li><li>출처: 부산시 보도자료, 부산일보(2014), 경향신문(2001). 입주 기관은 바뀔 수 있어요.</li></ul>
- <h3>저장</h3><p>지도는 이 기기의 브라우저에만 남고 어디로도 보내지 않아요.</p>
+<dialog id="check"><h2>출발 준비, 다 했나요?</h2><p id="checkP" aria-live="polite"></p><ul id="checkL"></ul><div class="row"><button data-close>지도로 가기</button><button id="checkGo"></button></div></dialog>
+<dialog id="guide"><h2 tabindex="-1" autofocus>어른이 볼 안내</h2>
+ <section><h3>가기 전, 집에서</h3><ul><li><span>아이가 친구와</span> <span>찾을 것을 고르고</span> <span>지도를 꾸며요.</span></li><li><span>갈 곳은</span> <span><mark>화폐전시관 → 종로문고</mark></span> <span>순서로 정해져 있어요.</span></li><li><span>‘저장’을 누르면</span> <span>그림으로 간직하거나</span> <span>인쇄할 수 있어요.</span></li><li><span><mark>작은 간식이나 스티커</mark>를</span> <span>보물로 준비해 주세요.</span></li><li><span>‘출발!’을 누르면</span> <span>소개 보기부터 꾸미기까지</span> <span><mark>다 했는지 체크리스트</mark>가</span> <span>나와요.</span></li></ul></section>
+ <section><h3>BIFC 몰에서</h3><ul><li><span><mark>화면은 어른이 들고,</mark></span> <span>아이는 눈으로 찾아요.</span> <span>도장 찍을 때만 보여 주세요.</span></li><li><span>못 찾아도 괜찮아요.</span> <span>비슷한 것을 찾으면</span> <span>도장을 찍어 주세요.</span></li><li><span>지도는 상상 그림이에요.</span> <span><mark>실제 길은 몰 안내판</mark>을</span> <span>따라 주세요.</span></li></ul></section>
+ <section><h3>화폐전시관</h3><dl><dt>어디</dt><dd><span>한국은행 부산본부 1층</span> <span>(문현금융로 25)</span></dd><dt>언제</dt><dd><span><mark>평일 10~16시</mark></span> <span>(12~13시 쉼)</span> <span>주말, 공휴일은 쉬어요.</span></dd><dt>단체</dt><dd><span><mark>하루 전까지 예약</mark></span></dd><dt>전화</dt><dd><span><a href="tel:051-240-3809">051-240-3809</a></span></dd></dl><ul><li><span>시간, 전시품, 책갈피 체험은</span> <span>바뀔 수 있어요.</span> <span><mark>가기 전에 전화로</mark></span> <span>확인해 주세요.</span></li><li><span>2025년 6월에 새로 단장하면서</span> <span>‘화폐와 부산’, ‘위조지폐 감별’</span> <span>코너가 생겼다고 해요.</span></li><li><span>부산 물가 비교 코너와</span> <span>경제 낱말 퀴즈는</span> <span>초등학생에게 더 맞아요.</span></li></ul></section>
+ <section><h3>종로문고 스퀘어가든점</h3><dl><dt>어디</dt><dd><span><mark>BIFC2 3층</mark></span></dd></dl></section>
+ <section><h3>BIFC 이야기 더하기</h3><ul><li><span><mark>2009년 1월</mark></span> <span>부산 문현지구가</span> <span>해양, 파생 금융중심지로</span> <span>지정됐어요.</span></li><li><span><mark>2014년 8월</mark></span> <span>부산국제금융센터(BIFC)가</span> <span>준공됐어요.</span></li><li><span><mark>지상 63층, 289m</mark>로</span> <span>여의도 63빌딩보다</span> <span>약 40m 높다고 보도됐어요.</span></li><li><span>한국자산관리공사,</span> <span>한국주택금융공사,</span> <span>한국예탁결제원 같은</span> <span>금융 공공기관이 있어요.</span> <span>입주 기관은 바뀔 수 있어요.</span></li></ul><p class="src"><span>출처: 부산시 보도자료,</span> <span>부산일보(2014),</span> <span>경향신문(2001)</span></p></section>
+ <section><h3>저장</h3><p><span>지도는 <mark>이 기기에만</mark> 남고</span> <span>어디로도 보내지 않아요.</span></p></section>
  <div class="row"><button data-close>닫기</button></div></dialog>
 <script src="sprites.js"></script>
 <script src="art.js"></script>

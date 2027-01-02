@@ -7,7 +7,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const copy = o => JSON.parse(JSON.stringify(o));
 
 // ---- 저장한 지도 ----
-// 지도 하나: {id, fav, own, items:[{i,t,k,x,y,s,m}], ink:[{c,w,d}], go, step, prize}
+// 지도 하나: {id, fav, own, seen:{bifc,money,video}, items:[{i,t,k,x,y,s,m}], ink:[{c,w,d}], go, step, prize}
 // t: start 출발, chest 보물상자, place 장소, deco 스티커
 let maps = [], cur = null, view = 'home';
 try { maps = JSON.parse(localStorage.getItem(KEY)) || []; } catch { }
@@ -154,12 +154,38 @@ const TOURS = {
 const readTour = () => say($('tourT').textContent + '. ' + $('tourP').textContent);
 function openTour(k) {
   const a = TOURS[k]; $('tourPic').innerHTML = a.pic; $('tourT').textContent = a.t; $('tourP').innerHTML = a.p; $('tourV').innerHTML = a.x;
-  $('tour').showModal(); readTour();
+  $('tour').showModal(); readTour(); saw(k);
 }
 $('tourNext').onclick = () => $('tour').close();
 $('about').onclick = () => openTour('bifc');
 $('peek').onclick = $('missionSee').onclick = () => openTour('money');
 $('tour').addEventListener('close', hush);
+
+// ---- 출발 전 체크리스트 ----
+// 첫 화면에서 본 것은 SEEN 에 모았다가, 다음에 만들거나 여는 지도에 옮겨 적는다 (아이마다 따로 세려고)
+const SEEN = 'bifc-seen-1'; let seen = {};
+try { seen = JSON.parse(localStorage.getItem(SEEN)) || {}; } catch { }
+const keepSeen = () => { try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch { } };
+function saw(k) { if (view === 'board') { (cur.seen = cur.seen || {})[k] = 1; keep(); } else { seen[k] = 1; keepSeen(); } if ($('check').open) drawCheck(); }
+function takeSeen(m) { if (!m.seen && maps.includes(m)) for (const i of m.items) i.p = 1; m.seen = { ...m.seen, ...seen }; seen = {}; keepSeen(); keep(); }
+$('tourV').addEventListener('click', e => { if (e.target.closest('.video')) saw('video'); });
+const unpicked = m => m.items.find(i => i.t === 'place' && !i.p);
+const CHECKS = [
+  ['BIFC가 뭐 하는 곳인지 봤어요', m => m.seen.bifc, '보러 가기', () => openTour('bifc')],
+  ['화폐전시관 소개를 봤어요', m => m.seen.money, '보러 가기', () => openTour('money')],
+  ['영상을 봤어요', m => m.seen.video, '보러 가기', () => openTour(cur.seen.bifc && !cur.seen.money ? 'money' : 'bifc')],
+  ['함께 갈 친구를 골랐어요', () => 1],
+  ['찾을 것을 골랐어요', m => !unpicked(m), '고르러 가기', function next() { const it = unpicked(cur); if (it) askMission(it, next); else drawCheck(); }],
+  ['지도를 예쁘게 꾸몄어요', m => m.ink.length || m.items.some(i => i.t === 'deco'), '꾸미러 가기', () => { $('check').close(); tab = 'deco'; sel = null; draw(); }],
+];
+function drawCheck() {
+  const ok = CHECKS.map(c => !!c[1](cur)), left = ok.filter(v => !v).length;
+  $('checkL').innerHTML = CHECKS.map(([n, , go], i) => `<li class="${ok[i] ? 'ok' : ''}"><svg viewBox="0 0 40 40" role="img" aria-label="${ok[i] ? '했어요' : '아직이에요'}"><circle cx="20" cy="20" r="17"/>${ok[i] ? '<path d="M11 21l7 7 12-15"/>' : ''}</svg><span>${n}</span>${ok[i] ? '' : `<button data-go="${i}">${go}</button>`}</li>`).join('');
+  $('checkP').textContent = left ? `${left}개만 더 하면 준비 끝!` : '모두 다 했어요! 보물을 찾으러 가자!';
+  $('checkGo').textContent = left ? '그냥 출발할래' : '출발!'; $('checkGo').className = left ? '' : 'go';
+}
+$('checkL').onclick = e => { const b = e.target.closest('[data-go]'); if (b) CHECKS[b.dataset.go][3](); };
+$('checkGo').onclick = () => { $('check').close(); cur.go = true; cur.step = 0; cur.prize = null; sel = null; keep(); draw(); };
 
 // ---- 두루마리처럼 펼쳐지는 지도 ----
 function unroll(el, ms = 1100) {
@@ -205,7 +231,7 @@ function askMission(it, then) {
   $('missionSee').hidden = it.k !== 'money';
   $('missionT').textContent = `${PLACES[it.k].n}에서 뭘 할까?`;
   $('missionC').innerHTML = PLACES[it.k].m.map((a, i) => { const q = mission(cur, { k: it.k, m: i }); return `<button data-m="${i}"><svg viewBox="0 0 100 100">${q.pic}</svg>${q.n}</button>`; }).join('');
-  $('missionC').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; it.m = +b.dataset.m; keep(); $('mission').close(); draw(); if (then) then(); };
+  $('missionC').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; it.m = +b.dataset.m; it.p = 1; keep(); $('mission').close(); draw(); if (then) then(); };
   $('mission').showModal(); say($('missionT').textContent);
 }
 let trayDrag = null;
@@ -356,18 +382,19 @@ $('shotPrint').onclick = () => print();
 // ---- 처음, 고르기 ----
 $('favs').innerHTML = Object.entries(CHARS).map(([k, a]) => `<button data-f="${k}"><svg viewBox="0 0 100 100">${a.d}</svg>${a.n}</button>`).join('');
 const fresh = (fav, own = null) => ({ id: Date.now().toString(36), fav, own, ink: [], go: false, step: 0, prize: null, items: [{ i: 'start', t: 'start', x: 210, y: 850, s: 1 }, { i: 'money', t: 'place', k: 'money', x: 570, y: 680, s: 1, m: 0 }, { i: 'book', t: 'place', k: 'book', x: 250, y: 430, s: 1, m: 0 }, { i: 'chest', t: 'chest', x: 570, y: 190, s: 1 }] });
-const begin = m => { cur = m; maps.unshift(m); past = []; sel = null; tab = 'place'; keep(); const wait = show('board'), [a, b] = m.items.filter(i => i.t === 'place'), ask = () => cur === m && view === 'board' && askMission(a, () => askMission(b)); wait ? setTimeout(ask, wait + 100) : ask(); };
+const begin = m => { takeSeen(m); cur = m; maps.unshift(m); past = []; sel = null; tab = 'place'; keep(); const wait = show('board'), [a, b] = m.items.filter(i => i.t === 'place'), ask = () => cur === m && view === 'board' && askMission(a, () => askMission(b)); wait ? setTimeout(ask, wait + 100) : ask(); };
 $('favs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; begin(fresh(b.dataset.f)); };
 $('new').onclick = () => show('pick');
 $('pickBack').onclick = $('toHome').onclick = () => show('home');
 $('next').onclick = () => {
   if (!cur.go && !cur.items.some(i => i.t === 'place')) { tab = 'place'; sel = null; draw(); $('tray').animate && !calm && $('tray').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], 400); return; }
-  cur.go = !cur.go; if (cur.go) { cur.step = 0; cur.prize = null; } sel = null; keep(); draw();
+  if (!cur.go) { sel = null; draw(); drawCheck(); $('check').showModal(); say('출발 준비, 다 했나요? ' + $('checkP').textContent); return; }
+  cur.go = false; sel = null; keep(); draw();
 };
 let doomed = null;
 $('maps').onclick = e => {
   const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
-  if (o) { cur = maps.find(m => m.id === o.dataset.open); past = []; sel = null; tab = 'place'; show('board'); }
+  if (o) { cur = maps.find(m => m.id === o.dataset.open); takeSeen(cur); past = []; sel = null; tab = 'place'; show('board'); }
   if (d) { doomed = d.dataset.del; $('sure').showModal(); }
 };
 $('sureOk').onclick = () => { maps = maps.filter(m => m.id !== doomed); keep(); $('sure').close(); drawHome(); };
