@@ -95,6 +95,8 @@ const words = t => new Set((t.match(/[가-힣]{2,}/g) || []).map(w => w.length >
 export function related(lib, text, max = 5, room = 60000, re = /^[1249D]_/) {
   const ps = Object.keys(lib).filter(p => re.test(p) && !p.startsWith(FORM) && !/공부용|내가 물어볼 때만/.test(C.parseMeta(lib[p])['쓰는 때'] || '')), ws = [...words(text)], has = ws.map(w => ps.filter(p => lib[p].includes(w)));
   const score = new Map(); has.forEach(l => l.forEach(p => { const o = score.get(p) || [0, 0]; o[0] += Math.log(1 + ps.length / l.length); o[1]++; score.set(p, o); }));
+  // 자료에 붙인 키워드가 이번 사건에도 나오면 그 장을 앞세운다
+  for (const p of ps) { const hit = (C.parseMeta(lib[p])['키워드'] || '').split('; ').filter(k => k && C.hasKey(text, k)); if (hit.length) { const o = score.get(p) || [0, 0]; o[0] += hit.length * 4; o[1] += hit.length * 2; score.set(p, o); } }
   const out = []; for (const [p, [, n]] of [...score].sort((a, b) => b[1][0] - a[1][0])) { if (out.length >= max) break; if (n < 2 || lib[p].length > room) continue; out.push(p); room -= lib[p].length; }
   return out;
 }
@@ -134,7 +136,8 @@ export function suggest(lib, task, group, mode, what = '', q = '') {
     const sf = fixes.filter(p => what && C.parseMeta(lib[p])['서면 종류'] === what); (sf.length ? sf : fixes).slice(-2).forEach(p => out.add(p));
     const same = mine.filter(p => what && (C.parseMeta(lib[p])['서면 종류'] || '').includes(what)); (same.length ? same : mine).slice(-3).forEach(p => out.add(p));
     if (g) past(lib, g).forEach(p => out.add(p));
-    if (g) related(lib, g.paths.filter(p => p[0] === '6').map(p => body(lib[p]).replace(/\n## 진행 기록[\s\S]*/, '').replace(/^## .*$/gm, '')).join('\n')).forEach(p => out.add(p));
+    if (g) related(lib, g.paths.filter(p => p[0] === '6').map(p => body(lib[p]).replace(/\n## 진행 기록[\s\S]*/, '').replace(/^## .*$/gm, '')).join('\n') + '\n' + q).forEach(p => out.add(p));
+    else if (q.trim()) related(lib, q).forEach(p => out.add(p));
   }
   if (task === 'think') {
     past(lib, g, 3, q).forEach(p => out.add(p)); Object.keys(lib).filter(p => p.startsWith('B_')).sort().slice(-1).forEach(p => out.add(p));
@@ -201,7 +204,7 @@ export function build(lib, task, paths, words, mode, hide = t => t, what = '', g
   if (task === 'reuse' && mode === 'asso') t[3] += '\n4) 서식은 "대표님이 쓴 서면"과 대표님 서식 노트를 따르고, 방향은 "대표님 진행 방향"을 따라 줘. 내 생각과 다른 점은 서면 밖에 따로 적어 줘.';
   const wt = task === 'write' || task === 'think', own = new Set(wt && groups(lib).get(group)?.paths || []), old = p => wt && p[0] === '6' && (own.size || task === 'think') && !own.has(p);
   const docs = [...paths].filter(p => lib[p]).sort().map(p => {
-    const h = HIDE.test(p) ? hide : x => x; const m = C.parseMeta(lib[p]), info = ['종류', '쓰는 때', '학습 방향', '분류', '내 쪽', '결과', '다시 맡고 싶은 정도', '확신', '단계', '상태'].filter(k => m[k]).map(k => `${k}: ${m[k]}`).join(', '); return `<자료 파일="${h(C.diskPath(p))}">\n${info ? `(${info})\n` : ''}${old(p) ? '(지난 사건이다. 이번 사건이 아니다)\n' : ''}${h(old(p) ? secs(lib[p], ['핵심 쟁점', ...PAST]) : body(lib[p]).trim())}\n</자료>`; });
+    const h = HIDE.test(p) ? hide : x => x; const m = C.parseMeta(lib[p]), info = ['종류', '키워드', '쓰는 때', '학습 방향', '분류', '내 쪽', '결과', '다시 맡고 싶은 정도', '확신', '단계', '상태'].filter(k => m[k]).map(k => `${k}: ${m[k]}`).join(', '); return `<자료 파일="${h(C.diskPath(p))}">\n${info ? `(${info})\n` : ''}${old(p) ? '(지난 사건이다. 이번 사건이 아니다)\n' : ''}${h(old(p) ? secs(lib[p], ['핵심 쟁점', ...PAST]) : body(lib[p]).trim())}\n</자료>`; });
   return [COMMON, [t[3] && `# 할 일\n${t[3]}`, task === 'write' && pts && `# 내가 정한 내용\n${pts}`, words.trim() && `# ${t[3] ? '내가 덧붙이는 말' : '질문'}\n${words.trim()}`].filter(Boolean).join('\n\n'), docs.length ? `# 자료\n${docs.join('\n\n')}` : '', docs.length ? again(task, t, pts, role, words) : ''].filter(Boolean).join('\n\n');
 }
 // 화면에 보여 주는 묶음

@@ -318,6 +318,12 @@ const KIN = /^(?:엄마|아빠|어머니|아버지|형|누나|언니|오빠|동�
 // 증거(카톡, 문자, 녹취록, 계약서, 거래내역)에서 자리로 이름을 찾는다
 function evidNames(txt, add, map) {
   const who = (n, l = '대화자') => { n = n.trim().replace(/\s*(?:님|씨)$/, ''); if (n.length < 2 || n.length > 20 || KIN.test(n) || /^[\d\s:.,-]+$/.test(n) || LABEL.test(n)) return; add(n, l); };
+  // 합의서의 "갑: 홍길동", "(예금주 홍길동)"
+  for (const m of txt.matchAll(/^\s*["'“‘(]?(?:갑|을|병|정)["'”’)]?\s*[:：]\s*([가-힣]{2,4})(?=\s*(?:$|\n|[(（,]))/gm)) if (!ROLE.has(m[1]) && !LABEL.test(m[1])) add(m[1], '관련인');
+  for (const m of txt.matchAll(/예금주\s*[:：]?\s*([가-힣]{2,4})(?=\s*[)）\]])/g)) if (!ROLE.has(m[1]) && !LABEL.test(m[1]) && !/^(?:본인|동일|상동|미상|불명)$/.test(m[1])) add(m[1], '관련인');
+  // 날짜가 따로 있고 줄마다 시각만 있는 카톡: "오전 8:12, 홍길동 : 말"
+  for (const m of txt.matchAll(/^\s*(?:오전|오후)\s*\d{1,2}:\d{2}\s*,\s*([^:\n]{1,24}?)\s*:\s/gm)) who(m[1]);
+  for (const m of txt.matchAll(/(?<![가-힣])([가-힣]{2,10}?)(?:영농조합법인|농업회사법인|어촌계|협동조합|새마을금고)(?![가-힣]*(?:법|연합))/g)) if (!/^(?:이|그|본|해당|같은|지역|단위|농업|수산업|축산업|산림|신용|중소기업|소비자|생활|주택)$/.test(m[1])) add(m[0], '상호');
   // 카톡 내보내기(PC, 휴대폰), 들어오고 나간 표시, 대화방 제목
   for (const m of txt.matchAll(/^\s*\[([^\]\n]{1,24})\]\s*\[(?:오전|오후)?\s*\d{1,2}:\d{2}/gm)) who(m[1]);
   for (const m of txt.matchAll(/^\s*\d{4}\s*[년.]\s*\d{1,2}\s*[월.]\s*\d{1,2}\s*[일.]?\s*(?:오전|오후)?\s*\d{1,2}:\d{2}\s*,\s*([^:\n]{1,24}?)\s*:\s/gm)) who(m[1]);
@@ -362,9 +368,9 @@ export function findNames(paras, extra = '', typed = new Map(), evid = false) {
   const end = txt.search(/(?:^|\n)\s*주\s*문\s*(?:\n|$)/);
   const start = txt.search(/위\s*사건에|다음과\s*같이|청\s*구\s*취\s*지|고\s*소\s*취\s*지|신\s*청\s*취\s*지/);
   const head = txt.slice(0, end > 0 ? end : start > 0 ? Math.min(start, 3000) : 2000);
-  const role = /(피\s*고\s*인|원\s*고|피\s*고|채\s*권\s*자|채\s*무\s*자|신\s*청\s*인|피\s*신\s*청\s*인|피\s*청\s*구\s*인|청\s*구\s*인|보조참가인|고\s*소\s*인|피\s*고\s*소\s*인|피\s*의\s*자|사\s*건\s*본\s*인|피\s*해\s*학\s*생|가\s*해\s*학\s*생|관\s*련\s*학\s*생|보\s*호\s*자|항\s*소\s*인|피\s*항\s*소\s*인|상\s*대\s*방|피\s*상\s*속\s*인)(?:\s*\([^)]*\))?(?:\s*[,겸]?\s*(?:피?항소인|피?상고인|반소(?:원고|피고)))*/g;
+  const role = /(피\s*고\s*소\s*인|피\s*고\s*인|원\s*고|피\s*고|채\s*권\s*자|채\s*무\s*자|신\s*청\s*인|피\s*신\s*청\s*인|피\s*청\s*구\s*인|청\s*구\s*인|보조참가인|고\s*소\s*인|피\s*의\s*자|사\s*건\s*본\s*인|피\s*해\s*학\s*생|가\s*해\s*학\s*생|관\s*련\s*학\s*생|보\s*호\s*자|항\s*소\s*인|피\s*항\s*소\s*인|상\s*대\s*방|피\s*상\s*속\s*인)(?:\s*\([^)]*\))?(?:\s*[,겸]?\s*(?:피?항소인|피?상고인|반소(?:원고|피고)))*/g;
   const ms = [...head.matchAll(role)];
-  const add0 = add; const headAdd = (n, r) => { if (!SUR.includes(n[0]) && (W.hasWords() ? W.noun(n) : true) || /(?:법원|지원|판결|결정)$/.test(n)) return; add0(n, r); };
+  const add0 = add; const headAdd = (n, r) => { if (n.length === 4 && W.hasWords() && W.common(n.slice(0, 2)) && W.common(n.slice(2)) && !W.TWO.some(t => n.startsWith(t)) || !SUR.includes(n[0]) && (W.hasWords() ? W.noun(n) : true) || /(?:법원|지원|판결|결정)$/.test(n)) return; add0(n, r); };
   ms.forEach((m, i) => {
     const r = squash(m[1]), seg = head.slice(m.index + m[0].length, ms[i + 1] ? ms[i + 1].index : head.length).split(/소\s*송\s*대\s*리\s*인|변\s*호\s*인|변\s*론\s*종\s*결|검\s*사|판\s*결\s*선\s*고|제\s*1\s*심\s*판\s*결/)[0];
     for (const c of seg.matchAll(/(?:주식회사|유한회사)\s+([가-힣A-Za-z0-9]{2,20})|([가-힣A-Za-z0-9]{2,20})\s+(?:주식회사|유한회사)/g)) if (!STOP.has(c[1] || c[2])) add(c[1] || c[2], r + '회사');
@@ -410,6 +416,7 @@ function moreNames(txt, map, add) {
     const ns = (m ? m[2].replace(/\([^)]*\)/g, ' ') : squash(l.replace(/\([^)]*\)/g, ''))).split(/[\s,·]+/).filter(Boolean);
     if (ns.length && ns.every(n => n.length < 5 && SUR.includes(n[0])) || /재판장/.test(l)) for (const n of ns) if (n.length > 1 && n.length < 5 && SUR.includes(n[0]) && (ok(n) || (n.length === 3 && W.given(n.slice(1)) && !map.has(n) && !STOP.has(n) && !NOTNAME.has(n)))) add(n, on);
   }
+  for (const m of txt.matchAll(/(?<![가-힣])(재판장|판사|변호사|검사|법무사|공증인)\s+([가-힣]{3})(?=\s*(?:$|\n|,|\(|(?:재판장|판사|변호사|검사)\s))/g)) if (SUR.includes(m[2][0]) && ok(m[2]) && W.given(m[2].slice(1))) add(m[2], role(m[1]));
   // 본문 전체
   for (const m of txt.matchAll(/(?<![가-힣])[가-힣]{3,}/g)) {
     const p = W.person(m[0]); if (!p || p[1] < 2 || map.has(p[0]) || NOTNAME.has(p[0]) || STOP.has(p[0])) continue;
@@ -419,7 +426,7 @@ function moreNames(txt, map, add) {
   // 상호: ㈜가나다, 가나다㈜, '가나다'라는 상호
   const firm = n => { if (n.length > 1 && !W.nounOrWord(n) && !STOP.has(n) && !/^(?:이하|위|본|같은)|회사\d*$/.test(n) && ![...map.keys()].some(k => k === n)) add(n, '상호'); };
   for (const m of txt.matchAll(/(?:주식회사|유한회사|합자회사|㈜|\(주\)|\(유\))\s?([가-힣A-Za-z0-9&]{2,20})/g)) firm(/^[가-힣]+$/.test(m[1]) ? trimFirm(m[1]) : m[1].replace(/(?<=[A-Za-z0-9])[가-힣]{1,2}$/, ''));
-  for (const m of txt.matchAll(/(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9&]{2,20})(?:\s?(?:주식회사|유한회사|합자회사)|㈜|\(주\)|\(유\))/g)) if (!W.known(m[1]) || /(?:㈜|\))$/.test(m[0]) || /(?:건설|산업|상사|물산|개발|전자|테크|에너지|시스템|솔루션|컴퍼니|그룹|푸드|유통|엔지니어링|홀딩스|로지스|네트웍스|디자인|투자|자산|금융|캐피탈|저축은행)$/.test(m[1])) firm(m[1]);
+  for (const m of txt.matchAll(/(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9&]{2,20})(?:\s?(?:주식회사|유한회사|합자회사)|㈜|\(주\)|\(유\))/g)) if (!W.known(m[1]) || /(?:㈜|\))$/.test(m[0]) || m[1].length > 3 && /^\s*(?:[(（,.\n]|$|대표|[은는이가을를의와과](?=[\s,.]))/.test(txt.slice(m.index + m[0].length)) || /(?:건설|산업|상사|물산|개발|전자|테크|에너지|시스템|솔루션|컴퍼니|그룹|푸드|유통|엔지니어링|홀딩스|로지스|네트웍스|디자인|투자|자산|금융|캐피탈|저축은행)$/.test(m[1])) firm(m[1]);
   for (const m of txt.matchAll(/['‘"“]([가-힣A-Za-z0-9&][가-힣A-Za-z0-9& ]{1,19})['’"”](?=\s*(?:\([^)\n]*\)\s*)?(?:이?라는|이란)\s*(?:상호|간판|상표|이름|명칭|식당|업체|카페|가게|매장|점포|브랜드))|(?:상호|상호명|업체명|매장명|요양기관|중개사무소|음식점|식당|카페|학원|병원|점포|업소|가게|매장|주점|업체)\s*[:：]?\s*['‘"“]([가-힣A-Za-z0-9&][가-힣A-Za-z0-9& ]{1,19})['’"”]/g)) add((m[1] || m[2]).trim(), '상호');
   // 성을 뺀 이름: "예진이는"
   for (const [n, l] of [...map]) {
@@ -550,6 +557,16 @@ const orgKey = t => squash(t).replace(/지법/, '지방법원').replace(/고법/
 const orgKind = k => (k.match(/고등법원|가정법원|행정법원|회생법원|검찰청|지청|경찰서|교육지원청|행정심판위원회/) || ['지방법원'])[0].replace('지청', '검찰청');
 export const isNo = n => /^(?:19|20)?\d{2}\s?(?:년\s?)?[가-힣]{1,3}\s?제?\s?\d+$|행심\s/.test(n);
 export const isOrg = n => /(?:법원|지원|검찰청|지청|지법|고법|가법|행법|지검|고검|경찰서|교육지원청|행정심판위원회)$/.test(squash(n));
+// 재비식별화에서만 쓰는 넓은 그물: 사람에게 붙는 말("에게", "씨") 앞이나 대화 줄 앞에 온 말, 사전에 없는 말을 모두 의심한다. 저절로 가리지는 않는다
+export function wideLook(text) {
+  const out = new Map(), put = (n, i) => { n = n.trim(); if (n.length < 2 || n.length > 12 || out.has(n) || ROLE.has(n) || STOP.has(n) || NOTNAME.has(n) || KIN.test(n) || isMark(n) || /(?:인|자|원|관|사|장|측|들|생|님|부|청|회)$/.test(n) && W.nounOrWord(n)) return; out.set(n, { n, k: 1 }); };
+  for (const m of text.matchAll(/(?<![가-힣\d\]])([가-힣]{2,8}?)(?=(?:에게서?|한테서?|께서?|이랑|\s?씨|\s?님)(?![가-힣]{3}))/g)) put(m[1], m.index);
+  for (const m of text.matchAll(/(?<![가-힣\d\]])([가-힣]{2,5})이(?=\s(?:봤|왔|갔|했|그랬|말했|때렸|전화|보냈))/g)) put(m[1], m.index);
+  for (const m of text.matchAll(/(?<![가-힣])[가-힣]{3,10}/g)) { const w = m[0]; let b = w; for (let i = w.length - 1; i > 1; i--) if (W.JOSA.test(w.slice(i))) { b = w.slice(0, i); if (W.nounOrWord(b)) break; } if (b.length > 2 && !W.nounOrWord(b) && !W.nounOrWord(w) && !W.known(b) && !W.known(w)) put(b, m.index); }
+  return [...out.values()];
+}
+// 이미 가린 표시인지
+export const isMark = n => LABEL.test(n) || /가림|^(?:지방법원|고등법원|가정법원|행정법원|경찰서|검찰청)\d/.test(n);
 export const isId = n => isNo(n) || isOrg(n);
 // 머리 부분의 사건번호는 종류를 가리지 않고 내 사건으로 본다
 const ownNos = text => new Set(text.split('\n').slice(0, 30).map(l => l.replace(/^\s*(?:사\s*건\s*(?:번\s*호)?|사건명)\s*:?\s*/, '')).map(l => [findCases(l)[0], l]).filter(([n, l]) => n && squash(l).startsWith(n)).map(x => x[0]));
@@ -588,7 +605,7 @@ export const ownNames = text => [...new Set(text.split(/\n/).flatMap(l => maybeN
   .map(n => { const i = text.indexOf(n); return { n, k: 1, count: text.split(n).length - 1, ctx: text.slice(Math.max(0, i - 12), i + n.length + 14).replace(/\s+/g, ' ') }; });
 // 붙여 썼거나, 성만 떨어졌거나, 모두 띄어 쓴 이름
 const wide = n => { const k = W.TWO.some(t => n.startsWith(t)) ? 2 : 1, B = '(?<![가-힣])', S = '[ \\t\\u00a0]+'; return `${n}|${B}${n.slice(0, k)}${S}${n.slice(k)}|${B}${[...n].join(S)}(?![가-힣]{3})`; };
-const nameRules = names => [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?=[^가-힣]|(?:이(?=[는가를의와도랑네]|에게)|[은는이가의을를과와에도씨님군양야아]|에게)|$)` : isNo(n) ? `(?<!\\d)${spaced(n)}(?!\\d)` : isOrg(n) ? spaced(squash(n)) : !/^[가-힣]{3,5}$/.test(n) ? spaced(n) : wide(n), 'g'), r, isId(n) ? '사건번호·기관' : '이름']);
+const nameRules = names => [...names].sort((a, b) => b[0].length - a[0].length).map(([n, r]) => [new RegExp(n.length === 2 ? `(?<![가-힣])${spaced(n)}(?=[^가-힣]|(?:이(?=[는가를의와도랑네]|에게)|[은는이가의을를과와에도씨님군양야아]|에게|한테|께서|랑|하고|처럼|보다)|$)` : isNo(n) ? `(?<!\\d)${spaced(n)}(?!\\d)` : isOrg(n) ? spaced(squash(n)) : !/^[가-힣]{3,5}$/.test(n) ? spaced(n) : wide(n), 'g'), r, isId(n) ? '사건번호·기관' : '이름']);
 export const makeNameMasker = names => { const rs = nameRules(names); return t => rs.reduce((x, [re, l]) => x.replace(re, l), t); };
 export function makeMasker(names) {
   const hits = { 이름: 0, '사건번호·기관': 0, 주민번호: 0, 전화: 0, 이메일: 0, 계좌: 0, 주소: 0, 생년월일: 0, 차량번호: 0, 여권번호: 0, 학교: 0, '학년·반': 0, 건물: 0, 기관: 0, 아이디: 0, 누리집: 0, 번호: 0 };
@@ -604,7 +621,8 @@ export function makeMasker(names) {
     sub(/(?<![\d.])(?:(?:19|20)\d{2}|[3-9]\d|[012]\d)\s*[.년\-/]\s*\d{1,2}\s*[.월\-/]\s*\d{1,2}\s*[.일]?\s*(?:출생|생)(?=으로|인|이|일|자|의|아|$|[^가-힣])/g, '생년월일', '[생년월일 가림]');
     sub(/((?:생년월일|생일|출생일)\s*(?:은|는|이|:|：)?\s*)\d{2,4}\s*[.년\-/]?\s*\d{1,2}\s*[.월\-/]?\s*\d{1,2}\s*[.일]?/g, '생년월일', (m, a) => a + '[생년월일 가림]');
     sub(/((?:차량|승용차|화물차|승합차|자동차|차량번호)\s*[:(]?\s*)\d{2,3}\s?[가-힣]\s?\d{4}(?!\d)|(?<!\d)\d{2,3}\s?[가-힣]\s?\d{4}(?=\s*(?:호\s*)?(?:차량|승용|화물|승합|자동차))/g, '차량번호', (m, a) => (a || '') + '[차량번호 가림]');
-    sub(/((?:접수|사고|증권|문서|관리|발급|승인|주문|송장|운송장|회원|고객|환자|차트|면허|허가|확인)\s?번호\s*[:：]?\s*(?:제\s*)?)(?=[A-Z\d-]*\d{3})[A-Z\d][A-Z\d-]{3,}/g, '번호', (m, a) => a + '[번호 가림]');
+    sub(/((?:접수|사안|민원|사고|증권|문서|관리|발급|승인|주문|송장|운송장|회원|고객|환자|차트|면허|허가|확인)\s?번호\s*[:：]?\s*(?:제\s*)?)(?=[A-Z\d-]*\d{3})[A-Z\d][A-Z\d-]{3,}/g, '번호', (m, a) => a + '[번호 가림]');
+    sub(/(\d\s*일\s*(?:접수\s*)?제\s?)\d{3,}(?=\s?호)/g, '번호', (m, a) => a + '[번호 가림]');
     sub(/((?:카드|체크|신용)\s*[(（]\s*)[\d*]{4}(?=\s*[)）])/g, '번호', (m, a) => a + '[번호 가림]');
     sub(new RegExp(`(?<![가-힣])[${SUR}][*○〇]{1,2}[가-힣]?(?![가-힣*○〇])`, 'g'), '이름', '[이름 가림]');
     sub(/(?<![\d-])\d{2,3}\s?([가나다라마바사아자거너더러머버서어저고노도로모보소오조구누두루무부우주하허호배])(\s?)(\d{4})(?![\d-]|호)(?=\s|$|[,.)])/g, '차량번호', (m, c, sp, d) => sp && (/^(?:19|20)/.test(d) || /[조호도로부구두주]/.test(c)) ? m : '[차량번호 가림]');
@@ -692,6 +710,34 @@ export const BOOK_USE = {
   field: ['특수 분야를 다룰 때', '낯선 분야의 개념과 절차를 확인할 때 씁니다'],
   study: ['내가 물어볼 때만', '공부용입니다. 사건에는 쓰지 않습니다'],
 };
+/* ---------- 키워드 ---------- */
+// 책과 판결에서 법률 말을 뽑아 권한다. 사전에 있는 명사와 법률 꼬리말을 보고, 앞뒤 두 낱말이 붙어 다니면 하나로 묶는다
+const LAWEND = /(?:권|죄|행위|계약|책임|해지|해제|취소|무효|청구|손해|배상|처분|소송|의무|이익|등기|점유|임대차|채무|채권|시효|대위|보증|담보|상속|증여|유류분|과실|고의|위법성|재량|하자|이행|불이행|변제|상계|공탁|통지|갱신|해고|임금|양도|압류|인도|부당이득|증명|추정|항변|반환|연체|대항력|기판력|집행력|구속력|약정|특약|위자료|분할|친권|양육|법리|판례)$/;
+const DULL = new Set('원고 피고 피고인 사건 판결 법원 대법원 이유 경우 내용 사실 주장 인정 규정 당사자 상대방 사람 의미 부분 관계 문제 판단 방법 필요 가능 이상 이하 기준 적용 해당 설명 참조 정도 다음 결과 사유 청구 처분 계약 소송 행위 책임 의무 판례 법리 권리 법률 이행 손해 통지 제출 기재 선고 주문 변론 종결 반환 인도 연체 이 그 수 것 때 등 및 또는 경우에 대하여 관하여'.split(' '));
+export const hasKey = (t, k) => squash(t).includes(squash(k));
+export function keywords(md, max = 10) {
+  const sc = new Map(), up = (w, n) => sc.set(w, (sc.get(w) || 0) + n), good = w => w.length > 1 && w.length < 13 && !DULL.has(w) && !/\d|가림|다$/.test(w);
+  const bare = w => { for (let i = Math.max(2, w.length - 4); i < w.length; i++) if (W.JOSA.test(w.slice(i)) && (W.noun(w.slice(0, i)) || LAWEND.test(w.slice(0, i)))) return w.slice(0, i); return w; };
+  const law = w => LAWEND.test(w), isN = w => W.noun(w) || law(w);
+  for (const one of md) {
+    const body = one.replace(/^---[\s\S]*?\n---\s*/, ''), head = `${parseMeta(one)['쟁점'] || ''}\n${body.match(/^#+ .*$/gm)?.join('\n') || ''}`;
+    for (const [t, k] of [[body, 1], [head, 3]]) for (const line of t.split(/[\n.,;:()「」『』[\]"'“”‘’·>]+/)) {
+      const ws = (line.match(/[가-힣]+/g) || []); ws.forEach((w, i) => {
+        const b = bare(w); if (!isN(b) || !good(b) && !DULL.has(b)) return; if (good(b)) up(b, k * (law(b) ? 2.5 : b.length > 3 ? 1 : .4));
+        // "부당이득 반환", "묵시적 갱신"처럼 뒤가 법률 말인 두 낱말. 앞말에 조사가 붙었으면 묶지 않는다
+        const v = ws[i - 1]; if (v && law(b) && v.length > 1 && !/(?:[지히게]|따라|위한)$/.test(v) && !DULL.has(v) && (W.nounOrWord(v) || law(v) || /[가-힣]적$/.test(v)) && line.includes(`${v} ${w}`)) up(`${v} ${b}`, k * 3.5);
+      });
+    }
+  }
+  const list = [...sc].filter(([, n]) => n >= 3).sort((x, y) => y[1] - x[1]), out = [];
+  for (const [w, n] of list) { if (out.length >= max) break; if (out.some(o => hasKey(o, w) && sc.get(o) * 1.6 > n)) continue; for (let i = out.length; i--;) if (hasKey(w, out[i]) && n * 1.6 > sc.get(out[i])) out.splice(i, 1); out.push(w); }
+  return out;
+}
+// 고른 키워드를 그 말이 나오는 장에만 적는다. 어느 장에도 없는 말은 내가 붙인 것이므로 모든 장에 적는다
+export function putKeys(files, keys) {
+  const all = files.map(f => f[1].replace(/^---[\s\S]*?\n---\s*/, '') + (parseMeta(f[1])['쟁점'] || '')), free = keys.filter(k => !all.some(t => hasKey(t, k)));
+  return files.map(([p, t], i) => { const ks = keys.filter(k => free.includes(k) || hasKey(all[i], k)).map(k => yml(k).replace(/;/g, ' ')), x = t.replace(/\n키워드: [^\n]*(?=[\s\S]*?\n---)/, ''); return [p, ks.length ? x.replace(/\n(쟁점: [^\n]*|쟁점:)(?=\n)/, (m, l) => `\n${l}\n키워드: ${ks.join('; ')}`) : x]; });
+}
 /* ---------- 파일 만들기 ---------- */
 export const safe = (s, n = 40) => (s.replace(/[\\/:*?"<>|#%\[\]\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n).trim().replace(/[. ]+$/, '') || '자료');
 const yml = s => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -757,7 +803,7 @@ export function buildIndex(files) {
     const g = new Map(); list.forEach(({ p, m }) => (m[key] || '').split('; ').filter(Boolean).forEach(x => g.set(x, [...(g.get(x) || []), p])));
     return [...g].sort((a, b) => a[0].localeCompare(b[0], 'ko', { numeric: true })).map(([x, ps]) => `- **${x}**: ${ps.join(' / ')}`).join('\n') || '(없음)';
   };
-  const find = `# 찾아보기\n\n글자 모양으로 자동 추출한 것이라 빠지거나 잘못 잡힌 것이 있을 수 있다.\n\n## 조문\n\n${inv('관련 조문')}\n\n## 판례\n\n${inv('관련 판례')}\n`;
+  const find = `# 찾아보기\n\n글자 모양으로 자동 추출한 것이라 빠지거나 잘못 잡힌 것이 있을 수 있다.\n\n## 조문\n\n${inv('관련 조문')}\n\n## 판례\n\n${inv('관련 판례')}\n${list.some(x => x.m['키워드']) ? `\n## 키워드\n\n${inv('키워드')}\n` : ''}`;
   // 같은 사건의 서면·판결·계획을 묶는다: 사건 묶음 이름이 먼저, 없으면 사건번호
   const own = list.filter(x => /^[3678AC]_/.test(x.p)), byNo = new Map();
   own.forEach(({ m }) => { if (m['사건 묶음'] && m['사건번호']) byNo.set(m['사건번호'], m['사건 묶음']); });
