@@ -10,6 +10,7 @@ import * as A from './ask.js';
 import * as B from './backup.js';
 import { hear } from './say.js';
 import * as G from './ledger.js';
+import * as T from './tree.js';
 import { setWords, JOSA } from './words.js';
 
 const $ = id => document.getElementById(id);
@@ -337,7 +338,7 @@ const note = s => { $('note').textContent = s; $('note').hidden = !s; };
 
 // 사건 폴더 이름: 한 번 적으면 그 뒤에 넣는 파일이 모두 그 폴더로 간다
 /* ---------- 사건 목록 ---------- */
-let ledger = stored('ledger', []), rowEdit = null, waitFor = null; // waitFor: 사건을 정하면 이어서 넣을 파일
+let doing = 'mask', ledger = stored('ledger', []), rowEdit = null, waitFor = null; // waitFor: 사건을 정하면 이어서 넣을 파일
 const rowOf = id => ledger.find(r => r.id === id);
 const keepLedger = () => { try { localStorage.setItem('lawpack-ledger', JSON.stringify(ledger)); return true; } catch { note('이 브라우저에 사건 목록을 적지 못했습니다.'); return false; } };
 const usedIds = () => [...ledger.map(r => r.id), ...caseNames(), ...people.flatMap(t => t.keys.map(k => k.replace(/^g:/, ''))), ...Object.keys(stored('casedir', {}))];
@@ -352,14 +353,14 @@ function drawLedger() {
   $('lqb').hidden = ledger.length < 7; $('l-csv').hidden = !ledger.length; $('l-none').hidden = !!ledger.length; $('l-box').hidden = !ledger.length;
   const c = (t, v) => el('span', {}, el('i', { textContent: t }), v || '–');
   $('l-rows').replaceChildren(...l.map(r => { const li = el('li', { className: r.id === now ? 'on' : '' }, el('button', { type: 'button', className: 'lr', onclick: () => { pick(r.id); goOn(); } }, el('span', {}, el('b', { textContent: r.id }), r.nick ? el('em', { textContent: r.nick }) : ''), c('실제 사건번호', r.no), c('의뢰인', r.client), c('원고/피고', r.side), c('상대방', r.foe)), el('button', { type: 'button', className: 'link', textContent: '고치기', onclick: () => openRow(r) })); li.firstChild.setAttribute('aria-pressed', String(r.id === now)); return li; }));
-  $('l-now').textContent = now ? `지금 고른 사건: ${now}. 넣는 파일은 이 사건 폴더에 모입니다.` : ''; $('l-now').hidden = !now; $('l-off').hidden = !now;
+  $('l-now').textContent = now ? `지금 고른 사건: ${now}. 넣는 파일은 이 사건 폴더에 모입니다.` : ''; $('l-now').hidden = !now; $('l-off').hidden = !now; if (doing === 'put') drawRecent();
 }
 function openRow(r, pre = {}) {
   rowEdit = r || null; const v = r || pre; $('n-kind').value = C.KINDS[v.kind] ? v.kind : '민사'; $('n-kind').disabled = !!r; sides($('n-kind').value, v.side); for (const k of ['no', 'client', 'foe', 'nick']) $('n-' + k).value = v[k] || '';
   $('n-go').textContent = r ? '고친 내용 저장' : '번호 매기기'; $('n-del').hidden = !r; $('n-t').textContent = r ? r.id : '새 사건'; $('newcase').hidden = false; drawNext(); $('newcase').scrollIntoView({ block: 'center' }); $('n-client').focus({ preventScroll: true });
 }
 const nextNow = () => G.nextId($('n-kind').value, new Date().getFullYear(), usedIds()), drawNext = () => { $('n-id').textContent = rowEdit ? '' : `새 번호: ${nextNow()}`; $('n-id').hidden = !!rowEdit; };
-function addRow(v) { const r = { id: G.nextId(v.kind, new Date().getFullYear(), usedIds()), kind: v.kind, no: v.no || '', client: v.client || '', side: v.side || (SIDEOF[v.kind] || ['원고'])[0], foe: v.foe || '', nick: v.nick || '' }; ledger.push(r); keepLedger(); return r; }
+function addRow(v) { const r = { id: G.nextId(v.kind, new Date().getFullYear(), usedIds()), kind: v.kind, no: v.no || '', client: v.client || '', side: v.side || (SIDEOF[v.kind] || ['원고'])[0], foe: v.foe || '', nick: v.nick || '' }; ledger.push(r); keepLedger(); if (folder) caseBoxes([caseDir(r.id)]); return r; }
 // 사건을 정하기 전에 넣은 파일을 이어서 넣는다
 function goOn() { const w = waitFor; waitFor = null; $('l-ask').hidden = true; if (w && !running) { byTalk = true; w(); } }
 function whichCase(why, go) { if (caseName()) pick(''); waitFor = go; $('l-askt').textContent = why; $('l-ask').hidden = false; $('cases1').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -384,7 +385,7 @@ $('capply').onclick = async () => { const ps = unnamed(); ps.forEach(i => { i.op
 async function addFiles(list, quick, kind = '', told = null) {
   // 사건 서류는 어느 사건인지 먼저 정한다. 사건이 섞이지 않게 하는 가장 확실한 방법이다
   if (quick && !caseName() && !told?.skip) { list = [...list]; if (!list.some(f => OKEXT.test(f.name) && !/\.zip$/i.test(f.name))) { /* 묶음은 사건이 필요 없다 */ } else { view('in'); return whichCase(`파일 ${list.length}개를 받았습니다. 어느 사건인지 고르거나 새 번호를 매겨 주세요.`, () => addFiles(list, quick, kind, { ...told, skip: true })); } }
-  if (told) { told = { ...told }; delete told.skip; if (!Object.keys(told).length) told = null; }
+  const spoken = !!told; if (told) { told = { ...told }; delete told.skip; if (!Object.keys(told).length) told = null; }
   const row = quick && rowOf(caseName()); if (row) told = { kind: row.kind, side: row.side, ...told };
   const msgs = [], fresh = []; view(quick ? 'in' : 'ref');
   for (const f of list) {
@@ -417,7 +418,7 @@ async function addFiles(list, quick, kind = '', told = null) {
     const again = items.filter(i => i.done && i.tab && !i.link && i.tab.keys.some(k => !k.startsWith('g:'))); if (again.length) { again.forEach(i => { i.key = ''; }); await run(again); } }
   // 목록에 비어 있는 실제 사건번호는 서면에서 찾아 채우고, 적힌 것과 다르면 알린다
   if (quick) { const odd = []; for (const it of fresh) { const r = rowOf(it.opt.group), n = (it.headNo || '').replace(/\s/g, ''); if (!r || !n || !C.isOurs(it.type) && it.type !== 'mine') continue; if (!r.no && it.realNo === n) { r.no = n; keepLedger(); } else if (r.no && !G.nos(r).includes(n) && it.realNo === n) odd.push(`${it.file.name}: 서류 속 사건번호(${n})가 "${r.id}" 목록에 적힌 번호와 다릅니다. 항소심처럼 같은 사건이면 목록에서 "고치기"를 눌러 쉼표로 더해 주세요.`); } drawLedger(); if (odd.length || moved.length) { note([...msgs, ...moved, ...odd].join('\n')); say0([...moved, ...odd].join(' '), true); } }
-  else if (told && fresh.length && fresh.every(i => i.type)) await run(fresh);
+  else if (spoken && fresh.length && fresh.every(i => i.type)) await run(fresh);
 }
 /* ---------- 파일과 한마디 ---------- */
 let held = [], oneTap = false, byTalk = false; // byTalk: 칸이 앞의 한마디로 채워졌다
@@ -426,18 +427,19 @@ const caseNames = () => [...new Set([...Object.values(lib).map(t => C.parseMeta(
 const realNo = l => { const e = Object.entries(stored('ids', {})).find(([k, v]) => v === l && C.isNo(k)); return e ? e[0] : ''; };
 const say0 = (t, bad) => { $('t-say').textContent = t; $('t-say').className = bad ? 'need' : 'good'; $('t-say').hidden = !t; };
 /* ---------- 할 일 고르기: 가리기, 되돌리기, 폴더에 넣기 ---------- */
-const RAW = '원본_실명포함', DO = {
+const DO = {
   mask: ['한마디', '민사 2027-01', '가려서 저장하기', '사건을 고르거나 "민사 2027-01 답변서"처럼 적으세요. 의심되는 말만 묻고, 확인하면 그 사건 폴더에 저장합니다.'],
   back: ['', '', '실명으로 되돌려 저장하기', '원고1-1 같은 이름표를 보고 어느 사건인지 알아냅니다. 되돌린 파일에는 실명이 있으니 Claude에 올리지 마세요.'],
-  put: ['폴더 이름', '민사 2027-01', '이 폴더에 넣기', '"민사 2027-01 증거"처럼 적어도 됩니다. 가리지 않은 원본이 "원본_실명포함" 안의 그 폴더에 들어갑니다. 없는 폴더는 새로 만듭니다. 이 폴더는 Claude에 올리지 마세요.'] };
-let doing = 'mask';
+  put: ['폴더 이름', '민사 2027-01', '이 폴더에 넣기', '"민사 2027-01 증거"나 "홍보"처럼 적으세요. 가리지 않은 원본 그대로 들어가니, 넣은 파일은 Claude에 올리지 마세요. 없는 폴더는 새로 만듭니다.'] };
 function setDo(d) {
   doing = d; $('one').dataset.do = d; document.querySelectorAll('.seg [data-do]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.do === d)));
   const [l, p, g, t] = DO[d]; $('t-lab').textContent = l; $('t-text').placeholder = p; $('t-go').textContent = g; $('t-hint').textContent = t; $('t-textb').hidden = $('cases1').hidden = d === 'back'; $('t-pasteb').hidden = d !== 'back'; waitFor = null; $('l-ask').hidden = true; say0(''); drawRecent();
 }
 // 어느 화면에서든 한 번에 온다. 파일을 이 단추 위에 바로 놓아도 된다
 const recent = () => stored('putdirs', []);
-function drawRecent() { const l = recent(); $('t-recent').hidden = doing !== 'put' || !l.length; $('t-recent').querySelector('.btns').replaceChildren(...l.map(p => el('button', { type: 'button', className: 'x', textContent: p.split('/').length > 1 && C.KINDS[p.split('/')[0]] ? p.split('/').slice(1).join(' › ') : p.split('/').join(' › '), onclick: () => putFiles(p) }))); }
+function drawRecent() { const l = recent(); $('t-recent').hidden = doing !== 'put' || !l.length; $('t-recent').querySelector('.btns').replaceChildren(...l.map(p => el('button', { type: 'button', className: 'x', textContent: p.replace(new RegExp(`^${T.CASE}/(?:행정/)?[^/]+/`), '').replace(`/${T.RAW}`, '').replace(/^\d_/, '').split('/').join(' › '), onclick: () => putFiles(p) })));
+  const r = rowOf(caseName()), box = r ? T.BOX.map(b => [b.split('/').pop(), `${T.home(caseDir(r.id))}/${T.RAW}/${b}`]) : []; $('t-box').hidden = doing !== 'put'; $('t-boxt').textContent = r ? `${r.id}의 어디에 넣을까요?` : '자주 쓰는 곳 (사건을 고르면 그 사건의 칸이 나옵니다)';
+  $('t-box').querySelector('.btns').replaceChildren(...[...box, ...(r ? [] : [['홍보 › 업로드 전', T.POST[0]], ['홍보 › 업로드', T.POST[1]], ['승소', T.WIN], ['패소', T.LOSE], ['수집 판결문', T.GOT], ['법률자료집', T.LAW]])].map(([t, p]) => el('button', { type: 'button', className: 'x', textContent: t, onclick: () => putFiles(p) }))); }
 const fastPut = fs => { view('in'); setDo('put'); if (fs?.length) hold(fs); scrollTo(0, 0); $('t-text').focus({ preventScroll: true }); };
 $('fast').onclick = () => fastPut();
 document.querySelectorAll('.seg [data-do]').forEach(b => { b.onclick = () => setDo(b.dataset.do); });
@@ -445,16 +447,16 @@ document.querySelectorAll('.seg [data-do]').forEach(b => { b.onclick = () => set
 function rawPath(text) {
   const t = text.normalize('NFC').trim().replace(/\s*(?:이라는|라는)?\s*(?:폴더)?(?:에다가|에다|에|으로|로)?\s*(?:좀\s*)?(?:넣어|저장해|보관해|옮겨)\s*(?:줘|주세요|놔|둬)?\s*[.!]?$/, '').replace(/\s*폴더$/, '').trim(), f = G.find(ledger, t);
   if (f.hit.length > 1) return { many: f.hit }; if (f.said && !f.hit.length) return { none: f.said };
-  const r = f.hit[0] || (!t || /^(?:증거|서면|판결문|의뢰인 자료|상대방 서면|내 서면|기타)$/.test(t)) && rowOf(caseName()); if (!r) return t ? { path: t.split(/[\/\\]/).map(x => C.safe(x, 50)).filter(Boolean).join('/') } : {};
+  const r = f.hit[0] || (!t || T.boxOf(t) && !T.topOf(t) && t.length < 12) && rowOf(caseName()); if (!r && T.topOf(t)) return { path: T.topOf(t) }; if (!r) return t ? { path: t.split(/[\/\\]/).map(x => C.safe(x, 50)).filter(Boolean).join('/') } : {};
   let rest = f.hit[0] ? t.replace(f.said || '', ' ') : t; for (const w of f.said ? [] : [...G.nos(r), r.nick, ...G.people(r)]) if (w) rest = rest.replace(w, ' '); rest = rest.replace(/(?<![가-힣])사건(?![가-힣])/g, ' ').replace(/\s+/g, ' ').trim();
-  return { path: caseDir(r.id) + (rest ? '/' + C.safe(rest, 50) : '') };
+  const b = T.boxOf(rest); return { path: `${T.home(caseDir(r.id))}/${T.RAW}${b ? '/' + b : rest ? '/' + C.safe(rest, 50) : ''}` };
 }
 async function putFiles(to) {
   const p = to ? { path: to } : rawPath($('t-text').value), fs = held; if (!fs.length) return say0('먼저 파일을 놓아 주세요.', true);
   if (p.many) return say0(`맞는 사건이 여럿입니다: ${p.many.map(r => r.id).join(', ')}. 번호로 적어 주세요.`, true); if (p.none) return say0(`"${p.none}" 사건이 목록에 없습니다. 번호를 확인하거나 새 사건 번호를 매겨 주세요.`, true); if (!p.path) return say0('폴더 이름을 적거나 사건을 골라 주세요.', true);
   if (!folder && waiting) await connect(waiting); // 지난번에 정한 폴더를 다시 쓰도록 허락받는다
   if (!folder) return say0(MINI ? '저장 폴더를 먼저 정해 주세요.' : '저장 폴더를 먼저 정해 주세요. 설정에서 정할 수 있습니다.', true);
-  const bad = []; let n = 0, at = ''; for (const f of fs) try { at = await D.writeNew(folder, `${RAW}/${p.path}/${f.name.replace(/[\\/:*?"<>|]/g, ' ')}`, f); n++; } catch (e) { console.error(e); bad.push(f); }
+  const bad = []; let n = 0, at = ''; for (const f of fs) try { at = await D.writeNew(folder, `${p.path}/${f.name.replace(/[\\/:*?"<>|]/g, ' ')}`, f); n++; } catch (e) { console.error(e); bad.push(f); }
   if (n) { try { localStorage.setItem('lawpack-putdirs', JSON.stringify([p.path, ...recent().filter(x => x !== p.path)].slice(0, 6))); } catch {} drawRecent(); }
   held = bad; drawHeld(); if (!bad.length) $('t-text').value = ''; say0(`${n ? `파일 ${n}개를 넣었습니다: ${folder.name} > ${at.split('/').slice(0, -1).join(' > ')}.` : ''}${bad.length ? ` ${bad.map(f => f.name).join(', ')}은(는) 넣지 못했습니다. 저장 폴더를 다시 연결해 주세요.` : ''}`, bad.length);
 }
@@ -518,6 +520,7 @@ function draw() {
       it.type === 'evid' ? el('div', { className: 'exgrid' },
         field(it, '증거번호', 'exhibit', { placeholder: '예: 갑 3 (비워도 됨)' }),
         choose('누가 낸 증거', it.opt.by || '', [['', '고르지 않음'], ['우리', '우리'], ['상대방', '상대방']], v => { it.opt.by = v; }),
+        choose('어디서 나온 증거', it.opt.src || '', [['', '저절로 구분'], ['당사자 제출', '당사자 제출'], ['소송절차', '소송절차 (사실조회, 감정 등)']], v => { it.opt.src = v; }),
         field(it, '입증취지 (무엇을 보여 주는 증거인지)', 'what', { placeholder: '예: 보증금을 모두 낸 사실' }),
         field(it, '사건 묶음 (같은 사건은 같은 이름)', 'group', { placeholder: '비우면 사건번호로 묶음' })) : '',
       it.type === 'opp' ? field(it, '사건 묶음 (같은 사건은 같은 이름)', 'group', { placeholder: '예: 상가 명도 A' }) : '',
@@ -762,7 +765,7 @@ async function maskedDocs(src = lib) {
     try {
       const d = await maskedDoc(it), base = C.safe((it.dir || touch(it)(it.res.dir)).split('/').pop(), 60); at = cs.of(it); let n = base, k = 2; while (used.has(`${at}/${n}`)) n = `${base} ${k++}`; used.add(`${at}/${n}`);
       it.docNew = `${at}/${n}_비식별.${d.ext}`;
-      out.push([it.docNew, d.blob]);
+      out.push([it.docNew, d.blob, it]);
       if (d.pics) warns.push(`${it.file.name}: 안에 든 그림 ${d.pics}개는 도장이나 얼굴이 보일 수 있어 비웠습니다. 원본은 그대로 있습니다.`);
       if (d.warn.length) warns.push(`${it.file.name}: ${d.warn.map(w => /^남은/.test(w) ? `가리지 못하고 ${w}. 직접 지워 주세요.` : `${w} 안의 글자는 가리지 못합니다. 확인해 주세요.`).join(' ')}`);
     } catch (e) { console.error(e); warns.push(`${it.file.name}: 비식별 문서를 만들지 못했습니다. ${/[가-힣]/.test(e.message) ? e.message : ''}`); }
@@ -773,7 +776,8 @@ async function maskedDocs(src = lib) {
 
 /* ---------- 저장 ---------- */
 let docDirs = {}, docNames = new Map(), lib = {}, folder = null, waiting = null, drafts = [], disk = {};
-const LIB = '법률자료', DOC = '비식별문서', DRAFT = DOC + '/확인전', WORD = '서면초안_실명포함', SEND = 'Claude에게_보낼_파일', KEEP = '초안보관', BACK = '이름대조표_백업';
+const LIB = `${T.SYS}/법률자료`, SEND = `${T.SYS}/Claude에게_보낼_파일`, KEEP = `${T.SYS}/초안보관`, BACK = `${T.SYS}/이름대조표_백업`, ROOT = '또 하나의 나';
+const show = p => p.replaceAll('/', ' > '), put1 = (p, b) => D.write(folder, p, b);
 // 폴더가 정해져 있으면 그 안에, 아니면 다운로드로. 어디에 두었는지 돌려준다
 async function deliver(path, blob) {
   path = path.split('/').map(p => p.replace(/[\\:*?"<>|]/g, ' ').trim()).filter(Boolean).join('/');
@@ -790,7 +794,7 @@ function drawFolder() {
   $('save').textContent = folder ? '확인한 것으로 저장' : can ? '저장 폴더를 정하고 저장' : '묶음 내려받기 (zip)'; $('zip').hidden = !can;
 }
 async function connect(h) {
-  if ([LIB, DOC, WORD, SEND, BACK].includes(h.name)) { note(`"${h.name}" 안이 아니라 그 바깥 폴더를 골라 주세요.`); return false; }
+  if (T.INSIDE.includes(h.name)) { note(`"${h.name}" 안이 아니라 그 바깥 폴더를 골라 주세요.`); return false; }
   if (await D.allow(h) !== 'granted') { note('폴더에 저장하도록 허용해야 쓸 수 있습니다.'); return false; }
   folder = h; waiting = null; await D.remember(h); await loadFolder(); drawFolder(); if (!MINI) await drawBack(); return true;
 }
@@ -799,28 +803,45 @@ const wordKey = l => ownKey(Object.fromEntries(l.map(([p, t]) => [p, t.replace(/
 const wordsSaved = () => { try { return !hasMine() || localStorage.getItem('lawpack-words') === wordKey(ownFiles()); } catch { return false; } };
 async function loadFolder() {
   if (MINI) return;
+  const moved = await fromOld().catch(e => { console.error(e); return '예전 폴더를 새 자리로 옮기다 멈췄습니다. 옛 폴더는 그대로 있습니다. 열어 둔 파일을 닫고 프로그램을 다시 열어 주세요.'; });
+  await D.mkdirs(folder, T.TOP); await caseBoxes(ledger.map(r => caseDir(r.id)));
   disk = await D.readMd(folder, LIB); const files = C.toMem(disk); lib = { ...files }; drawAsk();
-  await syncDrafts(); if (!Object.keys(files).length) return;
+  await syncDrafts(); if (!Object.keys(files).length) return moved && note(moved);
   // 지난번 저장한 뒤 폴더의 내 글이 바뀌지 않았으면 화면의 글이 최신이다
   let same = false; try { same = localStorage.getItem('lawpack-synced') === ownKey(files) && hasMine(); } catch {}
   if (same) Object.keys(files).filter(isOwn).forEach(p => delete files[p]); else takeMine(files);
-  base = files; note(`폴더에서 자료 파일 ${C.buildIndex(files).count}개, 노하우 ${myself().know}개, 진행 사건 ${cases.length}건을 불러왔습니다.`); draw();
+  base = files; note(`폴더에서 자료 파일 ${C.buildIndex(files).count}개, 노하우 ${myself().know}개, 진행 사건 ${cases.length}건을 불러왔습니다.${moved ? '\n' + moved : ''}`); draw();
 }
-const choose2 = async () => { try { return await connect(await D.pick()); } catch (e) { if (e.name !== 'AbortError') { console.error(e); note('이 폴더는 쓸 수 없습니다. 바탕화면이나 문서 안에 새 폴더를 만들어 골라 주세요.'); } return false; } };
+// 비어 있거나 전에 쓰던 폴더면 그대로 쓰고, 다른 파일이 있는 폴더면 그 안에 새 폴더를 하나 만든다
+async function rootIn(h) {
+  if (T.INSIDE.includes(h.name) || await D.allow(h) !== 'granted') return h; const l = (await D.names(h)).filter(n => !/^(?:desktop\.ini|\.DS_Store|Thumbs\.db)$/i.test(n)), n = C.safe($('rootname').value || ROOT, 40);
+  return !l.length || l.some(T.isOurs) || h.name === n ? h : h.getDirectoryHandle(n, { create: true });
+}
+// 예전 짜임으로 저장한 것이 있으면 새 자리에 한 벌 복사한다. 옛 폴더는 손대지 않는다
+async function fromOld() {
+  const mark = `${T.SYS}/옛 폴더에서 옮겨 온 날.txt`, top = await D.names(folder); if (!top.includes('법률자료') || await D.has(folder, mark)) return '';
+  const kinds = Object.values(C.KINDS).map(k => k.dir); let n = 0; for (const t of ['법률자료', '초안보관', '이름대조표_백업', '비식별문서', '서면초안_실명포함', '원본_실명포함']) for (const [p, f] of await D.list(folder, t)) { const to = T.fromOld(t, p, kinds); if (to && to !== `${t}/${p}` && !await D.has(folder, to)) { await D.write(folder, to, f); n++; } }
+  await D.write(folder, mark, today()); return `폴더 짜임이 바뀌어, 예전에 저장한 파일 ${n}개를 새 자리에 복사했습니다. 옛 폴더(법률자료, 비식별문서 등)는 그대로 두었으니 새 폴더를 확인한 뒤 지우셔도 됩니다. 실명이 든 파일도 있으니 Claude에는 올리지 마세요.`;
+}
+const caseBoxes = dirs => D.mkdirs(folder, [...dirs].flatMap(T.caseFolders)).catch(e => console.error(e));
+const choose2 = async () => { try { return await connect(await rootIn(await D.pick())); } catch (e) { if (e.name !== 'AbortError') { console.error(e); note('이 폴더는 쓸 수 없습니다. 바탕화면이나 문서 안에 새 폴더를 만들어 골라 주세요.'); } return false; } };
 // 확인하기 전 사본: 넣자마자 저장되지만 "확인전" 폴더에 따로 둔다
+const dirsOf = docs => new Set(docs.filter(d => !d[0].startsWith('참고 자료/')).map(d => d[0].split('/').slice(0, -2).join('/')));
 async function saveDraft() {
   if (!folder || !items.some(i => i.done && i.hits)) return;
   try {
-    const docs = await maskedDocs(); for (const p of drafts) await D.remove(folder, p); drafts = [];
-    for (const [n, b] of docs) { await D.write(folder, `${DRAFT}/${n}`, b); drafts.push(`${DRAFT}/${n}`); }
-    say(`비식별한 문서 ${docs.length}개를 ${folder.name} > ${DOC} > 확인전 폴더에 저장했습니다. 아래를 확인하고 저장하면 "확인전"에서 나옵니다.`);
+    const docs = (await maskedDocs()).filter(([, , it]) => it.okRes !== it.res); for (const p of drafts) await D.remove(folder, p); drafts = [];
+    for (const [n, b] of docs) { const p = T.docPath(n, T.WAIT); if (!p.includes(T.WAIT)) continue; await put1(p, b); drafts.push(p); } await caseBoxes(dirsOf(docs)); if (!docs.length) return;
+    say(`비식별한 문서 ${docs.length}개를 ${folder.name} > ${[...dirsOf(docs)].map(d => show(T.home(d))).slice(0, 3).join(', ') || show(T.GOT)} > 비식별문서 > 확인전에 저장했습니다. 아래를 확인하고 저장하면 "확인후"로 옮깁니다.`);
   } catch (e) { console.error(e); say('확인 전 사본을 저장하지 못했습니다. 폴더를 다시 연결하거나, 열려 있는 파일을 닫아 주세요.', true); }
 }
 // 이름표가 바뀐 사건은 앞서 저장한 비식별 문서의 이름표도 함께 바꾼다
+const COPY = [T.MINE, T.STYLE];
 async function moveDocs(now) {
   const was = stored('casedir', {}), todo = Object.keys(was).map(k => [k, was[k], docDirs[docNames.get(k) || k]]).filter(([, a, b]) => a && b && a !== b);
   for (const [k, a, b] of todo) {
-    for (const [p, file] of await D.list(folder, `${DOC}/${a}`)) { if (!now.has(`${b}/${p}`)) await D.write(folder, `${DOC}/${b}/${p}`, new Blob([await file.arrayBuffer()])); await D.remove(folder, `${DOC}/${a}/${p}`); }
+    for (const [p, file] of await D.list(folder, T.home(a))) { const to = `${T.home(b)}/${p}`; if (p.startsWith(T.RAW)) await D.writeOnce(folder, to, file); else if (!now.has(to)) await D.write(folder, to, new Blob([await file.arrayBuffer()])); await D.remove(folder, `${T.home(a)}/${p}`); }
+    const x = a.split('/').pop(), y = b.split('/').pop(); if (x !== y) for (const top of COPY) for (const [p, file] of await D.list(folder, top)) { const q = p.split('/'), f = q.pop(); if (!f.startsWith(x + '_')) continue; const to = [top, ...q, y + f.slice(x.length)].join('/'); if (!now.has(to)) await D.write(folder, to, new Blob([await file.arrayBuffer()])); await D.remove(folder, `${top}/${p}`); }
     if (docNames.get(k)) delete docDirs[k];
   }
 }
@@ -828,38 +849,59 @@ async function redoDocs(now) {
   for (const t of people.filter(t => t.keys.length)) {
     const todo = Object.keys(t.moved).filter(k => !(t.redone || []).includes(k)); if (!todo.length) continue;
     const g = P.relabel(Object.fromEntries(todo.map(k => [k, t.moved[k]]))), f = x => P.josa(g(x));
-    for (const d of new Set(t.keys.map(k => docDirs[k.replace(/^g:/, '')]).filter(Boolean))) for (const [p, file] of await D.list(folder, `${DOC}/${d}`)) {
-      const q = `${d}/${p}`, ext = p.split('.').pop().toLowerCase(); if (now.has(q) || !/^(docx|hwpx)$/.test(ext)) continue;
-      const { blob } = await O.maskOffice(file, ext, f), to = f(q); await D.write(folder, `${DOC}/${to}`, blob); if (to !== q) await D.remove(folder, `${DOC}/${q}`);
+    for (const d of new Set(t.keys.map(k => docDirs[k.replace(/^g:/, '')]).filter(Boolean))) {
+      const mine = d.split('/').pop() + '_', all = [[`${T.home(d)}/${T.DONE}`, () => true], ...COPY.map(c => [c, p => p.split('/').pop().startsWith(mine)])];
+      for (const [top, ok] of all) for (const [p, file] of await D.list(folder, top)) {
+        const q = `${top}/${p}`, ext = p.split('.').pop().toLowerCase(); if (!ok(p) || now.has(q) || !/^(docx|hwpx)$/.test(ext)) continue;
+        const { blob } = await O.maskOffice(file, ext, f), to = `${top}/${f(p)}`; await D.write(folder, to, blob); if (to !== q) await D.remove(folder, q);
+      }
     }
     t.redone = [...(t.redone || []), ...todo];
   }
 }
+// 원본도 사건 폴더의 제자리에 한 벌 둔다. 책과 자료집은 법률자료집에 둔다
+const srcOf = it => it.opt.src || (T.fromCourt(`${it.file.name.normalize('NFC')}\n${(it.flat || []).slice(0, 12).map(x => x.t).join('\n')}`) ? '소송절차' : '당사자 제출');
+async function saveOriginals(docs) {
+  const at = new Map(items.filter(i => i.docNew).map(i => [i, i.docNew])); let n = 0;
+  for (const it of items) {
+    if (!it.done || it.pre || ['digest', 'fix'].includes(it.type)) continue;
+    const box = T.rawBox(it.type, srcOf(it)), name = it.file.name.replace(/[\\/:*?"<>|]/g, ' '), to = box ? at.get(it) && `${T.home(at.get(it).split('/').slice(0, -2).join('/'))}/${T.RAW}/${box}` : it.type === 'coll' ? T.LAW : it.type === 'book' ? `${T.LAW}/책` : ['note', 'exam'].includes(it.type) ? T.MY.learn : '';
+    if (to && box) n++; if (!to || it.rawTo === to) continue; const old = it.rawAt, [p, fresh] = await D.writeOnce(folder, `${to}/${name}`, it.file); it.rawAt = fresh ? p : ''; it.rawTo = to; if (old && old !== p) await D.remove(folder, old); // 내가 넣은 것만 치운다
+    
+  }
+  return n;
+}
+// 결과를 나중에 적은 사건의 판결문은 승소·패소로 옮긴다
+async function sortWins(now) {
+  const l = await D.list(folder, T.MINE); for (const c of cases.filter(c => C.OUTCOMES.includes(c.outcome))) { const pre = caseDir(c.name).split('/').pop() + '_', to = T.winBox(c.outcome); for (const [p, file] of l) { const q = p.split('/'), f = q.pop(), at = `${T.MINE}/${p}`; if (q[0] === '홍보' || !f.startsWith(pre) || now.has(at) || `${to}/${f}` === at) continue; await D.write(folder, `${to}/${f}`, new Blob([await file.arrayBuffer()])); await D.remove(folder, at); } }
+}
+const wordOf = t => O.makeDocx(t.replace(/^---[\s\S]*?\n---\s*/, '').split('\n').map(l => ({ b: /^\s*#{1,6}\s/.test(l), t: l.replace(/^\s*#{1,6}\s+/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trimEnd() })));
 async function saveAll() {
   if (!lastLook()) return;
   if (!folder && !await (waiting ? connect(waiting) : choose2())) return;
   $('save').disabled = true; say('저장하는 중…');
   try {
     mineText = ownFiles(); const files = pack(), docs = await maskedDocs(files);
-    const out = C.toDisk(files); for (const p in out) if (disk[p] !== out[p]) await D.write(folder, `${LIB}/${p}`, out[p]);
-    for (const p in disk) if (!(p in out)) await D.remove(folder, `${LIB}/${p}`);
-    for (const [n, b] of docs) await D.write(folder, `${DOC}/${n}`, b);
+    const out = C.toDisk(files); const mem = p => C.memPath(p), glass = (o, p) => o[p] ? T.mirror(mem(p), C.parseMeta(o[p]), C.STR_AREA) : '';
+    for (const p in out) if (disk[p] !== out[p]) { await D.write(folder, `${LIB}/${p}`, out[p]); const g0 = glass(disk, p), g = glass(out, p); if (g0 && g0 !== g) await D.remove(folder, g0); if (g) await put1(g, await wordOf(out[p])); }
+    for (const p in disk) if (!(p in out)) { await D.remove(folder, `${LIB}/${p}`); if (glass(disk, p)) await D.remove(folder, glass(disk, p)); }
+    const spots = new Map(docs.map(([n, , it]) => [n, [T.docPath(n), ...T.copies(n, it.type, { outcome: it.opt.outcome || cases.find(c => c.name === it.opt.group)?.outcome, kind: metaOf(it)['서면 종류'] })]])); for (const [n, b] of docs) for (const p of spots.get(n)) await put1(p, b);
     // 분류나 사건을 고쳐 다시 저장하면 방금 만든 예전 자리의 사본은 치운다
-    const now = new Set(docs.map(d => d[0])); for (const it of items) if (it.docNew && now.has(it.docNew)) { if (it.docAt && it.docAt !== it.docNew && !now.has(it.docAt)) await D.remove(folder, `${DOC}/${it.docAt}`); it.docAt = it.docNew; }
+    const now = new Set([...spots.values()].flat()); for (const it of items) if (spots.has(it.docNew)) { const l = spots.get(it.docNew); for (const p of it.docAt || []) if (!l.includes(p) && !now.has(p)) await D.remove(folder, p); it.docAt = l; it.okRes = it.res; }
     await moveDocs(now); try { localStorage.setItem('lawpack-casedir', JSON.stringify(docDirs)); } catch {}
     for (const p of drafts) await D.remove(folder, p); drafts = [];
-    await redoDocs(now); savePeople(); const bk = await backup();
+    await redoDocs(now); const raws = await saveOriginals(docs); await sortWins(now); await caseBoxes(dirsOf(docs)); await D.mkdirs(folder, T.TOP); savePeople(); const bk = await backup();
     disk = out; lib = { ...files }; drawAsk(); base = Object.fromEntries(Object.entries(files).filter(([p]) => !isOwn(p)));
     try { localStorage.setItem('lawpack-synced', ownKey(files)); localStorage.setItem('lawpack-own', ownKey(Object.fromEntries(mineText))); localStorage.setItem('lawpack-words', wordKey(mineText)); localStorage.removeItem('lawpack-gone'); } catch {}
-    oneTap = false; chime(true); say(`저장했습니다. ${folder.name} > ${LIB}${docs.length ? `, ${DOC}(${docs.length}개: ${[...new Set(docs.map(d => d[0].split('/').slice(0, -2).join(' > ')))].slice(0, 4).join(', ')})` : ''}${bk ? ' ' + bk : ''}`);
+    oneTap = false; chime(true); say(`저장했습니다. ${folder.name}${docs.length ? ` > ${[...new Set([...dirsOf(docs)].map(d => show(T.home(d))))].slice(0, 4).join(', ') || show(T.GOT)} (비식별문서 ${docs.length}개${raws ? `, 원본 ${raws}개` : ''})` : ''}${bk ? ' ' + bk : ''}`);
   } catch (e) { console.error(e); say('저장하지 못했습니다. 워드나 한글에서 열어 둔 파일을 닫고 다시 눌러 주세요.', true); }
   gate(); drawDirty(); if (after && $('dirty').hidden) { const f = after; after = null; f(); }
 }
 async function saveZip() {
   if (!lastLook()) return;
   mineText = ownFiles(); const files = pack(), docs = await maskedDocs(files), z = new JSZip();
-  const out = C.toDisk(files); for (const p of Object.keys(out).sort()) z.file(`${LIB}/${p}`, out[p]);
-  for (const [n, b] of docs) z.file(`${DOC}/${n}`, b);
+  const out = C.toDisk(files); for (const p of Object.keys(out).sort()) z.file(`법률자료/${p}`, out[p]);
+  for (const [n, b] of docs) z.file(`비식별문서/${n}`, b);
   const a = el('a', { href: URL.createObjectURL(await z.generateAsync({ type: 'blob', compression: 'DEFLATE' })), download: '법률자료.zip' }); document.body.append(a); a.click(); a.remove(); lib = { ...files }; drawAsk();
   savePeople(); try { localStorage.setItem('lawpack-own', ownKey(Object.fromEntries(mineText))); localStorage.setItem('lawpack-words', wordKey(mineText)); } catch {} drawDirty(); if (after) { const f = after; after = null; f(); }
 }
@@ -883,7 +925,7 @@ async function backup() {
 async function drawBack() {
   const k = B.can() && await D.get('bkey'), l = await baks(), none = blank(table());
   $('bk-no').hidden = B.can(); $('bk-main').hidden = !B.can();
-  $('bk-st').textContent = k ? `백업이 켜져 있습니다. ${l.length ? `마지막 백업: ${l[0][0].slice(6, 16)} (저장 폴더 > ${BACK})` : folder ? '다음에 저장할 때 백업합니다.' : '저장 폴더를 정하면 저장할 때마다 백업합니다.'}` : '백업이 꺼져 있습니다. 비밀번호를 정하면 켜집니다.';
+  $('bk-st').textContent = k ? `백업이 켜져 있습니다. ${l.length ? `마지막 백업: ${l[0][0].slice(6, 16)} (저장 폴더 > ${show(BACK)})` : folder ? '다음에 저장할 때 백업합니다.' : '저장 폴더를 정하면 저장할 때마다 백업합니다.'}` : '백업이 꺼져 있습니다. 비밀번호를 정하면 켜집니다.';
   $('bk-st').className = k ? 'good' : 'need'; $('bk-down').hidden = !k; $('bk-downh').hidden = !k; $('bk-pwb').open = !k; $('bk-pws').textContent = k ? '비밀번호 바꾸기' : '비밀번호 정하기'; $('bk-go').textContent = k ? '새 비밀번호로 바꾸기' : '백업 켜기';
   const was = $('bk-pick').value; $('bk-pick').replaceChildren(...l.map(([n]) => el('option', { value: n, textContent: `저장 폴더의 백업 ${n.slice(6, 16)}` })), el('option', { value: '', textContent: '다른 곳의 파일 고르기' })); if (l.some(x => x[0] === was)) $('bk-pick').value = was; $('bk-pick').onchange();
   $('bk-undo').hidden = !stored('before', null); $('bk-al').hidden = !(none && l.length); if (none && l.length) $('bk-get').open = true;
@@ -1318,7 +1360,7 @@ let myDrafts = stored('drafts', []).map(d => ({ no: 1, ...d }));
 const keepDrafts = l => { myDrafts = l; for (let n = 60; n > 0; n = n >> 1) try { localStorage.setItem('lawpack-drafts', JSON.stringify(l.slice(0, n))); return; } catch {} };
 const draftName = d => `${d.date} ${d.what.replace(/[\\/:*?"<>|]/g, ' ')}_초안${d.no}`, draftKey = d => [d.name, d.what, d.date, d.no].join('|');
 // 사건 폴더 이름은 비식별문서와 똑같이 쓴다
-const caseDir = n => { const c = cases.find(x => x.name === n), g = A.groups(lib).get(n); return !n ? '사건 미정' : { ...stored('casedir', {}), ...docDirs }[n] || `${(C.KINDS[rowOf(n)?.kind || c?.kind || g?.kind] || C.KINDS['그 밖']).dir}/${C.safe(n, 50)}`; };
+const caseDir = n => { const c = cases.find(x => x.name === n), g = A.groups(lib).get(n); return !n ? '그 밖/사건 미정' : { ...stored('casedir', {}), ...docDirs }[n] || `${(C.KINDS[rowOf(n)?.kind || c?.kind || g?.kind] || C.KINDS['그 밖']).dir}/${C.safe(n, 50)}`; };
 const draftFile = d => `${KEEP}/${caseDir(d.name)}/${draftName(d)}.md`;
 const draftMd = d => `---\n사건: ${d.name}\n서면 종류: ${d.what}\n날짜: ${d.date}\n차례: ${d.no}\n---\n\n${d.text}\n`;
 async function syncDrafts() {
@@ -1377,7 +1419,7 @@ async function draftWord(d, src) {
   const lone = [...new Set(t.match(/(?<![가-힣])(?:원고|피고인|피고|신청인|피신청인|청구인|고소인|피의자|의뢰인|상대방|관련인|증인|가족|회사|상호|대화자|가림)(?:회사)?\d+(?:-\d+)?/g) || [])];
   const ps = t.split('\n').map(l => ({ b: /^\s*#{1,6}\s/.test(l) || /^\s*\*\*[^*]+\*\*\s*$/.test(l), t: l.replace(/^\s*#{1,6}\s+/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trimEnd() })).filter((l, i, a) => l.t || a[i - 1]?.t).filter(l => !/^\s*-{3,}\s*$/.test(l.t));
   const ext = src && /\.(docx|hwpx)$/i.exec(src.name)?.[1].toLowerCase(); let same = null; if (ext) try { same = await O.backOffice(src, ext, x => P.unmask(x, all)); } catch (e) { console.error(e); }
-  const at = await deliver(`${WORD}/${caseDir(d.name)}/${draftName(d)}.${same ? ext : 'docx'}`, same || await O.makeDocx(ps)), left = (t.match(/\[확인 필요[^\]]*\]/g) || []).length;
+  const at = await deliver(`${T.home(caseDir(d.name || ''))}/${T.RAW}/${T.BOX[3]}/${draftName(d)}.${same ? ext : 'docx'}`, same || await O.makeDocx(ps)), left = (t.match(/\[확인 필요[^\]]*\]/g) || []).length;
   return `실명으로 되돌린 파일: ${at}.${left ? ` [확인 필요] 표시가 ${left}곳 있습니다.` : ''}${lone.length ? ` 실제 이름을 몰라 그대로 둔 이름표: ${lone.join(', ')}. "이름을 직접 정해서 되돌리기"에 적고 목록에서 다시 받으세요.` : ''} 이름이 맞게 돌아왔는지, 판례와 사실은 내기 전에 원문으로 확인하세요.`;
 }
 // 초안의 이름표(원고3-1)와 제목으로 어느 사건의 무슨 서면인지 알아낸다
