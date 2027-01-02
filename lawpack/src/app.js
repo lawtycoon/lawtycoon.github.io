@@ -491,7 +491,7 @@ document.querySelectorAll('.seg [data-do]').forEach(b => { b.onclick = () => set
 function rawPath(text) {
   const t = text.normalize('NFC').trim().replace(/\s*(?:이라는|라는)?\s*(?:폴더)?(?:에다가|에다|에|으로|로)?\s*(?:좀\s*)?(?:넣어|저장해|보관해|옮겨)\s*(?:줘|주세요|놔|둬)?\s*[.!]?$/, '').replace(/\s*폴더$/, '').trim(), f = G.find(ledger, t);
   if (f.hit.length > 1) return { many: f.hit }; if (f.said && !f.hit.length) return { none: f.said };
-  const r = f.hit[0] || (!t || T.boxOf(t) && !T.topOf(t) && t.length < 12) && rowOf(caseName()); if (!r && T.topOf(t)) return { path: T.topOf(t) }; if (!r) return t ? { path: t.split(/[\/\\]/).map(x => C.safe(x, 50)).filter(Boolean).join('/') } : {};
+  const r = f.hit[0] || (!t || T.boxOf(t) && !T.topOf(t) && t.length < 12) && rowOf(caseName()); if (!r && T.topOf(t)) return { path: T.topOf(t) }; if (!r) return t ? { path: T.renum(t.split(/[\/\\]/).map(x => C.safe(x, 50)).filter(Boolean).join('/')) } : {};
   let rest = f.hit[0] ? t.replace(f.said || '', ' ') : t; for (const w of f.said ? [] : [...G.nos(r), r.nick, ...G.people(r)]) if (w) rest = rest.replace(w, ' '); rest = rest.replace(/(?<![가-힣])사건(?![가-힣])/g, ' ').replace(/\s+/g, ' ').trim();
   const b = T.boxOf(rest) || (!rest && G.isTalk(r.id) ? T.BOX[0] : ''); return { path: `${T.home(caseDir(r.id))}/${T.RAW}${b ? '/' + b : rest ? '/' + C.safe(rest, 50) : ''}` };
 }
@@ -969,8 +969,17 @@ async function fromOld() {
   const kinds = Object.values(C.KINDS).map(k => k.dir); let n = 0; for (const t of ['법률자료', '초안보관', '이름대조표_백업', '비식별문서', '서면초안_실명포함', '원본_실명포함']) for (const [p, f] of await D.list(folder, t)) { const to = T.fromOld(t, p, kinds); if (to && to !== `${t}/${p}` && !await D.has(folder, to)) { await D.write(folder, to, f); n++; } }
   await D.write(folder, mark, today()); return `폴더 짜임이 바뀌어, 예전에 저장한 파일 ${n}개를 새 자리에 복사했습니다. 옛 폴더(법률자료, 비식별문서 등)는 그대로 두었으니 새 폴더를 확인한 뒤 지우셔도 됩니다. 실명이 든 파일도 있으니 AI에는 올리지 마세요.`;
 }
+// 번호 없는 분류 폴더(1_사건/민사)는 번호를 붙인 새 자리(1_사건/2_민사)로 옮긴다. 중간에 멈춰도 다음에 켤 때 이어서 옮긴다
+async function numberKinds() {
+  const have = await D.dirs(folder, T.CASE), at = {}; let n = 0;
+  for (const k of T.KINDS) { if (!have.includes(k)) continue; const from = `${T.CASE}/${k}`, to = T.renum(from); for (const [p, f] of await D.list(folder, from)) { const [q] = await D.writeOnce(folder, `${to}/${p}`, new Blob([await f.arrayBuffer()])); at[`${from}/${p}`] = q; await D.remove(folder, `${from}/${p}`); n++; } await D.prune(folder, from); }
+  const set = (k, x) => { try { localStorage.setItem('lawpack-' + k, JSON.stringify(x)); } catch {} }, old = stored('named', {}), dirs = recent();
+  if (Object.keys(old).some(k => T.renum(k) !== k)) set('named', Object.fromEntries(Object.entries(old).map(([k, v]) => [at[k] || T.renum(k), v]))); if (dirs.some(d => T.renum(d) !== d)) { set('putdirs', [...new Set(dirs.map(T.renum))]); drawRecent(); }
+  return n;
+}
 // "민사/민사 2027-01"로 만든 폴더는 "민사/2027-01"로 이름을 바꾼다. 새 자리에 쓴 뒤에만 옛 자리를 치운다
 async function shortNames() {
+  await numberKinds();
   const old = []; for (const { dir } of Object.values(C.KINDS)) for (const n of await D.dirs(folder, T.home(dir))) { const from = `${T.home(dir)}/${n}`, to = T.renamed(dir, n); if (from !== to) old.push([from, to]); }
   for (const [from, to] of old) { for (const [p, file] of await D.list(folder, from)) { await D.writeOnce(folder, `${to}/${p}`, new Blob([await file.arrayBuffer()])); await D.remove(folder, `${from}/${p}`); } await D.prune(folder, from); }
   if (old.length) { const l = recent().map(p => { const o = old.find(([a]) => p.startsWith(a + '/')); return o ? o[1] + p.slice(o[0].length) : p; }); try { localStorage.setItem('lawpack-putdirs', JSON.stringify([...new Set(l)])); } catch {} drawRecent(); }

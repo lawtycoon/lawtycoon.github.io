@@ -5,15 +5,19 @@ export const RAW = '원본_실명포함', DOC = '비식별문서', WAIT = `${DOC
 export const BOX = ['상담자료', '증거/당사자 제출', '증거/소송절차', '서면/서면초안', '서면/제출본', '상대방서면', '판결문'];
 export const MY = { strong: `${ME}/1_내 강점`, know: `${ME}/2_내 노하우`, past: `${ME}/3_끝난 사건 기록`, learn: `${ME}/4_배운 것` };
 export const TALK = '상담';
-export const TOP = [LAW, `${CASE}/${TALK}`, ...['민사', '형사', '가사', '행정', '학폭'].map(k => `${CASE}/${k}`), ...POST, WIN, LOSE, GOT, STYLE, ...Object.values(MY)];
+// 탐색기에서 이 차례로 보이게 번호를 붙인다: 0_상담, 1_학폭, 2_민사 …
+export const KINDS = [TALK, '학폭', '민사', '형사', '행정', '가사', '그 밖'];
+// 번호 없이 만들었던 "1_사건/민사/…"의 새 자리. 이미 번호가 있거나 사건 폴더가 아니면 그대로 돌려준다
+export const renum = p => p.replace(/^1_사건\/([^/]+)(?=\/|$)/, (m, k) => KINDS.includes(k) ? `1_사건/${KINDS.indexOf(k)}_${k}` : m);
+export const TOP = [LAW, ...KINDS.slice(0, 6).map((k, i) => `${CASE}/${i}_${k}`), ...POST, WIN, LOSE, GOT, STYLE, ...Object.values(MY)];
 export const isOurs = n => TOP.some(t => t.split('/')[0] === n) || [SYS, '법률자료', '비식별문서'].includes(n);
 export const INSIDE = [LAW, CASE, JUDG, STYLE, ME, SYS, RAW, DOC, '법률자료', '서면초안_실명포함', 'AI에게_보낼_파일', 'Claude에게_보낼_파일', '이름대조표_백업', '초안보관'];
-// 번호를 매긴 사건은 분류 폴더 안에서 번호로 시작한다: 민사/민사 2027-01 → 1_사건/민사/2027-01
+// 번호를 매긴 사건은 분류 폴더 안에서 번호로 시작한다: 민사/민사 2027-01 → 1_사건/2_민사/2027-01
 const short = dir => { const p = dir.split('/'), n = p.pop(), m = n.match(/^(.+) ((?:19|20)\d{2}-\d{2,})$/); return m && m[1] === p.join('') ? [...p, m[2]].join('/') : dir; };
-export const home = dir => `${CASE}/${short(dir).replace(/^학폭위(?=\/|$)/, '학폭')}`;
+export const home = dir => renum(`${CASE}/${short(dir).replace(/^학폭위(?=\/|$)/, '학폭')}`);
 // 잠시 "민사/민사 2027-01"로 만들었던 폴더의 새 자리. 바꿀 것이 없으면 그대로 돌려준다
 export const renamed = (k, n) => home(`${k}/${n}`);
-export const spoken = p => { const m = p.match(new RegExp(`^${CASE}/(.+?)/([^/]+)(/${RAW}.*)$`)); return (m ? (/^(?:19|20)\d{2}-\d{2,}$/.test(m[2]) ? m[1].replace('/', '') + ' ' : '') + m[2] + m[3].replace(`/${RAW}`, '') : p.replace(/^\d_/, '')).split('/').join(' › '); };
+export const spoken = p => { const m = p.match(new RegExp(`^${CASE}/(.+?)/([^/]+)(/${RAW}.*)$`)); return (m ? (/^(?:19|20)\d{2}-\d{2,}$/.test(m[2]) ? m[1].replace(/^\d_/, '').replace('/', '') + ' ' : '') + m[2] + m[3].replace(`/${RAW}`, '') : p.replace(/^\d_/, '')).split('/').join(' › '); };
 export const caseFolders = dir => [...(dir.startsWith(TALK + '/') ? BOX.slice(0, 1) : BOX).map(b => `${home(dir)}/${RAW}/${b}`), `${home(dir)}/${WAIT}`, `${home(dir)}/${DONE}`];
 // 프로그램 안의 이름(민사/민사 2027-01/증거/갑1_비식별.docx)을 실제 자리로 바꾼다
 export function docPath(n, stage = DONE, old = false) {
