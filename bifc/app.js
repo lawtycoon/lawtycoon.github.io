@@ -7,7 +7,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const copy = o => JSON.parse(JSON.stringify(o));
 
 // ---- 저장한 지도 ----
-// 지도 하나: {id, fav, own, seen:{bifc,money,video}, items:[{i,t,k,x,y,s,m}], ink:[{c,w,d}], go, step, prize}
+// 지도 하나: {id, fav, own, seen:{bifc,money,video}, ok:{어른이 확인한 줄}, items:[{i,t,k,x,y,s,m}], ink:[{c,w,d}], go, step, prize}
 // t: start 출발, chest 보물상자, place 장소, deco 스티커
 let maps = [], cur = null, view = 'home';
 try { maps = JSON.parse(localStorage.getItem(KEY)) || []; } catch { }
@@ -161,7 +161,7 @@ $('about').onclick = () => openTour('bifc');
 $('peek').onclick = $('missionSee').onclick = () => openTour('money');
 $('tour').addEventListener('close', hush);
 
-// ---- 출발 전 체크리스트 ----
+// ---- 출발 전 체크리스트 (어른이 직접 눌러 확인한다. 앱은 해 본 기록만 옆에 알려 준다) ----
 // 첫 화면에서 본 것은 SEEN 에 모았다가, 다음에 만들거나 여는 지도에 옮겨 적는다 (아이마다 따로 세려고)
 const SEEN = 'bifc-seen-1'; let seen = {};
 try { seen = JSON.parse(localStorage.getItem(SEEN)) || {}; } catch { }
@@ -171,20 +171,23 @@ function takeSeen(m) { if (!m.seen && maps.includes(m)) for (const i of m.items)
 $('tourV').addEventListener('click', e => { if (e.target.closest('.video')) saw('video'); });
 const unpicked = m => m.items.find(i => i.t === 'place' && !i.p);
 const CHECKS = [
-  ['BIFC가 뭐 하는 곳인지 봤어요', m => m.seen.bifc, '보러 가기', () => openTour('bifc')],
-  ['화폐전시관 소개를 봤어요', m => m.seen.money, '보러 가기', () => openTour('money')],
-  ['영상을 봤어요', m => m.seen.video, '보러 가기', () => openTour(cur.seen.bifc && !cur.seen.money ? 'money' : 'bifc')],
-  ['함께 갈 친구를 골랐어요', () => 1],
-  ['찾을 것을 골랐어요', m => !unpicked(m), '고르러 가기', function next() { const it = unpicked(cur); if (it) askMission(it, next); else drawCheck(); }],
-  ['지도를 예쁘게 꾸몄어요', m => m.ink.length || m.items.some(i => i.t === 'deco'), '꾸미러 가기', () => { $('check').close(); tab = 'deco'; sel = null; draw(); }],
+  ['BIFC 소개 보기', m => m.seen.bifc, '보러 가기', () => openTour('bifc')],
+  ['화폐전시관 소개 보기', m => m.seen.money, '보러 가기', () => openTour('money')],
+  ['영상 함께 보기', m => m.seen.video, '보러 가기', () => openTour(cur.seen.bifc && !cur.seen.money ? 'money' : 'bifc')],
+  ['친구 고르기', () => 1],
+  ['찾을 것 고르기', m => !unpicked(m), '하러 가기', function next() { const it = unpicked(cur); if (it) askMission(it, next); else drawCheck(); }],
+  ['지도 꾸미기', m => m.ink.length || m.items.some(i => i.t === 'deco'), '하러 가기', () => { $('check').close(); tab = 'deco'; sel = null; draw(); }],
 ];
 function drawCheck() {
-  const ok = CHECKS.map(c => !!c[1](cur)), left = ok.filter(v => !v).length;
-  $('checkL').innerHTML = CHECKS.map(([n, , go], i) => `<li class="${ok[i] ? 'ok' : ''}"><svg viewBox="0 0 40 40" role="img" aria-label="${ok[i] ? '했어요' : '아직이에요'}"><circle cx="20" cy="20" r="17"/>${ok[i] ? '<path d="M11 21l7 7 12-15"/>' : ''}</svg><span>${n}</span>${ok[i] ? '' : `<button data-go="${i}">${go}</button>`}</li>`).join('');
-  $('checkP').textContent = left ? `${left}개만 더 하면 준비 끝!` : '모두 다 했어요! 보물을 찾으러 가자!';
-  $('checkGo').textContent = left ? '그냥 출발할래' : '출발!'; $('checkGo').className = left ? '' : 'go';
+  const ok = cur.ok = cur.ok || {}, left = CHECKS.filter((c, i) => !ok[i]).length;
+  $('checkL').innerHTML = CHECKS.map(([n, did, go], i) => { const d = did(cur); return `<li class="${ok[i] ? 'ok' : ''}"><button class="tick" data-ok="${i}" role="checkbox" aria-checked="${!!ok[i]}"><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8"/>${ok[i] ? '<path d="M11 21l7 7 12-15"/>' : ''}</svg><span>${n}<small>${d ? '앱에서 했어요' : '앱에서 아직 안 했어요'}</small></span></button>${d ? '' : `<button data-go="${i}">${go}</button>`}</li>`; }).join('');
+  $('checkGo').textContent = left ? '그냥 출발' : '출발!'; $('checkGo').className = left ? '' : 'go';
 }
-$('checkL').onclick = e => { const b = e.target.closest('[data-go]'); if (b) CHECKS[b.dataset.go][3](); };
+$('checkL').onclick = e => {
+  const t = e.target.closest('[data-ok]'), b = e.target.closest('[data-go]');
+  if (t) { const k = t.dataset.ok; cur.ok[k] = cur.ok[k] ? 0 : 1; keep(); drawCheck(); document.querySelector(`[data-ok="${k}"]`).focus(); }
+  if (b) CHECKS[b.dataset.go][3]();
+};
 $('checkGo').onclick = () => { $('check').close(); cur.go = true; cur.step = 0; cur.prize = null; sel = null; keep(); draw(); };
 
 // ---- 두루마리처럼 펼쳐지는 지도 ----
@@ -419,7 +422,7 @@ $('new').onclick = () => show('pick');
 $('pickBack').onclick = $('toHome').onclick = () => show('home');
 $('next').onclick = () => {
   if (!cur.go && !cur.items.some(i => i.t === 'place')) { tab = 'place'; sel = null; draw(); $('tray').animate && !calm && $('tray').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], 400); return; }
-  if (!cur.go) { sel = null; draw(); drawCheck(); $('check').showModal(); say('출발 준비, 다 했나요? ' + $('checkP').textContent); return; }
+  if (!cur.go) { sel = null; draw(); drawCheck(); $('check').showModal(); return; }
   cur.go = false; sel = null; keep(); draw();
 };
 let doomed = null;
