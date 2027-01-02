@@ -356,7 +356,7 @@ $('adult').onclick = () => $('guide').showModal();
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 // 첫 화면 그림
-$('hero').innerHTML = `<svg viewBox="0 0 1400 760" preserveAspectRatio="xMidYMax slice" role="img" aria-label="보름달 아래 모인 친구들">${pic('b_hero', 0, 0, 1400, 760)}${at(506, 574, 264, CHARS.dino.d)}${at(700, 562, 288, CHARS.princess.d)}${at(896, 582, 252, CHARS.cat.d)}</svg>`;
+$('hero').innerHTML = `<svg viewBox="0 0 1146 768" preserveAspectRatio="xMidYMid slice" role="img" aria-label="BIFC 몰">${pic('b_hero', 0, 0, 1146, 768)}<text x="600" y="495" text-anchor="middle" font-family="Song Myung,Jua,serif" font-size="42" letter-spacing="3" fill="#4d3027">BIFC 몰</text></svg>`;
 
 // 새 판으로 바뀌어도 하던 화면을 이어서 연다
 const start = d => {

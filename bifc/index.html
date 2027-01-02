@@ -30,12 +30,11 @@ main{height:100%}
 .wrap{max-width:900px;margin:auto;padding:16px}
 
 /* 첫 화면 */
-#home{min-height:100%;background:var(--sea);color:var(--hanji)}#home button:not(#adult){color:var(--ink)}#home #new{background:var(--sun);box-shadow:0 4px 0 #b98d3c}#home #peek#peek{background:none;color:var(--sun);border:1.5px solid var(--sun)}
-#home .hero svg{width:100%;height:max(min(54vh,520px),min(62vh,46vw))}
+#home{min-height:100%;background:var(--sand) url(paper.webp)}#home #peek{background:none;border:1.5px solid var(--ink)}
+#home .hero svg{width:min(100%,92vh);margin:auto;height:min(62vh,92vw)}
 #home .wrap{text-align:center;display:grid;gap:14px;justify-items:center}
-h1{font:400 clamp(36px,9vw,56px)/1.1 "Song Myung",Jua,serif;color:var(--hanji)}h2{font-family:"Song Myung",Jua,serif}
+h1{font:400 clamp(36px,9vw,56px)/1.1 "Song Myung",Jua,serif;color:var(--ink)}h2{font-family:"Song Myung",Jua,serif}
 #home p{font-size:20px}
-.hero{position:relative}.hero::before{content:"";position:absolute;z-index:1;top:0;right:0;width:min(84%,560px);aspect-ratio:941/310;background:url(branch.webp) 0 0/100% 100%;pointer-events:none}
 #pick button,.panel button,dialog button{border:1.5px solid #dcc08a}
 #maps{display:flex;gap:14px;overflow-x:auto;max-width:100%;padding:6px 4px 12px}
 #maps div{position:relative;flex:none;width:120px}

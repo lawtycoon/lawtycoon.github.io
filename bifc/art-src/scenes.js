@@ -53,11 +53,4 @@ const SCENES = {
   candy: [800, 1000, sheet(800, 1000) + `<rect data-raw="1" width="800" height="1000" fill="#f4b9b2" opacity=".42"/>` + blob(ell(300, 420, 260, 130, '#fbe3da') + ell(560, 700, 240, 130, '#fbe3da'), 'mist') +
     `<g mask="url(#fadeT)"><path data-f="land" d="M-20 850q150-70 330-10t300-20 210 10v200H-20z" fill="#c3d2a2"/></g>` + swirl(620, 400, .9, '#c99a45', .6) + swirl(140, 690, .9, '#c99a45', .6) + swirl(420, 560, .8, '#c99a45', .5) +
     plum(-30, 12, 500, 1) + plum(470, 800, 360) + scatter(34, 303, [30, 170, 740, 760], (x, y, q, i) => petal(x, y, 1.1 + q() * .7, q() * 360, i % 3 ? '#fffaf2' : '#f7c5bd')) + sol(60, 950, .8) + sol(150, 966, .6, '#5b8666') + frame(800, 1000)],
-  // 첫 화면: 비단, 보름달, 금빛 산. 친구들은 app.js 에서, 매화 가지는 index.html 에서 얹는다. 휴대폰에는 가운데 620 정도만 보인다.
-  hero: [1400, 760, silk(1400, 957) + scatter(60, 42, [20, 20, 1360, 400], (x, y, q) => c(x, y, 1.2 + q() * 1.8, '#f3d68d')) +
-    `<circle data-raw="1" cx="700" cy="336" r="330" fill="url(#glow)" opacity=".8"/>` + c(700, 336, 240, '#fbe7b4', 'data-f="land"') +
-    // 산등성이 선을 따라 오려서 달 앞에 세운다
-    `<defs><clipPath id="ridge"><path d="M0 1392L30 1389 70 1399 110 1383 165 1385 195 1371 240 1364 275 1384 300 1405 350 1422 385 1440 410 1437 440 1427 490 1410 520 1399 560 1402 600 1382 640 1378 680 1392 700 1380 760 1372 768 1300H941V1672H0z"/></clipPath></defs>` +
-    `<g transform="translate(0 306) scale(1.488) translate(0 -1290)" clip-path="url(#ridge)"><image href="${BOK.cover}" width="941" height="1672"/></g>` +
-    `<path data-raw="1" d="M-10 716Q330 640 700 640T1410 716V770H-10z" fill="#11483c" stroke="#e0b25a" stroke-width="2.5"/>`],
 };
