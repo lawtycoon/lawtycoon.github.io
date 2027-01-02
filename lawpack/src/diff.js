@@ -1,4 +1,4 @@
-// Claude 초안과 내가 고친 최종본을 문장끼리 맞춰 고친 곳을 찾는다
+// AI 초안과 내가 고친 최종본을 문장끼리 맞춰 고친 곳을 찾는다
 // 서면 뒤에 붙은 점검표와 마크다운 표시는 서면이 아니므로 뺀다
 export function cleanDraft(t) {
   const ls = t.replace(/\r/g, '').split('\n'), bare = l => l.replace(/[#*>\s]/g, '').replace(/^\d+[).]/, '');

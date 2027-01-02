@@ -245,7 +245,7 @@ async function processFile(it, tell) {
     if (removed.length) review.push(`- 머리말·쪽번호로 보고 지운 줄 ${removed.length}개:\n${removed.slice(0, 400).map(r => '  - ' + r).join('\n')}`);
     it.stat = { scanned: scanned.length, low: low.length };
   } else paras = C.plainParagraphs(src.texts);
-  if (!paras.length && it.type === 'evid') { paras = C.plainParagraphs(['(글자가 없는 증거입니다. 사진이나 그림은 원본을 보세요.)']); review.push('- 글자를 찾지 못한 증거입니다. 입증취지를 적어 두면 Claude가 무엇인지 알 수 있습니다.'); }
+  if (!paras.length && it.type === 'evid') { paras = C.plainParagraphs(['(글자가 없는 증거입니다. 사진이나 그림은 원본을 보세요.)']); review.push('- 글자를 찾지 못한 증거입니다. 입증취지를 적어 두면 AI가 무엇인지 알 수 있습니다.'); }
   if (!paras.length) throw new Error('글자를 찾지 못했습니다. 글자 인식을 "모든 쪽"으로 바꿔 다시 해 보세요.');
   const sample = paras.slice(0, 60).map(p => p.t).join('\n'), type = it.type, jud = type === 'mine' || type === 'other', brief = C.isOurs(type);
   // 종류를 잘못 골라도 내용이 판결문·서면이거나 주민번호가 있으면 가린다
@@ -432,8 +432,8 @@ const say0 = (t, bad) => { $('t-say').textContent = t; $('t-say').className = ba
 /* ---------- 할 일 고르기: 가리기, 되돌리기, 폴더에 넣기 ---------- */
 const DO = {
   mask: ['한마디', '민사 2027-01', '가려서 저장하기', '사건을 고르거나 "민사 2027-01 답변서"처럼 적으세요. 의심되는 말만 묻고, 확인하면 그 사건 폴더에 저장합니다.'],
-  back: ['', '', '실명으로 되돌려 저장하기', '원고1-1 같은 이름표를 보고 어느 사건인지 알아냅니다. 되돌린 파일에는 실명이 있으니 Claude에 올리지 마세요.'],
-  put: ['폴더 이름', '민사 2027-01', '이 폴더에 넣기', '"민사 2027-01 증거"나 "홍보"처럼 적으세요. 가리지 않은 원본 그대로 들어가니, 넣은 파일은 Claude에 올리지 마세요. 없는 폴더는 새로 만듭니다.'] };
+  back: ['', '', '실명으로 되돌려 저장하기', '원고1-1 같은 이름표를 보고 어느 사건인지 알아냅니다. 되돌린 파일에는 실명이 있으니 AI에 올리지 마세요.'],
+  put: ['폴더 이름', '민사 2027-01', '이 폴더에 넣기', '"민사 2027-01 증거"나 "홍보"처럼 적으세요. 가리지 않은 원본 그대로 들어가니, 넣은 파일은 AI에 올리지 마세요. 없는 폴더는 새로 만듭니다.'] };
 function setDo(d) {
   doing = d; $('one').dataset.do = d; document.querySelectorAll('.seg [data-do]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.do === d)));
   const [l, p, g, t] = DO[d]; $('t-lab').textContent = l; $('t-text').placeholder = p; $('t-go').textContent = g; $('t-hint').textContent = t; $('t-textb').hidden = $('cases1').hidden = d === 'back'; $('t-pasteb').hidden = d !== 'back'; waitFor = null; $('l-ask').hidden = true; say0(''); drawRecent(); nameDay();
@@ -489,7 +489,7 @@ $('talk').onsubmit = async e => {
   e.preventDefault(); const paste = $('t-paste').value.trim();
   if (running) return say0('앞에 넣은 파일을 처리하는 중입니다. 끝나면 다시 눌러 주세요.', true); if (!held.length && !(doing === 'back' && paste)) return say0('먼저 파일을 놓아 주세요.', true);
   if (doing === 'put') return putFiles();
-  // Claude가 써 준 초안이면 가리는 것이 아니라 실명으로 되돌린다
+  // AI가 써 준 초안이면 가리는 것이 아니라 실명으로 되돌린다
   if (doing === 'back' || /초안|실명(?:으로|화)|실제\s?이름으로|되돌/.test($('t-text').value) || await allDrafts(held)) { const l = held; $('t-text').value = ''; $('t-paste').value = ''; if (paste && doing === 'back') l.push(new File([paste], '붙여 넣은 초안.md')); const dates = new Map(l.map(f => [f, dayFor(f)])); held = []; noDay(); say0('실명으로 되돌리는 중…'); return takeDrafts(l, dates); }
   const text = $('t-text').value, o = hear(text, { cases: caseNames().filter(c => !rowOf(c)), people, realNo, isName }), ref = ['coll', 'other', 'exam', 'book', 'note'].includes(o.type), fs = held;
   if (o.type === 'boss' && mode !== 'asso') o.type = 'brief';
@@ -815,7 +815,7 @@ async function maskedDocs(src = lib) {
 
 /* ---------- 저장 ---------- */
 let docDirs = {}, docNames = new Map(), lib = {}, folder = null, waiting = null, drafts = [], disk = {};
-const LIB = `${T.SYS}/법률자료`, SEND = `${T.SYS}/Claude에게_보낼_파일`, KEEP = `${T.SYS}/초안보관`, BACK = `${T.SYS}/이름대조표_백업`, ROOT = '또 하나의 나';
+const LIB = `${T.SYS}/법률자료`, SEND = `${T.SYS}/AI에게_보낼_파일`, KEEP = `${T.SYS}/초안보관`, BACK = `${T.SYS}/이름대조표_백업`, ROOT = '또 하나의 나';
 const show = p => p.replaceAll('/', ' > '), put1 = (p, b) => D.write(folder, p, b);
 // 폴더가 정해져 있으면 그 안에, 아니면 다운로드로. 어디에 두었는지 돌려준다
 async function deliver(path, blob) {
@@ -861,7 +861,7 @@ async function rootIn(h) {
 async function fromOld() {
   const mark = `${T.SYS}/옛 폴더에서 옮겨 온 날.txt`, top = await D.names(folder); if (!top.includes('법률자료') || await D.has(folder, mark)) return '';
   const kinds = Object.values(C.KINDS).map(k => k.dir); let n = 0; for (const t of ['법률자료', '초안보관', '이름대조표_백업', '비식별문서', '서면초안_실명포함', '원본_실명포함']) for (const [p, f] of await D.list(folder, t)) { const to = T.fromOld(t, p, kinds); if (to && to !== `${t}/${p}` && !await D.has(folder, to)) { await D.write(folder, to, f); n++; } }
-  await D.write(folder, mark, today()); return `폴더 짜임이 바뀌어, 예전에 저장한 파일 ${n}개를 새 자리에 복사했습니다. 옛 폴더(법률자료, 비식별문서 등)는 그대로 두었으니 새 폴더를 확인한 뒤 지우셔도 됩니다. 실명이 든 파일도 있으니 Claude에는 올리지 마세요.`;
+  await D.write(folder, mark, today()); return `폴더 짜임이 바뀌어, 예전에 저장한 파일 ${n}개를 새 자리에 복사했습니다. 옛 폴더(법률자료, 비식별문서 등)는 그대로 두었으니 새 폴더를 확인한 뒤 지우셔도 됩니다. 실명이 든 파일도 있으니 AI에는 올리지 마세요.`;
 }
 // "민사/민사 2027-01"로 만든 폴더는 "민사/2027-01"로 이름을 바꾼다. 새 자리에 쓴 뒤에만 옛 자리를 치운다
 async function shortNames() {
@@ -1080,7 +1080,7 @@ function compareBox(c) {
   return el('div', {}, el('div', { className: 'cmp' }, ...cols.map(([t, v]) => el('div', { className: v?.trim() ? '' : 'none' }, el('b', { textContent: t }), el('p', { textContent: v?.trim() || '아직 적지 않았습니다' })))),
     c.decide?.trim() ? el('p', { className: 'decide' }, el('b', { textContent: '정한 방향  ' }), c.decide) : '',
     el('div', { className: 'btns' }, el('button', { type: 'button', className: 'solid', textContent: '이 사건 서면 쓰기', onclick: () => askCase(c, 'write') }),
-      el('button', { type: 'button', className: 'x', textContent: 'Claude로 비교하기', onclick: () => askCase(c, mode === 'asso' ? 'compare2' : 'compare') })));
+      el('button', { type: 'button', className: 'x', textContent: 'AI로 비교하기', onclick: () => askCase(c, mode === 'asso' ? 'compare2' : 'compare') })));
 }
 // 저장한 글만 넘길 수 있으므로, 고친 내용이 있으면 확인하고 저장한 뒤 이어서 간다
 function askCase(c, t) {
@@ -1122,7 +1122,7 @@ function logCard(c, gs) {
     c.result ? el('p', {}, el('b', { textContent: '예전에 적은 돌아보기  ' }), c.result) : '',
     el('div', { className: 'stack' }, el('label', {}, '기록 한 줄 더하기', line), el('label', {}, '결과', res), box('court', '법원이 든 이유', '판결문에서 승패를 가른 대목'), why, box('good', '내가 잘한 것', '남보다 수월했던 일, 칭찬받은 일'), box('next', '다음에는 이렇게 한다', '그대로 할 것과 바꿀 것'), el('label', {}, '이런 사건을 다시 맡고 싶나요?', like)),
     el('div', { className: 'btns' }, el('button', { type: 'button', className: 'solid', textContent: '기록 저장', onclick: () => { openLog.add(c.id); keep(); drawLogs(); note(`"${c.name}" 기록을 남겼습니다. 폴더에도 남기려면 메뉴의 "적은 글 저장"을 눌러 주세요.`); } }),
-      el('button', { type: 'button', textContent: 'Claude에게 이유 찾아 달라고 하기', onclick: () => { keep(); askCase(c, 'why'); } }),
+      el('button', { type: 'button', textContent: 'AI에게 이유 찾아 달라고 하기', onclick: () => { keep(); askCase(c, 'why'); } }),
       el('button', { type: 'button', textContent: '노하우로 옮기기', onclick: () => { keep(); if (!c.next?.trim()) { ok.hidden = false; ok.textContent = '"다음에는 이렇게 한다"를 먼저 적어 주세요.'; return; } toKnow(c); } })), ok);
   return d;
 }
@@ -1328,12 +1328,12 @@ $('chime').value = stored('chime', 'on'); $('chime').onchange = e => { try { loc
 (function air() { setTimeout(() => { if ($('chime').value === 'air' && !document.hidden && au) chime(true); air(); }, 45000 + Math.random() * 60000); })();
 for (const k of ['theme', 'zoom']) $(k).onchange = e => { try { localStorage.setItem('lawpack-' + k, JSON.stringify(e.target.value)); } catch {} look(); };
 
-/* ---------- Claude에 묻기 ---------- */
+/* ---------- AI에 묻기 ---------- */
 let task = 'write', picked = new Set();
 function drawAsk(keep) {
   drawLearn();   $('s-count').textContent = countText('7_');
   const H = { think: ['또 하나의 나에게 묻기', '쌓아 둔 지식과 노하우, 겪은 사건을 묶어 나처럼 판단해 달라고 합니다.', 'me'], grow: ['강점과 넓혀 갈 방향 묻기', '겪은 사건과 적어 둔 글을 묶어 내 강점을 찾아 달라고 합니다.', 'grow'] }[task], V = $('v-claude');
-  V.querySelector('h2').firstChild.textContent = H ? H[0] : '내 문체로 쓰기'; V.querySelector('.lead').textContent = H ? H[1] : '사건과 서면 종류만 고르면 앞에서 넣은 것을 모두 묶습니다. Claude가 내 문체를 적용해 씁니다.'; V.classList.toggle('mine', !!H);
+  V.querySelector('h2').firstChild.textContent = H ? H[0] : '내 문체로 쓰기'; V.querySelector('.lead').textContent = H ? H[1] : '사건과 서면 종류만 고르면 앞에서 넣은 것을 모두 묶습니다. AI가 내 문체를 적용해 씁니다.'; V.classList.toggle('mine', !!H);
   if (!V.hidden) document.querySelectorAll('nav [data-v]').forEach(b => { b.dataset.v === (H ? H[2] : 'claude') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   const has = Object.keys(lib).some(p => /^[0-9A-D]_|^00_나의/.test(p)); $('a-empty').hidden = has; $('a-body').hidden = !has; if (!has) return;
   const gs = A.groups(lib), cur = $('a-case').value;
@@ -1341,7 +1341,7 @@ function drawAsk(keep) {
   const card = ([k, t, d]) => el('button', { type: 'button', className: 'task', ariaPressed: String(task === k), onclick: () => { task = k; drawAsk(); } }, el('b', { textContent: t }), el('span', { textContent: d }));
   $('a-tasks').replaceChildren(...A.GROUPS.map(([h, ks]) => el('div', { className: 'tg' }, el('h3', { textContent: h }), ...ks.map(k => A.TASKS.find(x => x[0] === k)).filter(x => !x[5] || x[5] === mode).map(card))));
   const w = task === 'write', g = gs.get($('a-case').value), now = A.TASKS.find(x => x[0] === task)[1];
-  ['a-whatb', 'a-check', 'a-back'].forEach(i => { $(i).hidden = !w; }); const me1 = task === 'grow' || task === 'think'; $('a-self').hidden = !me1; if (me1) { $('a-selft').textContent = task === 'grow' ? 'Claude의 답을 복사해 "내 강점 찾기"에 남기면, 다음에 물을 때 그때와 견주어 봅니다.' : '답에서 "맞아, 나는 이렇게 하지" 싶은 것은 노하우로 남기세요. 또 하나의 나가 그만큼 자랍니다.'; $('a-tome').textContent = task === 'grow' ? '강점으로 남기러 가기' : '노하우로 남기러 가기'; } $('a-other').open = !w && !H || $('a-other').open && !!keep; $('a-now').textContent = w ? '다른 일 시키기 (상대방 반박, 방향 비교, 문체 배우기 등)' : `지금 고른 일: ${now}`; $('a-old').hidden = wordsSaved();
+  ['a-whatb', 'a-check', 'a-back'].forEach(i => { $(i).hidden = !w; }); const me1 = task === 'grow' || task === 'think'; $('a-self').hidden = !me1; if (me1) { $('a-selft').textContent = task === 'grow' ? 'AI의 답을 복사해 "내 강점 찾기"에 남기면, 다음에 물을 때 그때와 견주어 봅니다.' : '답에서 "맞아, 나는 이렇게 하지" 싶은 것은 노하우로 남기세요. 또 하나의 나가 그만큼 자랍니다.'; $('a-tome').textContent = task === 'grow' ? '강점으로 남기러 가기' : '노하우로 남기러 가기'; } $('a-other').open = !w && !H || $('a-other').open && !!keep; $('a-now').textContent = w ? '다른 일 시키기 (상대방 반박, 방향 비교, 문체 배우기 등)' : `지금 고른 일: ${now}`; $('a-old').hidden = wordsSaved();
   if (w) $('a-chips').replaceChildren(...(A.BRIEFS[g?.kind] || ['준비서면', '답변서', '소장', '의견서', '내용증명']).map(t => el('button', { type: 'button', textContent: t, ariaPressed: String($('a-what').value.trim() === t), onclick: () => { $('a-what').value = t; $('a-done').hidden = true; drawAsk(); } })));
   if (!keep) picked = A.suggest(lib, task, $('a-case').value, mode, $('a-what').value.trim(), $('a-words').value);
   const tip = task === 'voice' || task === 'form'; $('a-tip').hidden = !tip; $('a-tipboss').hidden = task !== 'form'; if (tip) $('a-count').textContent = countText(task === 'form' ? 'A_' : '7_');
@@ -1389,14 +1389,14 @@ const promptText = () => {
 function drawPrompt() {
   if (task === 'write') drawCheck();
   const t = promptText(); $('a-out').value = t; const big = t.length > 120000;
-  $('a-size').textContent = `자료 ${picked.size}개 · ${t.length.toLocaleString()}자${big ? ' · 아주 깁니다. 꼭 필요한 자료만 남기면 답이 더 정확합니다.' : t.length > LONG ? ' · 길어서 파일(md)로 전달합니다.' : ''}`; $('a-go').textContent = t.length > LONG ? '파일로 받고 Claude 열기' : '복사하고 Claude 열기'; $('a-size').className = big ? 'need' : 'sub';
+  $('a-size').textContent = `자료 ${picked.size}개 · ${t.length.toLocaleString()}자${big ? ' · 아주 깁니다. 꼭 필요한 자료만 남기면 답이 더 정확합니다.' : t.length > LONG ? ' · 길어서 파일(md)로 전달합니다.' : ''}`; $('a-go').textContent = t.length > LONG ? '파일로 받고 AI 열기' : '복사하고 AI 열기'; $('a-size').className = big ? 'need' : 'sub';
   const wt = $('a-words').value.replace(/\[[^\]]*가림\]/g, ''), ns = [...new Set([...C.ownNames(wt), ...C.suspects(wt)].map(x => x.n))]; $('a-warn').hidden = !ns.length; $('a-warn').textContent = ns.length ? `실명이면 별칭으로 바꿔 주세요: ${ns.join(', ')}` : '';
 }
 // 서면 종류와 사건을 골랐는지 보고, 사건 기록에 남긴다
 const ready = () => {
   if (task !== 'write') return true; const miss = !$('a-case').value ? '사건을 먼저 골라 주세요.' : !$('a-what').value.trim() ? '어떤 서면인지 골라 주세요.' : '';
   $('a-done').hidden = !miss; $('a-done').textContent = miss; if (miss) return false;
-  logTo(`${$('a-what').value.trim()} 초안을 Claude에 시킴 (자료 ${picked.size}개)`); return true;
+  logTo(`${$('a-what').value.trim()} 초안을 AI에 시킴 (자료 ${picked.size}개)`); return true;
 };
 const logTo = t => { const cf = [...picked].find(p => p[0] === '6'), c = cf && cases.find(x => x.id === C.parseMeta(lib[cf])['번호']); if (c) { addLog(c, t); saveCards(); } };
 $('a-what').oninput = () => { document.querySelectorAll('#a-chips button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === $('a-what').value.trim()))); drawPrompt(); }; $('a-what').onchange = () => drawAsk();
@@ -1451,7 +1451,7 @@ $('x-save').onclick = async () => {
 };
 $('x-ask').onclick = () => { task = 'habit'; note(''); view('claude'); };
 $('x-keep').onclick = () => {
-  const t = $('x-ans').value.trim(); $('x-ok').hidden = false; if (!t) { $('x-ok').textContent = 'Claude의 답을 먼저 붙여 넣어 주세요.'; return; }
+  const t = $('x-ans').value.trim(); $('x-ok').hidden = false; if (!t) { $('x-ok').textContent = 'AI의 답을 먼저 붙여 넣어 주세요.'; return; }
   if (style.habit?.trim() && !confirm('지금 저장된 습관을 새 목록으로 바꿀까요?')) { $('x-ok').hidden = true; return; }
   style.habit = t.replace(/\*\*/g, ''); $('x-ans').value = ''; saveCards(); drawStyle(); draw(); drawFix(); $('x-ok').textContent = '저장했습니다. 메뉴의 "적은 글 저장"을 누르면 다음 서면부터 반영됩니다.';
 };
@@ -1491,7 +1491,7 @@ async function takeDrafts(l, dates) {
 }
 $('a-ans').oninput = () => { draftSrc = null; const w = whose($('a-ans').value); if (w.name && !$('d-case').value) drawDrafts(w.name); if (w.what) $('d-what').value = w.what; };
 $('a-docx').onclick = async () => {
-  const raw = $('a-ans').value.trim(), name = $('d-case').value, what = $('d-what').value.trim(); if (!raw) return say3('Claude의 답을 붙여 넣거나 파일을 골라 주세요.', true); if (!what) return say3('서면 종류를 적어 주세요. 예: 준비서면', true);
+  const raw = $('a-ans').value.trim(), name = $('d-case').value, what = $('d-what').value.trim(); if (!raw) return say3('AI의 답을 붙여 넣거나 파일을 골라 주세요.', true); if (!what) return say3('서면 종류를 적어 주세요. 예: 준비서면', true);
   // 파일에 실제 이름이 섞여 있어도 목록에는 가린 글만 남긴다
   const mask = people.reduce((f, t) => { const g = C.makeNameMasker(new Map([...P.seeds(t)].filter(([n, l]) => n.length > 2 && P.rank(l) > 1))); return x => g(f(x)); }, x => x), tab = tabBy(groupKey(name), name), text = hideIds(mask(tab ? C.makeNameMasker(P.seeds(tab))(raw) : raw));
   const same = myDrafts.find(d => d.name === name && d.what === what && d.text === text), d = same || { what, name, date: draftDay || today(), text, no: Math.max(0, ...myDrafts.filter(x => x.name === name && x.what === what).map(x => x.no)) + 1 };
@@ -1522,10 +1522,10 @@ function drawDrafts(pick, what) {
 $('d-case').onchange = () => drawDrafts();
 // 이보다 길면 붙여 넣기 대신 파일로 전달한다
 const LONG = 20000;
-const copy = async () => { if (!ready()) return false; try { await navigator.clipboard.writeText(promptText()); } catch { $('a-out').select(); document.execCommand('copy'); } $('a-done').hidden = false; $('a-done').textContent = '복사했습니다. Claude 대화창에 붙여 넣으세요. (Ctrl+V)'; return true; };
-// Claude가 정리한 답을 붙여 넣으면 학습 노트로 저장한다
+const copy = async () => { if (!ready()) return false; try { await navigator.clipboard.writeText(promptText()); } catch { $('a-out').select(); document.execCommand('copy'); } $('a-done').hidden = false; $('a-done').textContent = '복사했습니다. AI 대화창에 붙여 넣으세요. (Ctrl+V)'; return true; };
+// AI가 정리한 답을 붙여 넣으면 학습 노트로 저장한다
 $('a-note').onclick = async () => {
-  const t = $('a-paste').value.trim(), form = task === 'form', from = [...picked].filter(p => (form ? /^A_/ : /^[1D]_/).test(p)); if (!t || !from.length) { $('a-done').hidden = false; $('a-done').textContent = t ? form ? '대표님 서면을 골라 주세요.' : '배운 부분을 골라 주세요.' : 'Claude의 답을 먼저 붙여 넣어 주세요.'; return; }
+  const t = $('a-paste').value.trim(), form = task === 'form', from = [...picked].filter(p => (form ? /^A_/ : /^[1D]_/).test(p)); if (!t || !from.length) { $('a-done').hidden = false; $('a-done').textContent = t ? form ? '대표님 서면을 골라 주세요.' : '배운 부분을 골라 주세요.' : 'AI의 답을 먼저 붙여 넣어 주세요.'; return; }
   const m0 = C.parseMeta(lib[from[0]]), part = from[0].split('/').pop().replace(/^\d+_|\.md$/g, ''), title = form ? `대표님 서식 ${new Date().toLocaleDateString('sv')}` : `${m0['서명']} - ${part}${from.length > 1 ? ` 외 ${from.length - 1}` : ''}`;
   const it = { file: new File([t], title + '.md'), type: 'digest', step: step = 'ref', hint: '', state: '', opt: { ocr: 'auto', spread: 'auto', mask: 'no', title, from_: from.map(C.diskPath) } };
   items.push(it); $('a-paste').value = ''; await run([it]); if ($('maskbox').hidden) await ($('save').onclick)();
@@ -1535,7 +1535,7 @@ $('s-go').onclick = () => { task = 'voice'; drawAsk(); view('claude'); };
 const sendFile = async () => {
   if (!ready()) return false; const name = `${today()} ${(task === 'write' ? $('a-what').value.trim() : A.TASKS.find(x => x[0] === task)[1]).replace(/\//g, ' ')}.md`, at = await deliver(`${SEND}/${name}`, new Blob([promptText()], { type: 'text/markdown' }));
   const s = '첨부한 파일을 끝까지 읽고, 그 안의 "할 일"을 그대로 해 줘.'; try { await navigator.clipboard.writeText(s); } catch {}
-  $('a-done').hidden = false; $('a-done').textContent = `파일을 만들었습니다: ${at}. 1) Claude 창에 이 파일을 끌어다 놓고 2) 붙여 넣기(Ctrl+V)를 한 뒤 보내세요. 부탁하는 말은 이미 복사해 두었습니다.`; return true;
+  $('a-done').hidden = false; $('a-done').textContent = `파일을 만들었습니다: ${at}. 1) AI 창에 이 파일을 끌어다 놓고 2) 붙여 넣기(Ctrl+V)를 한 뒤 보내세요. 부탁하는 말은 이미 복사해 두었습니다.`; return true;
 };
 $('a-go').onclick = async () => { if (await (promptText().length > LONG ? sendFile() : copy())) window.open('https://claude.ai/new', '_blank', 'noopener'); };
 $('a-copy').onclick = copy;

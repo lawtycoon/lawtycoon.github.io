@@ -6,7 +6,7 @@ export const BOX = ['상담자료', '증거/당사자 제출', '증거/소송절
 export const MY = { strong: `${ME}/1_내 강점`, know: `${ME}/2_내 노하우`, past: `${ME}/3_끝난 사건 기록`, learn: `${ME}/4_배운 것` };
 export const TOP = [LAW, ...['민사', '형사', '가사', '행정', '학폭'].map(k => `${CASE}/${k}`), ...POST, WIN, LOSE, GOT, STYLE, ...Object.values(MY)];
 export const isOurs = n => TOP.some(t => t.split('/')[0] === n) || [SYS, '법률자료', '비식별문서'].includes(n);
-export const INSIDE = [LAW, CASE, JUDG, STYLE, ME, SYS, RAW, DOC, '법률자료', '서면초안_실명포함', 'Claude에게_보낼_파일', '이름대조표_백업', '초안보관'];
+export const INSIDE = [LAW, CASE, JUDG, STYLE, ME, SYS, RAW, DOC, '법률자료', '서면초안_실명포함', 'AI에게_보낼_파일', 'Claude에게_보낼_파일', '이름대조표_백업', '초안보관'];
 // 번호를 매긴 사건은 분류 폴더 안에서 번호로 시작한다: 민사/민사 2027-01 → 1_사건/민사/2027-01
 const short = dir => { const p = dir.split('/'), n = p.pop(), m = n.match(/^(.+) ((?:19|20)\d{2}-\d{2,})$/); return m && m[1] === p.join('') ? [...p, m[2]].join('/') : dir; };
 export const home = dir => `${CASE}/${short(dir).replace(/^학폭위(?=\/|$)/, '학폭')}`;
