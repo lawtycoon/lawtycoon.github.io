@@ -37,11 +37,10 @@ main{height:100%}
 h1{font:400 clamp(36px,10.4vw,64px)/1.05 "Yeon Sung",Jua,serif;color:var(--ink)}h2{font-family:"Yeon Sung",Jua,serif}
 #home p{font-size:20px}
 #pick button,.panel button,dialog button{border:1.5px solid #dcc08a}
-#maps{display:flex;gap:12px;overflow-x:auto;max-width:100%;padding:8px 8px 2px}#maps:empty{display:none}
-#maps div{position:relative;flex:none;width:72px}
-#maps .open{padding:3px;width:72px;border-radius:8px;box-shadow:0 2px 5px #4d302740}
-#maps .open svg{width:100%;border-radius:6px}
-#maps .del{position:absolute;right:-14px;top:-10px;width:44px;padding:0;background:none}#maps .del svg{background:var(--hanji);border-radius:50%;padding:4px;box-shadow:0 1px 3px #0005}
+#maps{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:12px}#maps.one{grid-template-columns:min(100%,46dvh);justify-content:center}
+#maps div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}#maps p{text-align:left;padding-left:4px}#mine>p{text-align:center;font-size:17px}
+#maps .open{grid-column:1/-1;padding:4px;border-radius:10px;box-shadow:0 2px 6px #4d302740}#maps .open svg{display:block;width:100%;border-radius:7px}#maps .del{min-height:44px;padding:4px 12px;font-size:16px}
+#home .make{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}#home .make .go{padding-inline:4px}#home #mineOpen:not([hidden])+#new{background:#fff8e6;color:var(--ink);box-shadow:0 4px 0 #dcc08a}#home .make:has(#mineOpen:not([hidden])) .go{font-size:21px}
 .look{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,400px)}.look button{background:#fff8e6cc;border:1.5px solid #a87b45;font-size:17px;line-height:1.2;padding:8px 4px}
 #home .menu{display:grid;gap:10px;width:min(100%,400px)}#home .menu .go{width:100%;margin-bottom:4px}#home .look{width:100%}
 
@@ -50,10 +49,10 @@ h1{font:400 clamp(36px,10.4vw,64px)/1.05 "Yeon Sung",Jua,serif;color:var(--ink)}
 @keyframes way{from{stroke-dashoffset:1}}@keyframes goal{from{transform:scale(0);opacity:0}}
 .roll{position:fixed;z-index:20;width:30px;border-radius:9px/7px;pointer-events:none;background:linear-gradient(90deg,#9a6a36,#e9c88d 28%,#fbeac2 45%,#d9ae6b 70%,#8a5a2b);box-shadow:0 3px 10px #3b241988}
 @media(min-aspect-ratio:1/1){#home{grid-template:minmax(0,1fr)/1.1fr 1fr;align-items:center}#home .hero{height:100%}h1{font-size:clamp(34px,min(5.6vw,12vh),84px)}#home .wrap{gap:clamp(4px,2vh,18px)}}
-@media(max-height:460px){#home p{display:none}#home .go{min-height:46px;padding:6px 22px}#home .menu{gap:7px}#home .menu .go{margin:0}#home .look button{padding:4px}#maps div,#maps .open{width:54px}#home .wrap{padding-bottom:2px}}
+@media(max-height:460px){#home p{display:none}#home .go{min-height:46px;padding:6px 22px}#home .menu{gap:7px}#home .menu .go{margin:0}#home .look button{padding:4px}#home .wrap{padding-bottom:2px}}
 @media(max-height:700px) and (max-aspect-ratio:1/1){#home p{font-size:17px}#home .go{min-height:52px;padding:8px 26px}}
 
-@media(min-aspect-ratio:1/1) and (min-width:1000px) and (min-height:600px){#home p{font-size:26px}#home .go{font-size:30px;min-height:72px;padding:14px 38px}#home .menu{width:min(100%,500px)}.look button{font-size:21px;padding:12px 6px}#maps div,#maps .open{width:88px}}
+@media(min-aspect-ratio:1/1) and (min-width:1000px) and (min-height:600px){#home p{font-size:26px}#home .go{font-size:30px;min-height:72px;padding:14px 38px}#home .menu{width:min(100%,500px)}.look button{font-size:21px;padding:12px 6px}}
 
 /* 친구 고르기 */
 #pick{min-height:100%;background:var(--sand) url(paper.webp)}
@@ -173,6 +172,11 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
 @media(max-width:699px){.intro img{object-fit:contain}#tour.six #tourX{width:44px;height:44px}}
 @media(max-width:699px) and (min-height:670px){#tour.six{padding-bottom:16px}#tour.six #tourV{margin-top:7px;gap:6px}#tour.six .video{min-height:62px;padding-block:2px}.three{margin-top:4px}#tour.six .tell small{line-height:1.2}}
 @media(max-width:699px) and (min-height:760px){#tour.six #tourV{gap:8px}#tour.six .video{min-height:68px}}
+dialog .x.stay{position:sticky;top:-6px;z-index:3;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin:-8px -8px -36px auto;border-radius:50%}
+dialog:has(.x.stay) h2{padding-inline:40px}#guide .x.stay{top:-6px;margin:-10px -6px -34px auto}dialog:has(.x.stay) h2{text-wrap:balance}#draw h2{font-size:clamp(22px,6.3vw,27px)}
+@media(max-height:460px){#mine{padding-block:10px}#mine h2{margin-bottom:4px}#maps{margin-top:6px;grid-template-columns:repeat(3,1fr)}#maps.one{grid-template-columns:42dvh}}
+#missionT{white-space:pre-line}@media(max-height:460px){#missionT{white-space:normal}#mission .choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#tray.deco .pals{background:var(--red);color:#fff;font-size:16px;line-height:1.2;border-color:#a8483a}
 </style>
 </head>
 <body>
@@ -182,8 +186,7 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
  <div class="wrap">
   <h1>내가 만드는 보물지도</h1>
   <p>탐험대장님과 보물 찾으러 가자!</p>
-  <div id="maps"></div>
-  <div class="menu"><button class="go" id="new">새 지도 만들기</button>
+  <div class="menu"><div class="make"><button class="go" id="mineOpen" hidden>내 지도 보기</button><button class="go" id="new">새 지도 만들기</button></div>
   <div class="look"><button id="about">BIFC<br>탐험하기</button><button id="peek">화폐전시관엔<br>뭐가 있을까?</button>
   <button id="adult">엄마 아빠 안내</button></div></div>
  </div>
@@ -210,6 +213,7 @@ dialog h2{font-size:27px;line-height:1.15;text-align:center;margin-bottom:12px}
  <div class="tourNav"><button id="tourSay" aria-pressed="false">읽어 줘</button><button id="tourNext" class="go">다 봤어!</button></div><button id="tourX" data-close aria-label="닫기"><svg viewBox="0 0 40 40" width="20"><path d="M9 9l22 22M31 9L9 31" stroke="#4d3027" stroke-width="5" stroke-linecap="round"/></svg></button></dialog>
 <dialog id="draw"><h2 id="drawT"></h2><svg id="pad" viewBox="0 0 100 100" aria-label="그림 그리는 곳"></svg><div class="inks" id="inks"></div><div class="row"><button id="padUndo">한 줄 지우기</button><button id="padNo">그만하기</button><button id="padOk" class="go">다 그렸어!</button></div></dialog>
 <dialog id="shot"><h2>내 보물지도</h2><img id="shotImg" alt="완성한 보물지도"><p id="shotMsg" role="status"></p><div class="row"><button id="shotPdf" class="go">A4 PDF로 저장</button><button id="shotSave">그림으로 저장</button><button data-close>닫기</button></div></dialog>
+<dialog id="mine"><h2>내가 만든 지도</h2><p>지도를 누르면 다시 열려요.</p><div id="maps"></div></dialog>
 <dialog id="sure"><h2>이 지도를 지울까?</h2><div class="row"><button data-close>아니, 그냥 둘래</button><button id="sureOk" class="go">지우기</button></div></dialog>
 <dialog id="check"><h2>엄마 아빠 체크리스트</h2><p id="checkP">아이가 다 했는지 보고 눌러 주세요.</p><ul id="checkL"></ul><div class="row"><button id="checkGo">화면으로 탐험</button><button id="checkPrint">종이로 뽑기</button></div><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 40 40" width="20"><path d="M9 9l22 22M31 9L9 31" stroke="#4d3027" stroke-width="5" stroke-linecap="round"/></svg></button></dialog>
 <dialog id="guide"><h2 tabindex="-1" autofocus>엄마 아빠 안내</h2>

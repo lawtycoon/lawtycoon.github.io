@@ -18,8 +18,13 @@ const mark = () => { past.push(copy({ items: cur.items, ink: cur.ink })); if (pa
 // ---- 그림 ----
 const inkSvg = (list, tag = '') => list.map((s, i) => `<path ${tag && `data-ink="${i}"`} d="${s.d}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
 const favArt = m => m.fav === 'own' ? inkSvg(m.own) : CHARS[m.fav].d;
-const favBook = m => m.fav === 'own' ? '내 그림과 닮은 책' : CHARS[m.fav].book;
-const mission = (m, it) => { const a = PLACES[it.k].m[it.m || 0]; return { n: a[0], text: a[1] || favBook(m) + '을 찾아요', pic: a[2] === 'fav' ? favArt(m) : MI[a[2]] }; };
+const mission = (m, it) => {
+  const a = PLACES[it.k].m[it.m || 0];
+  if (!a) { const [n, text] = CHARS[m.fav] ? CHARS[m.fav].book : ['내 그림 책', '내 그림과 닮은 책을 찾아요']; return { n, text, pic: favArt(m) }; }
+  return { n: a[0], text: a[1], pic: MI[a[2]] || CHARS[a[2]].d };
+};
+// 고를 미션 여섯 가지. 종로문고는 고른 친구의 책이 맨 앞이고, 같은 주제는 두 번 나오지 않는다
+const choices = (m, it) => PLACES[it.k].m.map((a, i) => i).filter(i => { const a = PLACES[it.k].m[i]; return !a || a[2] !== m.fav; }).slice(0, 6);
 const at = (x, y, size, d) => `<g transform="translate(${x - size / 2} ${y - size / 2}) scale(${size / 100})">${d}</g>`;
 const SIZE = { start: 110, chest: 150, place: 165, deco: 105 };
 const word = (x, y, t, size = 30) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Jua,sans-serif" font-size="${size}" fill="${INK}" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
@@ -74,7 +79,10 @@ function show(v) {
   scrollTo(0, 0);
 }
 function drawHome() {
-  $('maps').innerHTML = maps.map(m => `<div><button class="open" data-open="${m.id}" aria-label="지도 열기"><svg viewBox="0 0 800 1000">${mapSvg(m)}</svg></button><button class="del" data-del="${m.id}" aria-label="지도 지우기"><svg viewBox="0 0 40 40" width="22" style="margin:auto"><path d="M9 9l22 22M31 9L9 31" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></svg></button></div>`).join('');
+$('mineOpen').hidden = !maps.length; // 만든 지도는 작게 늘어놓지 않고 '내 지도 보기'에서 크게 보여 준다
+  $('maps').classList.toggle('one', maps.length === 1);
+  $('maps').innerHTML = maps.map(m => `<div><button class="open" data-open="${m.id}" aria-label="지도 열기"><svg viewBox="0 0 800 1000">${mapSvg(m)}</svg></button><p>${(CHARS[m.fav] || { n: '내 그림' }).n}</p><button class="del" data-del="${m.id}">지우기</button></div>`).join('');
+  if (!maps.length) $('mine').close();
 }
 const FIXED = ['money', 'book']; // 정해진 갈 곳. 이 순서로 간다
 const TABS = { place: '찾을 것', deco: '스티커', pen: '그리기' };
@@ -88,6 +96,7 @@ function draw() {
   $('next').className = edit ? 'main' : '';
   if (edit) drawTray(); else drawAsk();
 }
+let pals = false; // 스티커 칸에서 친구 쪽을 보고 있는지
 function drawTray() {
   const it = cur.items.find(i => i.i === sel);
   $('tabs').hidden = !!it; $('edit').hidden = !it;
@@ -97,8 +106,10 @@ function drawTray() {
   const pic = (d, n, x) => `<button ${x}><svg viewBox="0 0 100 100">${d}</svg>${n}</button>`;
   if (tab === 'place') t.innerHTML = cur.items.filter(i => i.t === 'place').map(i => { const q = mission(cur, i); return `<button data-ask="${i.i}"><span><svg viewBox="0 0 100 100">${PLACES[i.k].d}</svg><svg viewBox="0 0 100 100">${q.pic}</svg></span>${PLACES[i.k].n}<b>${q.n}</b></button>`; }).join('');
   if (tab === 'deco') {
-    const all = { ...CHARS, ...DECOS }; if (cur.fav === 'own') delete all.ship;
-    t.innerHTML = (cur.fav === 'own' ? pic(inkSvg(cur.own), '', 'class="drag" data-add="deco:own" aria-label="내 그림"') : '') + Object.entries(all).map(([k, a]) => pic(a.d, '', `class="drag" data-add="deco:${k}" aria-label="${a.n}"`)).join('');
+    // 스티커는 두 쪽: 보물지도 그림 먼저, 단추를 누르면 친구들
+    const keys = pals ? [...Object.keys(CHARS), 'star', 'tree', 'flower'] : ['ship', 'island', 'spot', 'key', 'gem', 'crown', 'coins', 'glass', 'whale', 'octopus', 'gull'];
+    if (pals && cur.fav === 'own') keys.splice(-1, 1, 'own');
+    t.innerHTML = keys.map(k => { const a = k === 'own' ? { n: '내 그림', d: inkSvg(cur.own) } : CHARS[k] || DECOS[k]; return pic(a.d, '', `class="drag" data-add="deco:${k}" aria-label="${a.n}"`); }).join('') + `<button data-pals class="pals">${pals ? '보물<br>스티커' : '친구<br>스티커'}</button>`;
   }
   if (tab === 'pen') t.innerHTML = COLORS.map((f, i) => `<button data-pen="${f}" class="${!rub && f === pen ? 'on' : ''}" aria-label="크레용 ${i + 1}"><i style="background:${f}"></i></button>`).join('') + `<button data-rub="1" class="${rub ? 'on' : ''}">지우개</button>`;
 }
@@ -107,7 +118,7 @@ function drawTray() {
 function drawAsk() {
   const ps = cur.items.filter(i => i.t === 'place'), n = cur.step;
   let text, pic, btn = '찾았다!';
-  if (n < ps.length) { const a = mission(cur, ps[n]); text = `${PLACES[ps[n].k].n}에서 ${a.text}`; pic = a.pic; }
+  if (n < ps.length) { const a = mission(cur, ps[n]); text = PLACES[ps[n].k].n + (a.text.includes('책에서') ? '의 ' : '에서 ') + a.text; pic = a.pic; }
   else if (n === ps.length) { text = '다 찾았어요! 이제 보물상자를 열어요'; pic = chest(); btn = '보물상자 열기'; }
   else { text = '보물지도 완성! 오늘 찾은 것 중에 뭐가 제일 좋았나요?'; pic = cur.prize ? inkSvg(cur.prize) : chest(1); btn = cur.prize ? '지도 저장하기' : '내 보물 그리기'; }
   $('askText').textContent = text; $('askPic').innerHTML = pic; $('found').textContent = btn;
@@ -231,7 +242,7 @@ $('say').onclick = $('tourSay').onclick = toggleSay; $('tourSay').hidden = !voic
 // ---- 놓고, 끌고, 그리기 ----
 const svgPt = e => { const q = $('map').getScreenCTM().inverse(), z = new DOMPoint(e.clientX, e.clientY).matrixTransform(q); return [z.x, z.y]; };
 const clampX = x => Math.max(75, Math.min(725, Math.round(x))), clampY = y => Math.max(85, Math.min(915, Math.round(y)));
-const SPOTS = [[230, 660], [560, 720], [560, 470], [240, 400], [250, 170], [420, 290], [400, 560], [620, 330], [130, 540], [420, 850], [660, 600], [130, 290], [420, 130], [640, 880]];
+const SPOTS = [[230, 650], [400, 855], [330, 130], [670, 880], [110, 330], [690, 310], [110, 560], [430, 260], [420, 440], [110, 700], [690, 640], [230, 300], [420, 130], [400, 680]]; // 나침반, 길, BIFC몰을 피한다
 function freeSpot() {
   let best = SPOTS[0], far = -1;
   for (const s of SPOTS) { const d = Math.min(...cur.items.map(i => Math.hypot(i.x - s[0], i.y - s[1]))); if (d > 200) return s; if (d > far) { far = d; best = s; } }
@@ -245,8 +256,8 @@ function add(key, x, y) {
 }
 function askMission(it, then) {
   $('missionSee').hidden = it.k !== 'money';
-  $('missionT').textContent = `${PLACES[it.k].n}에서 뭘 할까?`;
-  $('missionC').innerHTML = PLACES[it.k].m.map((a, i) => { const q = mission(cur, { k: it.k, m: i }); return `<button data-m="${i}"><svg viewBox="0 0 100 100">${q.pic}</svg>${q.n}</button>`; }).join('');
+  $('missionT').textContent = it.k === 'book' ? '종로문고에서\n어떤 책을 찾을까?' : `${PLACES[it.k].n}에서\n뭘 찾을까?`;
+  $('missionC').innerHTML = choices(cur, it).map(i => { const q = mission(cur, { k: it.k, m: i }); return `<button data-m="${i}"><svg viewBox="0 0 100 100">${q.pic}</svg>${q.n}</button>`; }).join('');
   $('missionC').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; it.m = +b.dataset.m; it.p = 1; keep(); $('mission').close(); draw(); if (then) then(); };
   $('mission').showModal(); say($('missionT').textContent);
 }
@@ -271,6 +282,7 @@ addEventListener('pointerup', e => {
 addEventListener('pointercancel', e => { if (trayDrag && trayDrag.id === e.pointerId) { const it = trayDrag.it; trayDrag = null; if (it) placed(it); } });
 const placed = it => { keep(); sel = null; draw(); if (it.t === 'place') askMission(it); };
 $('tray').onclick = e => {
+  if (e.target.closest('[data-pals]')) { pals = !pals; drawTray(); return; }
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.ask) return askMission(cur.items.find(i => i.i === d.ask));
   if (d.add) return placed(add(d.add, ...freeSpot()));
@@ -431,6 +443,7 @@ $('favs').innerHTML = Object.entries(CHARS).map(([k, a]) => `<button data-f="${k
 const fresh = (fav, own = null) => ({ id: Date.now().toString(36), fav, own, ink: [], go: false, step: 0, prize: null, items: [{ i: 'start', t: 'start', x: 210, y: 850, s: 1 }, { i: 'money', t: 'place', k: 'money', x: 570, y: 680, s: 1, m: 0 }, { i: 'book', t: 'place', k: 'book', x: 250, y: 430, s: 1, m: 0 }, { i: 'chest', t: 'chest', x: 570, y: 190, s: 1 }] });
 const begin = m => { takeSeen(m); cur = m; maps.unshift(m); past = []; sel = null; tab = 'place'; keep(); const wait = show('board'), [a, b] = m.items.filter(i => i.t === 'place'), ask = () => cur === m && view === 'board' && askMission(a, () => askMission(b)); wait ? setTimeout(ask, wait + 100) : ask(); };
 $('favs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; begin(fresh(b.dataset.f)); };
+$('mineOpen').onclick = () => $('mine').showModal();
 $('new').onclick = () => show('pick');
 $('pickBack').onclick = $('toHome').onclick = () => show('home');
 $('next').onclick = () => {
@@ -441,11 +454,13 @@ $('next').onclick = () => {
 let doomed = null;
 $('maps').onclick = e => {
   const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
-  if (o) { cur = maps.find(m => m.id === o.dataset.open); takeSeen(cur); past = []; sel = null; tab = 'place'; show('board'); }
+  if (o) { $('mine').close(); cur = maps.find(m => m.id === o.dataset.open); takeSeen(cur); past = []; sel = null; tab = 'place'; show('board'); }
   if (d) { doomed = d.dataset.del; $('sure').showModal(); }
 };
 $('sureOk').onclick = () => { maps = maps.filter(m => m.id !== doomed); keep(); $('sure').close(); drawHome(); };
 $('adult').onclick = () => $('guide').showModal();
+// 닫기(X)가 없는 창에는 오른쪽 위에 똑같은 X를 넣는다
+document.querySelectorAll('dialog').forEach(d => { if (d.querySelector('.x,#tourX')) return; const b = $('tourX').cloneNode(true); b.removeAttribute('id'); b.className = 'x stay'; d.prepend(b); });
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 // 첫 화면 그림
