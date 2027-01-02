@@ -356,7 +356,7 @@ $('adult').onclick = () => $('guide').showModal();
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 // 첫 화면 그림
-$('hero').innerHTML = `<svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="빌딩과 전시관, 서점이 있는 보물섬">${pic('b_hero', 0, 0, 1200, 560)}${at(436, 321, 164, PLACES.money.d)}${at(774, 321, 164, PLACES.book.d)}${at(150, 414, 136, DECOS.ship.d)}${at(744, 466, 112, chest(1))}${at(436, 217, 72, px('x_bird'))}${at(460, 450, 142, CHARS.dino.d)}${at(604, 459, 120, CHARS.cat.d)}</svg>`;
+$('hero').innerHTML = `<svg viewBox="0 0 1400 760" preserveAspectRatio="xMidYMax slice" role="img" aria-label="보름달 아래 모인 친구들">${pic('b_hero', 0, 0, 1400, 760)}${at(506, 574, 264, CHARS.dino.d)}${at(700, 562, 288, CHARS.princess.d)}${at(896, 582, 252, CHARS.cat.d)}</svg>`;
 
 // 새 판으로 바뀌어도 하던 화면을 이어서 연다
 const start = d => {
